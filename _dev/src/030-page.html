@@ -1,0 +1,63 @@
+</style>
+
+</head>
+<body>
+<div id="app">
+  <section id="v-library" hidden></section>
+  <section id="v-detail" hidden></section>
+  <section id="v-editor" hidden></section>
+  <section id="v-pages" hidden></section>
+  <section id="v-lock" hidden></section>
+</div>
+
+<section id="reader" hidden aria-label="Reader">
+  <div id="warm" aria-hidden="true"><div id="warmN" class="spread"></div><div id="warmP" class="spread"></div></div>
+  <div id="stage"><div id="spread" class="spread"></div></div>
+  <div id="strip" hidden></div>
+  <div id="dim"></div>
+  <div id="pnum" hidden></div>
+  <div id="tapguide" hidden aria-hidden="true"></div>
+  <div id="rtoast" style="opacity:0"></div>
+  <header id="rtop" class="rbar">
+    <button class="iconbtn" id="rBack" aria-label="Close reader"></button>
+    <div class="tt"><b id="rTitle"></b><span id="rChap"></span></div>
+    <button class="iconbtn" id="rLayers" aria-label="Layers" hidden></button>
+    <button class="iconbtn" id="rSound" aria-label="Sounds for this page" hidden></button>
+    <button class="iconbtn" id="rChapters" aria-label="Chapters"></button>
+    <button class="iconbtn" id="rFull" aria-label="Full screen"></button>
+    <button class="iconbtn" id="rLock" aria-label="Lock"></button>
+    <button class="iconbtn" id="rSettings" aria-label="Reading settings"></button>
+  </header>
+  <footer id="rbot" class="rbar">
+    <div class="rb-row">
+      <button class="iconbtn" id="rPrevCh" aria-label="Previous chapter"></button>
+      <div class="rb-slider"><span class="lbl" id="rLabel"></span><input type="range" id="rRange" min="1" max="1" value="1" aria-label="Page in chapter"></div>
+      <button class="iconbtn" id="rNextCh" aria-label="Next chapter"></button>
+    </div>
+    <div class="rb-zoom">
+      <button class="iconbtn" id="rZoomOut" aria-label="Zoom out"></button>
+      <button class="zlbl" id="rZoomLbl">100%</button>
+      <button class="iconbtn" id="rZoomIn" aria-label="Zoom in"></button>
+      <button class="zopt" id="rZoomOpts" aria-label="Zoom options">Fit screen</button>
+    </div>
+    <div class="rb-modes" id="rModes"></div>
+  </footer>
+</section>
+
+<div id="sheet" hidden>
+  <div class="scrim"></div>
+  <div class="sp" role="dialog" aria-modal="true">
+    <header><h2 id="sheetTitle"></h2><button class="iconbtn" id="sheetClose" aria-label="Close"></button></header>
+    <div class="sb" id="sheetBody"></div>
+  </div>
+</div>
+<div id="toast" style="opacity:0" role="status"></div>
+<div id="shield" hidden aria-hidden="true"><div class="wordmark"><span class="hanko">本</span>TANKŌBON</div></div>
+
+<script src="capacitor.js"></script>
+<script src="jszip.min.js"></script>
+<script src="Sortable.min.js"></script>
+<script src="p2p.js"></script>
+<script src="qrcode.js"></script>
+<script src="jsQR.js"></script>
+<script>

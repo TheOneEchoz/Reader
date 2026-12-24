@@ -1,0 +1,402 @@
+/* ================= lock screen ================= */
+let busy = 0, hiddenAt = 0;
+/* Several local accounts can share this device. Each password opens its own library, encrypted with its own key;
+   Each is encrypted with its own key, so neither can see the other's galleries or pages. */
+let SLOT = ''; // which local account is open: '' is the first one made on this device
+const lockIdOf = slot => slot === '' ? 'lock' : slot === '2' ? 'lock2' : 'lock:' + slot;
+const slotOf = id => id === 'lock' ? '' : id === 'lock2' ? '2' : id.slice(5);
+const lockKey = () => lockIdOf(SLOT);
+/* per-account settings and sync records */
+const mk = name => mkFor(SLOT, name);
+const mkFor = (slot, name) => slot === '' ? name : slot === '2' ? name + '2' : name + ':' + slot;
+/* this account's own settings (the app-wide ones stay in UI) */
+let ACC = {};
+const saveAcc = () => DB.put('meta', { id: mk('acc'), v: ACC }).catch(() => { });
+const lockAfterSecs = () => ACC.lockAfter ?? UI.lockAfter ?? 60;
+/* Which stored records belong to which account. Everything is encrypted, so without the password nobody can tell whose a record is;
+   this list (only record numbers, nothing readable) lets an account be deleted by its username when its password is forgotten. */
+const OWN = { add: new Set(), t: 0,
+  note(id) { if (!Crypt.ready || !id) return; this.add.add(id); clearTimeout(this.t); this.t = setTimeout(() => this.flush(), 2000); },
+  async flush() {
+    if (!this.add.size || !Crypt.ready) return; const add = [...this.add]; this.add.clear();
+    const r = (await DB.get('meta', mk('own')).catch(() => null)) || { id: mk('own'), ids: [] };
+    const set = new Set(r.ids); add.forEach(x => set.add(x)); r.ids = [...set]; await DB.put('meta', r).catch(() => { });
+  },
+  /* the full list, rebuilt from the galleries after unlocking */
+  async rebuild() {
+    try {
+      const set = new Set();
+      for (const id of await ST.keys('galleries')) { const g = await S.gal(id); if (!g) continue; set.add(id); Object.keys(g.meta || {}).forEach(x => set.add(x)); }
+      const cur = (await DB.get('meta', mk('own')).catch(() => null)) || { ids: [] };
+      cur.ids.forEach(x => set.add(x)); // keep ones not in a gallery (pages still arriving)
+      await DB.put('meta', { id: mk('own'), ids: [...set] });
+    } catch (e) { console.warn('own', e); }
+  },
+};
+async function allLocks() {
+  const ids = (await DB.keys('meta')).filter(k => k === 'lock' || k === 'lock2' || String(k).startsWith('lock:'));
+  return (await Promise.all(ids.map(id => DB.get('meta', id)))).filter(Boolean);
+}
+const withBusy = async fn => { busy++; try { return await fn(); } finally { busy--; } };
+function lockNow() {
+  try { if (CUR.view === 'reader') saveProgress(true); } catch (e) { }
+  // say goodbye to the other devices first, so they find this one again right after it is unlocked
+  try { Sync.leave(); } catch (e) { }
+  setTimeout(() => location.reload(), 400);
+}
+window.addEventListener('pagehide', () => { try { Sync.leave(); } catch (e) { } });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+  else if (Crypt.ready && hiddenAt && !busy && Date.now() - hiddenAt >= lockAfterSecs() * 1000) lockNow();
+});
+/* a message left for the next start (for example after deleting an account) */
+async function showNotice() { try { const n = await DB.get('meta', 'notice'); if (n) { await DB.del('meta', 'notice'); setTimeout(() => toast(n.v, 4500), 300); } } catch (e) { } }
+function lockShell(...kids) {
+  showNotice();
+  for (const v of ['library', 'detail', 'editor', 'pages']) $('#v-' + v).hidden = true;
+  $('#reader').hidden = true; document.body.classList.remove('reading');
+  const v = $('#v-lock'); v.hidden = false;
+  v.replaceChildren(h('div', { class: 'lockbox' }, h('div', { class: 'wordmark' }, h('span', { class: 'hanko' }, '本'), 'TANKŌBON', APP_CHANNEL === 'beta' ? h('span', { class: 'betachip' }, 'EXPERIMENTAL') : null), ...kids));
+}
+function hintField(value) {
+  return h('div', { class: 'field' }, h('label', { class: 'label', for: 'pw-hint' }, 'Password clue (optional)'),
+    h('input', { class: 'text', id: 'pw-hint', maxlength: 120, autocomplete: 'off', value: value || '', placeholder: 'Something only you would understand' }),
+    h('p', { class: 'hint' }, 'Anyone at the unlock screen who types your username can see it, so never write the password itself.'));
+}
+/* Usernames: an account is opened with its username and password. Only a fingerprint of the username is kept
+   (so the unlock screen cannot list the accounts); the name itself is kept encrypted with the account's key. */
+const normUser = n => (n || '').trim().replace(/\s+/g, ' ').toLowerCase();
+async function userHash(name) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tankobon-user:' + normUser(name)));
+  return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function lockOfUser(name) { if (!normUser(name)) return null; const hs = await userHash(name); return (await allLocks()).find(l => l.uh === hs) || null; }
+const b64ToU8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function nameFields(lk, name, key) { lk.uh = await userHash(name); lk.un = u8ToB64(new Uint8Array(await Crypt.enc(new TextEncoder().encode(name.trim()), key || Crypt.key))); return lk; }
+async function readName(lk) { try { return lk && lk.un ? new TextDecoder().decode(await Crypt.dec(b64ToU8(lk.un))) : ''; } catch (e) { return ''; } }
+let USERNAME = '';
+function userField(id, value) {
+  return h('div', { class: 'field' }, h('label', { class: 'label', for: id }, 'Username'),
+    h('input', { class: 'text', id, autocomplete: 'username', autocapitalize: 'off', spellcheck: 'false', maxlength: 40, value: value || '' }));
+}
+function checkUser(name) { const n = (name || '').trim(); if (n.length < 2) return 'Choose a username of at least 2 characters.'; if (n.length > 40) return 'The username is too long.'; return ''; }
+function badHint(hint, pw) { return hint && pw && hint.toLowerCase().includes(pw.toLowerCase()); }
+function clueButton(hints) {
+  hints = (Array.isArray(hints) ? hints : [hints]).filter(Boolean);
+  if (!hints.length) return null;
+  const one = hints.length === 1;
+  const out = h('div', { class: 'stack', style: 'gap:6px', hidden: true }, hints.map(t => h('p', { class: 'clue' }, t)));
+  return h('div', { class: 'stack', style: 'gap:6px' }, h('button', { class: 'btn ghost small', type: 'button', onclick: e => { out.hidden = !out.hidden; e.currentTarget.textContent = (out.hidden ? 'Show ' : 'Hide ') + (one ? 'password clue' : 'password clues'); } }, one ? 'Show password clue' : 'Show password clues'), out);
+}
+function pwField(id, label, auto, optional) {
+  return h('div', { class: 'field' }, h('label', { class: 'label', for: id }, label),
+    h('input', { class: 'text', id, type: 'password', autocomplete: auto, required: !optional }));
+}
+/* A new account says how it mostly reads; this becomes its default (each gallery can still have its own). */
+const READ_AS = { manga: { mode: 'single', dir: 'rtl' }, comic: { mode: 'single', dir: 'ltr' }, webtoon: { mode: 'vertical', dir: 'ltr' } };
+function readAsField(onPick) {
+  let cur = 'manga'; const box = h('div', { class: 'seg', id: 'read-as', role: 'group', 'aria-label': 'What do you mostly read?' });
+  const draw = () => box.replaceChildren(...[['manga', 'Manga (right to left)'], ['comic', 'Comics (left to right)'], ['webtoon', 'Webtoons (scroll down)']].map(([k, l]) =>
+    h('button', { type: 'button', 'aria-pressed': String(k === cur), onclick: () => { cur = k; onPick(READ_AS[k]); draw(); } }, l)));
+  draw(); onPick(READ_AS[cur]);
+  return h('div', { class: 'field' }, h('div', { class: 'label' }, 'What do you mostly read?'), box, h('p', { class: 'hint' }, 'You can change this later in Settings, or for one gallery only.'));
+}
+async function showSetup(joinRaw) {
+  if (joinRaw) DB.put('meta', { id: 'pendingJoin', raw: u8ToB64(new Uint8Array(joinRaw)), t: Date.now() }).catch(() => { });
+  const legacy = (await DB.keys('galleries')).length;
+  const err = h('p', { class: 'err', role: 'alert' });
+  const prog = h('p', { class: 'hint num' }); let readAs = null;
+  const btn = h('button', { class: 'btn primary', type: 'submit' }, icon('lock'), 'Create password');
+  const form = h('form', { class: 'stack', onsubmit: async e => {
+    e.preventDefault();
+    const a = $('#pw1').value, b = $('#pw2').value, user = $('#user1').value;
+    const ue = checkUser(user); if (ue) { err.textContent = ue; return; }
+    if (a !== b) { err.textContent = 'The two passwords are different. Type them again.'; return; }
+    if (a.length < 6) { err.textContent = 'Use at least 6 characters for the password.'; return; }
+    if (badHint($('#pw-hint').value, a)) { err.textContent = 'The clue must not contain the password.'; return; }
+    err.textContent = ''; btn.disabled = true; btn.textContent = 'Setting up…';
+    await withBusy(async () => {
+      if (joinRaw) await Crypt.setRaw(joinRaw); else await Crypt.fresh();
+      const lk = await Crypt.wrapRaw(Crypt.raw, a); const hint = ($('#pw-hint').value || '').trim(); if (hint) lk.hint = hint;
+      await nameFields(lk, user); USERNAME = user.trim();
+      await DB.put('meta', lk); await DB.del('meta', 'pendingJoin').catch(() => { });
+      await reencrypt(null, Crypt.key, false, (i, n) => prog.textContent = `Encrypting your library: ${i} of ${n}`);
+      if (readAs) { Object.assign(GLOBAL, readAs); await saveMeta(); }
+      if (joinRaw) { Sync.st.enabled = true; await Sync.saveSt(); }
+    });
+    afterUnlock(!joinRaw);
+  } }, userField('user1'), pwField('pw1', 'Password', 'new-password'), pwField('pw2', 'Type the password again', 'new-password'), hintField(''), legacy ? null : readAsField(v => { readAs = v; }), err, btn, prog);
+  lockShell(
+    h('h1', {}, joinRaw ? 'Set a password for this device' : 'Protect your library'),
+    h('p', { class: 'hint' }, joinRaw
+      ? 'Your pairing code worked. Choose a password for this device. It can be the same as on your other device. Your galleries will arrive when both devices are open on the same Wi‑Fi.'
+      : 'Choose a password. Your pages are stored encrypted on this device, and the app asks for the password when you open it.'),
+    legacy ? h('div', { class: 'banner' }, `Your ${plural(legacy, 'gallery').replace('gallerys', 'galleries')} on this device will be encrypted now.`) : null,
+    form,
+    h('p', { class: 'hint' }, 'Nobody can reset this password, not even the app. If you forget it, the library on this device cannot be opened.'),
+    joinRaw ? null : h('div', { class: 'stack', style: 'margin-top:8px' }, h('div', { class: 'label' }, 'Already use Tankōbon on another device?'),
+      h('button', { class: 'btn ghost', type: 'button', onclick: () => scanPairCode(raw => showSetup(raw)) }, icon('devices'), 'Join my library from another device'),
+), lockUpdates(), channelPanel(), changeLogPanel());
+  setTimeout(() => { const f = $('#user1'); if (f) f.focus(); }, 50);
+}
+/* Open the account with this username and password. Accounts made before usernames existed open with the password alone. */
+async function unlockUser(user, pw) {
+  const lk = await lockOfUser(user);
+  if (lk) {
+    let raw; try { raw = await Crypt.unwrapRaw(lk, pw); } catch (e) { throw new Error('wrong password'); }
+    SLOT = slotOf(lk.id); await Crypt.setRaw(raw); await loadAccountSettings(); USERNAME = (await readName(lk)) || user.trim();
+    return lk;
+  }
+  const legacy = (await allLocks()).filter(l => !l.uh);
+  if (!legacy.length) throw new Error(normUser(user) ? 'no such user' : 'no user');
+  const res = await Promise.allSettled(legacy.map(l => Crypt.unwrapRaw(l, pw)));
+  const k = res.findIndex(r => r.status === 'fulfilled');
+  if (k < 0) throw new Error(normUser(user) ? 'no such user' : 'wrong password');
+  SLOT = slotOf(legacy[k].id); await Crypt.setRaw(res[k].value); await loadAccountSettings(); USERNAME = '';
+  return { ...legacy[k], needsName: normUser(user) ? user.trim() : ' ' };
+}
+async function unlockWith(pw) {
+  const locks = await allLocks();
+  const res = await Promise.allSettled(locks.map(l => Crypt.unwrapRaw(l, pw)));
+  const k = res.findIndex(r => r.status === 'fulfilled');
+  if (k < 0) throw new Error('wrong password');
+  SLOT = slotOf(locks[k].id); await Crypt.setRaw(res[k].value);
+  await loadAccountSettings();
+  return locks[k];
+}
+function showUnlock(locks) {
+  const err = h('p', { class: 'err', role: 'alert' });
+  const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Unlock');
+  const clueBox = h('div');
+  // the clue of the username typed, and only that one
+  const showClue = async () => { const lk = await lockOfUser($('#user').value); clueBox.replaceChildren(lk && lk.hint ? clueButton([lk.hint]) : ''); };
+  const forgot = h('div', { class: 'danger-zone', hidden: true },
+    h('p', { class: 'hint' }, 'Nobody can open an account without its password, not even the app. If you forgot yours, you can delete that account from this device and start it again: type its username below. Other accounts are not touched. If another paired device still has your library, pair with it again and your galleries come back.'),
+    forgetAccountBox(), h('hr'), eraseBox());
+  lockShell(
+    h('h1', {}, 'Unlock your library'),
+    h('form', { class: 'stack', onsubmit: async e => {
+      e.preventDefault(); btn.disabled = true; btn.textContent = 'Unlocking…'; err.textContent = '';
+      let used;
+      try { used = await unlockUser($('#user').value, $('#pw').value); }
+      catch (x) {
+        err.textContent = x.message === 'no such user' ? 'There is no account with that username on this device.' : x.message === 'no user' ? 'Type your username.' : 'That password is not right for this username. Try again.';
+        btn.disabled = false; btn.textContent = 'Unlock'; showClue(); (x.message === 'wrong password' ? $('#pw') : $('#user')).select(); return;
+      }
+      if (used.old) {
+        btn.textContent = 'Finishing an earlier change…';
+        let oldRaw = null; try { oldRaw = await Crypt.unwrapRaw(used.old, $('#pw').value); } catch (x) { console.warn('earlier change cannot be finished with this password'); }
+        if (oldRaw) {
+          await withBusy(async () => { const oldK = await Crypt.importKey(oldRaw); await moveKeyedMeta(oldK, Crypt.key); await reencrypt(oldK, Crypt.key, true); });
+          const { old, needsName, ...clean } = used; await DB.put('meta', clean); await saveLockToFolder();
+        }
+      }
+      afterUnlock(false, used.needsName);
+    } }, userField('user'), pwField('pw', 'Password', 'current-password'), err, btn),
+    clueBox,
+    h('button', { class: 'btn ghost small', type: 'button', onclick: () => openNewAccount(true) }, icon('plus'), 'New account on this device'),
+    h('button', { class: 'btn ghost small', type: 'button', onclick: () => { forgot.hidden = !forgot.hidden; } }, 'Forgot your password?'), forgot, lockUpdates(), channelPanel(), changeLogPanel());
+  setTimeout(() => { const f = $('#user'); if (f) f.focus(); $('#user') && $('#user').addEventListener('change', showClue); }, 50);
+}
+/* Delete one account by its username (for a forgotten password). */
+function forgetAccountBox() {
+  const inp = h('input', { class: 'text', id: 'forget-user', autocomplete: 'off', autocapitalize: 'off', placeholder: 'Username of the account to delete' });
+  const msg = h('p', { class: 'hint num', style: 'margin:0' });
+  let armed = null;
+  const b = h('button', { class: 'btn danger', type: 'button', onclick: async () => {
+    const lk = await lockOfUser(inp.value);
+    if (!lk) { msg.textContent = 'There is no account with that username on this device.'; armed = null; b.textContent = 'Delete this account'; return; }
+    if (armed !== lk.id) { armed = lk.id; b.textContent = `Tap again: delete “${inp.value.trim()}” and everything in it`; msg.textContent = 'Its galleries and pages are deleted from this device. This cannot be undone.'; return; }
+    b.disabled = true; msg.textContent = 'Deleting…';
+    const n = await deleteAccountOf(slotOf(lk.id), (i, t) => msg.textContent = `Deleting: ${i} of ${t}`);
+    msg.textContent = n.found ? 'The account was deleted.' : 'The account was deleted. Some of its pictures could not be told apart from other accounts\' (it was last opened before this was kept track of), so they stay on the device, encrypted and unreadable.';
+    setTimeout(() => location.reload(), 2500);
+  } }, icon('trash'), 'Delete this account');
+  inp.addEventListener('input', () => { armed = null; b.replaceChildren(icon('trash'), 'Delete this account'); msg.textContent = ''; });
+  return h('div', { class: 'stack', style: 'gap:8px' }, h('div', { class: 'label' }, 'Delete an account'), inp, h('div', {}, b), msg);
+}
+/* Erasing every account needs the words typed, so it cannot happen by a quick tap. */
+function eraseBox() {
+  const inp = h('input', { class: 'text', autocomplete: 'off', placeholder: 'Type: erase everything' });
+  const b = h('button', { class: 'btn danger', type: 'button', disabled: true, onclick: async () => { b.disabled = true; b.textContent = 'Erasing…'; await DB.nuke(); location.reload(); } }, 'Erase every account on this device');
+  inp.addEventListener('input', () => { b.disabled = inp.value.trim().toLowerCase() !== 'erase everything'; });
+  return h('div', { class: 'stack', style: 'gap:8px' }, h('div', { class: 'label' }, 'Erase this device'),
+    h('p', { class: 'hint', style: 'margin:0' }, 'Deletes every account on this device and all their galleries. To do it, type “erase everything”.'), inp, h('div', {}, b));
+}
+/* Delete an account without its key, using the list of its records. */
+async function deleteAccountOf(slot, onProg) {
+  const own = await DB.get('meta', mkFor(slot, 'own')).catch(() => null), ids = own ? own.ids : [];
+  let i = 0; for (const id of ids) { for (const st of ['galleries', 'thumbs', 'images']) await ST.del(st, id).catch(() => { }); if (onProg && ++i % 20 === 0) onProg(i, ids.length); }
+  for (const k of [lockIdOf(slot), mkFor(slot, 'sync'), mkFor(slot, 'tombs'), mkFor(slot, 'renpy'), mkFor(slot, 'sampleGone'), mkFor(slot, 'own'), mkFor(slot, 'acc'), slot === '' ? null : mkFor(slot, 'defaults')].filter(Boolean)) await DB.del('meta', k).catch(() => { });
+  await saveLockToFolder();
+  if (!(await allLocks()).length) { try { await DB.nuke(); } catch (e) { } }
+  return { found: !!own };
+}
+/* accounts from before usernames: choose one now */
+function askUsername(suggest) {
+  const err = h('p', { class: 'err', role: 'alert' });
+  const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Save');
+  openSheet('Choose a username', h('form', { class: 'stack', onsubmit: async e => {
+    e.preventDefault(); const name = $('#un-new').value, ue = checkUser(name); if (ue) { err.textContent = ue; return; }
+    const other = await lockOfUser(name); if (other && other.id !== lockKey()) { err.textContent = 'Another account on this device already has that username.'; return; }
+    btn.disabled = true; const lk = await DB.get('meta', lockKey()); await nameFields(lk, name); await DB.put('meta', lk); await saveLockToFolder();
+    USERNAME = name.trim(); closeSheet(); toast(`Your username is “${USERNAME}”. From now on, unlock with it and your password.`, 4500);
+  } }, h('p', { class: 'hint' }, 'Accounts now have a username. You will type it with your password to unlock, and if you ever forget the password, the username lets you delete this account from the device.'),
+    userField('un-new', (suggest || '').trim()), err, btn));
+  setTimeout(() => { const f = $('#un-new'); if (f) f.focus(); }, 60);
+}
+async function afterUnlock(fresh, needsName) {
+  await prepareStorage();
+  $('#v-lock').hidden = true; $('#v-lock').replaceChildren();
+  let needSample = false;
+  if (fresh || SLOT !== '') { try { needSample = !(await S.gals()).length && !(await DB.get('meta', mk('sampleGone'))); } catch (e) { } }
+  await Sync.load();
+  await TagReg.init().catch(() => { });
+  await LayLib.init().catch(() => { });
+  if (!(await keyOpensLibrary())) toast('Your galleries could not be decrypted with this key. Nothing was deleted.', 8000);
+  const st = history.state;
+  if (st && st.view) render(st.view, st.params || {});
+  else { try { history.replaceState({ view: 'library', params: {}, depth: 0 }, ''); } catch (e) { } render('library', {}); }
+  Sync.start(); saveLockToFolder(); OWN.rebuild();
+  if (needsName) setTimeout(() => askUsername(needsName), 400);
+  // the sample is drawn in the background while the app is already usable
+  if (needSample) addSample().then(() => DB.put('meta', { id: mk('sampleGone'), v: true })).catch(e => console.error(e));
+  if (RECEIVED.length) { const f = RECEIVED; RECEIVED = []; receiveFiles(f); } else takeIncoming();
+  if (NATIVE && UI.openUpdates) { UI.openUpdates = false; openUpdates(); }
+}
+function askPassword(title, text, onOk) {
+  const err = h('p', { class: 'err', role: 'alert' });
+  const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Continue');
+  openSheet(title, h('form', { class: 'stack', onsubmit: async e => {
+    e.preventDefault(); btn.disabled = true;
+    const pw = $('#ask-pw').value;
+    try { const lock = await DB.get('meta', lockKey()); await Crypt.unwrapRaw(lock, pw); }
+    catch (x) { err.textContent = 'That password is not right.'; btn.disabled = false; return; }
+    onOk(pw);
+  } }, h('p', { class: 'hint' }, text), pwField('ask-pw', 'Your password', 'current-password'), err, btn));
+  setTimeout(() => { const f = $('#ask-pw'); if (f) f.focus(); }, 50);
+}
+const sameBytes = (a, b) => !!a && !!b && a.length === b.length && a.every((x, i) => x === b[i]);
+/* Can the key in memory read this library? True when there is nothing to read yet. */
+async function keyOpensLibrary() {
+  const ids = await ST.keys('galleries'); if (!ids.length) return true;
+  for (const id of ids) { const r = await ST.get('galleries', id); if (!r || !r.e) return true; try { await Crypt.dec(r.e); return true; } catch (e) { } }
+  return (await allLocks()).length > 1; // other accounts' galleries are expected to be unreadable
+}
+async function openChangePassword() {
+  const cur0 = await DB.get('meta', lockKey());
+  const err = h('p', { class: 'err', role: 'alert' });
+  const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Save');
+  openSheet('Change password or clue', h('form', { class: 'stack', onsubmit: async e => {
+    e.preventDefault(); err.textContent = '';
+    const cur = $('#cp-old').value, a = $('#cp-new').value, b = $('#cp-new2').value, keep = !a && !b;
+    if (!keep && a.length < 6) { err.textContent = 'Use at least 6 characters.'; return; }
+    if (!keep && a !== b) { err.textContent = 'The new passwords are different.'; return; }
+    if (badHint($('#pw-hint').value, keep ? cur : a)) { err.textContent = 'The clue must not contain the password.'; return; }
+    if (!keep && await passwordTaken(a, lockKey())) { err.textContent = 'That password already opens another account on this device. Choose a different one.'; return; }
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try { const lock = await DB.get('meta', lockKey()); await Crypt.unwrapRaw(lock, cur); }
+    catch (x) { err.textContent = 'Your current password is not right.'; btn.disabled = false; btn.textContent = 'Save'; return; }
+    /* The pages are encrypted with the library key, never with the password. The password only locks that key,
+       so changing it re-locks the same key. Check everything before and after saving so the library can never be locked out. */
+    if (!(await keyOpensLibrary())) { err.textContent = 'Something is wrong with the key in memory, so nothing was changed. Lock the app, unlock it again and retry.'; btn.disabled = false; btn.textContent = 'Save'; return; }
+    const { old: _o, ...base } = cur0 || {};
+    const lk = keep ? { ...base } : { ...base, ...(await Crypt.wrapRaw(Crypt.raw, a)) }; lk.id = lockKey(); const hint = ($('#pw-hint').value || '').trim();
+    if (hint) lk.hint = hint; else delete lk.hint;
+    try { if (!sameBytes(await Crypt.unwrapRaw(lk, keep ? cur : a), Crypt.raw)) throw new Error('mismatch'); }
+    catch (x) { err.textContent = 'The new password could not be checked, so nothing was changed. Try again.'; btn.disabled = false; btn.textContent = 'Save'; return; }
+    await DB.put('meta', lk);
+    const saved = await DB.get('meta', lockKey());
+    let ok = false; try { ok = sameBytes(await Crypt.unwrapRaw(saved, keep ? cur : a), Crypt.raw); } catch (x) { }
+    if (!ok) { if (cur0) await DB.put('meta', cur0); err.textContent = 'Saving the new password failed, so your old password still works.'; btn.disabled = false; btn.textContent = 'Save'; return; }
+    await saveLockToFolder();
+    if (ST.folder) { try { await FS.writeInfo(); } catch (x) { toast('Password changed, but the library folder could not be updated. Open Settings once more with the folder available.', 5000); closeSheet(); return; } }
+    closeSheet(); toast(keep ? 'Clue saved.' : 'Password changed. From now on only the new password opens this account on this device.', 4500);
+  } }, pwField('cp-old', 'Current password', 'current-password'), pwField('cp-new', 'New password (leave empty to keep it)', 'new-password', true), pwField('cp-new2', 'New password again', 'new-password', true), hintField(cur0 && cur0.hint), err, btn,
+    h('p', { class: 'hint' }, 'This changes the password on this device only. Your other devices keep their own passwords.')));
+}
+
+/* ---------- local accounts ---------- */
+/* Does this password already open an account (other than `except`)? */
+async function passwordTaken(pw, except) {
+  const others = (await allLocks()).filter(l => l.id !== except);
+  const r = await Promise.allSettled(others.map(l => Crypt.unwrapRaw(l, pw)));
+  return r.some(x => x.status === 'fulfilled');
+}
+/* Settings that belong to each account (reading defaults). App-wide ones (lock timer, updates, full screen) stay shared. */
+async function loadAccountSettings() {
+  try { const d = await DB.get('meta', mk('defaults')); GLOBAL = d ? { ...DEFAULTS, ...d.v } : SLOT === '' ? GLOBAL : { ...DEFAULTS }; } catch (e) { }
+  try { const a = await DB.get('meta', mk('acc')); ACC = (a && a.v) || {}; } catch (e) { ACC = {}; }
+}
+/* Make a new, independent account. From the lock screen it opens straight away. */
+function openNewAccount(fromLock) {
+  const err = h('p', { class: 'err', role: 'alert' }), prog = h('p', { class: 'hint num' }); let readAs = null;
+  const btn = h('button', { class: 'btn primary', type: 'submit' }, icon('plus'), 'Create the account');
+  const form = h('form', { class: 'stack', onsubmit: async e => {
+    e.preventDefault(); err.textContent = '';
+    const a = $('#na-pw1').value, b = $('#na-pw2').value, hint = ($('#pw-hint').value || '').trim(), user = $('#na-user').value;
+    const ue = checkUser(user); if (ue) { err.textContent = ue; return; }
+    if (await lockOfUser(user)) { err.textContent = 'An account with that username already exists on this device.'; return; }
+    if (a.length < 6) { err.textContent = 'Use at least 6 characters for the password.'; return; }
+    if (a !== b) { err.textContent = 'The two passwords are different. Type them again.'; return; }
+    if (badHint(hint, a)) { err.textContent = 'The clue must not contain the password.'; return; }
+    btn.disabled = true; prog.textContent = 'Setting up…';
+    if (await passwordTaken(a)) { err.textContent = 'That password already opens an account on this device. Choose a different one.'; btn.disabled = false; prog.textContent = ''; return; }
+    const raw = crypto.getRandomValues(new Uint8Array(32)), slot = uid();
+    const lk = await Crypt.wrapRaw(raw, a); lk.id = lockIdOf(slot); if (hint) lk.hint = hint;
+    await nameFields(lk, user, await Crypt.importKey(raw));
+    await DB.put('meta', lk); await DB.put('meta', { id: mkFor(slot, 'defaults'), v: { ...DEFAULTS, ...readAs } });
+    if (fromLock) {
+      closeSheet(); SLOT = slot; USERNAME = user.trim(); await Crypt.setRaw(raw); await loadAccountSettings(); await saveLockToFolder();
+      afterUnlock(true);
+    } else {
+      await saveLockToFolder();
+      closeSheet();
+      openSheet('Account created', h('div', { class: 'stack' },
+        h('p', { class: 'hint' }, `To use it, lock the app and unlock with the username “${user.trim()}” and its password. Your current account stays exactly as it is.`),
+        h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: lockNow }, icon('lock'), 'Lock and switch now'), h('button', { class: 'btn ghost', onclick: closeSheet }, 'Later'))));
+    }
+  } },
+    h('p', { class: 'hint' }, 'Every account has its own username, password, galleries, settings and sync. Accounts cannot see or change each other.'),
+    userField('na-user'), pwField('na-pw1', 'Password for the new account', 'new-password'), pwField('na-pw2', 'Type it again', 'new-password'), hintField(''), readAsField(v => { readAs = v; }), err, btn, prog);
+  openSheet('New account', form);
+  setTimeout(() => { const f = $('#na-user'); if (f) f.focus(); }, 60);
+}
+function openAccounts() {
+  let armed = false;
+  const prog = h('p', { class: 'hint num' });
+  const del = h('button', { class: 'btn danger', onclick: () => {
+    if (!armed) { armed = true; del.replaceChildren(icon('trash'), 'Tap again to delete this account'); return; }
+    askPassword('Delete this account', 'Enter this account\'s password. Its galleries, pages and settings are deleted from this device. Other accounts are not touched. Paired devices keep their copies.', async () => {
+      const box = h('div', { class: 'stack' }, prog);
+      openSheet('Deleting this account', box);
+      await withBusy(() => deleteAccount((i, n) => prog.textContent = `Deleting: ${i} of ${n}`));
+      await DB.put('meta', { id: 'notice', v: 'The account was deleted from this device.' }).catch(() => { });
+      location.reload();
+    });
+  } }, icon('trash'), 'Delete this account');
+  openSheet('Accounts on this device', h('div', { class: 'stack' },
+    h('div', { class: 'row', style: 'align-items:center;flex-wrap:wrap' }, USERNAME ? h('p', { style: 'margin:0' }, 'Open now: ', h('b', {}, USERNAME)) : null,
+      h('button', { class: 'btn small', onclick: () => { closeSheet(); askUsername(USERNAME); } }, USERNAME ? 'Change username' : 'Choose a username for this account')),
+    h('p', { class: 'hint' }, 'Each account has its own username, password, galleries, settings and sync. Accounts cannot see or change each other\'s galleries. Anyone at this device can delete an account by typing its username on the unlock screen (for forgotten passwords), and can erase the whole device by typing “erase everything”. To open a different account, lock the app and unlock with that account\'s username and password.'),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn primary', onclick: () => { closeSheet(); openNewAccount(false); } }, icon('plus'), 'New account'),
+      h('button', { class: 'btn', onclick: lockNow }, icon('lock'), 'Lock to switch account'),
+      h('button', { class: 'btn', onclick: () => { closeSheet(); openChangePassword(); } }, 'Change this account\'s password or clue')),
+    h('div', { class: 'danger-zone' }, h('div', { class: 'label' }, 'Delete'), h('p', { class: 'hint' }, 'Removes the account that is open now and everything in it from this device.'), h('div', {}, del))));
+}
+/* Delete every record the open account's key can read, then its password lock and settings. */
+async function deleteAccount(onProg) {
+  const mine = async r => { if (!r || !r.e) return false; try { await Crypt.dec(r.e); return true; } catch (e) { return false; } };
+  const gal = await ST.keys('galleries'), th = await ST.keys('thumbs'), im = await ST.keys('images');
+  const n = gal.length + th.length + im.length; let i = 0;
+  const tick = () => { if (onProg && (++i % 10 === 0 || i === n)) onProg(i, n); };
+  for (const id of gal) { if (await mine(await ST.get('galleries', id))) await ST.del('galleries', id); tick(); }
+  const gone = new Set(), kept = new Set();
+  for (const id of th) { if (await mine(await ST.get('thumbs', id))) { gone.add(id); await ST.del('thumbs', id); } else kept.add(id); tick(); }
+  for (const id of im) { if (gone.has(id) || (!kept.has(id) && await mine(await ST.get('images', id)))) await ST.del('images', id); tick(); }
+  for (const k of [lockKey(), mk('sync'), mk('tombs'), mk('sampleGone'), SLOT === '' ? null : mk('defaults')].filter(Boolean)) await DB.del('meta', k).catch(() => { });
+  await saveLockToFolder();
+  if (!(await allLocks()).length) { try { await DB.nuke(); } catch (e) { } }
+}
+

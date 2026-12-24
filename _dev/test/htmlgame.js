@@ -1,10 +1,10 @@
 // HTML games (here a small one built like RPG Maker MZ): a Worker started from a game file works, and what it loads
 // (importScripts, fetch of a file next to it) comes from the app; localforage saves are kept; FontFace with a game font loads.
-const { chromium } = require('/home/claude/tankobon/test/node_modules/playwright');
+const { chromium } = require('playwright');
 const GAMEDIR = '/tmp/claude-0/games/html/Worker Test';
 let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x : '')); };
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
   await ctx.route('**/fonts.g*/**', r => r.abort());
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));

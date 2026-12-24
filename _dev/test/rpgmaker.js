@@ -1,10 +1,10 @@
 // RPG Maker MV games: a game folder (with index.html and js/rpg_core.js) is recognised, added, and plays sealed in the app:
 // every file comes from the app; the game's browser saves are kept with it.
-const { chromium } = require('/home/claude/tankobon/test/node_modules/playwright');
+const { chromium } = require('playwright');
 const GAMEDIR = process.env.GAMEDIR || '/tmp/claude-0/games/mv/Catch Gold';
 let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x : '')); };
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
   await ctx.route('**/fonts.g*/**', r => r.abort());
   const net = []; await ctx.route(u => !/localhost:8768/.test(String(u)) && !/fonts\.g/.test(String(u)), r => { net.push(r.request().url()); r.abort(); });

@@ -1,7 +1,7 @@
 // Ren'Py games: add a normal PC download through Add -> "Add a Ren'Py game", download Ren'Py when asked, play it,
 // make a save, leave, and check the save came back encrypted; then play again and see the save is there.
 // GAME=8.5.3|8.1.3|7.8.7 picks the test game (Ren'Py's demo, built by the "Ren'Py runtimes" workflow).
-const { chromium } = require('/home/claude/tankobon/test/node_modules/playwright');
+const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const GV = process.env.GAME || '8.5.3';
 const GAMEDIR = process.env.GAMEDIR || `/tmp/claude-0/games/q${GV}/the_question-7.0-pc`;
@@ -10,7 +10,7 @@ const SHOT = n => `/tmp/claude-0/shots/renpy-${GV}${process.env.RT ? '-on-' + pr
 let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x : '')); };
 (async () => {
   fs.mkdirSync('/tmp/claude-0/shots', { recursive: true });
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'].concat(process.env.AUDIO ? ['--autoplay-policy=document-user-activation-required'] : ['--autoplay-policy=no-user-gesture-required']) });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'].concat(process.env.AUDIO ? ['--autoplay-policy=document-user-activation-required'] : ['--autoplay-policy=no-user-gesture-required']) });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
   await ctx.route('**/fonts.g*/**', r => r.abort());
   const net = [];

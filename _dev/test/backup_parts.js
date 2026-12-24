@@ -1,8 +1,8 @@
 // A backup too big for one file is split in parts; restoring takes all the parts.
-const { chromium } = require('/home/claude/tankobon/test/node_modules/playwright');
+const { chromium } = require('playwright');
 let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x : '')); };
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
   const errs = [];
   const device = async (user, pw) => {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', acceptDownloads: true });

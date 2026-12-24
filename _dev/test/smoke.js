@@ -1,9 +1,9 @@
 // Picture imports still work in the experimental build now that games are detected first:
 // a dropped comic ZIP and loose images become galleries, and the reader opens.
-const { chromium } = require('/home/claude/tankobon/test/node_modules/playwright');
+const { chromium } = require('playwright');
 let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x : '')); };
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
   await ctx.route('**/fonts.g*/**', r => r.abort());
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));

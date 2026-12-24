@@ -1,6 +1,6 @@
 {
- "version": 146,
- "name": "1.23.0-beta.48",
+ "version": 147,
+ "name": "1.23.0-beta.49",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
@@ -22,7 +22,9 @@
   "qrcode.js"
  ],
  "notes": [
-  "Extra apps are now called Add-ons (Settings › Add-ons): things to add to Tankōbon, for those who want them.",
-  "“Mod this game” opens the Modder straight into the game's flowchart. The Modder no longer copies the game or keeps a library of its own: it works on Tankōbon's game, and every change is saved into Tankōbon at once, as the Story edits mod on that game (no Send to Tankōbon). Keep Tankōbon open and unlocked while modding."
+  "Devices & sync: a new “Change the library key”. After removing a device you lost or gave away, the app offers it: everything is encrypted again with a new key, so that device is really locked out. Your other devices must then be paired again.",
+  "New accounts choose what they mostly read: manga (right to left), comics (left to right) or webtoons (scroll down). Accounts you already have keep their settings.",
+  "Fixed: joining a library from another device made this account forget its username and its list of downloaded Ren'Py versions.",
+  "Behind the scenes: the app's code is now kept in small parts instead of one very large file, to make it easier to keep working well."
  ]
 }

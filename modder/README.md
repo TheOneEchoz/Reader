@@ -53,7 +53,8 @@ If the runtime can't be found, the page now says so at the top and has a box to 
 3. Put it into the app:  `python3 tools/parts.py back /path/to/_dev/app.html`
    → writes `app.html.new` next to it. Look at `diff app.html app.html.new`, then replace `app.html`, add a changelog entry, build.
    Only the regions you changed differ (a round trip with no changes gives an identical file).
-4. If the app changed since (new version): `python3 tools/parts.py extract /path/to/_dev/app.html` re-cuts js/05 … js/90 from it
+4. (The app's source is in `_dev/src/` now. For one file like the old `app.html`: `python3 _dev/build.py join app.html`.)
+   If the app changed since (new version): `python3 tools/parts.py extract /path/to/app.html` re-cuts js/05 … js/90 from it
    (this overwrites them, so put your changes back first, or keep them as a patch).
 
 Things to know

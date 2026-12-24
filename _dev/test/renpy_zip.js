@@ -1,10 +1,10 @@
 // A Ren'Py game's ZIP dropped on the window is recognised as a game (not turned into a picture gallery),
 // and saying "Cancel" to the download question keeps the game without downloading anything.
-const { chromium } = require('/home/claude/tankobon/test/node_modules/playwright');
+const { chromium } = require('playwright');
 const ZIP = '/tmp/claude-0/games/q787loose.zip';
 let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x : '')); };
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
   await ctx.route('**/fonts.g*/**', r => r.abort());
   const net = []; await ctx.route('https://theoneechoz.github.io/**', r => { net.push(r.request().url()); r.abort(); });

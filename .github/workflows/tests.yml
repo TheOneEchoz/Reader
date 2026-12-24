@@ -1,0 +1,35 @@
+name: Tests
+# Builds the experimental version from _dev/src and runs the browser tests that need no game files.
+on:
+  push:
+    paths: ['_dev/**', '.github/workflows/tests.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            _dev
+            beta
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          cd _dev/test
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Build and serve
+        run: |
+          python3 _dev/build.py beta /tmp/bt
+          for f in index.html sw.js version.json; do cmp /tmp/bt/$f beta/$f || { echo "::error::beta/$f is not what _dev builds. Run python3 _dev/build.py beta"; exit 1; }; done
+          (python3 -m http.server 8768 -d /tmp/bt >/dev/null 2>&1 &)
+      - run: node _dev/test/smoke.js
+      - run: node _dev/test/bugs.js
+        if: always()
+      - run: node _dev/test/newkey.js
+        if: always()

@@ -1,14 +1,14 @@
 // Saves already on the computer (Windows app): the app looks in Ren'Py's save folder by itself and asks.
 // The Windows app's two read-only functions are stood in for by a mock over a folder laid out like %APPDATA%\RenPy.
 // The game has only compiled scripts (like real releases): its save folder name must come from options.rpyc.
-const { chromium } = require('/home/claude/tankobon/test/node_modules/playwright');
+const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const GAMEDIR = '/tmp/claude-0/games/b8.5.3/the_question-7.0-pc';
 const RENPY = '/tmp/claude-0/RenPy', RT = '/home/claude/reader/renpy/';
 let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x : '')); };
 const listing = () => ({ root: 'C:\\Users\\me\\AppData\\Roaming\\RenPy', dirs: fs.readdirSync(RENPY).filter(d => fs.statSync(path.join(RENPY, d)).isDirectory()).map(d => ({ dir: d, files: fs.readdirSync(path.join(RENPY, d)).map(n => { const st = fs.statSync(path.join(RENPY, d, n)); return { name: n, size: st.size, mtime: st.mtimeMs }; }) })) });
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
   await ctx.route('**/fonts.g*/**', r => r.abort());
   await ctx.route('https://theoneechoz.github.io/Reader/renpy/**', r => { const f = path.join(RT, decodeURIComponent(new URL(r.request().url()).pathname.replace('/Reader/renpy/', ''))); fs.existsSync(f) ? r.fulfill({ status: 200, body: fs.readFileSync(f) }) : r.fulfill({ status: 404 }); });

@@ -1,7 +1,7 @@
 // Ren'Py games, second round: a game whose pictures and music are packed in an .rpa archive (like most real games).
 // Music from the archive plays; Enter works in Ren'Py's text box; the main menu becomes the cover by itself;
 // the cover can be picked from the game's pictures (archive included); games go into a gallery's folders and back.
-const { chromium } = require('/home/claude/tankobon/test/node_modules/playwright');
+const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const GV = process.env.GAME || '8.5.3';
 const GAMEDIR = `/tmp/claude-0/games/a${GV}/the_question-7.0-pc`;
@@ -11,7 +11,7 @@ const SHOT = n => `/tmp/claude-0/shots/more-${GV}-${n}.png`;
 let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x : '')); };
 (async () => {
   fs.mkdirSync('/tmp/claude-0/shots', { recursive: true });
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=document-user-activation-required'] });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=document-user-activation-required'] });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
   await ctx.route('**/fonts.g*/**', r => r.abort());
   await ctx.route('https://theoneechoz.github.io/Reader/renpy/**', r => {

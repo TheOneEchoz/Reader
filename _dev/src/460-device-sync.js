@@ -1,0 +1,490 @@
+/* ================= device sync ================= */
+const Sync = (() => {
+  let room = null, act = null, fact = null, device = null, tombs = {}, status = 'off', lastSync = 0;
+  const st = { enabled: false, lanOnly: false, devices: {}, v: 2 };
+  const logs = []; let libId = '';
+  const log = msg => { logs.push([Date.now(), msg]); if (logs.length > 40) logs.shift(); emit(); };
+  const peers = new Map(), pend = new Map(), queued = new Set(), wanting = new Set(), subs = new Set();
+  const recv = { got: 0, want: 0 }; let lanActive = false;
+  let changed = new Set(), changedT = 0, refreshT = 0, refreshIds = new Set();
+  const sent = { n: 0, to: '', t: 0 };
+  const peerName = pid => { const p = peers.get(pid); return (p && p.name) || 'your other device'; };
+  const progress = () => {
+    const from = [...pend.keys()].map(peerName)[0] || [...peers.values()].map(p => p.name).filter(Boolean)[0] || 'your other device';
+    if (recv.want) { const r = speed.rate(recv.got); BG.set('sync-in', `Receiving pages from ${from} ${lanActive ? 'directly over Wi‑Fi' : '(normal connection)'}: ${recv.got.toLocaleString()} of ${recv.want.toLocaleString()}${r >= 0.5 ? ` · ${r >= 10 ? Math.round(r) : r.toFixed(1)} pages/s` : ''}`, recv.got, recv.want); }
+    else if (wanting.size) BG.set('sync-in', `Receiving ${plural(wanting.size, 'gallery').replace('gallerys', 'galleries')} from ${from}…`, 0, 0);
+    else BG.clear('sync-in');
+    if (sent.n && Date.now() - sent.t < 4000) BG.set('sync-out', `Sending pages to ${sent.to}: ${sent.n.toLocaleString()} sent`, 0, 0); else { BG.clear('sync-out'); sent.n = 0; }
+  };
+  const emit = () => { progress(); subs.forEach(f => { try { f(); } catch (e) { } }); };
+  const guessName = () => { const ua = navigator.userAgent; return /Android/.test(ua) ? (/Mobile/.test(ua) ? 'Android phone' : 'Android tablet') : /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : 'Computer'; };
+  async function load() {
+    try {
+      const d = await DB.get('meta', 'device'); device = d && d.v;
+      if (!device) { device = { id: uid(), name: guessName() }; await DB.put('meta', { id: 'device', v: device }); }
+      Object.assign(st, { enabled: false, lanOnly: false, devices: {}, v: 2 });
+      const t = await DB.get('meta', mk('tombs')); tombs = (t && t.v) || {};
+      const s = await DB.get('meta', mk('sync')); if (s) Object.assign(st, s.v);
+      if (st.v !== 2) { st.lanOnly = false; st.v = 2; await saveSt(); }
+    } catch (e) { device = device || { id: uid(), name: guessName() }; }
+  }
+  const saveSt = () => DB.put('meta', { id: mk('sync'), v: st }).catch(() => { });
+  const saveTombs = () => DB.put('meta', { id: mk('tombs'), v: tombs }).catch(() => { });
+  async function listing(ids) {
+    const gs = ids ? (await Promise.all(ids.map(S.gal))).filter(Boolean) : await S.gals();
+    if (!ids) { for (const reg of [TagReg, LayLib]) { const r = await reg.get().catch(() => null); if (r && r.updatedAt) gs.push(r); } }
+    return gs.filter(g => !g.sample && !g.game).map(g => ({ id: g.id, u: g.updatedAt || 0, p: g.progressAt || 0 }));
+  }
+  async function send(m, target) { if (!act) return; const b = new Uint8Array(await Crypt.encJSON(m)); return act.send(b, target ? { target } : {}); }
+  async function start() {
+    if (!st.enabled || room || !Crypt.ready) return;
+    if (typeof P2P === 'undefined') { status = 'unavailable'; return emit(); }
+    const cfg = { appId: 'tankobon-reader-sync-1', password: await Crypt.hash('signal'), relayConfig: { redundancy: 10 } };
+    libId = (await Crypt.hash('room')).slice(0, 8).toUpperCase().replace(/(.{4})/, '$1-');
+    if (st.lanOnly) cfg.rtcConfig = { iceServers: [] };
+    if (window.P2P_URLS) cfg.relayConfig = { urls: window.P2P_URLS };
+    try {
+      room = P2P.joinRoom(cfg, (await Crypt.hash('room')).slice(0, 40), { onJoinError: d => { const m = String((d && d.error) || 'unknown'); console.warn('sync join', m); log('Could not connect to a device: ' + m.replace(/^Trystero: /, '')); } });
+      act = room.makeAction('m'); fact = room.makeAction('f');
+    } catch (e) { console.error(e); room = null; status = 'unavailable'; return emit(); }
+    room.onPeerJoin = pid => { peers.set(pid, { name: 'Another device' }); status = 'connected'; log('Connected directly to a device'); hello(pid).catch(console.error); };
+    room.onPeerLeave = pid => {
+      const p = peers.get(pid); peers.delete(pid); dropPeer(pid); status = peers.size ? 'connected' : 'waiting'; log(`${(p && p.name) || 'A device'} disconnected`);
+    };
+    // messages from one device are handled one after another, so saving galleries never overlaps
+    act.onMessage = (data, { peerId }) => serial(peerId, async () => {
+      let m; try { m = await Crypt.decJSON(data); } catch (e) { return; }
+      try { await handle(m, peerId); } catch (e) { console.error('sync', e); failed(peerId, 'message ' + m.t); }
+    });
+    fact.onMessage = (data, { peerId, metadata }) => onFile(data, metadata, peerId).catch(e => { console.error(e); failed(peerId, 'page'); });
+    status = 'waiting'; log(`Started. Library ID ${libId}. ${st.lanOnly ? 'Local network only.' : 'Direct connections on any network.'}`);
+  }
+  const chains = new Map();
+  const serial = (pid, fn) => { const next = (chains.get(pid) || Promise.resolve()).then(fn, fn); chains.set(pid, next.catch(() => { })); return next; };
+  /* Something did not arrive: once the current transfer ends, ask that device to list its galleries again (a few times at most). */
+  const retries = new Map();
+  function failed(pid, what) { const r = retries.get(pid) || { n: 0, due: false }; r.due = true; retries.set(pid, r); log(`Something did not arrive (${what}); will ask again`); }
+  function askAgain(pid) {
+    const r = retries.get(pid); if (!r || !r.due || r.n >= 4) return;
+    r.due = false; r.n++;
+    setTimeout(() => { if (peers.has(pid)) send({ t: 'ask' }, pid).catch(console.error); }, 1500);
+  }
+  let rejoinT = 0;
+  function stop() { if (serving.on) { serving.on = false; serving.token = ''; LAN.stop(); } try { room && room.leave(); } catch (e) { } room = act = fact = null; peers.clear(); pend.clear(); queued.clear(); wanting.clear(); recv.got = recv.want = 0; sent.n = 0; status = 'off'; emit(); }
+  function dropPeer(pid) { retries.delete(pid); chains.delete(pid); if (serving.on && peers.size === 0) { serving.on = false; serving.token = ''; LAN.stop(); } const q = pend.get(pid); if (q) { q.queue.forEach(id => queued.delete(id)); (q.batch || []).forEach(id => queued.delete(id)); (q.nb || []).flat().forEach(id => queued.delete(id)); } pend.delete(pid); if (!pend.size) recv.got = recv.want = 0; }
+  async function hello(pid) { await send({ t: 'hello', dev: device, list: await listing(), tomb: tombs, lan: { serve: LAN.canServe() && !st.noLan, fetch: LAN.canFetch() && !st.noLan } }, pid); if (!st.noGameSaves) await send({ t: 'gsvlist', games: await gsvListing() }, pid).catch(() => { }); }
+  /* games' saves: compare lists, ask for the newer files, send them */
+  async function onGsv(m, pid) {
+    if (st.noGameSaves) return;
+    if (m.t === 'gsvlist') {
+      const mine = new Map((await gsvListing()).map(x => [x.k, x])), want = [];
+      for (const th of m.games || []) {
+        const me = mine.get(th.k); if (!me) continue; // that game is not on this device
+        const paths = gsvWanted(me, th), gone = Object.fromEntries(Object.entries(th.gone || {}).filter(([p, t]) => (me.gone[p] || 0) < t));
+        if (paths.length || Object.keys(gone).length) want.push({ k: th.k, paths, gone });
+      }
+      for (const w of want) {
+        if (Object.keys(w.gone).length && !w.paths.length) { await gsvMerge(w.k, [], w.gone); continue; }
+        await send({ t: 'gsvwant', k: w.k, paths: w.paths }, pid);
+        if (Object.keys(w.gone).length) GSVGONE.set(w.k, w.gone);
+      }
+    } else if (m.t === 'gsvwant') {
+      // one message per file, so a big save never makes one huge message
+      const g = await gsvGameOf(m.k); if (!g) return;
+      const list = m.paths || [];
+      for (const [i, p] of list.entries()) { const [f] = await gsvRead(m.k, [p]); if (f) await send({ t: 'gsvfile', k: m.k, f, last: i === list.length - 1 }, pid); }
+      if (!list.length) await send({ t: 'gsvfile', k: m.k, f: null, last: true }, pid);
+    } else if (m.t === 'gsvfile') {
+      const q = GSVIN.get(m.k) || []; if (m.f) q.push(m.f); GSVIN.set(m.k, q);
+      if (!m.last) return;
+      GSVIN.delete(m.k); const gone = GSVGONE.get(m.k) || {}; GSVGONE.delete(m.k);
+      const n = await gsvMerge(m.k, q, gone), g = await gsvGameOf(m.k);
+      if (n === -1) { GSVLATER.add(pid); log(`Saves for “${g ? g.title : 'a game'}” will come once you stop playing it`); }
+      else if (n > 0) { log(`Received ${plural(q.length, 'save file')} for “${g ? g.title : 'a game'}” from ${peerName(pid)}`); if (CUR.view === 'detail' && g && CUR.params.id === g.id) renderDetail(g.id); }
+    } else if (m.t === 'gsvask') {
+      await send({ t: 'gsvlist', games: await gsvListing() }, pid);
+    }
+  }
+  const GSVIN = new Map(), GSVGONE = new Map(), GSVLATER = new Set(); let gsvT = 0;
+  /* our saves changed (a game was played): tell the other devices */
+  function savesChanged() {
+    if (!act || !peers.size || st.noGameSaves) return;
+    clearTimeout(gsvT); gsvT = setTimeout(async () => { await send({ t: 'gsvlist', games: await gsvListing() }).catch(console.error); }, 1500);
+  }
+  /* a game was closed: ask for what could not be taken while it was played */
+  function gameClosed() { if (!act) return; for (const pid of GSVLATER) if (peers.has(pid)) send({ t: 'gsvask' }, pid).catch(() => { }); GSVLATER.clear(); }
+  async function handle(m, pid) {
+    { const pp = peers.get(pid); if (pp && pp.blocked) return; } // a device you removed gets nothing and sends nothing
+    if (/^gsv/.test(m.t)) return onGsv(m, pid);
+    if (m.t === 'hello') {
+      const p = peers.get(pid) || {}; p.name = m.dev.name; p.dev = m.dev.id; p.lan = m.lan || null; peers.set(pid, p);
+      if ((st.blocked || []).includes(m.dev.id)) { p.blocked = true; log(`${m.dev.name} was removed from your devices, so nothing is shared with it`); return; }
+      st.devices[m.dev.id] = { name: m.dev.name, seen: Date.now() }; saveSt(); log(`${m.dev.name} has ${plural((m.list || []).filter(r => !String(r.id).startsWith('tags-')).length, 'gallery').replace('gallerys', 'galleries')}`);
+    }
+    if (m.t === 'hello' || m.t === 'changed') {
+      await applyTombs(m.tomb || {});
+      const have = new Set(await ST.keys('images')), want = [];
+      for (const r of m.list || []) {
+        if (tombs[r.id] && tombs[r.id] >= r.u) continue;
+        if (wanting.has(r.id)) continue;
+        const g = await S.gal(r.id);
+        if (!g || r.u > (g.updatedAt || 0) || r.p > (g.progressAt || 0)) want.push(r.id);
+        else if (r.u === (g.updatedAt || 0)) queueMissing(g, pid, have);
+      }
+      if (want.length) {
+        want.forEach(id => wanting.add(id)); setTimeout(() => { want.forEach(id => wanting.delete(id)); emit(); }, 30000); emit();
+        await send({ t: 'want', ids: want }, pid); log(`Asking for ${plural(want.length, 'gallery').replace('gallerys', 'galleries')}`);
+      }
+      lastSync = Date.now(); emit();
+    } else if (m.t === 'want') {
+      for (const id of m.ids) { const g = await S.gal(id); if (g && !g.sample && !g.game) await send({ t: 'gal', g }, pid); }
+      log(`Sending ${plural(m.ids.length, 'gallery').replace('gallerys', 'galleries')}`);
+    } else if (m.t === 'gal') {
+      wanting.delete(m.g.id); emit();
+      try { await merge(m.g, pid); log(m.g.kind === 'tags' ? 'Received your tag list' : m.g.kind === 'layerlib' ? 'Received your layer library' : `Received “${m.g.title}”`); }
+      catch (e) { console.error(e); failed(pid, `“${m.g.title}”`); if (!pend.get(pid)) askAgain(pid); }
+    } else if (m.t === 'need') {
+      for (const id of m.ids) for (const [store, s] of [['thumbs', 't'], ['images', 'i']]) {
+        const r = await ST.get(store, id);
+        if (r && r.e) await fact.send(new Uint8Array(r.e), { target: pid, metadata: { id, s, t: r.t } });
+        if (s === 'i') { sent.n++; sent.to = peerName(pid); sent.t = Date.now(); emit(); }
+      }
+      setTimeout(emit, 4200);
+      await send({ t: 'done' }, pid);
+    } else if (m.t === 'lanreq') {
+      // the other app wants to download pages directly: serve them on the home network with a fresh code
+      try {
+        if (!serving.token) serving.token = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
+        const info = await LAN.serve(serving.token); serving.on = true;
+        await send({ t: 'lan', token: serving.token, bases: (info.ips || []).map(ip => `http://${ip}:${info.port}`) }, pid);
+        log('Sharing pages directly over Wi‑Fi');
+      } catch (e) { await send({ t: 'lan', token: '', bases: [] }, pid); }
+    } else if (m.t === 'lan') {
+      const p = peers.get(pid); if (p) { p.lanInfo = m.bases && m.bases.length ? { token: m.token, bases: m.bases } : null; if (!p.lanInfo) p.lanOff = true; }
+      const q = pend.get(pid); if (q) { q.lanWait = false; pump(pid); }
+    } else if (m.t === 'ask') {
+      await hello(pid);
+    } else if (m.t === 'done') {
+      const q = pend.get(pid); if (q) { const b = (q.nb || []).shift(); (b || []).forEach(id => queued.delete(id)); pump(pid); }
+    }
+  }
+  function queueMissing(g, pid, have) {
+    const ids = Object.keys(g.meta || {}).filter(id => !have.has(id) && !queued.has(id));
+    if (!ids.length) return;
+    let q = pend.get(pid); if (!q) { q = { queue: [], batch: null }; pend.set(pid, q); }
+    ids.forEach(id => { queued.add(id); q.queue.push(id); }); recv.want += ids.length; emit(); pump(pid);
+  }
+  const serving = { on: false, token: '' };
+  const useLan = pid => { const p = peers.get(pid); return !!(p && p.lan && p.lan.serve && LAN.canFetch() && !st.noLan && !p.lanOff); };
+  /* Download pages over Wi-Fi in big groups; anything that fails goes back to the normal connection. */
+  async function lanPump(pid) {
+    const q = pend.get(pid), p = peers.get(pid); if (!q || !p || q.batch || q.lanWait) return;
+    if (!p.lanInfo) {
+      q.lanWait = true; send({ t: 'lanreq' }, pid).catch(() => { });
+      setTimeout(() => { if (q.lanWait) { q.lanWait = false; p.lanOff = true; log('Direct Wi‑Fi transfer did not answer; using the normal connection'); pump(pid); } }, 10000);
+      return;
+    }
+    const ids = q.queue.splice(0, 400); q.batch = ids;
+    const rels = ids.flatMap(id => [NFS.rel('thumbs', id), NFS.rel('images', id)]);
+    const base = recv.got; lanActive = true;
+    try {
+      const r = await LAN.fetch(p.lanInfo.bases, p.lanInfo.token, rels, (d) => { if (recv.want) recv.got = Math.min(recv.want, base + Math.floor(d / 2)); emit(); });
+      const bad = new Set((r.failed || []).map(x => x.split('/').pop().replace(/\.tkb$/, '')));
+      for (const id of ids) if (!bad.has(id)) { NFS.added('images', id); NFS.added('thumbs', id); }
+      recv.got = Math.min(recv.want, base + ids.length - bad.size);
+      if (bad.size) { q.retry = (q.retry || []).concat(ids.filter(id => bad.has(id))); }
+      if (r.base) p.lanInfo.bases = [r.base]; // the address that answered: use it straight away next time
+      if (!p.lanLogged) { p.lanLogged = true; log(`Receiving pages directly over Wi‑Fi from ${p.name || 'your other device'} (${r.base || ''})`); }
+    } catch (e) {
+      console.warn('lan', e); p.lanOff = true;
+      const why = /unreachable/.test(String(e && e.message || e)) ? 'the other device could not be reached on this network' : String(e && e.message || e).replace(/^.*Error: /, '');
+      log(`Direct Wi‑Fi transfer is not possible here (${why}); using the normal connection`);
+      q.queue.unshift(...ids);
+    } finally {
+      q.batch = null; lanActive = false; emit(); refreshSoon();
+    }
+    pump(pid);
+  }
+  /* Normal connection: keep several requests going at once, so the sender never waits for the next one. */
+  function pump(pid) {
+    const q = pend.get(pid); if (!q || q.batch) return;
+    q.nb = q.nb || [];
+    if (q.queue.length && !q.nb.length && useLan(pid)) return lanPump(pid);
+    if (!q.queue.length && !q.nb.length && q.retry && q.retry.length) { q.queue.push(...q.retry); q.retry = []; const p = peers.get(pid); if (p) p.lanOff = true; }
+    if (!q.queue.length && !q.nb.length) { pend.delete(pid); speed.reset(); if (!pend.size) { if (recv.want) log(`All ${recv.want} pages received`); recv.got = recv.want = 0; softRefresh(); } askAgain(pid); emit(); return; }
+    while (q.queue.length && q.nb.length < 3) {
+      const b = q.queue.splice(0, 16); q.nb.push(b);
+      send({ t: 'need', ids: b }, pid).catch(console.error);
+    }
+  }
+  /* pages per second, for the progress card */
+  const speed = (() => { let t0 = 0, n0 = 0; return { reset() { t0 = 0; }, rate(got) { const now = Date.now(); if (!t0) { t0 = now; n0 = got; return 0; } const dt = (now - t0) / 1000; return dt > 1.5 ? (got - n0) / dt : 0; } }; })();
+  async function onFile(data, md, pid) {
+    if (!md || !md.id || !data || !data.byteLength) return;
+    await ST.put(md.s === 't' ? 'thumbs' : 'images', { id: md.id, t: md.t, e: data });
+    if (md.s === 'i') { if (recv.want) recv.got = Math.min(recv.want, recv.got + 1); emit(); refreshSoon(); }
+  }
+  async function merge(R, pid) {
+    if (!R || !R.id || (tombs[R.id] && tombs[R.id] >= (R.updatedAt || 0))) return;
+    const L = await S.gal(R.id); let M;
+    if (R.kind === 'tags') { // the account's tag list: keep every tag either device has
+      const list = [...(L ? L.list || [] : []), ...(R.list || [])].filter((t, i, a) => a.findIndex(x => tagEq(x, t)) === i).sort(natural);
+      await S.putGal({ ...(L && (L.updatedAt || 0) > (R.updatedAt || 0) ? L : R), list }); TagReg.cache = null; TAGS = null; return;
+    }
+    if (!L) M = R;
+    else {
+      M = (R.updatedAt || 0) > (L.updatedAt || 0) ? { ...R } : { ...L };
+      const P = (R.progressAt || 0) > (L.progressAt || 0) ? R : L;
+      M.progress = P.progress; M.progressAt = P.progressAt || 0;
+      M.lastReadAt = Math.max(R.lastReadAt || 0, L.lastReadAt || 0);
+      M.read = [...new Set([...(L.read || []), ...(R.read || [])])];
+    }
+    await S.putGal(M);
+    if (M.kind === 'layerlib') LayLib.cache = null;
+    if (L) {
+      const gone = Object.keys(L.meta || {}).filter(id => !(M.meta || {})[id]);
+      if (gone.length) { await ST.delMany('images', gone); await ST.delMany('thumbs', gone); gone.forEach(forgetURL); }
+    }
+    queueMissing(M, pid, new Set(await ST.keys('images')));
+    softRefresh(M.id);
+  }
+  async function applyTombs(t) {
+    let ch = false;
+    for (const [id, time] of Object.entries(t)) {
+      if ((tombs[id] || 0) >= time) continue;
+      tombs[id] = time; ch = true;
+      const g = await S.gal(id); if (g && (g.updatedAt || 0) <= time) await purgeGallery(g);
+    }
+    if (ch) { await saveTombs(); softRefresh(); }
+  }
+  /* while pages arrive, redraw the library at most every 10 seconds (redrawing is slow with big libraries) */
+  let lastRefresh = 0;
+  function refreshSoon() { const now = Date.now(); if (now - lastRefresh > 10000) { lastRefresh = now; softRefresh(); } }
+  function softRefresh(id) {
+    if (id) refreshIds.add(id); clearTimeout(refreshT);
+    refreshT = setTimeout(() => {
+      const ids = refreshIds; refreshIds = new Set();
+      const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return;
+      const y = window.scrollY;
+      const done = () => window.scrollTo(0, y);
+      if (CUR.view === 'library') renderLibrary().then(done);
+      else if (CUR.view === 'detail' && (!ids.size || ids.has(CUR.params.id))) renderDetail(CUR.params.id, CUR.params.folder, tagQuery(CUR.params)).then(done);
+    }, 700);
+  }
+  function touched(id) {
+    if (!act || !peers.size) return;
+    changed.add(id); clearTimeout(changedT);
+    changedT = setTimeout(async () => { const ids = [...changed]; changed.clear(); await send({ t: 'changed', list: await listing(ids), tomb: tombs }).catch(console.error); }, 600);
+  }
+  async function deleted(id) { tombs[id] = Date.now(); await saveTombs(); if (act && peers.size) send({ t: 'changed', list: [], tomb: tombs }).catch(console.error); }
+  return {
+    load, start, stop, touched, deleted, saveSt, st, subs, recv, savesChanged, gameClosed,
+    get status() { return status; }, logs, get libId() { return libId; },
+    relays() { try { const r = Object.values((P2P.getRelaySockets && P2P.getRelaySockets()) || {}); return [r.filter(w => w && w.readyState === 1).length, r.length]; } catch (e) { return [0, 0]; } }, get peers() { return peers; }, get device() { return device; }, get lastSync() { return lastSync; },
+    async rename(n) { device.name = n || device.name; await DB.put('meta', { id: 'device', v: device }); if (act) peers.forEach((_, pid) => hello(pid)); },
+    async setEnabled(v) { st.enabled = v; await saveSt(); if (v) start(); else stop(); },
+    async setLan(v) { st.lanOnly = v; await saveSt(); if (room) { stop(); start(); } },
+    async restart() { stop(); await start(); },
+    leave() { clearTimeout(rejoinT); stop(); },
+    /* stop sharing with a device */
+    async removeDevice(id) { st.blocked = [...new Set([...(st.blocked || []), id])]; delete st.devices[id]; await saveSt(); peers.forEach(p => { if (p.dev === id) p.blocked = true; }); emit(); },
+    /* ask every connected device to list its galleries again */
+    async resync() { if (!act) return start(); for (const pid of peers.keys()) { await hello(pid); await send({ t: 'ask' }, pid); } log('Checking again with connected devices'); },
+  };
+})();
+
+/* ---- pairing ---- */
+const pairCode = () => 'TKB1:' + Crypt.b64u(Crypt.raw);
+function parseCode(t) {
+  const m = String(t || '').replace(/\s+/g, '').match(/TKB1[:\-]?([A-Za-z0-9_\-]{43})/);
+  if (!m) return null;
+  try { const u = Crypt.unb64u(m[1]); return u.length === 32 ? u : null; } catch (e) { return null; }
+}
+function scanPairCode(onCode) {
+  const video = h('video', { class: 'scanvid', muted: true, playsinline: true, autoplay: true });
+  const msg = h('p', { class: 'hint' }, 'Starting the camera…');
+  const input = h('input', { class: 'text', id: 'pair-code', placeholder: 'Or paste the code here (starts with TKB1)', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+  let stream = null, timer = 0, done = false, cams = [], camIdx = 0;
+  const stopCam = () => { clearInterval(timer); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
+  const camBtn = h('button', { class: 'btn small', type: 'button', hidden: true, onclick: () => { if (cams.length < 2) return; camIdx = (camIdx + 1) % cams.length; UI.camId = cams[camIdx].deviceId; saveMeta(); startCam(cams[camIdx].deviceId); } }, icon('devices'), 'Switch camera');
+  /* Read a QR code from a photo or screenshot, for phones whose camera will not focus on it */
+  const fromPhoto = h('button', { class: 'btn small ghost', type: 'button', onclick: async () => {
+    const [f] = await pickFiles({ accept: 'image/*', multiple: false }); if (!f) return;
+    try {
+      const bmp = await createImageBitmap(f), sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const w = Math.round(bmp.width * sc), hh = Math.round(bmp.height * sc), c = document.createElement('canvas'); c.width = w; c.height = hh;
+      const x = c.getContext('2d'); x.drawImage(bmp, 0, 0, w, hh);
+      let txt = null;
+      if ('BarcodeDetector' in window) { try { const r = await new BarcodeDetector({ formats: ['qr_code'] }).detect(c); if (r[0]) txt = r[0].rawValue; } catch (e) { } }
+      if (!txt && window.jsQR) { const q = jsQR(x.getImageData(0, 0, w, hh).data, w, hh); if (q) txt = q.data; }
+      if (!txt || !tryText(txt)) toast('No pairing code found in that picture. Try a sharper photo or a screenshot.', 3500);
+    } catch (e) { toast('Could not open that picture.', 3000); }
+  } }, icon('image'), 'Scan from a photo or screenshot');
+  // rear cameras first; special lenses (macro, microscope, telephoto, depth) last
+  const camScore = d => { const l = (d.label || '').toLowerCase(); let s = 0; if (/back|rear|environment|traseira|trasera|arrière/.test(l)) s -= 10; if (/front|user|frontal|selfie/.test(l)) s += 20; if (/macro|micro|tele|depth|profund|zoom|ultra|infra|ir\b/.test(l)) s += 15; return s; };
+  async function startCam(deviceId) {
+    stopCam();
+    stream = await navigator.mediaDevices.getUserMedia({ video: deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 1280 } } : { facingMode: 'environment', width: { ideal: 1280 } }, audio: false });
+    if (done) return stopCam();
+    video.srcObject = stream; await video.play();
+    const tr = stream.getVideoTracks()[0], lbl = tr && tr.label;
+    try { const caps = tr.getCapabilities ? tr.getCapabilities() : {}; if (caps.focusMode && caps.focusMode.includes('continuous')) await tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e) { }
+    msg.textContent = cams.length > 1 ? `Point the camera at the code. Using: ${lbl || 'camera ' + (camIdx + 1)} (${camIdx + 1} of ${cams.length}). If it looks blurry or too close, tap Switch camera.` : 'Point the camera at the code on your other device.';
+    scanLoop();
+  }
+  const finish = raw => { if (done) return; done = true; stopCam(); closeSheet(); onCode(raw); };
+  const tryText = t => { const raw = parseCode(t); if (raw) finish(raw); return !!raw; };
+  openSheet('Scan the pairing code', h('div', { class: 'stack' },
+    h('p', { class: 'hint' }, 'On your other device, open Tankōbon, then Settings → Devices & sync → Show pairing code.'),
+    video, msg, h('div', { class: 'row' }, camBtn, fromPhoto),
+    h('div', { class: 'field' }, input, h('button', { class: 'btn', type: 'button', onclick: () => { if (!tryText(input.value)) toast('That code is not valid. Check it and try again.', 3000); } }, 'Use this code'))), stopCam);
+  function scanLoop() {
+      const det = 'BarcodeDetector' in window ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
+      const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+      timer = setInterval(async () => {
+        if (!video.videoWidth || done) return;
+        try {
+          if (det) { for (const b of await det.detect(video)) if (tryText(b.rawValue)) return; }
+          else if (window.jsQR) {
+            const w = Math.min(640, video.videoWidth), hh = Math.round(video.videoHeight * w / video.videoWidth);
+            c.width = w; c.height = hh; x.drawImage(video, 0, 0, w, hh);
+            const q = jsQR(x.getImageData(0, 0, w, hh).data, w, hh); if (q) tryText(q.data);
+          }
+        } catch (e) { }
+      }, 300);
+  }
+  (async () => {
+    try {
+      try { await startCam(UI.camId || null); } catch (e) { if (!UI.camId) throw e; UI.camId = null; saveMeta(); await startCam(null); }
+      // after permission is given the camera names are known: pick a normal rear camera
+      const list = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+      cams = list.map((d, i) => ({ d, i })).sort((a, b) => camScore(a.d) - camScore(b.d) || a.i - b.i).map(x => x.d);
+      camBtn.hidden = cams.length < 2;
+      const curId = stream && stream.getVideoTracks()[0] && stream.getVideoTracks()[0].getSettings().deviceId;
+      camIdx = Math.max(0, cams.findIndex(c => c.deviceId === curId));
+      if (!UI.camId && cams.length > 1 && camScore(cams[camIdx]) > camScore(cams[0])) { camIdx = 0; await startCam(cams[0].deviceId); }
+      else if (cams.length > 1) { const tr = stream.getVideoTracks()[0]; msg.textContent = `Point the camera at the code. Using: ${(tr && tr.label) || 'camera ' + (camIdx + 1)} (${camIdx + 1} of ${cams.length}). If it looks blurry or too close, tap Switch camera.`; }
+    } catch (e) {
+      if (UI.camId) { UI.camId = null; saveMeta(); }
+      msg.textContent = 'The camera is not available here. Scan from a photo, or paste the code from your other device instead.'; video.hidden = true;
+    }
+  })();
+}
+function showPairCode() {
+  askPassword('Show pairing code', 'Enter your password to show the code that lets another device join your library.', async () => {
+    const code = pairCode();
+    let svg = '';
+    try { const q = qrcode(0, 'M'); q.addData(code); q.make(); svg = q.createSvgTag({ cellSize: 6, margin: 3, scalable: true }); } catch (e) { }
+    await Sync.setEnabled(true);
+    const codeEl = h('code', { class: 'code' }, code);
+    openSheet('Pair a new device', h('div', { class: 'stack' },
+      h('ol', { class: 'steps' },
+        h('li', {}, 'On the new device, open Tankōbon.'),
+        h('li', {}, 'If it is new, choose "Join my library from another device". If it already has a library, go to Settings → Devices & sync → Scan a pairing code.'),
+        h('li', {}, 'Scan this code. Keep both apps open on the same Wi‑Fi until your galleries arrive.')),
+      svg ? h('div', { class: 'qrbox', html: svg, role: 'img', 'aria-label': 'Pairing QR code' }) : null,
+      h('div', { class: 'label' }, 'Or copy the code'), codeEl,
+      h('div', {}, h('button', { class: 'btn ghost small', onclick: async () => { try { await navigator.clipboard.writeText(code); toast('Code copied'); } catch (e) { const r = document.createRange(); r.selectNodeContents(codeEl); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Select and copy the code'); } } }, 'Copy code')),
+      h('div', { class: 'banner' }, 'This code is the key to your library. Only show it to your own devices, and never post or send it to anyone.')));
+  });
+}
+function joinLibrary(raw) {
+  if (Crypt.raw && raw.every((b, i) => b === Crypt.raw[i])) { toast('This device is already in that library.'); return Sync.setEnabled(true); }
+  askPassword('Join that library', 'Your galleries on this device will be moved into the other library and shared with your paired devices. Enter this device\'s password to continue.', async pw => {
+    const lbl = h('p', { class: 'hint num' }, 'Moving your galleries…');
+    openSheet('Joining your library', h('div', { class: 'stack' }, lbl, h('p', { class: 'hint' }, 'Keep the app open until this finishes.')));
+    try {
+      await withBusy(async () => {
+        await switchLibraryKey(raw, pw, (i, n) => lbl.textContent = `Moving your galleries: ${i} of ${n}`);
+        Sync.st.enabled = true; await Sync.saveSt(); await Sync.restart();
+      });
+    } catch (e) { return keyChangeFailed(e); }
+    closeSheet(); toast('Joined. Your devices sync when both apps are open on the same Wi‑Fi.', 4500);
+    render(CUR.view, CUR.params);
+  });
+}
+function keyChangeFailed(e) {
+  console.error('key change', e);
+  openSheet('This is not finished', h('div', { class: 'stack' }, h('p', {}, String(e && e.message || e)),
+    h('p', { class: 'hint' }, 'Nothing is lost. Lock the app and unlock it with your password: if some records were already moved, the app finishes the rest then.'),
+    h('div', {}, h('button', { class: 'btn primary', onclick: lockNow }, icon('lock'), 'Lock now'))));
+}
+/* A new key for this library: a device that only knows the old one (lost, sold, removed) can no longer connect or read anything new. */
+function newLibraryKey(name) {
+  askPassword('Change the library key', `${name ? `“${name}” was removed. It still knows this library's key, though. ` : ''}A new key locks out every device that has the old one, for example a lost phone. All your other devices must be paired again with a new code. Everything here is encrypted again, which can take a while with a big library. Pages a device already received stay on it. Backups you already made still open with the password they had.`, async pw => {
+    const lbl = h('p', { class: 'hint num' }, 'Starting…');
+    openSheet('Changing the library key', h('div', { class: 'stack' }, lbl, h('p', { class: 'hint' }, 'Keep the app open until this finishes.')));
+    try {
+      await withBusy(async () => {
+        await switchLibraryKey(crypto.getRandomValues(new Uint8Array(32)), pw, (i, n) => lbl.textContent = `Encrypting again: ${i.toLocaleString()} of ${n.toLocaleString()}`);
+        Sync.st.devices = {}; Sync.st.blocked = []; await Sync.saveSt(); await Sync.restart(); // (only a device given the new code can come back)
+      });
+    } catch (e) { return keyChangeFailed(e); }
+    render(CUR.view, CUR.params);
+    openSheet('The library key was changed', h('div', { class: 'stack' },
+      h('p', { class: 'hint' }, 'Devices with the old key can no longer connect. Pair the ones you still use again: show the code here, and on each of them choose Settings → Devices & sync → Scan a pairing code.'),
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: showPairCode }, 'Show pairing code'), h('button', { class: 'btn ghost', onclick: closeSheet }, 'Later'))));
+  });
+}
+const SYNC_TEXT = { off: 'Sync is off', waiting: 'Looking for your devices', connected: 'Connected', unavailable: 'Sync unavailable' };
+function syncLine() {
+  const s = Sync.status, names = [...Sync.peers.values()].map(p => p.name).filter(Boolean);
+  if (s === 'connected') return Sync.recv.want ? `Receiving pages: ${Sync.recv.got.toLocaleString()} of ${Sync.recv.want.toLocaleString()} from ${names.join(', ')}` : `Connected to ${names.join(', ')}. Everything is up to date.`;
+  if (s === 'waiting') return Sync.st.lanOnly ? 'Looking for your other devices on this Wi‑Fi. Open Tankōbon on them.' : 'Looking for your other devices. Open Tankōbon on them.';
+  if (s === 'unavailable') return 'Sync could not start. Check the internet connection and open the app again.';
+  return 'Sync is off on this device.';
+}
+function openDevices() {
+  const body = h('div', { class: 'stack' });
+  const draw = () => {
+    const known = Object.entries(Sync.st.devices).filter(([id]) => id !== Sync.device.id).sort((a, b) => b[1].seen - a[1].seen);
+    const online = new Set([...Sync.peers.values()].map(p => p.dev));
+    const nameIn = h('input', { class: 'text', id: 'dev-name', value: Sync.device.name, onchange: e => { Sync.rename(e.target.value.trim()); toast('Name saved'); } });
+    body.replaceChildren(
+      h('div', { class: 'panel', style: 'background:var(--surface2)' },
+        h('div', { class: 'row' }, h('span', { class: 'sdot ' + Sync.status }), h('b', {}, SYNC_TEXT[Sync.status])),
+        h('p', { class: 'hint' }, syncLine()),
+        Sync.st.enabled ? h('div', {}, h('button', { class: 'btn small', onclick: async () => { await Sync.resync(); toast(Sync.peers.size ? 'Checking again for anything missing…' : 'No device connected. Open the app on your other device too.', 3500); } }, 'Sync now')) : null),
+      h('div', { class: 'field' }, h('label', { class: 'label', for: 'dev-name' }, 'This device\'s name'), nameIn),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn primary', onclick: showPairCode }, 'Show pairing code'),
+        h('button', { class: 'btn ghost', onclick: () => scanPairCode(joinLibrary) }, 'Scan a pairing code')),
+      h('div', { class: 'setrow inline' }, h('label', { class: 'lab', for: 'sw-sync' }, 'Sync with my other devices'),
+        h('button', { class: 'switch', id: 'sw-sync', role: 'switch', 'aria-checked': String(Sync.st.enabled), onclick: async () => { await Sync.setEnabled(!Sync.st.enabled); draw(); } })),
+      h('div', { class: 'setrow inline' }, h('label', { class: 'lab', for: 'sw-lan' }, 'Only connect over the local network (stricter; some routers block it)'),
+        h('button', { class: 'switch', id: 'sw-lan', role: 'switch', 'aria-checked': String(Sync.st.lanOnly), onclick: async () => { await Sync.setLan(!Sync.st.lanOnly); draw(); } })),
+      NATIVE ? h('div', { class: 'setrow inline' }, h('label', { class: 'lab', for: 'sw-wifi' }, 'Fast direct Wi‑Fi transfer between the apps (Android and Windows apps on the same network; pages stay encrypted)'),
+        h('button', { class: 'switch', id: 'sw-wifi', role: 'switch', 'aria-checked': String(!Sync.st.noLan && LAN.canFetch()), disabled: !LAN.canFetch(), onclick: async () => { Sync.st.noLan = !Sync.st.noLan; await Sync.saveSt(); draw(); } })) : null,
+      EXP ? h('div', { class: 'setrow inline' }, h('label', { class: 'lab', for: 'sw-gamesaves' }, 'Share game saves with your other devices that have the same game (the games themselves stay on each device)'),
+        h('button', { class: 'switch', id: 'sw-gamesaves', role: 'switch', 'aria-checked': String(!Sync.st.noGameSaves), onclick: async () => { Sync.st.noGameSaves = !Sync.st.noGameSaves; await Sync.saveSt(); draw(); } })) : null,
+      NATIVE && !LAN.canFetch() ? h('p', { class: 'hint' }, 'Direct Wi‑Fi transfer needs the newest app file. Settings → App updates → Get the new app file.') : null,
+      known.length ? h('div', { class: 'stack' }, h('div', { class: 'label' }, 'Your devices'),
+        h('div', { class: 'chlist' }, known.map(([id, d]) => h('div', { class: 'chrow' }, h('span', { class: 'sdot ' + (online.has(id) ? 'connected' : 'off') }), h('span', { class: 't' }, d.name), h('span', { class: 's' }, online.has(id) ? 'Connected' : ago(d.seen).replace('Read ', 'Seen ')),
+          (() => { let armed = false; const b = h('button', { class: 'btn ghost small', onclick: async () => { if (!armed) { armed = true; b.textContent = 'Tap again to remove'; return; } await Sync.removeDevice(id); draw(); if (await askYes(`${d.name} was removed`, 'Nothing more is shared with it. If you lost it or gave it away, change the library key too, so it is really locked out. Your other devices must then be paired again.', 'Change the key')) newLibraryKey(d.name); } }, 'Remove'); return b; })()))),
+        h('p', { class: 'hint', style: 'margin:0' }, 'Removing a device stops sharing with it. It keeps what it already received and still knows the library key, unless you change the key.')) : null,
+      h('div', {}, h('button', { class: 'btn ghost small', id: 'new-key', onclick: () => newLibraryKey() }, icon('lock'), 'Change the library key')),
+      h('p', { class: 'hint' }, 'Galleries, chapter order, settings and reading progress sync automatically while the app is open on both devices. Pages travel directly between your devices and are encrypted with your library key. The internet is only used for a moment so the devices can find each other.'));
+  };
+  let detailsOpen = false;
+  const baseDraw = draw;
+  const drawAll = () => {
+    baseDraw();
+    const [ok, total] = Sync.relays();
+    const lines = Sync.logs.slice(-12).map(([t, m]) => `${new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}  ${m}`);
+    const report = [`Library ID: ${Sync.libId || '(sync off)'}`, `Status: ${Sync.status}`, `Meeting points reachable: ${ok} of ${total}`, `Mode: ${Sync.st.lanOnly ? 'local network only' : 'any network'}`, `Device: ${Sync.device.name}`, `Browser: ${navigator.userAgent}`, '', ...lines].join('\n');
+    const det = h('details', { class: 'panel', style: 'background:var(--surface2)', open: detailsOpen, ontoggle: e => { detailsOpen = e.target.open; } },
+      h('summary', { class: 'lab' }, 'Connection details'),
+      h('div', { class: 'stack', style: 'gap:8px;margin-top:10px' },
+        h('p', { class: 'hint' }, 'Library ID: ', h('b', { class: 'num' }, Sync.libId || 'sync is off'), '. It must be the same on all your devices. If it differs, pair them again.'),
+        h('p', { class: 'hint num' }, `Meeting points reachable: ${ok} of ${total}.` + (total && !ok ? ' None can be reached, so check the internet connection.' : '')),
+        h('pre', { class: 'report', style: 'max-height:180px;overflow:auto' }, lines.join('\n') || 'Nothing yet.'),
+        h('div', {}, h('button', { class: 'btn ghost small', onclick: async () => { try { await navigator.clipboard.writeText(report); toast('Copied. Paste it in the chat with Claude.'); } catch (e) { toast('Copy did not work here.'); } } }, 'Copy these details'))));
+    body.append(det);
+  };
+  drawAll(); Sync.subs.add(drawAll);
+  const tick = setInterval(() => { if (!detailsOpen) return; drawAll(); }, 3000);
+  openSheet('Devices & sync', body, () => { Sync.subs.delete(drawAll); clearInterval(tick); });
+}
+Sync.subs.add(() => { const p = $('#syncpill'); if (p) { p.firstChild.className = 'sdot ' + Sync.status; p.lastChild.textContent = pillText(); } });
+function pillText() { return Sync.status === 'connected' && Sync.recv.want ? `${Sync.recv.got}/${Sync.recv.want}` : { off: 'Sync off', waiting: 'Looking', connected: 'Synced', unavailable: 'Offline' }[Sync.status]; }
+

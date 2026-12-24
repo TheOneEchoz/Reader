@@ -1,10 +1,10 @@
 // Game updates: a newer copy of a game already in the library replaces its files, and keeps its saves, mods, cover,
 // name and folder. Offered from the game page (Update the game), and when adding a game with the same name.
-const { chromium } = require('/home/claude/tankobon/test/node_modules/playwright');
+const { chromium } = require('playwright');
 const V1 = '/tmp/claude-0/games/m8.5.3/the_question-7.0-pc', V2 = '/tmp/claude-0/games/u8.5.3/the_question-7.1-pc';
 let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x : '')); };
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
   await ctx.route('**/fonts.g*/**', r => r.abort()); await ctx.route('https://theoneechoz.github.io/**', r => r.abort());
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));

@@ -1,11 +1,11 @@
 // Backup: the whole library (galleries, pages, tags, games) saved as an encrypted file; restored into the same account
 // (only what is missing comes back) and into another account on another device (asks for the backup's password).
-const { chromium } = require('/home/claude/tankobon/test/node_modules/playwright');
+const { chromium } = require('playwright');
 const fs = require('fs');
 const GAMEDIR = '/tmp/claude-0/games/a8.5.3/the_question-7.0-pc';
 let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x : '')); };
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
   const errs = [];
   const device = async (user, pw) => {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', acceptDownloads: true });
