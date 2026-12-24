@@ -8,8 +8,11 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # (the pinned Playwright must know the system)
     timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,17 +22,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: |
+      - name: Install
+        run: |
           cd _dev/test
-          npm install --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          { npm install --no-audit --no-fund && npx playwright install --with-deps chromium; } > /tmp/install.log 2>&1 || { tail -20 /tmp/install.log; echo "::error::$(tail -5 /tmp/install.log | tr '\n' ' ')"; exit 1; }
       - name: Build and serve
         run: |
           python3 _dev/build.py beta /tmp/bt
           for f in index.html sw.js version.json; do cmp /tmp/bt/$f beta/$f || { echo "::error::beta/$f is not what _dev builds. Run python3 _dev/build.py beta"; exit 1; }; done
           (python3 -m http.server 8768 -d /tmp/bt >/dev/null 2>&1 &)
-      - run: node _dev/test/smoke.js
-      - run: node _dev/test/bugs.js
-        if: always()
-      - run: node _dev/test/newkey.js
-        if: always()
+          sleep 1
+      - name: Tests
+        run: |
+          bad=0
+          for t in smoke bugs newkey; do
+            echo "== $t"; timeout 240 node _dev/test/$t.js 2>&1 | tee /tmp/$t.log; [ "${PIPESTATUS[0]}" = 0 ] || { bad=1; echo "::error title=$t::$(grep -E 'FAIL|Error' /tmp/$t.log | head -6 | cut -c1-300 | tr '\n' ' ')"; }
+          done
+          exit $bad
