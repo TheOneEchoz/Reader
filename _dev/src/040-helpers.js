@@ -30,9 +30,11 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 const natural = (a, b) => collator.compare(a, b);
 const IMG_EXT = /\.(jpe?g|png|webp|gif|avif|bmp|jfif)$/i;
+const VID_EXT = /\.(mp4|m4v|webm|mov)$/i; // videos can be pages too: g.meta[id] = [w, h, name, 'v', seconds]
+const isPageName = n => IMG_EXT.test(n) || VID_EXT.test(n);
 const ZIP_EXT = /\.(zip|cbz|pdf)$/i; // (files whose pages are read out of them: ZIP and CBZ archives, and PDF documents)
 const PDF_EXT = /\.pdf$/i;
-const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', bmp: 'image/bmp' };
+const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', bmp: 'image/bmp', mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/mp4', webm: 'video/webm' };
 
 function h(tag, props, ...kids) {
   const el = document.createElement(tag);
@@ -78,6 +80,8 @@ const ICONS = {
   variants: '<rect x="3" y="3" width="11" height="14" rx="1.5"/><rect x="10" y="7" width="11" height="14" rx="1.5"/><path d="M13 12h5M15.5 9.5v5"/>',
   bookmark: '<path d="M6 3h12v18l-6-4.5L6 21z"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
+  loop: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
   music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
   volume: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
   mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>',

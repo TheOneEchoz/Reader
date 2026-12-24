@@ -208,7 +208,7 @@ async function openReader(id, ch, page, start, scope, only, tq) {
   wakeOn();  showTapGuide(); Snd.follow();
 }
 function leaveReader() {
-  Snd.stop();
+  Snd.stop(); Vid.stop();
   $('#warmN').replaceChildren(); $('#warmP').replaceChildren();
   PRE.clear(); READY.clear(); PIN.clear();
   for (const [k, u] of [...URLS]) if (k[0] === 'i') { URLS.delete(k); URL.revokeObjectURL(u); }
@@ -247,6 +247,59 @@ function buildSpreads() {
   });
   flush();
 }
+/* ---- video pages: the one on screen plays (looping, unless switched off); its controls sit over the page and fade while it plays ---- */
+const isVideo = (g, id) => !!(g && g.meta && g.meta[id] && g.meta[id][3] === 'v');
+const Vid = {
+  el: null, bar: null, idleT: 0,
+  /* a page's <video>, ready to show its first picture */
+  async make(u) {
+    const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.draggable = false; v.disablePictureInPicture = true; v.loop = UI.vidLoop !== false; v.muted = !!UI.vidMute;
+    const ready = new Promise(r => { v.addEventListener('loadeddata', r, { once: true }); v.addEventListener('error', r, { once: true }); setTimeout(r, 4000); });
+    v.src = u; await ready; return v;
+  },
+  /* play the video of the page on screen, stop any other */
+  follow() {
+    let el = null;
+    if (CUR.view === 'reader' && R.g && R.pages.length) el = paged(R.p.mode) ? spread.querySelector('video') : strip.querySelector(`.pg[data-i="${R.pos}"] video`);
+    if (el !== this.el) { if (this.el) this.el.pause(); this.el = el; if (el) { el._stopped = false; this.watch(el); } }
+    if (el && !el._stopped && el.paused && !document.hidden) this.play(el);
+    this.draw();
+  },
+  async play(el) {
+    el.muted = !!UI.vidMute; el.loop = UI.vidLoop !== false;
+    try { await el.play(); }
+    catch (e) { if (e.name === 'NotAllowedError' && el === this.el) { el.muted = true; await el.play().catch(() => { }); } } // no tap yet: a browser only lets it start without sound
+    this.draw();
+  },
+  toggle() { const el = this.el; if (!el) return; if (el.paused) { el._stopped = false; this.play(el); } else { el._stopped = true; el.pause(); } this.wake(); },
+  stop() { if (this.el) this.el.pause(); this.el = null; this.draw(); },
+  watch(el) { if (el._watched) return; el._watched = true; for (const ev of ['play', 'pause', 'timeupdate', 'volumechange', 'durationchange', 'ended']) el.addEventListener(ev, () => { if (el === this.el) this.draw(); }); },
+  /* show the controls, and let them fade after a moment while it plays */
+  wake() { if (!this.bar) return; reader.style.setProperty('--rbot', $('#rbot').offsetHeight + 'px'); this.bar.classList.remove('idle'); clearTimeout(this.idleT); this.idleT = setTimeout(() => this.bar.classList.add('idle'), 2500); },
+  build() {
+    const t = s => { s = Math.floor(s || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+    const b = (label, fn) => h('button', { class: 'iconbtn', type: 'button', 'aria-label': label, title: label, onclick: () => { fn(); this.wake(); } });
+    const pp = b('Play or pause', () => this.toggle()), snd = b('Sound', () => { const el = this.el; if (!el) return; UI.vidMute = !el.muted; el.muted = UI.vidMute; saveMeta(); });
+    const loop = b('Repeat', () => { UI.vidLoop = UI.vidLoop === false; if (this.el) this.el.loop = UI.vidLoop; saveMeta(); this.draw(); });
+    const pos = h('input', { type: 'range', min: 0, max: 1000, value: 0, 'aria-label': 'Place in the video', oninput: () => { const el = this.el; if (el && isFinite(el.duration)) el.currentTime = pos.value / 1000 * el.duration; this.wake(); } });
+    const time = h('span', { class: 'num' });
+    this.bar = h('div', { id: 'vidbar', hidden: true, role: 'group', 'aria-label': 'Video' }, pp, pos, time, snd, loop);
+    for (const ev of ['pointerdown', 'click', 'wheel']) this.bar.addEventListener(ev, e => e.stopPropagation());
+    this.set = el => {
+      const d = isFinite(el.duration) ? el.duration : 0; if (document.activeElement !== pos || !pos.matches(':active')) pos.value = d ? el.currentTime / d * 1000 : 0; time.textContent = `${t(el.currentTime)} / ${t(d)}`;
+      const st = `${el.paused}${el.muted}${el.loop}`; if (st === this.st) return; this.st = st;
+      pp.replaceChildren(icon(el.paused ? 'play' : 'pause')); pp.setAttribute('aria-label', el.paused ? 'Play' : 'Pause'); pp.title = el.paused ? 'Play' : 'Pause';
+      snd.replaceChildren(icon(el.muted ? 'mute' : 'volume')); snd.setAttribute('aria-pressed', String(!el.muted)); loop.replaceChildren(icon('loop')); loop.setAttribute('aria-pressed', String(el.loop));
+    };
+    reader.append(this.bar); reader.addEventListener('pointermove', () => { if (this.el) this.wake(); }, { passive: true });
+  },
+  draw() {
+    const el = this.el; if (!el && !this.bar) return; if (!this.bar) this.build();
+    if (this.bar.hidden !== !el) { this.bar.hidden = !el; if (el) this.wake(); }
+    if (el) { this.set(el); this.bar.classList.toggle('playing', !el.paused); }
+  },
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (Vid.el) Vid.el.pause(); } else if (CUR.view === 'reader') Vid.follow(); });
 /* Pages near the current one are decrypted and decoded ahead of time, so turning is instant. */
 const PRE = new Map(), READY = new Set();
 /* key: a page id, or 'id#n' for saved combination n of a layered image */
@@ -256,6 +309,7 @@ function getPage(key) {
   const [pid, v] = key.split('#');
   const p = Lay.url(R.g, pid, v == null ? null : +v).then(async u => {
     if (!u) return null;
+    if (isVideo(R.g, pid)) { const v = await Vid.make(u); READY.add(id); return v; }
     const img = new Image(); img.decoding = 'async'; img.draggable = false; img.src = u;
     try { await img.decode(); } catch (e) { }
     READY.add(id);
@@ -269,7 +323,7 @@ function preloadAround() {
   for (let d = 1; d <= ahead; d++) want.push(R.pos + d);
   for (let d = 1; d <= behind; d++) want.push(R.pos - d);
   const keys = new Set(currentIdx().map(i => R.pages[i].k));
-  want.forEach(j => { if (j >= 0 && j < R.pages.length) keys.add(R.pages[j].k); });
+  want.forEach(j => { if (j >= 0 && j < R.pages.length && (Math.abs(j - R.pos) <= 2 || !isVideo(R.g, R.pages[j].id))) keys.add(R.pages[j].k); }); // (videos are big: only the nearest ones)
   const ids = new Set([...keys].map(k => k.split('#')[0]));
   for (const k of [...PRE.keys()]) if (!keys.has(k)) { PRE.delete(k); READY.delete(k); }
   // only the pages being prepared stay decrypted; everything else is released
@@ -321,7 +375,7 @@ async function renderPaged() {
   showSpread(nodes, !shown);
   requestAnimationFrame(() => setTimeout(preloadAround, 0));
 }
-function label(img, idx) { img.alt = `Page ${R.pages[idx].i + 1}`; return img; }
+function label(img, idx) { const t = `Page ${R.pages[idx].i + 1}`; if (img.tagName === 'VIDEO') img.setAttribute('aria-label', t); else img.alt = t; return img; }
 function showSpread(nodes, newPage) {
   if (isRTL()) nodes = [...nodes].reverse();
   const prev = { ...R.zoom }, keep = !newPage || (R.p.keepZoomPos && Math.abs(prev.s - 1) > .01 && spread.childElementCount > 0);
@@ -329,7 +383,7 @@ function showSpread(nodes, newPage) {
   const ci = currentIdx(), one = ci.length === 1 && R.pages[ci[0]], tall = !!one && R.p.fit === 'screen' && (() => { const [w, hh] = dims(one.id); return hh > w * 2.2; })();
   spread.className = `spread fit-${R.p.fit} n${nodes.length}` + (tall ? ' tallfit' : '');
   if (R.p.fit === 'screen') stage.classList.toggle('t-y', tall);
-  spread.replaceChildren(...nodes);
+  spread.replaceChildren(...nodes); Vid.follow();
   if (!keep) { stage.scrollTop = 0; stage.scrollLeft = isRTL() ? stage.scrollWidth : 0; }
   // coming back to a tall page: to where you were on it
   if (R.startFrac != null) { const f = R.startFrac; R.startFrac = null; const put = () => { if (stage.scrollHeight > stage.clientHeight + 2) stage.scrollTop = f * (stage.scrollHeight - stage.clientHeight); }; requestAnimationFrame(put); setTimeout(put, 250); }
@@ -398,7 +452,7 @@ function posChanged() {
   if (!R.noProgress && (paged(R.p.mode) ? lastShown === lastOfCh : R.pos === lastOfCh)) {
     R.g.read = R.g.read || []; if (!R.g.read.includes(chp.id)) R.g.read.push(chp.id);
   }
-  updateUI(); saveProgress(); Snd.follow();
+  updateUI(); saveProgress(); Snd.follow(); if (!paged(R.p.mode)) { nearVids(); Vid.follow(); }
 }
 let saveT;
 function saveProgress(now) {
@@ -531,12 +585,22 @@ function buildStrip() {
 }
 function loadPg(el) {
   el._want = true; if (el.firstChild) return;
+  { const i = +el.dataset.i, pg = R.pages[i];
+    if (isVideo(R.g, pg.id)) {
+      const ph = new Image(); ph.alt = `Page ${i + 1}`; ph.draggable = false; el.append(ph);
+      imgURL(pg.id, 'thumbs').then(u => { if (u && ph.isConnected) ph.src = u; });
+      if (Math.abs(i - R.pos) > 3) { el._later = true; return; } // (videos are big: read when they are near)
+      loadVid(el, pg, i); return;
+    } }
   const img = new Image(); img.decoding = 'async'; img.draggable = false; img.alt = `Page ${+el.dataset.i + 1}`;
   el.append(img);
   const pg = R.pages[+el.dataset.i];
   Lay.url(R.g, pg.id, pg.v).then(u => { if (u && el._want && img.isConnected) img.src = u; });
 }
-function unloadPg(el) { el._want = false; el.replaceChildren(); }
+function loadVid(el, pg, i) { el._later = false; imgURL(pg.id).then(async u => { if (!u || !el._want) return; const v = label(await Vid.make(u), i); if (!el._want) return; el.replaceChildren(v); Vid.follow(); }); }
+/* videos passed over for being far away are read once they are near */
+function nearVids() { for (let i = R.pos - 3; i <= R.pos + 3; i++) { const el = strip.querySelector(`.pg[data-i="${i}"]`); if (el && el._want && el._later) loadVid(el, R.pages[i], i); } }
+function unloadPg(el) { el._want = false; el._later = false; const v = el.querySelector('video'); if (v) v.pause(); el.replaceChildren(); }
 function scrollToIdx(idx, frac = 0) {
   const el = strip.querySelector(`.pg[data-i="${idx}"]`); if (!el) return;
   if (R.p.mode === 'vertical') strip.scrollTop = el.offsetTop - strip.offsetTop + frac * el.offsetHeight;
@@ -813,6 +877,7 @@ document.addEventListener('keydown', e => {
   const k = e.key;
   if (k === 'Escape') { if (reader.classList.contains('ui')) toggleUI(false); else back('detail', { id: R.g.id }); return; }
   if (k === 'm' || k === 'Enter') return toggleUI();
+  if (k === 'p' && Vid.el) return Vid.toggle();
   if (k === '+' || k === '=') { e.preventDefault(); return zoomStep(1); }
   if (k === '-' || k === '_') { e.preventDefault(); return zoomStep(-1); }
   if (k === '0') return zoomCenter(1);

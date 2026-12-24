@@ -1,6 +1,6 @@
 {
- "version": 147,
- "name": "1.23.0-beta.49",
+ "version": 148,
+ "name": "1.23.0-beta.50",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
@@ -22,9 +22,8 @@
   "qrcode.js"
  ],
  "notes": [
-  "Devices & sync: a new “Change the library key”. After removing a device you lost or gave away, the app offers it: everything is encrypted again with a new key, so that device is really locked out. Your other devices must then be paired again.",
-  "New accounts choose what they mostly read: manga (right to left), comics (left to right) or webtoons (scroll down). Accounts you already have keep their settings.",
-  "Fixed: joining a library from another device made this account forget its username and its list of downloaded Ren'Py versions.",
-  "Behind the scenes: the app's code is now kept in small parts instead of one very large file, to make it easier to keep working well."
+  "Videos can be pages: add MP4, WebM or MOV files like pictures (chosen, dropped, in a folder or in a ZIP). The video on screen plays by itself and repeats; play, pause, sound, repeat and a slider are over the page, and P plays or pauses. A video can be up to 700 MB, and must be of a kind Chrome can play.",
+  "Animated GIFs keep playing as pages, as before.",
+  "Pages that are videos have a play mark in Edit. The layer and image editing tools are only for pictures."
  ]
 }

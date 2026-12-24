@@ -5,7 +5,8 @@ const sniff = u8 => {
   if (u8[0] === 0x47 && u8[1] === 0x49) return 'image/gif';
   if (u8[0] === 0x42 && u8[1] === 0x4D) return 'image/bmp';
   if (u8[8] === 0x57 && u8[9] === 0x45 && u8[10] === 0x42 && u8[11] === 0x50) return 'image/webp';
-  if (u8[4] === 0x66 && u8[5] === 0x74 && u8[6] === 0x79 && u8[7] === 0x70) return 'image/avif';
+  if (u8[0] === 0x1A && u8[1] === 0x45 && u8[2] === 0xDF && u8[3] === 0xA3) return 'video/webm';
+  if (u8[4] === 0x66 && u8[5] === 0x74 && u8[6] === 0x79 && u8[7] === 0x70) return /^(avi[fs]|mif1|msf1)$/.test(String.fromCharCode(...u8.subarray(8, 12))) ? 'image/avif' : 'video/mp4';
   return 'image/jpeg';
 };
 const FS = (() => {

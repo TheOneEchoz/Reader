@@ -157,7 +157,7 @@ async function renderPages(id, chId, host, gIn) {
       const pid = it.id, num = ++n, k = 'p:' + pid, off = !!(g.hid && g.hid[pid]);
       return h('div', { class: 'pcell' + (sel.has(k) ? ' sel' : '') + (off ? ' off' : ''), 'data-id': pid, role: 'button', tabindex: 0, 'aria-label': `Page ${num}, ${(g.meta[pid] || [])[2] || ''}${off ? ', hidden from reading' : ''}`, 'aria-pressed': String(sel.has(k)),
         onclick: e => toggle(k, e.currentTarget, e) },
-        lazyThumb(pid), tagMark(tagsOf(g, k)), layMark(g, pid), h('span', { class: 'no' }, num), off ? h('span', { class: 'offmark' }, icon('eyeoff')) : null, (ch.root ? g.cover : ch.cover) === pid ? h('span', { class: 'cv' }, 'COVER') : null, g.audio && g.audio[pid] && g.audio[pid].length ? h('span', { class: 'sndmark', title: 'Has sound' }, icon('music')) : null);
+        lazyThumb(pid), isVideo(g, pid) ? h('span', { class: 'vidmark', title: 'Video' }, icon('play')) : null, tagMark(tagsOf(g, k)), layMark(g, pid), h('span', { class: 'no' }, num), off ? h('span', { class: 'offmark' }, icon('eyeoff')) : null, (ch.root ? g.cover : ch.cover) === pid ? h('span', { class: 'cv' }, 'COVER') : null, g.audio && g.audio[pid] && g.audio[pid].length ? h('span', { class: 'sndmark', title: 'Has sound' }, icon('music')) : null);
     }));
     drawSel();
   };
@@ -202,8 +202,9 @@ async function renderPages(id, chId, host, gIn) {
   };
   const openTools = () => {
     const pages = selImages(), n = pages.length, onlyImgs = true, hasF = [...sel].some(k => k[0] === 'c');
-    const tool = (ic, title, what, need, fn) => h('button', { class: 'bigopt', disabled: !!need, onclick: () => { closeSheet(); fn(); } },
+    const tool0 = (ic, title, what, need, fn) => h('button', { class: 'bigopt', disabled: !!need, onclick: () => { closeSheet(); fn(); } },
       icon(ic), h('div', {}, h('b', {}, title), h('span', {}, need ? need : what)));
+    const vid = pages.some(p => isVideo(g, p)), tool = (ic, title, what, need, fn) => tool0(ic, title, what, vid ? 'Only for images; a video is selected' : need, fn);
     const one = n === 1 && onlyImgs, L1 = one && Lay.of(g, pages[0]);
     openSheet(n === 1 ? 'Editing tools · 1 image' : `Editing tools · ${plural(n, 'image')}`, h('div', { class: 'stack' },
       hasF ? h('p', { class: 'hint', style: 'margin:0' }, 'Selected folders count as every image inside them.') : null,
