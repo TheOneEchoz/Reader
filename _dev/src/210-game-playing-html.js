@@ -23,7 +23,7 @@ async function openHtmlGame(id, g, cont) {
   clearInterval(GAME.focusT); GAME.focusT = setInterval(() => { if (!GAME.box) return clearInterval(GAME.focusT); if (UI.shield === false) return; const away = !document.hasFocus() || document.hidden; if (away) shield.hidden = false; else if (!shield.hidden && document.activeElement === GAME.frame) shield.hidden = true; }, 400);
   document.body.classList.add('gaming'); document.body.append(box);
   let list, saves;
-  try { [list, saves] = await Promise.all([gameFileList(g, 'on'), rpyGetJSON(g.game.sv)]); if (!list) throw new Error('The game\'s file list is missing.'); }
+  try { [list, saves] = await Promise.all([gameFileList(g, 'on', true), rpyNeedJSON(g.game.sv)]); }
   catch (e) { lbl.textContent = 'Could not open the game: ' + (e.message || e); return; }
   if (GAME.frame !== frame) return;
   GAME.list = list;
@@ -40,6 +40,7 @@ async function openHtmlGame(id, g, cont) {
       if (m.t === 'hello') {
         const store = {};
         for (const [p, f] of Object.entries(saves || {})) { if (!/^(ls|lf)\//.test(p)) continue; try { store[p] = new TextDecoder().decode(await rpyRead(f.c, f.s)); } catch (x) { } }
+        GAME.had = new Set(Object.keys(store));
         win.postMessage({ t: 'boot', files: [...byPath.entries()].map(([k, f]) => [k, f.s]), store, base, cont: !!cont }, '*');
       } else if (m.t === 'file') {
         const f = byPath.get(String(m.p).toLowerCase());
@@ -52,7 +53,8 @@ async function openHtmlGame(id, g, cont) {
       } else if (m.t === 'rmsaved') {
         if (GAME.onRmSaved) GAME.onRmSaved(m.ok);
       } else if (m.t === 'store') {
-        persistSaves(id, Object.entries(m.store || {}).map(([p, text]) => ({ p, buf: Crypt.te.encode(text).buffer })), { allowEmpty: true });
+        const had = GAME.had || (GAME.had = new Set()); for (const p of Object.keys(m.store || {})) had.add(p);
+        persistSaves(id, Object.entries(m.store || {}).map(([p, text]) => ({ p, buf: Crypt.te.encode(text).buffer })), { allowEmpty: true, had });
       } else if (m.t === 'error') {
         console.warn('game:', m.msg);
         if (!GAME.loaded) lbl.textContent = 'The game could not start: ' + m.msg;

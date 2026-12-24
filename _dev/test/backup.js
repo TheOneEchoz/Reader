@@ -39,6 +39,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   ok('a backup file is saved', /Tankobon backup \d{4}-\d\d-\d\d\.tkb/.test(file) && size > 5e6, `${file} ${(size / 1e6).toFixed(1)} MB`);
   const plain = fs.readFileSync(file).toString('latin1');
   ok('it is encrypted (no titles or file names readable)', !/Alpha|Beta|the_question|script\.rpy/.test(plain.slice(600)) && !/Alpha/.test(head));
+  await A.waitForFunction(() => /Backup saved/.test(document.querySelector('#toast').innerText)); // (it says so a moment after the file: that must not cover what restoring says)
   // restore into the same account after deleting a gallery: it comes back, nothing is doubled
   await A.evaluate(async () => { const g = (await S.gals()).find(x => x.title === 'Beta'); await purgeGallery(g); });
   await A.evaluate(() => closeSheet()); await A.waitForTimeout(500);

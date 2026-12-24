@@ -29,7 +29,7 @@ const page = {
   // a second account
   await p.evaluate(() => openNewAccount(false)); await p.fill('#na-user', 'second'); await p.fill('#na-pw1', 'secondpass1'); await p.fill('#na-pw2', 'secondpass1'); await p.click('#sheet button[type=submit]');
   await p.waitForSelector('#sheet button:has-text("Later")', { timeout: 30000 });
-  const unlock = async (u, w) => { await p.reload(); await p.waitForSelector('#user'); await p.fill('#user', u); await p.fill('#pw', w); await p.click('#v-lock button[type=submit]'); await p.waitForSelector('#v-library:not([hidden])', { timeout: 60000 }); await p.waitForTimeout(4000); };
+  const unlock = async (u, w) => { await p.reload(); await p.waitForSelector('#user'); await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'user').catch(() => { }); await p.fill('#user', u); await p.fill('#pw', w); await p.click('#v-lock button[type=submit]'); await p.waitForSelector('#v-library:not([hidden])', { timeout: 60000 }); await p.waitForTimeout(4000); };
   await unlock('second', 'secondpass1'); await p.evaluate(page.fill); const s1 = await p.evaluate(page.count);
   ok('manga reads right to left by default', s1.dir === 'rtl' && s1.mode === 'single', `${s1.dir} ${s1.mode}`);
   // the first account changes its key

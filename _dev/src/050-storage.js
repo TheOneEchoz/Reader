@@ -5,6 +5,7 @@
 const ANDROID = !!(window.Capacitor && typeof Capacitor.isNativePlatform === 'function' && Capacitor.isNativePlatform());
 const DESK = !ANDROID && !!window.TkbDesktop;
 const NATIVE = ANDROID || DESK; // running as an installed app rather than a website
+const PHONE = ANDROID || /Android|iPhone|iPad|Mobi/i.test(navigator.userAgent), THIS_DEVICE = PHONE ? 'phone' : 'computer'; // (for the texts)
 const APP_VERSION = 0; // replaced by the build with the release number
 const CHANGELOG = []; // replaced by the build with changelog.json
 /* Versions are shown as 1.x.y; the whole number underneath is only used to compare them. */

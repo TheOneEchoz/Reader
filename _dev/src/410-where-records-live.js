@@ -183,7 +183,7 @@ function storagePanel() {
     NATIVE ? h('p', { class: 'hint' }, 'Your library is stored encrypted as files in the app\'s own storage on this phone. Clearing Chrome does not touch it; uninstalling the app deletes it, so keep a paired device as a backup.') :
     h('p', { class: 'hint' }, ST.folder
       ? `Your library is still in the folder “${STORE.name}” on your phone. Phone-folder storage has been retired: move it back into the app, where it loads faster.`
-      : 'Your library is stored encrypted in the app\'s private storage on this phone.'),
+      : `Your library is stored encrypted in the app's private storage on this ${THIS_DEVICE}.`),
     ST.folder ? h('div', { class: 'row' }, h('button', { class: 'btn small primary', onclick: () => moveStorage('app', draw) }, 'Move back into the app')) : null,
     ST.folder ? fastCopyPanel() : null);
   draw(); return box;

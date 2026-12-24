@@ -22,7 +22,7 @@ async function zipGame(parent, gg, used, tick, cancelled, say) {
   let name = (gg.title || 'Game').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').trim().slice(0, 80) || 'Game', n = 1;
   while (used.has(name.toLowerCase())) name = name.replace(/ \(\d+\)$/, '') + ` (${++n})`;
   used.add(name.toLowerCase()); say && say(gg.title);
-  const dir = parent.folder(name), list = (await gameFileList(gg, 'on')).filter(f => !/zzzz_tankobon_/i.test(f.p));
+  const dir = parent.folder(name), list = (await gameFileList(gg, 'on', true)).filter(f => !/zzzz_tankobon_/i.test(f.p));
   for (const f of list) { if (cancelled()) throw new Error('stopped'); dir.file(f.p, await rpyRead(f.c, f.s), { binary: true }); tick(f.s); }
   dir.file('tankobon.json', JSON.stringify({ title: gg.title, v: gg.game.ver || gg.game.rt, py: gg.game.py || null, rt: gg.game.rt }));
 }

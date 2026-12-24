@@ -1,6 +1,6 @@
 {
- "version": 148,
- "name": "1.23.0-beta.50",
+ "version": 149,
+ "name": "1.23.0-beta.51",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
@@ -22,8 +22,11 @@
   "qrcode.js"
  ],
  "notes": [
-  "Videos can be pages: add MP4, WebM or MOV files like pictures (chosen, dropped, in a folder or in a ZIP). The video on screen plays by itself and repeats; play, pause, sound, repeat and a slider are over the page, and P plays or pauses. A video can be up to 700 MB, and must be of a kind Chrome can play.",
-  "Animated GIFs keep playing as pages, as before.",
-  "Pages that are videos have a play mark in Edit. The layer and image editing tools are only for pictures."
+  "Fixed: in the Windows app, and with a library kept in a folder, no game could be opened in the Modder (“could not find label 'start'”), and trying it could empty the game's list of saves.",
+  "Saves of a game: a new “Look for lost saves” finds saves that are still kept on this device but are missing from the game's list, and puts them back.",
+  "If a game's list of files or saves can't be read, the app now says so and leaves it alone, instead of going on as if it were empty.",
+  "Games that come from a Ren'Py web build show their pictures: before, they stopped at each one with a download error.",
+  "Layers: when turning on “One at a time” takes layers out of a saved combination, the app now tells you which ones, with Undo.",
+  "On a computer the app no longer speaks of “your phone”, and the choice of what you mostly read, for new accounts, says what each one does."
  ]
 }

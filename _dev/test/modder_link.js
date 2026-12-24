@@ -45,7 +45,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const merrs = []; mp.on('pageerror', e => merrs.push(e.message));
   await mp.waitForLoadState();
   ok('it opens the modder, for this game', /\/modder\/\?tkb=/.test(mp.url()), mp.url());
-  await mp.waitForSelector('#modder #modcanvas', { timeout: 180000 }).catch(() => { });
+  await mp.waitForSelector('#modder #modcanvas', { state: 'attached', timeout: 180000 }).catch(() => { }); // (it has no size of its own, so it never counts as visible)
   await mp.waitForTimeout(1500);
   await mp.screenshot({ path: '/tmp/claude-0/shots/modder-direct.png' });
   ok('the flowchart opens straight away (the game started in the modder)', !!(await mp.$('#modder #modcanvas')) && await mp.evaluate(() => !!GAME.loaded));
@@ -85,7 +85,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await p.evaluate(id => go('detail', { id }), gid); await p.waitForSelector('#game-mod');
   await p.click('#game-mod'); await p.waitForSelector('#modderlayer iframe');
   let fi = null; for (let k = 0; k < 60 && !fi; k++) { await p.waitForTimeout(500); fi = p.frames().find(f => f.url() === 'about:srcdoc' && f.name() === 'modderframe'); }
-  await fi.waitForSelector('#modder #modcanvas', { timeout: 180000 }).catch(() => { });
+  await fi.waitForSelector('#modder #modcanvas', { state: 'attached', timeout: 180000 }).catch(() => { });
   await p.screenshot({ path: '/tmp/claude-0/shots/modder-inside.png' });
   ok('inside Tankōbon\'s window (desktop app): straight into the flowchart', !!(await fi.$('#modder #modcanvas')));
   await p.click('#modder-close'); ok('Close comes back to Tankōbon', !(await p.$('#modderlayer')));

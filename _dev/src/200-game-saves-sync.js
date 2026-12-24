@@ -38,7 +38,7 @@ async function gsvMerge(k, files, gone = {}) {
   if (GAME.box && GAME.g && GAME.g.id === g.id) return -1;
   let n = 0;
   await (gameSaveChain = gameSaveChain.then(async () => {
-    const idx = (await rpyGetJSON(g.game.sv)) || {};
+    const idx = (await rpyNeedJSON(g.game.sv)) || {};
     for (const f of files) {
       const old = idx[f.p]; if (old && (old.t || 0) >= f.t) continue;
       const buf = Uint8Array.from(atob(f.b), c => c.charCodeAt(0)).buffer, hsh = hex(await crypto.subtle.digest('SHA-256', buf));
@@ -74,13 +74,14 @@ async function openGame(id, cont) {
   const exit = h('button', { class: 'gameexit', 'aria-label': 'Leave the game (it is saved to the auto-save first)', title: 'Leave (saved to the auto-save)', onclick: async () => { exit.disabled = true; if (GAME.loaded && await gameAutosave()) toast('Saved to the auto-save.'); back('detail', { id }); } }, icon('x'));
   const lockB = h('button', { class: 'gameexit gamelock', 'aria-label': 'Lock the app (the game is saved to the auto-save first)', title: 'Lock (saved to the auto-save)', onclick: async () => { lockB.disabled = true; if (GAME.loaded) await gameAutosave(); lockNow(); } }, icon('lock'));
   /* what is on screen now: [layer, index, files] in drawing order, and what is playing */
-  const onScreen = () => new Promise(res => { GAME.onScreen = (l, pl) => { GAME.onScreen = null; res(l ? { ents: l, playing: pl || [] } : null); }; frame.contentWindow.postMessage({ t: 'onscreen' }, '*'); setTimeout(() => { if (GAME.onScreen) { GAME.onScreen = null; res(null); } }, 8000); });
+  const onScreen = async () => { const [l, pl] = await askGame(frame, 'onScreen', { t: 'onscreen' }, 8000) || []; return l ? { ents: l, playing: pl || [] } : null; };
   // the chosen pictures, drawn together as they are on screen: everything on screen that uses one of them, in drawing order
-  const composer = ents => sel => new Promise((res, rej) => {
+  const composer = ents => async sel => {
     const want = new Set(sel.map(n => n.toLowerCase())), picks = ents.filter(e => e[2].some(f => want.has(f.toLowerCase()))).map(e => [e[0], e[1]]);
-    GAME.onCompose = b => { GAME.onCompose = null; b ? res(new Uint8Array(b)) : rej(new Error('The game could not draw them.')); };
-    frame.contentWindow.postMessage({ t: 'compose', picks }, '*'); setTimeout(() => { if (GAME.onCompose) { GAME.onCompose = null; rej(new Error('The game did not answer.')); } }, 10000);
-  });
+    const a = await askGame(frame, 'onCompose', { t: 'compose', picks }, 10000);
+    if (!a) throw new Error('The game did not answer.'); if (!a[0]) throw new Error('The game could not draw them.');
+    return new Uint8Array(a[0]);
+  };
   // only the art: what is shown in the scene (backgrounds, characters, effects), not menus, text boxes or buttons
   const artOf = ents => [...new Set(ents.filter(e => !['screens', 'overlay', 'transient'].includes(e[0])).flatMap(e => e[2]).filter(f => !/^gui\//i.test(f)))];
   // the music and sounds playing now ("<loop 2.0>music.ogg" -> music.ogg), to go with the pictures
@@ -121,8 +122,7 @@ async function openGame(id, cont) {
   let rt, list, saves;
   try {
     lbl.textContent = `Opening Ren'Py ${v}…`;
-    [rt, list, saves] = await Promise.all([RPY.load(v), gameFileList(g, 'on'), rpyGetJSON(g.game.sv)]);
-    if (!list) throw new Error('The game\'s file list is missing.');
+    [rt, list, saves] = await Promise.all([RPY.load(v), gameFileList(g, 'on', true), rpyNeedJSON(g.game.sv)]);
   } catch (e) { lbl.textContent = 'Could not open the game: ' + (e.message || e); return; }
   if (GAME.frame !== frame) return;
   GAME.list = list;
@@ -135,6 +135,7 @@ async function openGame(id, cont) {
       if (m.t === 'hello') {
         const files = { ...rt.files }; delete files['index.html'];
         const sv = []; for (const [p, s] of Object.entries(saves || {})) { try { sv.push({ p, buf: await rpyRead(s.c, s.s) }); } catch (x) { } }
+        GAME.had = new Set(sv.map(s => s.p));
         // sounds and videos in the game's archives, to be shown to Ren'Py as plain files
         const loose = new Set(list.map(f => f.p.toLowerCase())), extract = {};
         for (const [i, f] of list.entries()) {
@@ -209,7 +210,8 @@ async function openGame(id, cont) {
       } else if (m.t === 'shotres') {
         if (GAME.onShot) GAME.onShot(m.buf);
       } else if (m.t === 'saves') {
-        persistSaves(id, m.files || []);
+        const had = GAME.had || (GAME.had = new Set()); for (const f of m.files || []) had.add(f.p);
+        persistSaves(id, m.files || [], { had });
       } else if (m.t === 'exit') {
         setTimeout(() => back('detail', { id }), 300);
       } else if (m.t === 'error') {
@@ -223,7 +225,7 @@ async function openGame(id, cont) {
   document.addEventListener('visibilitychange', GAME.onHide); window.addEventListener('pagehide', GAME.onHide);
   /* the cover: a picture of the main menu once it has been on screen for a moment (the first time a game is played) */
   async function menuCover() {
-    const ask = () => new Promise(res => { GAME.onShot = b => { GAME.onShot = null; res(b); }; frame.contentWindow.postMessage({ t: 'shot' }, '*'); setTimeout(() => { if (GAME.onShot) { GAME.onShot = null; res(null); } }, 15000); });
+    const ask = async () => (await askGame(frame, 'onShot', { t: 'shot' }, 15000) || [])[0] || null;
     let seen = 0;
     for (let k = 0; k < 60 && GAME.frame === frame; k++) {
       await new Promise(r => setTimeout(r, seen ? 3000 : 2500));

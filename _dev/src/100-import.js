@@ -5,7 +5,7 @@ async function pickFolderNative() {
   try {
     const r = DESK ? await TkbDesktop.pickFolder() : await Nat('Tankobon').pickFolder();
     const root = r.name || 'Folder';
-    return (r.files || []).map(f => ({ name: f.name, size: f.size, type: f.type, webkitRelativePath: root + '/' + f.path, nativeUri: f.uri }));
+    return (r.files || []).map(f => ({ name: f.name, size: f.size, type: f.type, lastModified: f.mtime || 0, webkitRelativePath: root + '/' + f.path, nativeUri: f.uri }));
   } finally { setTimeout(() => { busy = Math.max(0, busy - 1); }, 1500); }
 }
 async function loadPicked(f) {
@@ -458,7 +458,7 @@ function openAddSheet(existing, folder) {
     go('editor', { id: g.id });
   };
   opts.append(
-    existing ? null : h('button', { class: 'bigopt', onclick: createEmpty }, icon('plus'), h('div', {}, h('b', {}, 'Create an empty gallery'), h('span', {}, 'Start from nothing. Make your own chapters and add images to each one from anywhere on your phone.'))),
+    existing ? null : h('button', { class: 'bigopt', onclick: createEmpty }, icon('plus'), h('div', {}, h('b', {}, 'Create an empty gallery'), h('span', {}, `Start from nothing. Make your own chapters and add images to each one from anywhere on your ${THIS_DEVICE}.`))),
     h('button', { class: 'bigopt picks', onclick: () => choose('folder') }, icon('folder'), h('div', {}, h('b', {}, 'Choose a folder'), h('span', {}, folderOK ? 'Images in subfolders become chapters. CBZ/ZIP files inside also count as chapters.' : 'Your browser may not support picking folders. Try the options below.'))),
     h('button', { class: 'bigopt picks', onclick: () => choose('images') }, icon('image'), h('div', {}, h('b', {}, 'Choose images'), h('span', {}, 'Pick several pictures at once. They go into one chapter.'))),
     EXP ? h('button', { class: 'bigopt picks', id: 'add-game', onclick: () => chooseGame(false) }, icon('play'), h('div', {}, h('b', {}, 'Add a game'), h('span', {}, folderOK ? 'A Ren\'Py or RPG Maker MV/MZ game: choose the game\'s folder. You can also drop a game folder, its ZIP or a Ren\'Py game\'s Android APK on the window.' : 'A Ren\'Py or RPG Maker MV/MZ game: choose its ZIP, or the APK of a Ren\'Py game for Android.'))) : null,
@@ -468,6 +468,6 @@ function openAddSheet(existing, folder) {
   openSheet(folder ? `Add pages to “${folder.title}”` : existing ? 'Add pages to this gallery' : 'Add a gallery', h('div', { class: 'stack' },
     h('div', { class: 'field' }, h('label', { class: 'label', for: 'add-name' }, existing ? 'Chapter name for loose images' : 'Gallery name'), name),
     opts, status,
-    h('p', { class: 'hint' }, 'Pages are copied into this app on your phone, so the gallery keeps working even if you move the original folder. Android will ask you to confirm access to the folder.')));
+    h('p', { class: 'hint' }, 'Pages are copied into this app, so the gallery keeps working even if you move the original folder.' + (PHONE ? ' Android will ask you to confirm access to the folder.' : ''))));
 }
 

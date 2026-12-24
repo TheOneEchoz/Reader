@@ -90,6 +90,9 @@ async function rpyRead(ids, size) {
 }
 async function rpyPutJSON(o, id) { id = id || uid(); await ST.put('images', { id, t: 'application/json', e: await Crypt.encJSON(o) }); return id; }
 async function rpyGetJSON(id) { if (!id) return null; const r = await ST.get('images', id).catch(() => null); if (!r || !r.e) return null; try { return await Crypt.decJSON(r.e); } catch (e) { return null; } }
+/* The same, for a list that something relies on or is about to write back: one that is there but cannot be read is an error, never
+   "nothing". Taken for nothing, the game would start without it, and what is written next would replace it. */
+async function rpyNeedJSON(id) { if (!id) return null; const r = await ST.get('images', id); return r && r.e ? Crypt.decJSON(r.e) : null; }
 /* every record a game uses (for deleting it) */
 async function rpyIds(g) {
   if (!isGame(g)) return [];

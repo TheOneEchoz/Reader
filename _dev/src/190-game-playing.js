@@ -64,6 +64,8 @@ function rpyBoot(SCRIPTS, LOADER) {
       }
       if (Date.now() - last > 150 || j === FILES.length - 1) { last = Date.now(); post({ t: 'progress', done, total }); }
     }
+    // a game made from a web build brings a list of pictures "to download": they are all here already
+    try { FS.unlink('/game/renpyweb_remote_files.txt'); } catch (e) { }
     if (LAZY) await writeLazy();
     for (const f of MORE) { const path = '/' + f.p; mkdirs(path.slice(0, path.lastIndexOf('/'))); FS.writeFile(path, f.text); }
   }
@@ -254,6 +256,13 @@ function rpyBoot(SCRIPTS, LOADER) {
   }
   post({ t: 'hello' });
 }
+/* Ask the running game something and wait for its answer (what GAME[slot] is called with, as a list), or null when none comes in time.
+   Every question stops its own timer: one left over from an earlier question would throw away the answer to a later one. */
+const askGame = (frame, slot, msg, ms) => new Promise(res => {
+  const done = (...a) => { clearTimeout(t); if (GAME[slot] === done) GAME[slot] = null; res(a.length ? a : null); };
+  const t = setTimeout(() => done(), ms);
+  GAME[slot] = done; try { frame.contentWindow.postMessage(msg, '*'); } catch (e) { done(); }
+});
 /* ask the game to save to its auto-save now; resolves when the saves are stored (or after a few seconds) */
 function gameAutosave() {
   if (!GAME.frame || !GAME.loaded || (GAME.g && GAME.g.game.engine === 'html')) return Promise.resolve(false);
@@ -1263,11 +1272,13 @@ async function newestSlot(idx) {
 }
 let gameSaveChain = Promise.resolve();
 const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
-function persistSaves(gid, files, opts = {}) { gameSaveChain = gameSaveChain.then(() => doPersistSaves(gid, files, opts)).catch(e => console.error('saves', e)); return gameSaveChain; }
+/* opts.had: the names of the saves the running game was given or has made. Only one of those can be missing because it was deleted in the
+   game; any other (it came from another device meanwhile, or could not be read when the game started) is kept. */
+function persistSaves(gid, files, opts = {}) { gameSaveChain = gameSaveChain.then(() => doPersistSaves(gid, files, opts)).catch(e => { console.error('saves', e); toast('The saves could not be kept in the app: ' + (e.message || e), 5000); }); return gameSaveChain; }
 async function doPersistSaves(gid, files, opts = {}) {
   if (!files.length && !opts.allowEmpty) return; // never wipe the saves because nothing was listed (only an explicit delete may)
   const g = await S.gal(gid); if (!isGame(g)) return;
-  const idx = (await rpyGetJSON(g.game.sv)) || {}, seen = new Set(); let changed = false;
+  const idx = (await rpyNeedJSON(g.game.sv)) || {}, seen = new Set(); let changed = false;
   for (const f of files) {
     seen.add(f.p);
     const hsh = hex(await crypto.subtle.digest('SHA-256', f.buf)), old = idx[f.p];
@@ -1277,7 +1288,7 @@ async function doPersistSaves(gid, files, opts = {}) {
     idx[f.p] = { s: f.buf.byteLength, c, h: hsh, t: Date.now() }; changed = true;
   }
   const gone = [];
-  for (const p of Object.keys(idx)) if (!seen.has(p)) { await ST.delMany('images', idx[p].c).catch(() => { }); delete idx[p]; changed = true; gone.push(p); }
+  for (const p of Object.keys(idx)) if (!seen.has(p) && (!opts.had || opts.had.has(p))) { await ST.delMany('images', idx[p].c).catch(() => { }); delete idx[p]; changed = true; gone.push(p); }
   if (changed) await rpyPutJSON(idx, g.game.sv);
   if (gone.length) { const cur = await S.gal(gid); cur.game.svGone = cur.game.svGone || {}; gone.forEach(p => cur.game.svGone[p] = Date.now()); await saveGallery(cur); }
   if (changed) Sync.savesChanged();

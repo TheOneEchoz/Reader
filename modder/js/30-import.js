@@ -140,7 +140,7 @@ async function rpyRestoreMissing(gid, archive, onProgress = () => {}) {
   if (g.game.root && gameKey(rpyTitle(found.root)) !== gameKey(rpyTitle(g.game.root))) throw new Error('The ZIP appears to contain a different game.');
   const det = await rpyVersion(found).catch(() => ({}));
   if (g.game.ver && det.v && g.game.ver !== det.v) throw new Error(`The archive uses Ren'Py ${det.v}, but this import uses ${g.game.ver}. Choose the matching game ZIP.`);
-  const list = (await rpyGetJSON(g.game.list)) || [];
+  const list = (await rpyNeedJSON(g.game.list)) || [];
   const present = new Set(list.map(f => f.p.toLowerCase()));
   const missing = found.items.filter(it => {
     const p = it.path.slice(found.root.length);

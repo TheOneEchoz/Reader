@@ -50,6 +50,8 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const mm = await fr.evaluate(() => window.renpy_exec('result = [renpy.get_screen("main_menu") is not None, renpy.version_only]')).catch(e => String(e));
   await p.screenshot({ path: '/tmp/claude-0/shots/apk-game.png' });
   ok('it plays: the main menu is up', Array.isArray(mm) && mm[0] === true, JSON.stringify(mm));
+  // (this APK was made from a web build: it brings Ren'Py's list of pictures to download, though they are all in it)
+  const ge = await p.evaluate(() => (GAME.errors || []).map(e => e.short)); ok('and the game has no errors', !ge.length, ge.slice(0, 2).join(' | ').slice(0, 300));
   errs.splice(0, errs.length, ...errs.filter(e => !/serviceWorker/.test(e)));
   ok('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(fails ? `${fails} FAILED` : 'ALL PASSED');

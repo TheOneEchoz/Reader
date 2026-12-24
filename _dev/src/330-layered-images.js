@@ -197,9 +197,13 @@ function openLayerSheet(g, id, opts = {}) {
               metaChanged(); } }), base ? h('span', { class: 'hint' }, ` · all off shows ${base}`) : null),
             h('label', { class: 'pick1' }, h('span', {}, 'One at a time'),
               h('button', { class: 'switch small', role: 'switch', 'aria-label': `${gr.name}: only one at a time`, 'aria-checked': String(one), onclick: () => {
+                const was = { pick: L.pickOne, on: [...L.on], sets: L.presets.map(p => ({ ...p, on: [...p.on] })) };
                 L.pickOne = { ...(L.pickOne || {}), [gr.name.toLowerCase()]: !one }; if (!L.pickOne[gr.name.toLowerCase()]) delete L.pickOne[gr.name.toLowerCase()];
                 const before = T.on.join(); Lay.tidy(L); if (T !== L) T.on = Lay.tidyOn(L, T.on);
                 T.on.join() !== before ? commit() : metaChanged();
+                // saved combinations that showed more than one of them have lost some: say so, with a way back
+                const cut = L.presets.filter((p, k) => p.on.length < was.sets[k].on.length).map(p => `“${p.name}”`);
+                if (cut.length) undoToast(`${cut.join(', ')} showed more than one of ${gr.name}. Now only one is left there.`, () => { L.pickOne = was.pick || {}; L.on = was.on; L.presets = was.sets; presetsChanged(); }, null, 9000);
               } }))),
           ...gr.items.map(l => sw(l, true))));
       }

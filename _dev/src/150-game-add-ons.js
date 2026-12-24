@@ -71,6 +71,11 @@ async function openModderInside(gid) {
 const MODDER_LINK = (() => {
   let bc = null; try { bc = new BroadcastChannel('tankobon-modder'); } catch (e) { return null; }
   const say = m => { try { bc.postMessage(m); } catch (e) { console.warn('modder link', e); } };
+  // a library kept as files (the Windows app) does not note what kind each record is: the game's own lists are known by their ids
+  async function isList(gid, id) {
+    const g = await S.gal(gid).catch(() => null), G = g && g.game; if (!G) return false;
+    return [G.list, G.sv, G.ana, G.dims, G.vfs, ...(G.mods || []).map(x => x.list)].includes(id);
+  }
   // the modder's storage of games and pieces, answered from Tankōbon's
   async function store(m) {
     if (m.s === 'galleries') {
@@ -87,7 +92,8 @@ const MODDER_LINK = (() => {
     if (m.s === 'images') {
       if (m.op === 'get') {
         const r = await ST.get('images', m.id).catch(() => null); if (!r || !r.e) return null;
-        return r.t === 'application/json' ? { id: r.id, t: r.t, e: JSON.stringify(await Crypt.decJSON(r.e)) } : { id: r.id, t: r.t, e: await Crypt.dec(r.e) };
+        const t = r.t || (await isList(m.gid, m.id) ? 'application/json' : undefined);
+        return t === 'application/json' ? { id: r.id, t, e: JSON.stringify(await Crypt.decJSON(r.e)) } : { id: r.id, t, e: await Crypt.dec(r.e) };
       }
       if (m.op === 'put') { const r = m.rec; await ST.put('images', { id: r.id, t: r.t, e: r.t === 'application/json' ? await Crypt.encJSON(JSON.parse(r.e)) : await Crypt.enc(r.e) }); return true; }
       if (m.op === 'del') { await ST.delMany('images', [m.id]); return true; }

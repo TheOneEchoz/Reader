@@ -1,8 +1,10 @@
 /* ---------- mods: files added to a game's folder, each one switched on or off before playing ----------
    g.game.mods = [{ id, name, on, list (record of [{p, s, c}] like the game's), files, size }]. The game's own files stay in
    g.game.list; when it starts, the files of the mods that are on are added (a mod's file replaces the game's own). */
-async function gameFileList(g, which = 'on') {
-  const base = (await rpyGetJSON(g.game.list)) || [], at = new Map(base.map((f, i) => [f.p.toLowerCase(), i])), out = base.slice();
+async function gameFileList(g, which = 'on', need = false) { // need: to play or export it, so its own files must be there
+  const base = (await (need ? rpyNeedJSON : rpyGetJSON)(g.game.list)) || [];
+  if (need && !base.length) throw new Error('the list of its files could not be read.');
+  const at = new Map(base.map((f, i) => [f.p.toLowerCase(), i])), out = base.slice();
   for (const m of g.game.mods || []) {
     if (which === 'on' && !m.on) continue;
     for (const f of (await rpyGetJSON(m.list)) || []) { const k = f.p.toLowerCase(); if (at.has(k)) out[at.get(k)] = f; else { at.set(k, out.length); out.push(f); } }
@@ -69,7 +71,7 @@ async function modFromGameFiles(gid) {
   const likely = new Map(likelyMods(base).map(x => [x.p.slice(5), x.why]));
   const pick = new Set([...likely.keys()]), name = h('input', { class: 'text', id: 'mod-name', autocomplete: 'off', placeholder: 'Name of the mod' });
   const ok = h('button', { class: 'btn primary', id: 'mod-make', disabled: !pick.size, onclick: async () => {
-    const cur = await S.gal(gid), list = (await rpyGetJSON(cur.game.list)) || [];
+    const cur = await S.gal(gid), list = (await rpyNeedJSON(cur.game.list)) || [];
     const inMod = f => [...pick].some(t => t.endsWith('/') ? f.p.slice(5).startsWith(t) : f.p.slice(5) === t);
     const modList = list.filter(inMod), keep = list.filter(f => !inMod(f));
     if (!modList.length || !keep.length) return toast('Pick the mod\'s files, not the whole game.');
@@ -117,7 +119,7 @@ function likelyMods(list) {
 }
 /* move some of the game's own files into a new mod */
 async function splitIntoMod(gid, paths, name) {
-  const g = await S.gal(gid), list = (await rpyGetJSON(g.game.list)) || [], set = new Set(paths.map(p => p.toLowerCase()));
+  const g = await S.gal(gid), list = (await rpyNeedJSON(g.game.list)) || [], set = new Set(paths.map(p => p.toLowerCase()));
   const modList = list.filter(f => set.has(f.p.toLowerCase())), keep = list.filter(f => !set.has(f.p.toLowerCase()));
   if (!modList.length || !keep.length) return false;
   const lid = await rpyPutJSON(modList); await rpyPutJSON(keep, g.game.list);

@@ -152,7 +152,7 @@ function openGlobalSettings() {
       setSwitch('eyeoff', ANDROID ? 'Hide in recent apps' : DESK ? 'Hide from screenshots' : 'Cover the screen when leaving',
         ANDROID ? 'Blanks the app in the recent apps list. This also blocks screenshots.' : DESK ? 'Hides the app from screenshots, screen sharing and the Alt+Tab preview' : 'Covers what is on screen before the recent apps list takes its picture',
         () => UI.shield !== false, v => { UI.shield = v; saveMeta(); nativeScreen(); }),
-      DESK ? null : setSwitch('full', 'Full screen', ANDROID ? 'Hide the phone\'s bars. Swipe from an edge to see them.' : 'Hide the browser and phone bars', () => UI.fullscreen !== false, v => {
+      DESK ? null : setSwitch('full', 'Full screen', ANDROID ? 'Hide the phone\'s bars. Swipe from an edge to see them.' : PHONE ? 'Hide the browser and phone bars' : 'Hide the browser\'s bars', () => UI.fullscreen !== false, v => {
         UI.fullscreen = v; saveMeta();
         if (ANDROID) return nativeScreen();
         if (!v && document.fullscreenElement) exitFull().catch(() => { });

@@ -27,20 +27,20 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
     g.audio = { [p1]: [ra], [p2]: [ra], [p3]: [th], [p4]: [th] }; await saveGallery(g);
   }, [gid, require('fs').readFileSync('/tmp/claude-0/snd/rain.ogg').toString('base64'), require('fs').readFileSync('/tmp/claude-0/snd/theme.mp3').toString('base64')]);
   const playing = () => p.evaluate(() => [...Snd.on.entries()].filter(([, x]) => !x.leaving && !x.el.paused).map(([a]) => R.g.meta[a][2]).join(','));
-  for (const mode of ['vertical', 'horizontal']) {
-    await p.evaluate(async ([id, mode]) => { const g = await S.gal(id); g.prefs = { mode }; g.progress = null; await saveGallery(g); go('reader', { id, start: 1 }); }, [gid, mode]);
+  for (const [mode, dir] of [['vertical', 'ltr'], ['horizontal', 'ltr'], ['horizontal', 'rtl']]) {
+    await p.evaluate(async ([id, mode, dir]) => { const g = await S.gal(id); g.prefs = { mode, dir }; g.progress = null; await saveGallery(g); go('reader', { id, start: 1 }); }, [gid, mode, dir]);
     await p.waitForTimeout(2000);
     const s1 = await playing();
     // scroll by hand (wheel), a little at a time, to page 3
     const box = await p.$eval('#strip', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     await p.mouse.move(box.x, box.y);
-    for (let k = 0; k < 200; k++) { if (mode === 'vertical') await p.mouse.wheel(0, 400); else await p.evaluate(() => { strip.scrollLeft += 820; }); await p.waitForTimeout(60); if (await p.evaluate(() => R.pos) >= 2) break; }
+    for (let k = 0; k < 200; k++) { if (mode === 'vertical') await p.mouse.wheel(0, 400); else await p.evaluate(d => { strip.scrollLeft += d === 'rtl' ? -820 : 820; }, dir); await p.waitForTimeout(60); if (await p.evaluate(() => R.pos) >= 2) break; }
     await p.waitForTimeout(200);
     const mid = await playing();
     await p.waitForTimeout(1500);
     const s3 = await playing(), pos = await p.evaluate(() => R.pos);
-    ok(`${mode}: the first page's sound plays`, s1 === 'rain.ogg', s1);
-    ok(`${mode}: scrolling to a page with another sound switches to it (after it settles, not while passing)`, pos >= 2 && mid === 'rain.ogg' && s3 === 'theme.mp3', `pos ${pos}, ${mid} -> ${s3}`);
+    ok(`${mode} ${dir}: the first page's sound plays`, s1 === 'rain.ogg', s1);
+    ok(`${mode} ${dir}: scrolling to a page with another sound switches to it (after it settles, not while passing)`, pos >= 2 && mid === 'rain.ogg' && s3 === 'theme.mp3', `pos ${pos}, ${mid} -> ${s3}`);
     await p.evaluate(id => go('detail', { id }), gid); await p.waitForTimeout(800);
   }
   ok('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));

@@ -117,6 +117,7 @@ async function renderGameDetail(v, g) {
         nSaves ? (() => { const box = h('div', { id: 'game-saves-list', hidden: true }); const b = h('button', { class: 'btn ghost small', id: 'game-show-saves', style: 'justify-self:start', onclick: () => { box.hidden = !box.hidden; b.lastChild.textContent = box.hidden ? 'Show the saves' : 'Hide the saves'; if (!box.hidden) savesList(id, box); } }, icon('list'), h('span', {}, 'Show the saves')); return [b, box]; })() : null,
         h('div', { class: 'row', style: 'flex-wrap:wrap' }, EXP ? h('button', { class: 'btn small', id: 'game-import-saves', onclick: () => importSaves(id) }, icon('download'), 'Import saves') : null,
         Object.keys(saves).length ? h('button', { class: 'btn ghost small', id: 'game-export-saves', onclick: () => exportSaves(id) }, icon('archive'), 'Export saves') : null,
+        EXP ? h('button', { class: 'btn ghost small', id: 'game-lost-saves', onclick: () => findLostSaves(id) }, icon('search'), 'Look for lost saves') : null,
         Object.keys(saves).length ? h('button', { class: 'btn ghost small', onclick: async () => {
           if (!(await askYes('Delete all saves?', `Every saved game and setting of “${g.title}” will be deleted. This cannot be undone.`, 'Delete saves'))) return;
           const cur = await S.gal(id), idx = (await rpyGetJSON(cur.game.sv)) || {}; await ST.delMany('images', Object.values(idx).flatMap(s => s.c)); await rpyPutJSON({}, cur.game.sv); renderDetail(id);

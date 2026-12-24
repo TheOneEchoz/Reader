@@ -1,5 +1,6 @@
 // A backup too big for one file is split in parts; restoring takes all the parts.
 const { chromium } = require('playwright');
+const DIR = require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'bkparts-')); // (its own: two runs at once must not mix their parts)
 let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x : '')); };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
@@ -22,8 +23,8 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
     await importInto(g, [{ title: 'Many', chId: g.chapters[0].id, items }], () => { }, () => false);
   });
   await A.evaluate(() => openBackup()); await A.waitForSelector('#bk-make'); await A.waitForFunction(() => !/Counting/.test($('#sheetBody').innerText));
-  const files = []; A.on('download', async d => { const f = '/tmp/claude-0/bkparts/' + d.suggestedFilename(); await d.saveAs(f); files.push(f); });
-  require('fs').rmSync('/tmp/claude-0/bkparts', { recursive: true, force: true }); require('fs').mkdirSync('/tmp/claude-0/bkparts');
+  const files = []; A.on('download', async d => { const f = DIR + '/' + d.suggestedFilename(); await d.saveAs(f); files.push(f); });
+  require('fs').rmSync(DIR, { recursive: true, force: true }); require('fs').mkdirSync(DIR);
   await A.click('#bk-make'); await A.waitForFunction(() => /Backup saved/.test($('#sheetBody').innerText), null, { timeout: 60000 }); await A.waitForTimeout(3000);
   console.log('SHEET', await A.$eval('#sheetBody .progress', e => e.innerText.replace(/\s+/g, ' ')));
   ok('it is split in parts', files.length >= 3 && files.every(f => / part \d+\.tkb$/.test(f)), files.map(f => f.split('/').pop()).join(', '));

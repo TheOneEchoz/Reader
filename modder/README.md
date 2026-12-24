@@ -422,3 +422,10 @@ These changes are editor presentation and runtime controls. They do not rewrite 
 ## nodes-5.11 — no copy
 - “Mod this game” opens the flowchart at once, working on Tankōbon's own game through js/01-remote.js; Ren'Py's runtime is
   Tankōbon's too. Games copied here by nodes-5.10 keep Send to Tankōbon.
+
+## nodes-5.12 — Tankōbon's apps
+- In the Windows and Android apps, and with a library in a folder, Tankōbon keeps its records as files: they come without their
+  kind, so a list can arrive as bytes. `Crypt.decJSON` (js/00-shim.js) takes both. An unreadable list is an error, never an empty one.
+- `fsMark` (js/40-play.js) notes only what the user or a mod changed: not Ren'Py's own files, nor pictures and sounds given on
+  demand. A file deleted by the user is noted with `by: 'you'`; older notes of deleted pictures without it are ignored.
+- _dev/test/modder_desktop.js and modder_lazy.js in Tankōbon's code test both.

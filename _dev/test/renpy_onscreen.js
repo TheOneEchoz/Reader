@@ -53,6 +53,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
     const cropDone = await p.$('#sheetBody button:has-text("Use"), #sheetBody button:has-text("Done"), #sheetBody button:has-text("Save")');
     if (cropDone) { await cropDone.click(); await p.waitForTimeout(2000); }
   }
+  for (let k = 0; k < 40 && await p.evaluate(async id => (await S.gal(id)).game.coverBy, gid) !== 'user'; k++) await p.waitForTimeout(500);
   const after = await p.evaluate(async id => ({ by: (await S.gal(id)).game.coverBy, view: CUR.view, box: !!document.getElementById('gamebox'), loaded: GAME.loaded }), gid);
   ok('choosing the cover from the game keeps the game running', after.view === 'game' && after.box && after.loaded, JSON.stringify(after));
   ok('and the cover changed', after.by === 'user', JSON.stringify(after));
@@ -71,12 +72,12 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const playingNow = await p.$eval('#asset-sounds', e => e.innerText.replace(/\s+/g, ' ')).catch(() => '');
   ok('the sheet lists the music playing now', /Playing now/i.test(playingNow) && /\.(ogg|opus|mp3)/.test(playingNow), playingNow);
   // listen to one sound alone: the game's sound pauses meanwhile, and comes back after
-  const ctxState = () => fr.evaluate(() => (window.__tkbAudio || []).map(c => c.state).join(','));
+  const ctxState = async want => { let s; for (let k = 0; k < 30; k++) { s = await fr.evaluate(() => (window.__tkbAudio || []).map(c => c.state).join(',')); if (!want || want.test(s)) break; await p.waitForTimeout(200); } return s; }; // (a busy computer may need a moment)
   const before0 = await ctxState();
   await p.click('#asset-sounds .sndlisten'); await p.waitForTimeout(1200);
   const during = await ctxState(), btnTxt = await p.$eval('#asset-sounds .sndlisten', b => b.innerText.trim());
   await p.click('#asset-sounds .sndlisten'); await p.waitForTimeout(800);
-  const after0 = await ctxState();
+  const after0 = await ctxState(/running/);
   ok('Listen plays that sound alone: the game\'s sound pauses, then comes back', /running/.test(before0) && !/running/.test(during) && btnTxt === 'Stop' && /running/.test(after0), JSON.stringify([before0, during, btnTxt, after0]));
   ok('the sheet offers Together (chosen) or Each on its own', await p.$eval('#asset-together button[aria-pressed="true"]', b => /Together/.test(b.innerText)));
   // the background and the text box: one picture of the screen's size
@@ -109,6 +110,11 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const q2 = await scenes();
   const q2snd = await p.evaluate(async () => { const g = (await S.gals()).find(x => x.title === 'Scenes'); const pages = g.chapters.flatMap(c => c.pages); const last = pages[pages.length - 1]; return (g.audio && g.audio[last] || []).map(a => g.meta[a][2]); });
   ok('the quick-add button adds the scene with its music, and the game keeps running', q2.n === q1.n + 1 && q2.w === 1280 && q2snd.length >= 1 && q2.view === 'game' && q2.loaded, JSON.stringify([q2, q2snd]));
+  // scene after scene, for longer than the game is given to answer (8 and 10 s): what is left of an earlier question must not lose a later answer
+  let taps = 0, stuck = false;
+  for (const end = Date.now() + 13000; Date.now() < end && !stuck; taps++) { await p.click('#gamebox .gamequick'); await p.waitForTimeout(100); stuck = !(await p.waitForFunction(() => !document.querySelector('#gamebox .gamequick').disabled, null, { timeout: 12000 }).then(() => true, () => false)); }
+  const q3 = await scenes();
+  ok('the quick-add button keeps working, scene after scene', !stuck && taps > 5 && q3.n === q2.n + taps, `${taps} taps, ${q3.n - q2.n} added${stuck ? ', then it got stuck' : ''}`);
   await p.screenshot({ path: '/tmp/claude-0/shots/onscreen.png' });
   errs.splice(0, errs.length, ...errs.filter(e => !/serviceWorker/.test(e)));
   ok('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));

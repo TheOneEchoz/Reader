@@ -36,10 +36,10 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const card = await p.$$eval('#v-library .card', a => a.map(e => e.innerText.replace(/\s+/g, ' ')).join(' | '));
   ok('the library shows it as a game', /GAME the question Ren'Py game · 14 MB/.test(card), card);
   // delete it: everything it stored goes
-  const before = await p.evaluate(async () => (await DB.keys('images')).length);
+  const before = await p.evaluate(async () => (await ST.keys('images')).length);
   await p.evaluate(async () => { const g = (await S.gals()).find(x => x.game); go('detail', { id: g.id }); }); await p.waitForTimeout(800);
   await p.click('#v-detail button:has-text("Delete the game")'); await p.click('#v-detail button:has-text("Tap again")'); await p.waitForTimeout(2000);
-  const after = await p.evaluate(async () => ({ images: (await DB.keys('images')).length, games: (await S.gals()).filter(g => g.game).length }));
+  const after = await p.evaluate(async () => ({ images: (await ST.keys('images')).length, games: (await S.gals()).filter(g => g.game).length }));
   ok('deleting the game removes all its pieces', after.games === 0 && before - after.images >= 170, `${before} -> ${after.images} records`);
   errs.splice(0, errs.length, ...errs.filter(e => !/serviceWorker/.test(e))); ok('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(fails ? `${fails} FAILED` : 'ALL PASSED');

@@ -68,7 +68,7 @@ async function reencrypt(oldK, newK, resume, onProg) {
       try { plain = await Crypt.dec(r.e, oldK); } catch (e) { continue; }
     }
     const e = await Crypt.enc(plain, newK);
-    await ST.put(store, store === 'galleries' ? { id, e } : { id, t: r.t || (r.blob && r.blob.type) || 'image/jpeg', e });
+    await ST.put(store, store === 'galleries' ? { id, e } : { id, t: r.t || (r.blob && r.blob.type) || sniff(new Uint8Array(plain)), e }); // (records from the Windows app come without their kind)
     if (onProg && (i % 5 === 0 || i === all.length)) onProg(i, all.length);
   }
 }

@@ -99,7 +99,8 @@ const toAB = b => b instanceof ArrayBuffer ? b : ArrayBuffer.isView(b) ? b.buffe
 const Crypt = {   // (the app encrypts everything; here the "encrypted" form is just the data)
   ready: true, te: new TextEncoder(),
   enc: async buf => toAB(buf), dec: async buf => toAB(buf),
-  encJSON: async o => JSON.stringify(o), decJSON: async s => JSON.parse(s),
+  // (a list comes from Tankōbon as text, or, where its library is kept as files -- the Windows app --, as the bytes of that text)
+  encJSON: async o => JSON.stringify(o), decJSON: async s => JSON.parse(typeof s === 'string' ? s : new TextDecoder().decode(s)),
 };
 const S = {
   async open(r) { if (!r || !r.e) return null; try { return await Crypt.decJSON(r.e); } catch (e) { return null; } },

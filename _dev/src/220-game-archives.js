@@ -302,7 +302,7 @@ async function openAssets(gid, opts = {}) {
       const items = chosen.map(p => { const n = p.name.split('/').pop(); return { name: n, sounds: snds, get: async () => new Blob([await p.read()], { type: MIME[(n.split('.').pop() || '').toLowerCase()] || 'image/png' }) }; });
       const dest = await S.gal(quickTo.g.id);
       const r = await importInto(dest, [{ title: dest.title, chId: quickTo.ch, items }], () => { }, () => false);
-      closeSheet(); toast(`${plural(r.done - r.skipped, 'picture')} added to “${quickTo.label}”.`, 3000);
+      closeSheet(); toast(r.done > r.skipped ? `${plural(r.done - r.skipped, 'picture')} added to “${quickTo.label}”.` : 'The picture could not be added.', 3000);
     } catch (e) { toast('Could not add them: ' + (e.message || e), 4000); quickB.disabled = false; }
     finally { busy = Math.max(0, busy - 1); }
   }
@@ -410,7 +410,7 @@ async function openAssets(gid, opts = {}) {
         const items = chosen.map(p => { const n = p.name.split('/').pop(); return { name: n, sounds: snds, get: async () => new Blob([await p.read()], { type: MIME[(n.split('.').pop() || '').toLowerCase()] || 'image/png' }) }; });
         rememberAddTo(galId, chId); if (opts.onAdded) opts.onAdded();
         const r = await importInto(dest, [{ title: g0.title, chId, items }], (d, t) => { lbl.textContent = `Adding picture ${d.toLocaleString()} of ${t.toLocaleString()}`; barI.firstChild.style.width = (100 * d / t) + '%'; }, () => cancel);
-        closeSheet(); toast(`${plural(r.done - r.skipped, 'picture')} added to “${dest.title}”.`, 3000);
+        closeSheet(); toast(r.done > r.skipped ? `${plural(r.done - r.skipped, 'picture')} added to “${dest.title}”.` : plural(chosen.length, 'picture') + ' could not be added.', 3000);
       } catch (e) { toast('Could not add them: ' + (e.message || e), 4000); go1.disabled = false; }
       finally { busy = Math.max(0, busy - 1); }
     } }, icon('plus'), 'Add them');
@@ -617,9 +617,9 @@ async function importSaves(gid) {
    Returns {n: saves added, undo()} or null if it failed. */
 async function addSaves(gid, base, mine, keysF) {
   const g = await S.gal(gid); if (!isGame(g)) return null;
-  const idx = (await rpyGetJSON(g.game.sv)) || {};
   busy++;
   try {
+    const idx = (await rpyNeedJSON(g.game.sv)) || {};
     const before = await savesSnapshot(gid); // to undo the import
     const files2 = [];
     for (const it of mine) files2.push({ p: base + it.path.split('/').pop(), buf: await (await it.blob()).arrayBuffer() });

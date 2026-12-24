@@ -146,7 +146,7 @@ async function renderPages(id, chId, host, gIn) {
       return h('div', { class: 'pcell game' + (sel.has(k) ? ' sel' : ''), 'data-gid': x, role: 'button', tabindex: 0, 'aria-pressed': String(sel.has(k)), 'aria-label': `Game ${gm.title}`,
         onclick: e => selecting() || e.shiftKey ? toggle(k, e.currentTarget, e) : go('detail', { id: x }) }, lazyThumb(coverId(gm)), h('span', { class: 'gamebadge' }, icon('play')), h('span', { class: 'ftitle' }, gm.title)); });
     selBtn.textContent = selecting() ? 'Done selecting' : 'Select';
-    if (!its.length && !gtiles.length) { grid.replaceChildren(h('div', { class: 'empty', style: 'grid-column:1/-1' }, h('p', { class: 'hint' }, 'Nothing here yet. Tap Add images to pick pictures from anywhere on your phone, or New folder to organize.'))); drawSel(); return; }
+    if (!its.length && !gtiles.length) { grid.replaceChildren(h('div', { class: 'empty', style: 'grid-column:1/-1' }, h('p', { class: 'hint' }, `Nothing here yet. Tap Add images to pick pictures from anywhere on your ${THIS_DEVICE}, or New folder to organize.`))); drawSel(); return; }
     grid.replaceChildren(...gtiles, ...its.map(it => {
       if (it.t === 'c') {
         const c = g.chapters[it.ci], k = 'c:' + c.id;

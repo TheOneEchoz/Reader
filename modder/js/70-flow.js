@@ -416,7 +416,7 @@ function flowRpy(P) {
 }
 async function flowSave(gid, P) {
   const text = flowRpy(P), { g, mod: m0 } = await flowModOf(gid); let mod = m0;
-  const list = mod ? ((await rpyGetJSON(mod.list)) || []) : [];
+  const list = mod ? ((await rpyNeedJSON(mod.list)) || []) : [];
   const i = list.findIndex(f => f.p === FLOW_FILE);
   if (i >= 0) { await ST.delMany('images', list[i].c).catch(() => { }); list.splice(i, 1); }
   const buf = Crypt.te.encode(text).buffer, id = await rpyPut(buf); list.push({ p: FLOW_FILE, s: buf.byteLength, c: [id], t: Date.now() });

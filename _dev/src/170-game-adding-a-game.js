@@ -159,10 +159,10 @@ async function rpyImport(found, title, det, rt, onProg = () => { }, cancelled = 
 const gameKey = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 async function rpyUpdateGame(oldId, ng, modPaths = []) {
   const old = await S.gal(oldId); if (!isGame(old)) throw new Error('The game to update is gone.');
-  const oldList = (await rpyGetJSON(old.game.list)) || [], gone = [old.game.list, old.game.ana, ...oldList.flatMap(f => f.c)].filter(Boolean);
+  const oldList = (await rpyNeedJSON(old.game.list)) || [], gone = [old.game.list, old.game.ana, ...oldList.flatMap(f => f.c)].filter(Boolean);
   // mods already kept for this game, found again in the new folder: the kept one stays, the copy goes
   const have = new Set((old.game.mods || []).map(m => m.name.toLowerCase())), split = [];
-  let list = (await rpyGetJSON(ng.game.list)) || [];
+  let list = (await rpyNeedJSON(ng.game.list)) || [];
   for (const mp of modPaths) {
     const name = mp.slice(5).replace(/\.rpa$/i, '');
     if (have.has(name.toLowerCase())) { const f = list.find(x => x.p.toLowerCase() === mp.toLowerCase()); if (f) { gone.push(...f.c); list = list.filter(x => x !== f); } }
@@ -170,7 +170,7 @@ async function rpyUpdateGame(oldId, ng, modPaths = []) {
   }
   await rpyPutJSON(list, ng.game.list);
   // saves: the ones kept in the app win; saves in the new folder are added only when new
-  const osv = (await rpyGetJSON(old.game.sv)) || {}, nsv = (await rpyGetJSON(ng.game.sv)) || {};
+  const osv = (await rpyNeedJSON(old.game.sv)) || {}, nsv = (await rpyNeedJSON(ng.game.sv)) || {};
   for (const [k, v] of Object.entries(nsv)) { if (osv[k]) gone.push(...v.c); else osv[k] = v; }
   await rpyPutJSON(osv, old.game.sv); gone.push(ng.game.sv);
   const N = ng.game, before = old.game.ver;

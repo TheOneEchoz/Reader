@@ -8,13 +8,17 @@ async function rpyRead(ids, size) {
 }
 async function rpyPutJSON(o, id) { id = id || uid(); await ST.put('images', { id, t: 'application/json', e: await Crypt.encJSON(o) }); return id; }
 async function rpyGetJSON(id) { if (!id) return null; const r = await ST.get('images', id).catch(() => null); if (!r || !r.e) return null; try { return await Crypt.decJSON(r.e); } catch (e) { return null; } }
+/* The same, for a list that something relies on or is about to write back: one that is there but cannot be read is an error, never
+   "nothing". Taken for nothing, the game would start without it, and what is written next would replace it. */
+async function rpyNeedJSON(id) { if (!id) return null; const r = await ST.get('images', id); return r && r.e ? Crypt.decJSON(r.e) : null; }
 /* every record a game uses (for deleting it) */
 async function rpyIds(g) {
   if (!isGame(g)) return [];
-  const out = [g.game.list, g.game.sv, g.game.coverOrig, g.game.ana, g.game.dims].filter(Boolean);
+  const out = [g.game.list, g.game.sv, g.game.coverOrig, g.game.ana, g.game.dims, g.game.vfs].filter(Boolean);
   for (const f of (await rpyGetJSON(g.game.list)) || []) out.push(...f.c);
   for (const m of g.game.mods || []) { out.push(m.list); for (const f of (await rpyGetJSON(m.list)) || []) out.push(...f.c); }
   for (const s of Object.values((await rpyGetJSON(g.game.sv)) || {})) out.push(...s.c);
+  for (const f of Object.values(((await rpyGetJSON(g.game.vfs)) || {}).files || {})) if (f.c) out.push(...f.c); // (files changed in the modder)
   return out;
 }
 

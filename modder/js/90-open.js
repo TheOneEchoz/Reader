@@ -2,11 +2,13 @@
 //>> js/90-open.js#0
 let gameSaveChain = Promise.resolve();
 const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
-function persistSaves(gid, files, opts = {}) { gameSaveChain = gameSaveChain.then(() => doPersistSaves(gid, files, opts)).catch(e => console.error('saves', e)); return gameSaveChain; }
+/* opts.had: the names of the saves the running game was given or has made. Only one of those can be missing because it was deleted in the
+   game; any other (it came from another device meanwhile, or could not be read when the game started) is kept. */
+function persistSaves(gid, files, opts = {}) { gameSaveChain = gameSaveChain.then(() => doPersistSaves(gid, files, opts)).catch(e => { console.error('saves', e); toast('The saves could not be kept in the app: ' + (e.message || e), 5000); }); return gameSaveChain; }
 async function doPersistSaves(gid, files, opts = {}) {
   if (!files.length && !opts.allowEmpty) return; // never wipe the saves because nothing was listed (only an explicit delete may)
   const g = await S.gal(gid); if (!isGame(g)) return;
-  const idx = (await rpyGetJSON(g.game.sv)) || {}, seen = new Set(); let changed = false;
+  const idx = (await rpyNeedJSON(g.game.sv)) || {}, seen = new Set(); let changed = false;
   for (const f of files) {
     seen.add(f.p);
     const hsh = hex(await crypto.subtle.digest('SHA-256', f.buf)), old = idx[f.p];
@@ -16,7 +18,7 @@ async function doPersistSaves(gid, files, opts = {}) {
     idx[f.p] = { s: f.buf.byteLength, c, h: hsh, t: Date.now() }; changed = true;
   }
   const gone = [];
-  for (const p of Object.keys(idx)) if (!seen.has(p)) { await ST.delMany('images', idx[p].c).catch(() => { }); delete idx[p]; changed = true; gone.push(p); }
+  for (const p of Object.keys(idx)) if (!seen.has(p) && (!opts.had || opts.had.has(p))) { await ST.delMany('images', idx[p].c).catch(() => { }); delete idx[p]; changed = true; gone.push(p); }
   if (changed) await rpyPutJSON(idx, g.game.sv);
   if (gone.length) { const cur = await S.gal(gid); cur.game.svGone = cur.game.svGone || {}; gone.forEach(p => cur.game.svGone[p] = Date.now()); await saveGallery(cur); }
   if (changed) Sync.savesChanged();
@@ -31,6 +33,13 @@ const gsvSyncable = p => !/\/tokens\//.test(p); // the signing keys stay on each
 //<<
 
 //>> js/90-open.js#1
+/* Ask the running game something and wait for its answer (what GAME[slot] is called with, as a list), or null when none comes in time.
+   Every question stops its own timer: one left over from an earlier question would throw away the answer to a later one. */
+const askGame = (frame, slot, msg, ms) => new Promise(res => {
+  const done = (...a) => { clearTimeout(t); if (GAME[slot] === done) GAME[slot] = null; res(a.length ? a : null); };
+  const t = setTimeout(() => done(), ms);
+  GAME[slot] = done; try { frame.contentWindow.postMessage(msg, '*'); } catch (e) { done(); }
+});
 async function openGame(id, cont) {
   GAME.lastGameId = id;
   try { await flowRepair(id); } catch (e) { console.warn('flow repair', e); }
@@ -180,13 +189,14 @@ Engine: ${typeof ENGINE_VERSION === 'string' ? ENGINE_VERSION : 'unknown'}`;
   const exit = h('button', { class: 'gameexit', 'aria-label': 'Leave the game (it is saved to the auto-save first)', title: 'Leave (saved to the auto-save)', onclick: async () => { exit.disabled = true; if (GAME.loaded && await gameAutosave()) toast('Saved to the auto-save.'); back('detail', { id }); } }, icon('x'));
   const lockB = h('button', { class: 'gameexit gamelock', 'aria-label': 'Lock the app (the game is saved to the auto-save first)', title: 'Lock (saved to the auto-save)', onclick: async () => { lockB.disabled = true; if (GAME.loaded) await gameAutosave(); lockNow(); } }, icon('lock'));
   /* what is on screen now: [layer, index, files] in drawing order, and what is playing */
-  const onScreen = () => new Promise(res => { GAME.onScreen = (l, pl) => { GAME.onScreen = null; res(l ? { ents: l, playing: pl || [] } : null); }; frame.contentWindow.postMessage({ t: 'onscreen' }, '*'); setTimeout(() => { if (GAME.onScreen) { GAME.onScreen = null; res(null); } }, 8000); });
+  const onScreen = async () => { const [l, pl] = await askGame(frame, 'onScreen', { t: 'onscreen' }, 8000) || []; return l ? { ents: l, playing: pl || [] } : null; };
   // the chosen pictures, drawn together as they are on screen: everything on screen that uses one of them, in drawing order
-  const composer = ents => sel => new Promise((res, rej) => {
+  const composer = ents => async sel => {
     const want = new Set(sel.map(n => n.toLowerCase())), picks = ents.filter(e => e[2].some(f => want.has(f.toLowerCase()))).map(e => [e[0], e[1]]);
-    GAME.onCompose = b => { GAME.onCompose = null; b ? res(new Uint8Array(b)) : rej(new Error('The game could not draw them.')); };
-    frame.contentWindow.postMessage({ t: 'compose', picks }, '*'); setTimeout(() => { if (GAME.onCompose) { GAME.onCompose = null; rej(new Error('The game did not answer.')); } }, 10000);
-  });
+    const a = await askGame(frame, 'onCompose', { t: 'compose', picks }, 10000);
+    if (!a) throw new Error('The game did not answer.'); if (!a[0]) throw new Error('The game could not draw them.');
+    return new Uint8Array(a[0]);
+  };
   // only the art: what is shown in the scene (backgrounds, characters, effects), not menus, text boxes or buttons
   const artOf = ents => [...new Set(ents.filter(e => !['screens', 'overlay', 'transient'].includes(e[0])).flatMap(e => e[2]).filter(f => !/^gui\//i.test(f)))];
   // the music and sounds playing now ("<loop 2.0>music.ogg" -> music.ogg), to go with the pictures
@@ -246,8 +256,7 @@ Engine: ${typeof ENGINE_VERSION === 'string' ? ENGINE_VERSION : 'unknown'}`;
   try {
     lbl.textContent = `Opening Ren'Py ${v}…`;
     startupPulse(lbl.textContent);
-    [rt, list, saves] = await Promise.all([RPY.load(v), gameFileList(g, 'on'), rpyGetJSON(g.game.sv)]);
-    if (!list) throw new Error('The game\'s file list is missing.');
+    [rt, list, saves] = await Promise.all([RPY.load(v), gameFileList(g, 'on', true), rpyNeedJSON(g.game.sv)]);
   } catch (e) { lbl.textContent = 'Could not open the game: ' + (e.message || e); startupPulse(lbl.textContent); showStartupIssue(lbl.textContent, true); return; }
   if (GAME.frame !== frame) return;
   GAME.list = list;
@@ -263,6 +272,7 @@ Engine: ${typeof ENGINE_VERSION === 'string' ? ENGINE_VERSION : 'unknown'}`;
         syncGameAudio(true);
         const files = { ...rt.files }; delete files['index.html'];
         const sv = []; for (const [p, s] of Object.entries(saves || {})) { try { sv.push({ p, buf: await rpyRead(s.c, s.s) }); } catch (x) { } }
+        GAME.had = new Set(sv.map(s => s.p));
         // sounds and videos in the game's archives, to be shown to Ren'Py as plain files
         const loose = new Set(list.map(f => f.p.toLowerCase())), extract = {};
         for (const [i, f] of list.entries()) {
@@ -417,7 +427,8 @@ Engine: ${typeof ENGINE_VERSION === 'string' ? ENGINE_VERSION : 'unknown'}`;
       } else if (m.t === 'shotres') {
         if (GAME.onShot) GAME.onShot(m.buf);
       } else if (m.t === 'saves') {
-        persistSaves(id, m.files || []);
+        const had = GAME.had || (GAME.had = new Set()); for (const f of m.files || []) had.add(f.p);
+        persistSaves(id, m.files || [], { had });
       } else if (m.t === 'runtimeissue') {
         const issue = recordRuntimeIssue(m.kind, m.msg);
         if (!isCleanupOutput(issue)) console.warn('Ren\'Py runtime:', issue);
@@ -464,7 +475,7 @@ Engine: ${typeof ENGINE_VERSION === 'string' ? ENGINE_VERSION : 'unknown'}`;
   document.addEventListener('visibilitychange', GAME.onHide); window.addEventListener('pagehide', GAME.onHide);
   /* the cover: a picture of the main menu once it has been on screen for a moment (the first time a game is played) */
   async function menuCover() {
-    const ask = () => new Promise(res => { GAME.onShot = b => { GAME.onShot = null; res(b); }; frame.contentWindow.postMessage({ t: 'shot' }, '*'); setTimeout(() => { if (GAME.onShot) { GAME.onShot = null; res(null); } }, 15000); });
+    const ask = async () => (await askGame(frame, 'onShot', { t: 'shot' }, 15000) || [])[0] || null;
     let seen = 0;
     for (let k = 0; k < 60 && GAME.frame === frame; k++) {
       await new Promise(r => setTimeout(r, seen ? 3000 : 2500));

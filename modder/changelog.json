@@ -1,5 +1,14 @@
 [
  {
+  "v": "nodes-5.12",
+  "date": "2026-12-24",
+  "items": [
+   "Fixed: in Tankōbon's Windows app, and with a library kept in a folder, no game could be opened here (“could not find label 'start'”): the modder could not read the list of the game's files, so Ren'Py started without them.",
+   "Fixed: such a failed start could also empty the game's list of saves in Tankōbon. The saves themselves were not deleted: “Look for lost saves”, on the game's page in Tankōbon's experimental version, brings them back.",
+   "Fixed: files that Ren'Py makes for itself, and pictures of big games that it takes out of memory after use, are no longer noted as your changes. A picture noted that way was missing the next time the game was opened here."
+  ]
+ },
+ {
   "v": "nodes-5.11",
   "date": "2026-11-21",
   "items": [

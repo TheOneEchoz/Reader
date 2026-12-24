@@ -33,7 +33,7 @@ async function installChecks() {
   return { out, bn, ua };
 }
 async function openInstallHelp() {
-  const box = h('div', { class: 'stack' }, h('p', { class: 'hint' }, 'Checking this phone…'));
+  const box = h('div', { class: 'stack' }, h('p', { class: 'hint' }, `Checking this ${THIS_DEVICE}…`));
   openSheet('Install Tankōbon', box);
   const { out, ua } = await installChecks();
   const report = out.map(c => `${c.ok ? '✓' : '✗'} ${c.label}`).join('\n') + `\n${location.href}\n${ua}`;

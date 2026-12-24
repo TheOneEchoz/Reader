@@ -331,10 +331,13 @@ function rpyBoot(SCRIPTS, LOADER) {
     for (const root of fsRoots) walk('/' + root);
     return entries;
   }
+  const fsOnDemand = new Set(); // big games: pictures and sounds given as needed. Ren'Py frees them after use, which is no change to the game
+  const fsEngine = /^(main\.py|log\.txt|traceback\.txt|errors\.txt|game\.zip)$/i; // Ren'Py's own, beside the game folder
   function fsMark(raw) {
     if (!fsTracking || fsQuiet) return;
+    if (raw && typeof raw === 'object') { try { raw = FS.getPath(raw); } catch (_) { return; } } // (a file being emptied comes as its node, not its path)
     let p; try { p = fsClean(raw); } catch (_) { return; }
-    if (/^game\/zzzz_tankobon_.*\.rpyc?$/i.test(p)) return;
+    if (/^game\/zzzz_tankobon_.*\.rpyc?$/i.test(p) || fsEngine.test(p) || (p.startsWith('game/') && fsOnDemand.has(p.slice(5)))) return;
     fsDirty.add(p); scheduleFsFlush();
   }
   function fsMarkDir(raw, gone = false) {
@@ -479,6 +482,8 @@ function rpyBoot(SCRIPTS, LOADER) {
       }
       if (Date.now() - last > 150 || j === FILES.length - 1) { last = Date.now(); post({ t: 'progress', done, total }); }
     }
+    // a game made from a web build brings a list of pictures "to download": they are all here already
+    try { FS.unlink('/game/renpyweb_remote_files.txt'); } catch (e) { }
     if (LAZY) await writeLazy();
     for (const d of (window.__tkbWorkDirs || [])) { try { mkdirs('/' + d); } catch (_) {} }
     for (const f of MORE) { const path = '/' + f.p; mkdirs(path.slice(0, path.lastIndexOf('/'))); FS.writeFile(path, f.text); }
@@ -490,7 +495,7 @@ function rpyBoot(SCRIPTS, LOADER) {
   async function writeLazy() {
     // the non-media files of the archives, as plain files (the archives themselves are not written)
     for (const e of LAZY.parts) { const u = await PART(e), path = '/game/' + e[0]; mkdirs(path.slice(0, path.lastIndexOf('/'))); FS.writeFile(path, u, { canOwn: true }); }
-    const REM = new Map(LAZY.remote.map(e => [e[0], e]));
+    const REM = new Map(LAZY.remote.map(e => [e[0], e])); for (const n of REM.keys()) fsOnDemand.add(n);
     let idx = '';
     for (const e of LAZY.remote) idx += e[0] + '\n' + e[5] + ' ' + (e[5] === 'image' ? e[6].join(',') : e[6]) + '\n';
     FS.writeFile('/game/renpyweb_remote_files.txt', idx);

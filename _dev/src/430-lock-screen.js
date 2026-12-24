@@ -94,12 +94,16 @@ function pwField(id, label, auto, optional) {
 }
 /* A new account says how it mostly reads; this becomes its default (each gallery can still have its own). */
 const READ_AS = { manga: { mode: 'single', dir: 'rtl' }, comic: { mode: 'single', dir: 'ltr' }, webtoon: { mode: 'vertical', dir: 'ltr' } };
+const READ_SAYS = { manga: 'One page at a time, from right to left.', comic: 'One page at a time, from left to right.', webtoon: 'Scrolling down.' };
 function readAsField(onPick) {
-  let cur = 'manga'; const box = h('div', { class: 'seg', id: 'read-as', role: 'group', 'aria-label': 'What do you mostly read?' });
-  const draw = () => box.replaceChildren(...[['manga', 'Manga (right to left)'], ['comic', 'Comics (left to right)'], ['webtoon', 'Webtoons (scroll down)']].map(([k, l]) =>
-    h('button', { type: 'button', 'aria-pressed': String(k === cur), onclick: () => { cur = k; onPick(READ_AS[k]); draw(); } }, l)));
+  let cur = 'manga'; const box = h('div', { class: 'seg', id: 'read-as', role: 'group', 'aria-label': 'What do you mostly read?' }), says = h('p', { class: 'hint' });
+  const draw = () => {
+    box.replaceChildren(...[['manga', 'Manga'], ['comic', 'Comics'], ['webtoon', 'Webtoons']].map(([k, l]) =>
+      h('button', { type: 'button', 'aria-pressed': String(k === cur), onclick: () => { cur = k; onPick(READ_AS[k]); draw(); } }, l)));
+    says.textContent = READ_SAYS[cur] + ' You can change this later in Settings, or for one gallery only.';
+  };
   draw(); onPick(READ_AS[cur]);
-  return h('div', { class: 'field' }, h('div', { class: 'label' }, 'What do you mostly read?'), box, h('p', { class: 'hint' }, 'You can change this later in Settings, or for one gallery only.'));
+  return h('div', { class: 'field' }, h('div', { class: 'label' }, 'What do you mostly read?'), box, says);
 }
 async function showSetup(joinRaw) {
   if (joinRaw) DB.put('meta', { id: 'pendingJoin', raw: u8ToB64(new Uint8Array(joinRaw)), t: Date.now() }).catch(() => { });

@@ -110,8 +110,10 @@ const pyLit = v => v === null || v === undefined ? 'None' : v === true ? 'True' 
 //<<
 
 //>> js/05-helpers.js#7
-async function gameFileList(g, which = 'on') {
-  const base = (await rpyGetJSON(g.game.list)) || [], at = new Map(base.map((f, i) => [f.p.toLowerCase(), i])), out = base.slice();
+async function gameFileList(g, which = 'on', need = false) { // need: to play it, so its own files must be there
+  const base = (await (need ? rpyNeedJSON : rpyGetJSON)(g.game.list)) || [];
+  if (need && !base.length) throw new Error('the list of its files could not be read.');
+  const at = new Map(base.map((f, i) => [f.p.toLowerCase(), i])), out = base.slice();
   for (const m of g.game.mods || []) {
     if (which === 'on' && !m.on) continue;
     for (const f of (await rpyGetJSON(m.list)) || []) { const k = f.p.toLowerCase(); if (at.has(k)) out[at.get(k)] = f; else { at.set(k, out.length); out.push(f); } }
@@ -123,6 +125,9 @@ async function gameFileList(g, which = 'on') {
       // Compiled files from temporary Tankōbon hooks are not game data.
       // Old imports may contain these in the persistent overlay; never load them.
       if (/^game\/zzzz_tankobon_.*\.rpyc?$/i.test(p)) continue;
+      // Up to nodes-5.11 Ren'Py's own files, and pictures and sounds it had only freed after use, were noted as changed or deleted.
+      if (/^(main\.py|log\.txt|traceback\.txt|errors\.txt|game\.zip)$/i.test(p)) continue;
+      if (f.deleted && f.by !== 'you' && (RPY_PIC.test(p) || RPY_AUDIO.test(p))) continue;
       const key = p.toLowerCase();
       if (f.deleted) { if (at.has(key)) { out[at.get(key)] = null; at.delete(key); } }
       else if (at.has(key)) out[at.get(key)] = f;

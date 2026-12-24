@@ -10,15 +10,17 @@ async function gameFileBytes(list, rel) {
   }
   return null;
 }
-/* the text inside a compiled Ren'Py script (.rpyc): enough to find strings in it */
-async function rpycText(u8) {
+/* what is inside a compiled Ren'Py script (.rpyc), unpacked: as bytes, and as text (enough to find strings in it) */
+async function rpycRaw(u8) {
   let z = u8;
   if (new TextDecoder().decode(u8.subarray(0, 10)) === 'RENPY RPC2') {
     const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
     for (let pos = 10; pos + 12 <= u8.length; pos += 12) { const slot = dv.getUint32(pos, true), start = dv.getUint32(pos + 4, true), len = dv.getUint32(pos + 8, true); if (slot === 0) break; if (slot === 1) { z = u8.subarray(start, start + len); break; } }
   }
-  const raw = await inflate(z); let s = ''; for (let i = 0; i < raw.length; i += 8192) s += String.fromCharCode.apply(null, raw.subarray(i, i + 8192)); return s;
+  return inflate(z);
 }
+const latin1 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return s; }; // bytes as text, a character each
+async function rpycText(u8) { return latin1(await rpycRaw(u8)); }
 /* the folder name Ren'Py uses for this game's saves (config.save_directory), from its options script */
 async function gameSaveDirName(list) {
   for (const rel of ['options.rpy', 'options.rpyc']) {

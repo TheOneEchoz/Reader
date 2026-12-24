@@ -61,6 +61,6 @@ function openStorage() {
   if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e => store.textContent = `Using ${mb(e.usage || 0)} of about ${mb(e.quota || 0)} ${NATIVE ? 'for app data' : 'this browser allows the app'}.`).catch(() => store.textContent = '');
   else store.textContent = '';
   const persisted = h('p', { class: 'hint' });
-  if (!NATIVE && navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(p => persisted.textContent = p ? 'Chrome has marked your library as protected from automatic cleanup.' : 'Chrome may clear stored pages if your phone runs very low on space. Adding the app to your home screen makes this less likely.');
+  if (!NATIVE && navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(p => persisted.textContent = p ? 'Chrome has marked your library as protected from automatic cleanup.' : `Chrome may clear stored pages if your ${THIS_DEVICE} runs very low on space. ${PHONE ? 'Adding the app to your home screen' : 'Installing the app'} makes this less likely.`);
   subSheet('Storage', h('div', { class: 'stack' }, storagePanel(), store, ST.folder ? null : persisted, EXP ? h('button', { class: 'btn', id: 'storage-what', onclick: () => storageOverview() }, icon('list'), 'See what takes space') : null));
 }

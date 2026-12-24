@@ -17,7 +17,7 @@ const TKB_VFS = (() => {
     const prev = queues.get(gid) || Promise.resolve();
     const job = prev.catch(() => {}).then(async () => {
       const g = await S.gal(gid); if (!isGame(g)) throw new Error('The game is no longer installed.');
-      const o = await overlay(g), removed = [];
+      const o = (await rpyNeedJSON(g.game.vfs)) || { files: {}, dirs: {} }, removed = [];
       for (const e of entries) {
         const p = path(e.p);
         if (/^game\/zzzz_tankobon_.*\.rpyc?$/i.test(p)) continue; // Never persist temporary editor scripts.
@@ -27,7 +27,7 @@ const TKB_VFS = (() => {
           continue;
         }
         const old = o.files[p]; if (old && old.c) removed.push(...old.c);
-        if (e.deleted) o.files[p] = { deleted: true, t: Date.now() };
+        if (e.deleted) o.files[p] = { deleted: true, t: Date.now(), ...(e.by ? { by: e.by } : {}) };
         else {
           const data = e.buf instanceof ArrayBuffer ? new Uint8Array(e.buf) : new Uint8Array(e.buf || []);
           if (data.byteLength > MAX_FILE) throw new Error('Virtual file exceeds the 16 MB editing limit.');
@@ -95,7 +95,7 @@ const TKB_VFS = (() => {
     const p = path(raw);
     const all = dir ? (await list(g)).filter(x => x.p === p || x.p.startsWith(p + '/')).sort((a,b)=>b.p.length-a.p.length) : [{ p, dir: false }];
     if (live(g.id)) await request(g.id, 'delete', { path: p, dir });
-    await mutate(g.id, all.map(x => ({ p: x.p, deleted: true, dir: x.dir })));
+    await mutate(g.id, all.map(x => ({ p: x.p, deleted: true, dir: x.dir, by: 'you' })));
   }
   async function mkdir(g, raw) {
     const p = path(raw);
