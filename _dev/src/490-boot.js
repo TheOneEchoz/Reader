@@ -14,11 +14,12 @@
     try { await NFS.init(); } catch (e) { console.error(e); }
     if (await Upd.boot().catch(e => { console.error(e); return false; })) return; // switching to a downloaded version
     if (ANDROID) {
+    try { const T = Nat('Tankobon'); if (typeof T.removeCached === 'function') T.removeCached({}).catch(() => { }); } catch (e) { } // (copies of files being added, if the app was closed in the middle of it)
     // Android pauses the app instead of hiding the page: lock and cover the same way
     const onPause = () => { hiddenAt = Date.now(); if (UI.shield !== false) $('#shield').hidden = false; if (CUR.view === 'reader') saveProgress(true); };
     const onResume = () => {
       if (Crypt.ready && hiddenAt && !busy && Date.now() - hiddenAt >= lockAfterSecs() * 1000) return lockNow();
-      hiddenAt = 0; setTimeout(() => { $('#shield').hidden = true; }, 60); nativeScreen(); Upd.check(false);
+      hiddenAt = 0; setTimeout(shieldOff, 60); nativeScreen(); Upd.check(false);
     };
     try { Nat('App').addListener('appStateChange', st => st.isActive ? onResume() : onPause()); }
     catch (e) { document.addEventListener('pause', onPause); document.addEventListener('resume', onResume); }
@@ -31,8 +32,10 @@
   if (locks.length) showUnlock(locks);
   else {
     // a pairing that was started but not finished (the app was closed before the password was chosen)
-    const pj = await DB.get('meta', 'pendingJoin').catch(() => null);
-    if (pj && Date.now() - pj.t < 30 * 60 * 1000) { showSetup(b64ToU8(pj.raw)); setTimeout(() => toast('Your pairing is still waiting: choose a username and password to finish it.', 5000), 300); }
-    else { if (pj) DB.del('meta', 'pendingJoin').catch(() => { }); showSetup(); }
+    const pj = await DB.get('meta', 'pendingJoin').catch(() => null); showSetup();
+    if (pj) {
+      if (Date.now() - pj.t < 30 * 60 * 1000) setTimeout(() => toast('The pairing was not finished: press “Join my library from another device” and scan the code again.', 7000), 300);
+      DB.del('meta', 'pendingJoin').then(() => DB.sweep(['pendingJoin'])).catch(() => { }); // (versions before this one kept the key there)
+    }
   }
 })();

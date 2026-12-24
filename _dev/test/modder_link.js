@@ -49,8 +49,8 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await mp.waitForTimeout(1500);
   await mp.screenshot({ path: '/tmp/claude-0/shots/modder-direct.png' });
   ok('the flowchart opens straight away (the game started in the modder)', !!(await mp.$('#modder #modcanvas')) && await mp.evaluate(() => !!GAME.loaded));
-  const local = await mp.evaluate(() => new Promise(res => { const r = indexedDB.open('tankobon-engine', 1); r.onsuccess = () => { const d = r.result, out = {}; let n = 0; for (const s of ['galleries', 'images']) { const q = d.transaction(s).objectStore(s).count(); q.onsuccess = () => { out[s] = q.result; if (++n === 2) res(out); }; } }; r.onerror = () => res('none'); }));
-  ok('nothing is copied into the modder: no game and no pieces in its own storage', local && local.galleries === 0 && local.images === 0, JSON.stringify(local));
+  const local = await mp.evaluate(async () => (await indexedDB.databases()).map(d => d.name)); // (its own storage, which is not encrypted, is only made for games that are its own)
+  ok('nothing of the game is written into the modder\'s own storage: it has none', !local.includes('tankobon-engine'), local.join(', '));
   // an edit (a Story edits mod made by the flowchart; here a line that sets a mark): it is in Tankōbon at once
   await mp.evaluate(async id => {
     await flowSave(id, []);

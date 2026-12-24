@@ -1,3 +1,37 @@
+/* Edits that are not (yet) in the game's Story edits mod. The modder's own storage is not encrypted, so only its own games keep
+   them there. A Tankōbon game keeps them with its other pieces, encrypted by Tankōbon (game.draft: the id of that piece), and only
+   until they are applied: the mod holds the same edits then. */
+const TKB_DRAFT = 'tkb-legacy-graph-drafts:', TKB_STORY = 'tkb-story-snapshot:';
+const tkbPlain = o => JSON.parse(JSON.stringify(o));
+async function tkbDraft(gid) {
+  const d = TKB_REMOTE ? await rpyGetJSON((await S.gal(gid)).game.draft) : await ST.get('meta', TKB_DRAFT + gid).catch(() => null);
+  return Array.isArray(d?.patches) ? d.patches : null;
+}
+async function tkbSaveDraft(gid, patches) {
+  const d = { patches: tkbPlain(patches), updated: Date.now() };
+  if (!TKB_REMOTE) return ST.put('meta', { id: TKB_DRAFT + gid, ...d });
+  const g = await S.gal(gid); if (g.game.draft) return rpyPutJSON(d, g.game.draft);
+  g.game.draft = await rpyPutJSON(d); await saveGallery(g);
+}
+/* What earlier versions (nodes-5.11, 5.12) left here, unencrypted, of games that are Tankōbon's: the story of each game opened, and a
+   copy of its edits. The stories go. The edits of the game that is open go to Tankōbon if its mod does not have them; those of
+   other games stay until they are opened, or until Tankōbon (1.23.0-beta.52 or later) takes them. */
+async function tkbTidy() {
+  try {
+    const all = indexedDB.databases ? await indexedDB.databases() : null; if (all && !all.some(d => d.name === 'tankobon-engine')) return;
+    const own = new Set(await DB.ownKeys('galleries')), ids = await DB.ownKeys('meta'), gid = TKB_REMOTE && TKB_REMOTE.gid, gone = [];
+    for (const id of ids) if (String(id).startsWith(TKB_STORY) && !own.has(id.slice(TKB_STORY.length))) { await ST.del('meta', id); gone.push(id); }
+    const d = gid && ids.includes(TKB_DRAFT + gid) && await ST.get('meta', TKB_DRAFT + gid);
+    if (d && !d.moved) {
+      if (Array.isArray(d.patches) && !(await tkbDraft(gid)) && JSON.stringify(d.patches) !== JSON.stringify(await flowPatches(gid))) await tkbSaveDraft(gid, d.patches);
+      if (own.has(gid)) await ST.put('meta', { ...d, moved: true }); // (a copy made by nodes-5.10 is here too, and uses it)
+      else { await ST.del('meta', TKB_DRAFT + gid); gone.push(TKB_DRAFT + gid); }
+    }
+    if (!gone.length) return;
+    if (!own.size && !(await DB.ownKeys('meta')).length) return DB.drop();
+    await DB.sweep(gone);
+  } catch (e) { console.warn('tidy', e); }
+}
 /* Legacy safe-boot graph editor: compiled AST via snapshot, editable drafts
    saved per game. Running scripts change only after explicit mod activation. */
 // A direct filesystem snapshot for 6.99 under the old 7.4 web runtime. In that
@@ -53,10 +87,8 @@ async function openLegacyNodes(gid) {
     // Keep a reusable snapshot so the next graph-editing session does not
     // require a working browser runtime. Store original AST data, never drafts.
     await tkbCacheStory(gid, D).catch(e => console.warn('Story snapshot cache:', e));
-    const draftId = 'tkb-legacy-graph-drafts:' + gid;
-    const old = await ST.get('meta', draftId).catch(() => null);
-    const P = Array.isArray(old?.patches) ? old.patches : await flowPatches(gid).catch(() => []);
-    const saveDraft = patches => ST.put('meta', {id:draftId, patches:JSON.parse(JSON.stringify(patches)), updated:Date.now()});
+    const P = await tkbDraft(gid) || await flowPatches(gid).catch(() => []);
+    const saveDraft = patches => tkbSaveDraft(gid, patches);
     const applyMod = async patches => {
       await saveDraft(patches);
       if (!patches.length) return toast('No draft changes to apply.', 2500), false;
@@ -83,24 +115,22 @@ async function openLegacyNodes(gid) {
    game cannot boot in the embedded Ren'Py runtime. Fresh compiled-only games
    still require a story importer: caching does not decompile .rpyc files. */
 async function tkbCacheStory(gid, D) {
+  if (TKB_REMOTE) return false; // (a Tankōbon game: its story is not written anywhere)
   if (!D || !Array.isArray(D.scenes) || !D.scenes.length) return false;
-  await ST.put('meta', { id: 'tkb-story-snapshot:' + gid,
+  await ST.put('meta', { id: TKB_STORY + gid,
     source: 'renpy-ast', savedAt: Date.now(), data: JSON.parse(JSON.stringify(D)) });
   return true;
 }
 async function openOfflineNodes(gid) {
   if ($('#modder') || $('#charts')) return toast('Close the open editor first.', 3000);
-  const record = await ST.get('meta', 'tkb-story-snapshot:' + gid).catch(() => null);
+  const record = await ST.get('meta', TKB_STORY + gid).catch(() => null);
   if (!record?.data || !Array.isArray(record.data.scenes) || !record.data.scenes.length)
     return toast('No saved story snapshot yet. Use Inspect archives for .rpy sources, or open the game’s nodes once to cache its compiled story.', 7000);
   const D = record.data;
   D.chars = Array.isArray(D.chars) ? D.chars : [];
   D.labels = Array.isArray(D.labels) ? D.labels : D.scenes.map(s => s.n);
-  const id = 'tkb-legacy-graph-drafts:' + gid;
-  const old = await ST.get('meta', id).catch(() => null);
-  const P = Array.isArray(old?.patches) ? old.patches : await flowPatches(gid).catch(() => []);
-  const saveDraft = patches => ST.put('meta', { id,
-    patches: JSON.parse(JSON.stringify(patches)), updated: Date.now() });
+  const P = await tkbDraft(gid) || await flowPatches(gid).catch(() => []);
+  const saveDraft = patches => tkbSaveDraft(gid, patches);
   const applyMod = async patches => {
     await saveDraft(patches);
     if (!patches.length) { toast('No draft changes to apply.', 2500); return false; }
@@ -133,8 +163,7 @@ async function openModder(gid, legacy = null) {
   if (!legacy && D?.scenes?.length) await tkbCacheStory(gid, D).catch(e => console.warn('Story snapshot cache:', e));
   if (!D || !D.scenes || !D.scenes.length) { root.remove(); syncGameAudio(true); return toast(D ? 'No story scenes were found in this game.' : 'The story could not be read from this game.', 4000); }
   const g0 = await S.gal(gid);
-  const activeDraft = !legacy ? await ST.get('meta', 'tkb-legacy-graph-drafts:' + gid).catch(() => null) : null;
-  let P = legacy ? legacy.P : Array.isArray(activeDraft?.patches) ? activeDraft.patches : await flowPatches(gid), nid = P.reduce((m, p) => Math.max(m, p.id || 0), 0);
+  let P = legacy ? legacy.P : await tkbDraft(gid).catch(() => null) || await flowPatches(gid), nid = P.reduce((m, p) => Math.max(m, p.id || 0), 0);
   const st = { sel: null, multi: new Set(), selMode: false, refs: false, open: new Set(), stage: false, k: 1, x: 24, y: 24 };
   const { SW, GX, GY, HH, RH, LIM } = FLOW;
   const GRID = 30, snapV = (v, free) => free ? Math.round(v) : Math.round(v / GRID) * GRID;   // boxes snap to a grid; Shift while dragging turns that off

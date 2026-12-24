@@ -131,7 +131,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await p.evaluate(id => go('detail', { id }), gid); await p.waitForTimeout(800);
   // into a gallery's folder with Move
   await p.click('#game-move'); await p.waitForSelector('#sheetBody .chrow');
-  await p.click('#sheetBody .chrow:has-text("Sample")'); await p.waitForTimeout(400);
+  await p.click('#sheetBody .chrow:has-text("How to use")'); await p.waitForTimeout(400);
   const folderName = await p.$$eval('#sheetBody .chrow .t', a => a.map(e => e.textContent)[1]);
   await p.click('#sheetBody .chrow >> nth=1'); await p.waitForTimeout(1500);
   const placed = await p.evaluate(async id => { const gs = await S.gals(); const sm = gs.find(x => x.sample); const c = sm.chapters.find(c => (c.games || []).includes(id)); return { inFolder: c ? c.title : null, at: (await S.gal(id)).game.at, sample: sm.id, ch: c && c.id }; }, gid);

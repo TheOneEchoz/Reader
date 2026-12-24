@@ -196,7 +196,7 @@ async function openReader(id, ch, page, start, scope, only, tq) {
   else if (R.noProgress) R.pos = 0;
   else { const pi = progressInfo(g); R.pos = pi && at(pi.ci, pi.page) >= 0 ? at(pi.ci, pi.page) : 0; R.startFrac = pi && g.progress && g.progress.frac != null && paged(R.p.mode) ? g.progress.frac : null; if (pi && g.progress.anchor != null && at(pi.ci, g.progress.anchor.page) >= 0) R.anchor = { idx: at(pi.ci, g.progress.anchor.page), frac: g.progress.anchor.frac }; }
   R.pos = clamp(R.pos, 0, Math.max(0, R.pages.length - 1));
-  try { if ((ch != null || start) && history.state && history.state.view === 'reader') history.replaceState({ ...history.state, params: { id, scope, only, ...tqParams(tq) } }, ''); } catch (e) { }
+  if ((ch != null || start) && history.state && history.state.view === 'reader') HIST.set(true, 'reader', { id, scope, only, ...tqParams(tq) }, history.state.depth);
   R.lastCh = -1;
   reader.classList.remove('ui');
   if (!R.pages.length) { layout(); reader.classList.add('ui'); rToast(R.tq ? 'No pages with these tags' : 'No pages yet', R.tq ? tagLabel(R.tq) : 'Add pages from Edit'); return; }
@@ -909,14 +909,25 @@ document.addEventListener('pointerdown', e => {
 }, true);
 /* ---- privacy screen: cover everything as soon as the app loses focus, before Android takes its recent-apps picture ---- */
 const shield = $('#shield');
-const cover = () => { if (UI.shield !== false && !(((GAME.frame && document.activeElement === GAME.frame) || (document.activeElement && document.activeElement.id === 'modderframe')) && !document.hidden)) shield.hidden = false; }; // (a game being played, or the modder inside the window, has the focus: still this app)
-const uncover = () => { if (!document.hidden && document.hasFocus()) shield.hidden = true; };
+let shieldAt = 0, shieldNo = 0, shieldHold = 0; // when the cover was on the screen, not only asked for (0: it is not)
+const frames = (n, f) => n ? requestAnimationFrame(() => frames(n - 1, f)) : f();
+const shieldOn = () => { if (!shield.hidden) return; const no = ++shieldNo; shield.hidden = false; frames(6, () => { if (no === shieldNo && !shield.hidden) shieldAt = Date.now(); }); }; // (what a page draws is on the screen a few frames later)
+const shieldOff = () => { if (locking) return; shieldNo++; shield.hidden = true; shieldAt = 0; }; // (while it locks, the cover stays until the unlock screen is there)
+const cover = () => { if (UI.shield !== false && !(((GAME.frame && document.activeElement === GAME.frame) || (document.activeElement && document.activeElement.id === 'modderframe')) && !document.hidden)) shieldOn(); }; // (a game being played, or the modder inside the window, has the focus: still this app)
+const uncover = () => { if (!document.hidden && document.hasFocus() && performance.now() > shieldHold) shieldOff(); };
 window.addEventListener('blur', cover);
 window.addEventListener('pagehide', cover);
-document.addEventListener('visibilitychange', () => document.hidden ? cover() : setTimeout(uncover, 50));
+document.addEventListener('visibilitychange', () => document.hidden ? cover() : [50, 300, 900].forEach(t => setTimeout(uncover, t))); // (more than once: the focus may come back a little later)
 window.addEventListener('focus', () => setTimeout(uncover, 50));
 window.addEventListener('pageshow', () => setTimeout(uncover, 50));
-shield.addEventListener('pointerdown', () => { shield.hidden = true; });
+shield.addEventListener('pointerdown', shieldOff);
+/* Windows keeps the last picture of a minimized window (for the taskbar and Alt+Tab), and a page only learns that it was hidden when it is too late to
+   draw. So the Windows app asks for the cover first, and minimizes once it is on the screen (the answer: since when it is there, 0 if it is not). */
+if (DESK && TkbDesktop.onCover) TkbDesktop.onCover(() => new Promise(done => {
+  shieldHold = performance.now() + 500; shieldOn();
+  const end = () => done(shieldAt); if (shieldAt || document.hidden) return end();
+  document.addEventListener('visibilitychange', end, { once: true }); frames(7, end);
+}));
 /* ---- the phone's back button: in full screen Android uses it to leave full screen, so treat that as "back" ---- */
 let ownExit = 0;
 const exitFull = () => { ownExit = performance.now() + 1500; return document.exitFullscreen(); };

@@ -43,12 +43,13 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   ok('page 2 has the same sound: it keeps playing, not restarted', same && s2.on.length === 1 && s2.on[0][4] >= s1.on[0][4], JSON.stringify([s1.on[0][4], s2.on[0][4]]));
   await p.evaluate(() => goToIdx(2)); await p.waitForTimeout(400);
   await p.evaluate(() => $('#rSound').click()); await p.waitForSelector('#snd-add');
-  const [fc2] = await Promise.all([p.waitForEvent('filechooser'), p.click('#snd-add')]); await fc2.setFiles('/tmp/claude-0/snd/theme.mp3');
-  await p.waitForTimeout(300);
-  const mid = await snap();
-  await p.waitForTimeout(1500);
+  const [fc2] = await Promise.all([p.waitForEvent('filechooser'), p.click('#snd-add')]); await fc2.setFiles('/tmp/claude-0/snd/theme.mp3'); await p.waitForTimeout(900);
+  // back to the page with the first sound, and on again: watched all the time, as the change is over in half a second
+  await p.evaluate(() => { closeSheet(); goToIdx(1); }); await p.waitForFunction(() => { const v = [...Snd.on.entries()]; return v.length === 1 && (R.g.meta[v[0][0]] || [])[2] === 'rain.ogg' && v[0][1].el.volume > .5; }, null, { timeout: 15000 });
+  await p.evaluate(() => { window.__both = null; window.__watch = setInterval(() => { const on = [...Snd.on.entries()].map(([a, x]) => [(R.g.meta[a] || [])[2], x.leaving, +x.el.volume.toFixed(2)]); if (!window.__both && on.some(x => x[0] === 'rain.ogg' && x[1]) && on.some(x => x[0] === 'theme.mp3')) window.__both = on; }, 15); goToIdx(2); });
+  await p.waitForTimeout(1800); const mid = await p.evaluate(() => { clearInterval(window.__watch); return window.__both; });
   const s3 = await snap();
-  ok('page 3 has another sound: the old one fades out while the new one fades in', mid.on.some(x => x[0] === 'rain.ogg' && x[1]) && s3.on.length === 1 && s3.on[0][0] === 'theme.mp3' && s3.on[0][2] > 0.5, JSON.stringify([mid, s3]));
+  ok('page 3 has another sound: the old one fades out while the new one fades in', !!mid && s3.on.length === 1 && s3.on[0][0] === 'theme.mp3' && s3.on[0][2] > 0.5, JSON.stringify([mid, s3]));
   await p.evaluate(() => closeSheet());
   await p.evaluate(() => goToIdx(3)); await p.waitForTimeout(300);
   await p.evaluate(() => $('#rSound').click()); await p.waitForSelector('#snd-pick');

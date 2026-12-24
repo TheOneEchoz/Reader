@@ -26,6 +26,7 @@ async function storageSizes(onProg = () => { }, cancelled = () => false) {
   await DB.put('meta', memo).catch(() => { });
   const reg = await RPY.reg();
   for (const [v, e] of Object.entries(reg)) if (e && e.done) out.push({ v, kind: 'renpy', size: e.size || 0 });
+  for (const c of (await MODDER_OLD.clean().catch(() => ({ copies: [] }))).copies) out.push({ c, kind: 'copy', size: c.size }); // (left by an old version of the modder)
   return out.sort((a, b) => b.size - a.size);
 }
 function storageOverview() {
@@ -35,8 +36,12 @@ function storageOverview() {
   const draw = items => {
     const total = items.reduce((n, x) => n + x.size, 0), max = Math.max(1, ...items.map(x => x.size));
     const by = k => items.filter(x => x.kind === k).reduce((n, x) => n + x.size, 0);
-    note.textContent = `${mb(total)} in all: galleries ${mb(by('gallery'))}, games ${mb(by('game'))}, Ren'Py ${mb(by('renpy'))}.`;
+    note.textContent = `${mb(total)} in all: galleries ${mb(by('gallery'))}, games ${mb(by('game'))}, Ren'Py ${mb(by('renpy'))}${by('copy') ? `, copies left by the Modder ${mb(by('copy'))}` : ''}.`;
     box.replaceChildren(...items.map(x => {
+      if (x.kind === 'copy') return h('div', { class: 'storerow' },
+        h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('span', { style: 'min-width:0;flex:1' }, h('b', {}, x.c.title), h('small', { class: 'hint', style: 'display:block' }, 'A copy in the Modder, not encrypted and not used any more')),
+          h('b', { class: 'num', style: 'flex:none' }, mb(x.size)), h('button', { class: 'btn ghost small', onclick: () => openOldCopies(items.filter(y => y.kind === 'copy').map(y => y.c)) }, 'Delete…')),
+        h('div', { class: 'bar' }, h('i', { style: `width:${Math.max(1, 100 * x.size / max)}%` })));
       const title = x.kind === 'renpy' ? `Ren'Py ${x.v}` : x.g.title, what = x.kind === 'renpy' ? 'Downloaded to play games' : x.kind === 'game' ? gameKind(x.g) : 'Gallery';
       const detail = (x.parts || []).filter(([, n]) => n > 0).map(([l, n]) => `${l} ${mb(n)}`).join(' · ');
       const del = h('button', { class: 'btn ghost small', 'aria-label': `Delete ${title}`, onclick: async () => {

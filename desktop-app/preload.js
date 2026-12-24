@@ -1,6 +1,8 @@
 // The small set of computer features the web app may use.
 const { contextBridge, ipcRenderer } = require('electron');
-let progress = null, lanProg = null, appProg = null;
+let progress = null, lanProg = null, appProg = null, onCover = null;
+// the window is about to be minimized: the page covers itself and says since when the cover is on the screen (pages made before this say nothing)
+ipcRenderer.on('win:cover', async (e, n) => { let since = null; try { if (onCover) since = await onCover(); } catch (x) { } ipcRenderer.send('win:covered', n, since); });
 ipcRenderer.on('app:progress', (e, d, t) => { if (appProg) appProg(d, t); });
 ipcRenderer.on('lan:progress', (e, d, t) => { if (lanProg) lanProg(d, t); });
 ipcRenderer.on('upd:progress', (e, i, n) => { if (progress) progress(i, n); });
@@ -31,6 +33,7 @@ contextBridge.exposeInMainWorld('TkbDesktop', {
   takeIncoming: () => ipcRenderer.invoke('incoming:take'),
   onIncoming: cb => ipcRenderer.on('incoming', () => cb()),
   focus: () => ipcRenderer.invoke('win:focus'),
+  onCover: cb => { onCover = cb; },
   appInfo: () => ipcRenderer.invoke('app:info'),
   async downloadAppUpdate(url, onProgress) { appProg = onProgress || null; try { return await ipcRenderer.invoke('app:download', url); } finally { appProg = null; } },
   installAppUpdate: now => ipcRenderer.invoke('app:install', now),

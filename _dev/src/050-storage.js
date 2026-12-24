@@ -124,7 +124,35 @@ const DB = (() => {
     all: s => mem ? Promise.resolve([...mem[s].values()]) : run(s, 'readonly', st => st.getAll()),
     delMany: (s, ids) => mem ? (ids.forEach(i => mem[s].delete(i)), Promise.resolve()) : run(s, 'readwrite', st => { ids.forEach(i => st.delete(i)); }),
     keys: s => mem ? Promise.resolve([...mem[s].keys()]) : run(s, 'readonly', st => st.getAllKeys()),
-    nuke: () => new Promise(res => { try { if (db) db.close(); const r = indexedDB.deleteDatabase('tankobon'); r.onsuccess = r.onerror = r.onblocked = () => res(); } catch (e) { res(); } }),
+    /* What was deleted or replaced stays readable in the browser's own files until it tidies them, which can take days. This makes it do
+       that now. A small storage is made and deleted: what the browser had in memory is then in its files. After that, ids that are not
+       there are looked for, right after those that went: a file looked into in vain a hundred times is merged with the older ones under
+       it, and what was deleted is dropped from them. ids: the records that went, of `store` in the storage `of` (open).
+       Before a whole storage is deleted it is needed too: only what is in the files by then goes with it. */
+    async sweep(ids = [], of = db, store = 'meta') {
+      for (let k = 0; k < 2; k++) await new Promise(res => {
+        try {
+          const r = indexedDB.open('tkb-sweep', 1); r.onupgradeneeded = () => r.result.createObjectStore('x').put(1, 1); r.onerror = () => res();
+          r.onsuccess = () => { r.result.close(); const d = indexedDB.deleteDatabase('tkb-sweep'); d.onsuccess = d.onerror = d.onblocked = () => res(); };
+        } catch (e) { res(); }
+      });
+      if (!of) return;
+      const some = (a, n) => a.length <= n ? a : Array.from({ length: n }, (_, i) => a[Math.floor(i * (a.length - 1) / (n - 1))]);
+      const ask = f => new Promise((res, rej) => { const t = of.transaction(store), q = f(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => rej(t.error); });
+      try {
+        const went = some([...ids].map(String).sort(), 40), rest = some((await ask(s => s.getAllKeys())).map(String), 24);
+        for (let k = 0; k < 4; k++) {
+          await ask(s => { for (const [list, n] of [[went, 140], [rest, 6]]) for (const id of list) for (let i = 0; i < n; i++) s.get(id + '\u0001'); });
+          await new Promise(r => setTimeout(r, 120));
+        }
+      } catch (e) { console.warn('sweep', e); }
+    },
+    async nuke() {
+      await MODDER_OLD.wipe().catch(() => { }); await this.sweep([], null);
+      try { if (db) db.close(); } catch (e) { }
+      await new Promise(res => { try { const r = indexedDB.deleteDatabase('tankobon'); r.onsuccess = r.onerror = r.onblocked = () => res(); } catch (e) { res(); } });
+      await this.sweep([], null);
+    },
   };
 })();
 

@@ -19,6 +19,7 @@ function h(tag, props, ...kids) {
     else if (k === 'value' || k === 'checked') el[k] = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
+  if (tag === 'input' && !el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'off'); // (or the browser remembers what is typed, in its own files)
   const add = c => { if (c == null || c === false) return; if (Array.isArray(c)) c.forEach(add); else el.append(c.nodeType ? c : String(c)); };
   kids.forEach(add);
   return el;

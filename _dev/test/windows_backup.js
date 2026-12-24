@@ -28,7 +28,7 @@ const make = async () => {
     await ctx.route('**/fonts.g*/**', r => r.abort());
     await ctx.route('https://theoneechoz.github.io/Reader/renpy/**', r => { const f = path.join(RT, decodeURIComponent(new URL(r.request().url()).pathname.replace('/Reader/renpy/', ''))); fs.existsSync(f) ? r.fulfill({ status: 200, body: fs.readFileSync(f) }) : r.fulfill({ status: 404 }); });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1');
-    await p.fill('#user1', user); await p.fill('#pw1', pw); await p.fill('#pw2', pw); await p.click('#v-lock button[type=submit]'); await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForTimeout(1200);
+    await p.fill('#user1', user); await p.fill('#pw1', pw); await p.fill('#pw2', pw); await p.click('#v-lock button[type=submit]'); await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForFunction(() => !tutBusy && !tutSoon, null, { timeout: 60000 }); await p.waitForTimeout(500); // (the tutorial is there)
     await p.evaluate(() => { window.showSaveFilePicker = undefined; }); return p;
   };
   const start = async p => {
@@ -62,9 +62,10 @@ const make = async () => {
   for (let k = 0; k < 120 && !(await B.evaluate(() => [...document.querySelectorAll('.toast, #toast')].some(t => /Restored|could not/.test(t.innerText)))); k++) await B.waitForTimeout(500); await B.evaluate(() => closeSheet()); await B.waitForTimeout(500);
   const look = async () => {
     const types = await B.evaluate(async id => { const g = await S.gal(id), out = []; for (const x of g.chapters.flatMap(c => c.pages)) out.push((await S.blob('images', x)).type); return out; }, id);
-    await B.evaluate(id => go('reader', { id }), id); await B.waitForTimeout(900); await B.evaluate(() => goToIdx(0)); await B.waitForTimeout(2500); // (it opens where it was left)
+    await B.evaluate(id => go('reader', { id }), id); await B.waitForTimeout(900); await B.evaluate(() => goToIdx(0)); // (it opens where it was left)
+    await B.waitForFunction(() => { const i = document.querySelector('#spread img'); return i && i.naturalWidth === 300 && [...Snd.on.values()].some(x => !x.el.paused && x.el.currentTime > 0); }, null, { timeout: 20000 }).catch(() => { }); await B.waitForTimeout(600);
     const snd = await B.evaluate(() => [...Snd.on.values()].map(x => !x.el.paused && x.el.currentTime > 0)), pic = await B.evaluate(() => { const i = document.querySelector('#spread img'); return i ? i.naturalWidth : 0; });
-    await B.evaluate(() => goToIdx(1)); await B.waitForTimeout(1500); const vid = await B.evaluate(() => { const v = Vid.el; return v ? [v.videoWidth, v.currentTime > 0 && !v.paused] : null; });
+    await B.evaluate(() => goToIdx(1)); await B.waitForFunction(() => Vid.el && Vid.el.videoWidth && Vid.el.currentTime > 0 && !Vid.el.paused, null, { timeout: 20000 }).catch(() => { }); const vid = await B.evaluate(() => { const v = Vid.el; return v ? [v.videoWidth, v.currentTime > 0 && !v.paused] : null; });
     await B.evaluate(id => back('detail', { id }), id); await B.waitForTimeout(700); return { types, snd, pic, vid };
   };
   const good = l => l.types.join() === 'image/png,video/webm,image/png,image/gif,image/png' && l.snd.length === 1 && l.snd[0] && l.pic === 300 && l.vid && l.vid[0] === 320 && l.vid[1];

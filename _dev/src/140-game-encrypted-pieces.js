@@ -14,7 +14,7 @@ async function rpyNeedJSON(id) { if (!id) return null; const r = await ST.get('i
 /* every record a game uses (for deleting it) */
 async function rpyIds(g) {
   if (!isGame(g)) return [];
-  const out = [g.game.list, g.game.sv, g.game.coverOrig, g.game.ana, g.game.dims, g.game.vfs].filter(Boolean);
+  const out = [g.game.list, g.game.sv, g.game.coverOrig, g.game.ana, g.game.dims, g.game.vfs, g.game.draft].filter(Boolean); // (draft: edits made in the modder, not applied yet)
   for (const f of (await rpyGetJSON(g.game.list)) || []) out.push(...f.c);
   for (const m of g.game.mods || []) { out.push(m.list); for (const f of (await rpyGetJSON(m.list)) || []) out.push(...f.c); }
   for (const s of Object.values((await rpyGetJSON(g.game.sv)) || {})) out.push(...s.c);

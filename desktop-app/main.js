@@ -50,6 +50,7 @@ function createWindow() {
   });
   if (cfg.maximized) win.maximize();
   win.once('ready-to-show', () => win.show());
+  keepPicturesPrivate(win);
   win.on('close', () => { cfg.maximized = win.isMaximized(); if (!cfg.maximized && !win.isFullScreen()) cfg.win = win.getBounds(); saveCfg(); });
   // F11: full screen. Mouse back button and Alt+Left: go back inside the app.
   win.webContents.on('before-input-event', (e, i) => {
@@ -175,7 +176,34 @@ ipcMain.handle('save:file', async (e, name, data) => {
 });
 
 /* ---------- privacy ---------- */
-ipcMain.handle('sec:set', async (e, on) => { if (win) win.setContentProtection(!!on); });
+let secure = false; // "Hide from screenshots" is on
+ipcMain.handle('sec:set', async (e, on) => { secure = !!on; if (win) win.setContentProtection(secure); });
+/* Asks the page to cover itself. The answer: since when the cover is on the screen (0: it could not be drawn, the window is hidden), null: none. */
+let coverNo = 0; const coverAsked = new Map();
+ipcMain.on('win:covered', (e, n, since) => { const f = coverAsked.get(n); if (f) f(since); });
+const coverPage = (w, ms) => new Promise(res => {
+  const n = ++coverNo, end = v => { clearTimeout(t); coverAsked.delete(n); res(v); }, t = setTimeout(end, ms, null);
+  coverAsked.set(n, end); try { w.webContents.send('win:cover', n); } catch (e) { end(null); }
+});
+/* Windows keeps the last picture of a window that is minimized, and shows it on the taskbar and in Alt+Tab. The page only learns that it is hidden
+   when it is too late to draw, so the window waits with minimizing until the page is covered (about a tenth of a second). */
+function keepPicturesPrivate(w) {
+  let going = false;
+  w.hookWindowMessage(0x0112, wp => { // WM_SYSCOMMAND, SC_MINIMIZE: the window's button, the taskbar, the window's menu
+    if ((wp.readUInt32LE(0) & 0xfff0) !== 0xf020 || !secure || going || w.isMinimized()) return;
+    going = true; w.setEnabled(false); // (Windows does not minimize a window that is switched off: this one time it is left out)
+    coverPage(w, 400).then(() => { if (w.isDestroyed()) return; w.setEnabled(true); w.minimize(); setTimeout(() => { going = false; }, 0); });
+  });
+  // Minimized in another way (all windows at once, for example), before the page could cover itself: drawn once more, covered and unseen.
+  w.on('minimize', async () => {
+    if (!secure || going) return;
+    going = true; const at = Date.now();
+    try {
+      const since = await coverPage(w, 400); if (since === null || (since && since < at) || !w.isMinimized()) return;
+      w.setOpacity(0); w.showInactive(); await coverPage(w, 400); await new Promise(r => setTimeout(r, 60)); w.minimize();
+    } catch (e) { } finally { if (!w.isDestroyed()) w.setOpacity(1); going = false; }
+  });
+}
 
 /* ---------- updates of the screens ---------- */
 ipcMain.handle('net:json', async (e, url) => {

@@ -21,6 +21,7 @@ async function renderLibrary() {
   { const placed = new Set(); for (const x of gals) if (!isGame(x)) for (const c of x.chapters || []) for (const id of c.games || []) placed.add(id); gals = gals.filter(x => !(isGame(x) && placed.has(x.id))); }
   const sorters = { recent: (a, b) => (b.lastReadAt || b.createdAt) - (a.lastReadAt || a.createdAt), title: (a, b) => natural(a.title, b.title), added: (a, b) => b.createdAt - a.createdAt, pages: (a, b) => totalPages(b) - totalPages(a) };
   gals.sort(sorters[UI.libSort] || sorters.recent);
+  const coming = !gals.length && (tutBusy || tutSoon), shelf = gals.length || coming; // (the tutorial is being drawn: it has its place on the shelf already, so nothing moves when it is there)
   const pages = gals.reduce((n, g) => n + totalPages(g), 0);
   let accTags = await accountTagNames();
   const grid = h('div', { class: 'grid libgridmain' }), resultInfo = h('div', { class: 'sub num' });
@@ -71,6 +72,7 @@ async function renderLibrary() {
     const list = gals.filter(hit);
     resultInfo.textContent = (q || tq) && list.length ? `${list.length} of ${plural(gals.length, 'gallery').replace('gallerys', 'galleries')}` : '';
     grid.replaceChildren(...list.map(g => { const c = card(g, tq); c.dataset.gid = g.id; if (LIBSEL && LIBSEL.has(g.id)) c.classList.add('sel'); return c; }));
+    if (coming && !q && !tq) grid.replaceChildren(h('div', { class: 'cardsoon', role: 'status' }, h('div', { class: 'cover' }), h('h3', {}, 'How to use Tankōbon'), h('p', { class: 'meta' }, 'Getting ready…')));
     if ((q || tq) && !list.length) grid.replaceChildren(h('p', { class: 'hint', style: 'grid-column:1/-1' }, tq ? `No gallery has pages that fit: ${tagLabel(tq)}.` : 'No gallery matches.'));
   };
   search.addEventListener('input', drawGrid);
@@ -88,17 +90,17 @@ async function renderLibrary() {
     ST.folder ? h('div', { class: 'banner' }, h('p', { style: 'margin:0 0 8px' }, 'Your library is still in a phone folder, which is slow. Move it back into the app; nothing is lost.'),
       h('button', { class: 'btn small primary', onclick: () => moveStorage('app', () => renderLibrary()) }, 'Move back into the app')) : null,
     DB.memory ? h('div', { class: 'banner' }, 'This browser is blocking storage, so your library will be lost when you close the page. Open the app in a normal Chrome tab (not incognito) to keep it.') : null,
-    gals.length ? h('div', { class: 'lib-tools' }, searchBox, chipRow,
+    shelf ? h('div', { class: 'lib-tools' }, searchBox, chipRow,
       h('div', { class: 'row', style: 'justify-content:space-between;align-items:center;flex-wrap:wrap' }, resultInfo,
         h('button', { class: 'btn small ghost', onclick: () => { LIBSEL = LIBSEL ? null : new Set(); drawGrid(); drawSel(); } }, 'Select')),
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Sort' }, [['recent', 'Recent'], ['title', 'A–Z'], ['added', 'Newest'], ['pages', 'Most pages']].map(([k, l]) => h('button', { 'aria-pressed': String(UI.libSort === k), onclick: () => { UI.libSort = k; saveMeta(); renderLibrary(); } }, l)))) : null,
-    gals.length ? grid : h('div', { class: 'empty tone' },
+    shelf ? grid : h('div', { class: 'empty tone' },
       h('h2', {}, 'Your shelf is empty'),
       h('p', { class: 'hint', style: 'max-width:40ch' }, 'Pick a folder of images. Every folder inside it becomes a chapter, and they all read as one continuous book.'),
       h('div', { class: 'row', style: 'justify-content:center' },
         h('button', { class: 'btn primary', onclick: () => openAddSheet() }, icon('plus'), 'Add a gallery'),
-        h('button', { class: 'btn ghost', onclick: addSample }, 'Load a sample')))
-  ), gals.length ? h('button', { class: 'btn primary fab', onclick: () => openAddSheet() }, icon('plus'), 'Add') : '', selbar);
+        h('button', { class: 'btn ghost', onclick: addTutorial }, 'Add the tutorial')))
+  ), shelf ? h('button', { class: 'btn primary fab', onclick: () => openAddSheet() }, icon('plus'), 'Add') : '', selbar);
   drawGrid(); drawSel(); drawUpdateBanner();
 }
 function card(g, tq) {
@@ -107,7 +109,7 @@ function card(g, tq) {
   const meta = isGame(g) ? `${gameKind(g)} · ${mb(g.game.size)}` : pi ? `${chLabel(g, pi.ci)} · p. ${pi.page + 1}` : `${chCount(g) ? plural(chCount(g), 'chapter') + ' · ' : ''}${plural(tp, 'page')}`;
   return h('article', { class: 'card' }, h('div', { class: 'cwrap' },
     h('button', { class: 'cover', 'aria-label': tag ? `Pages tagged ${tag} in ${g.title}` : `Open ${g.title}`, onclick: () => go('detail', { id: g.id, ...tqParams(tq) }) }, thumbImg(coverId(g)),
-      isGame(g) ? h('span', { class: 'chip' }, 'GAME') : g.sample ? h('span', { class: 'chip' }, 'SAMPLE') : (chCount(g) > 0 ? h('span', { class: 'chip num' }, `${chCount(g)} CH`) : null)),
+      isGame(g) ? h('span', { class: 'chip' }, 'GAME') : g.sample ? h('span', { class: 'chip' }, g.sample === 'tutorial' ? 'TUTORIAL' : 'SAMPLE') : (chCount(g) > 0 ? h('span', { class: 'chip num' }, `${chCount(g)} CH`) : null)),
     isGame(g) ? h('button', { class: 'play', 'aria-label': `Play ${g.title}`, onclick: () => go(EXP ? 'game' : 'detail', { id: g.id }) }, icon('play')) :
     h('button', { class: 'play', 'aria-label': tag ? `Read pages tagged ${tag} in ${g.title}` : `${pi ? 'Continue' : 'Start'} reading ${g.title}`, onclick: () => go('reader', { id: g.id, ...tqParams(tq) }) }, icon('play'))),
     h('div', { style: 'display:grid;gap:4px' }, h('h3', {}, g.title), h('p', { class: 'meta num' }, meta),
@@ -150,7 +152,7 @@ function openGlobalSettings() {
     setGroup('Privacy and screen',
       h('div', { class: 'setitem tall' }, icon('lock'), h('span', {}, h('b', {}, 'Lock the app'), lockSub, lockSeg), h('span')),
       setSwitch('eyeoff', ANDROID ? 'Hide in recent apps' : DESK ? 'Hide from screenshots' : 'Cover the screen when leaving',
-        ANDROID ? 'Blanks the app in the recent apps list. This also blocks screenshots.' : DESK ? 'Hides the app from screenshots, screen sharing and the Alt+Tab preview' : 'Covers what is on screen before the recent apps list takes its picture',
+        ANDROID ? 'Blanks the app in the recent apps list. This also blocks screenshots.' : DESK ? 'Hides the app from screenshots and screen sharing, and what is in it from the taskbar and Alt+Tab once you leave it' : 'Covers what is on screen before the recent apps list takes its picture',
         () => UI.shield !== false, v => { UI.shield = v; saveMeta(); nativeScreen(); }),
       DESK ? null : setSwitch('full', 'Full screen', ANDROID ? 'Hide the phone\'s bars. Swipe from an edge to see them.' : PHONE ? 'Hide the browser and phone bars' : 'Hide the browser\'s bars', () => UI.fullscreen !== false, v => {
         UI.fullscreen = v; saveMeta();
@@ -163,7 +165,7 @@ function openGlobalSettings() {
       EXP ? setItem('archive', 'Backup', 'Save your whole library, still encrypted, as a file; or bring one back', () => { closeSheet(); openBackup(); }) : null,
       setItem('tag', 'Tags', 'Rename, delete or add this account\'s tags', () => { closeSheet(); openTagManager(); }),
       setItem('layers', 'Layer library', 'Layer images to reuse on any layered image', () => { closeSheet(); openLayerLibrary(); }),
-      setItem('plus', 'Add the sample gallery', 'A short example comic to try the reader with', () => { closeSheet(); addSample(); })),
+      setItem('plus', 'Add the tutorial', 'A short gallery that shows how the app works', () => { closeSheet(); addTutorial(); })),
     setGroup('App',
       EXP && (!NATIVE || DESK) ? setItem('plus', 'Add-ons', hasApp('modder') ? 'The Modder · on' : 'Things to add to Tankōbon, for those who want them', () => { closeSheet(); openAddons(); }) : null,
       NATIVE ? setItem('download', 'App updates', upd ? `Version ${APP_VNAME} · version ${VNAME(upd.version, upd)} is available` : AppFile.latest ? `Version ${APP_VNAME} · a new app file is available` : `Version ${APP_VNAME}`, go2(openUpdates), upd || AppFile.latest ? h('span', { class: 'chip' }, 'NEW') : null) : null,

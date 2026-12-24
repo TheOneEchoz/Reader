@@ -1,5 +1,14 @@
 [
  {
+  "v": "nodes-5.13",
+  "date": "2026-12-24",
+  "items": [
+   "Fixed: the story of each Tankōbon game opened here, and your changes to it, were also written into the modder's own storage, which is not encrypted. Nothing of a Tankōbon game is written there any more: changes you have not applied yet are kept with the game in Tankōbon, encrypted. What earlier versions left here is deleted.",
+   "The game's name is no longer in the page's title, so it does not end up in the browser's history.",
+   "Games you add here yourself are still not encrypted, and the list of games says so now."
+  ]
+ },
+ {
   "v": "nodes-5.12",
   "date": "2026-12-24",
   "items": [

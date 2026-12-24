@@ -49,8 +49,8 @@ const TKB_LINK = (() => {
         h('span', { class: 'sub', style: 'white-space:normal' }, `Tankōbon's game · Ren'Py ${g.game.ver || 'unknown'}. Your changes are saved straight into Tankōbon, as the mod “${edits ? edits.name : 'Story edits'}” on this game${edits ? (edits.on ? '' : ' (switched off there)') : ''}.`)),
       h('button', { class: 'btn primary', id: 'tkb-flow', onclick: () => play(g, true) }, TKB_COMPAT.bootMode(g.game) === 'safe' ? 'Play + nodes' : 'Open the flowchart'),
       h('button', { class: 'btn', id: 'tkb-play', onclick: () => play(g) }, 'Play')));
-    document.title = g.title + ' · Tankōbon Modder';
-    if (!panel.started) { panel.started = true; play(g, true); }
+    // (the page's title stays “Tankōbon Modder”: a browser writes titles into its history, so the game's name is not put there)
+    if (!panel.started) { panel.started = true; await tkbTidy(); play(g, true); }
   }
   return { send, panel };
 })();

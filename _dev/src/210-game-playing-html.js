@@ -20,7 +20,7 @@ async function openHtmlGame(id, g, cont) {
   const lockB = h('button', { class: 'gameexit gamelock', 'aria-label': 'Lock the app', title: 'Lock', onclick: async () => { lockB.disabled = true; await rmSave(); await gameSaveChain; lockNow(); } }, icon('lock'));
   const box = h('div', { id: 'gamebox' }, load, exit, lockB);
   Object.assign(GAME, { box, frame, g, loaded: false, loads: 0 });
-  clearInterval(GAME.focusT); GAME.focusT = setInterval(() => { if (!GAME.box) return clearInterval(GAME.focusT); if (UI.shield === false) return; const away = !document.hasFocus() || document.hidden; if (away) shield.hidden = false; else if (!shield.hidden && document.activeElement === GAME.frame) shield.hidden = true; }, 400);
+  clearInterval(GAME.focusT); GAME.focusT = setInterval(() => { if (!GAME.box) return clearInterval(GAME.focusT); if (UI.shield === false) return; const away = !document.hasFocus() || document.hidden; if (away) shieldOn(); else if (!shield.hidden && document.activeElement === GAME.frame) shieldOff(); }, 400);
   document.body.classList.add('gaming'); document.body.append(box);
   let list, saves;
   try { [list, saves] = await Promise.all([gameFileList(g, 'on', true), rpyNeedJSON(g.game.sv)]); }

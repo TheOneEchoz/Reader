@@ -3,9 +3,7 @@
    Import stages drafts only; it NEVER enables a mod or runs Ren'Py. */
 const TKB_NODE_PROJECT_FORMAT = 'tankobon-node-draft';
 async function tkbExportNodeProject(game) {
-  const id = 'tkb-legacy-graph-drafts:' + game.id;
-  const draft = await ST.get('meta', id).catch(() => null);
-  const patches = Array.isArray(draft?.patches) ? draft.patches : await flowPatches(game.id);
+  const patches = await tkbDraft(game.id) || await flowPatches(game.id);
   const data = {
     format: TKB_NODE_PROJECT_FORMAT, schema: 1, editor: ENGINE_VERSION,
     exportedAt: new Date().toISOString(),
@@ -46,8 +44,7 @@ async function tkbImportNodeProject(game, file) {
     (same ? '' : 'WARNING: The project targets a different game or version! Labels and sources may not match.\n\n') +
     'Replace your CURRENT saved drafts with these? This does not apply them to the game. Export your current draft first if you want a backup. Imported code may be executed only if you later choose Apply.';
   if (!confirm(summary)) return false;
-  await ST.put('meta', { id: 'tkb-legacy-graph-drafts:' + game.id,
-    patches: JSON.parse(JSON.stringify(doc.patches)), updated: Date.now() });
+  await tkbSaveDraft(game.id, doc.patches);
   toast('Imported ' + doc.patches.length + ' draft patches. Open Offline nodes to inspect them before applying.', 6000);
   return true;
 }

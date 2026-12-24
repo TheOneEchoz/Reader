@@ -81,7 +81,7 @@ const DB = (() => {
   const open = () => db || (db = new Promise((res, rej) => {
     const r = indexedDB.open('tankobon-engine', 1);
     r.onupgradeneeded = () => { for (const s of ['galleries', 'images', 'thumbs', 'meta']) r.result.createObjectStore(s, { keyPath: 'id' }); };
-    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); db = null; }; res(r.result); }; r.onerror = () => rej(r.error);
   }));
   const tx = async (s, mode, f) => { const d = await open(); return new Promise((res, rej) => { const t = d.transaction(s, mode), q = f(t.objectStore(s)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); };
   return {
@@ -90,6 +90,20 @@ const DB = (() => {
     del: (s, id) => tx(s, 'readwrite', o => o.delete(id)),
     delMany: (s, ids) => tx(s, 'readwrite', o => { for (const id of ids) o.delete(id); }),
     keys: s => tx(s, 'readonly', o => o.getAllKeys()),
+    ownKeys: s => tx(s, 'readonly', o => o.getAllKeys()), // (always this storage, also while working on a Tankōbon game)
+    /* Deleted records (ids, of the store s) stay readable in the browser's own files until it tidies them; this makes it do that now:
+       see DB.sweep in the app's _dev/src/050-storage.js. No ids: only what it has in memory is written to its files. */
+    async sweep(ids = [], s = 'meta') {
+      for (let k = 0; k < 2; k++) await new Promise(res => { const r = indexedDB.open('tkb-sweep', 1); r.onupgradeneeded = () => r.result.createObjectStore('x').put(1, 1); r.onerror = () => res(); r.onsuccess = () => { r.result.close(); const d = indexedDB.deleteDatabase('tkb-sweep'); d.onsuccess = d.onerror = d.onblocked = () => res(); }; });
+      const few = ids.length > 40 ? [...ids].sort().filter((x, i) => i % Math.ceil(ids.length / 40) === 0) : ids;
+      for (let k = 0; k < 4 && few.length; k++) { await tx(s, 'readonly', o => { for (const id of few) for (let i = 0; i < 140; i++) o.get(id + '\u0001'); }); await new Promise(r => setTimeout(r, 120)); }
+    },
+    /* the whole of it, when nothing is left in it */
+    async drop() {
+      await this.sweep(); if (db) { (await db).close(); db = null; }
+      await new Promise(res => { const r = indexedDB.deleteDatabase('tankobon-engine'); r.onsuccess = r.onerror = r.onblocked = () => res(); });
+      await this.sweep();
+    },
   };
 })();
 const ST = DB;

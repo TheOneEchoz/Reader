@@ -1,7 +1,7 @@
 /* ================= install as an app ================= */
 let installEvt = null, installOffered = false;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; installOffered = true; if (CUR.view === 'library') renderLibrary(); });
-window.addEventListener('appinstalled', () => { installEvt = null; toast('Installed. Open Tankōbon from your home screen or app drawer.', 5000); if (CUR.view === 'library') renderLibrary(); });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; installOffered = true; if (Crypt.ready && CUR.view === 'library') renderLibrary(); });
+window.addEventListener('appinstalled', () => { installEvt = null; toast('Installed. Open Tankōbon from your home screen or app drawer.', 5000); if (Crypt.ready && CUR.view === 'library') renderLibrary(); });
 const isStandalone = () => NATIVE || matchMedia('(display-mode: standalone)').matches || (matchMedia('(display-mode: fullscreen)').matches && !document.fullscreenElement) || navigator.standalone === true;
 async function doInstall() {
   if (!installEvt) return openInstallHelp();

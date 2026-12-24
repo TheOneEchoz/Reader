@@ -95,7 +95,7 @@ async function switchLibraryKey(raw, pw, onProg) {
   await reencrypt(oldK, newK, false, onProg);
   const { old, ...clean } = lk; await DB.put('meta', clean);
   if (ST.folder) await FS.writeInfo().catch(() => { });
-  await saveLockToFolder();
+  await saveLockToFolder(); await DB.sweep([lockKey()]); // (the old key, locked with the password, is not left behind)
   URLS.forEach(u => URL.revokeObjectURL(u)); URLS.clear();
 }
 async function purgeGallery(g) {

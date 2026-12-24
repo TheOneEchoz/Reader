@@ -4,7 +4,8 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const GAMEDIR = '/tmp/claude-0/games/b8.5.3/the_question-7.0-pc';
-const RENPY = '/tmp/claude-0/RenPy', RT = '/home/claude/reader/renpy/';
+const RENPY = fs.mkdtempSync(path.join(process.env.PWTMP || require('os').tmpdir(), 'renpysaves-')); fs.cpSync('/tmp/claude-0/RenPy', RENPY, { recursive: true }); // (its own copy: two runs at once must not see each other's saves)
+const RT = '/home/claude/reader/renpy/';
 let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x : '')); };
 const listing = () => ({ root: 'C:\\Users\\me\\AppData\\Roaming\\RenPy', dirs: fs.readdirSync(RENPY).filter(d => fs.statSync(path.join(RENPY, d)).isDirectory()).map(d => ({ dir: d, files: fs.readdirSync(path.join(RENPY, d)).map(n => { const st = fs.statSync(path.join(RENPY, d, n)); return { name: n, size: st.size, mtime: st.mtimeMs }; }) })) });
 (async () => {
@@ -49,7 +50,7 @@ const listing = () => ({ root: 'C:\\Users\\me\\AppData\\Roaming\\RenPy', dirs: f
   await p.click('#game-local-saves button:has-text("Not now")'); await p.waitForTimeout(800);
   await p.evaluate(() => render(CUR.view, CUR.params)); await p.waitForTimeout(1500);
   ok('“Not now” is remembered', !(await p.$('#game-local-saves:not([hidden])')) || await p.$eval('#game-local-saves', e => e.closest('[hidden]') !== null));
-  fs.unlinkSync(path.join(RENPY, 'the_question-7', '2-1-LT1.save'));
+  fs.rmSync(RENPY, { recursive: true, force: true });
   errs.splice(0, errs.length, ...errs.filter(e => !/serviceWorker/.test(e))); ok('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(fails ? `${fails} FAILED` : 'ALL PASSED');
   await b.close(); process.exit(fails ? 1 : 0);

@@ -47,6 +47,8 @@ function h(tag, props, ...kids) {
     else if (k === 'value' || k === 'checked') el[k] = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
+  // (a browser remembers what is typed into text fields, in its own files: not the names and searches of an encrypted library)
+  if (tag === 'input' && !NATIVE && !el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'off');
   const add = c => { if (c == null || c === false) return; if (Array.isArray(c)) c.forEach(add); else el.append(c.nodeType ? c : String(c)); };
   kids.forEach(add);
   return el;

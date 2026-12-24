@@ -429,3 +429,11 @@ These changes are editor presentation and runtime controls. They do not rewrite 
 - `fsMark` (js/40-play.js) notes only what the user or a mod changed: not Ren'Py's own files, nor pictures and sounds given on
   demand. A file deleted by the user is noted with `by: 'you'`; older notes of deleted pictures without it are ignored.
 - _dev/test/modder_desktop.js and modder_lazy.js in Tankōbon's code test both.
+
+## nodes-5.13 — nothing readable of a Tankōbon game
+- The modder's own storage is not encrypted. While it works on a Tankōbon game (TKB_REMOTE), nothing of that game may be written there:
+  no story snapshot, and edits not applied yet go through `tkbDraft` / `tkbSaveDraft` (js/80-modder.js) into a piece of the game in
+  Tankōbon (`game.draft`), until the Story edits mod has them.
+- `tkbTidy` deletes what nodes-5.11 and 5.12 left; Tankōbon does the same after unlocking (MODDER_OLD in its 150-game-add-ons.js).
+- The page's title and text fields: browsers keep both in files of their own. No game names in the title, `autocomplete="off"` on fields.
+- _dev/test/readable.js in Tankōbon's code looks through every file of a browser profile for any of it.

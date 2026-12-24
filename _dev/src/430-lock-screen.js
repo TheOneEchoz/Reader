@@ -1,5 +1,5 @@
 /* ================= lock screen ================= */
-let busy = 0, hiddenAt = 0;
+let busy = 0, hiddenAt = 0, locking = false;
 /* Several local accounts can share this device. Each password opens its own library, encrypted with its own key;
    Each is encrypted with its own key, so neither can see the other's galleries or pages. */
 let SLOT = ''; // which local account is open: '' is the first one made on this device
@@ -39,6 +39,7 @@ async function allLocks() {
 }
 const withBusy = async fn => { busy++; try { return await fn(); } finally { busy--; } };
 function lockNow() {
+  if (locking) return; locking = true; $('#shield').hidden = false; // (nothing of the library is seen while it locks)
   try { if (CUR.view === 'reader') saveProgress(true); } catch (e) { }
   // say goodbye to the other devices first, so they find this one again right after it is unlocked
   try { Sync.leave(); } catch (e) { }
@@ -77,7 +78,8 @@ async function readName(lk) { try { return lk && lk.un ? new TextDecoder().decod
 let USERNAME = '';
 function userField(id, value) {
   return h('div', { class: 'field' }, h('label', { class: 'label', for: id }, 'Username'),
-    h('input', { class: 'text', id, autocomplete: 'username', autocapitalize: 'off', spellcheck: 'false', maxlength: 40, value: value || '' }));
+    // (on the website “off”: the browser would list the usernames typed here before. Password managers fill it in all the same.)
+    h('input', { class: 'text', id, autocomplete: NATIVE ? 'username' : 'off', autocapitalize: 'off', spellcheck: 'false', maxlength: 40, value: value || '' }));
 }
 function checkUser(name) { const n = (name || '').trim(); if (n.length < 2) return 'Choose a username of at least 2 characters.'; if (n.length > 40) return 'The username is too long.'; return ''; }
 function badHint(hint, pw) { return hint && pw && hint.toLowerCase().includes(pw.toLowerCase()); }
@@ -106,7 +108,7 @@ function readAsField(onPick) {
   return h('div', { class: 'field' }, h('div', { class: 'label' }, 'What do you mostly read?'), box, says);
 }
 async function showSetup(joinRaw) {
-  if (joinRaw) DB.put('meta', { id: 'pendingJoin', raw: u8ToB64(new Uint8Array(joinRaw)), t: Date.now() }).catch(() => { });
+  if (joinRaw) DB.put('meta', { id: 'pendingJoin', t: Date.now() }).catch(() => { }); // (that one was started, never the key: it would be readable)
   const legacy = (await DB.keys('galleries')).length;
   const err = h('p', { class: 'err', role: 'alert' });
   const prog = h('p', { class: 'hint num' }); let readAs = null;
@@ -232,8 +234,8 @@ async function deleteAccountOf(slot, onProg) {
   const own = await DB.get('meta', mkFor(slot, 'own')).catch(() => null), ids = own ? own.ids : [];
   let i = 0; for (const id of ids) { for (const st of ['galleries', 'thumbs', 'images']) await ST.del(st, id).catch(() => { }); if (onProg && ++i % 20 === 0) onProg(i, ids.length); }
   for (const k of [lockIdOf(slot), mkFor(slot, 'sync'), mkFor(slot, 'tombs'), mkFor(slot, 'renpy'), mkFor(slot, 'sampleGone'), mkFor(slot, 'own'), mkFor(slot, 'acc'), slot === '' ? null : mkFor(slot, 'defaults')].filter(Boolean)) await DB.del('meta', k).catch(() => { });
-  await saveLockToFolder();
-  if (!(await allLocks()).length) { try { await DB.nuke(); } catch (e) { } }
+  await saveLockToFolder(); await MODDER_OLD.wipe(new Set(ids)).catch(() => { });
+  if (!(await allLocks()).length) { try { await DB.nuke(); } catch (e) { } } else await DB.sweep();
   return { found: !!own };
 }
 /* accounts from before usernames: choose one now */
@@ -253,20 +255,26 @@ async function afterUnlock(fresh, needsName) {
   await prepareStorage();
   $('#v-lock').hidden = true; $('#v-lock').replaceChildren();
   let needSample = false;
-  if (fresh || SLOT !== '') { try { needSample = !(await S.gals()).length && !(await DB.get('meta', mk('sampleGone'))); } catch (e) { } }
+  if (fresh || SLOT !== '') { try { needSample = tutSoon = !(await S.gals()).length && !(await DB.get('meta', mk('sampleGone'))); } catch (e) { } }
   await Sync.load();
   await TagReg.init().catch(() => { });
   await LayLib.init().catch(() => { });
   if (!(await keyOpensLibrary())) toast('Your galleries could not be decrypted with this key. Nothing was deleted.', 8000);
   const st = history.state;
-  if (st && st.view) render(st.view, st.params || {});
+  if (st && st.view) render(st.view, await HIST.params(st));
   else { try { history.replaceState({ view: 'library', params: {}, depth: 0 }, ''); } catch (e) { } render('library', {}); }
   Sync.start(); saveLockToFolder(); OWN.rebuild();
   if (needsName) setTimeout(() => askUsername(needsName), 400);
-  // the sample is drawn in the background while the app is already usable
-  if (needSample) addSample().then(() => DB.put('meta', { id: mk('sampleGone'), v: true })).catch(e => console.error(e));
+  // the tutorial is drawn in the background while the app is already usable
+  if (needSample) addTutorial().then(() => DB.put('meta', { id: mk('sampleGone'), v: true })).catch(e => console.error(e));
   if (RECEIVED.length) { const f = RECEIVED; RECEIVED = []; receiveFiles(f); } else takeIncoming();
   if (NATIVE && UI.openUpdates) { UI.openUpdates = false; openUpdates(); }
+  setTimeout(() => tidyReadable().catch(e => console.warn('tidy', e)), 3000);
+}
+/* What earlier versions left readable on this device (DB.sweep: once per version) */
+async function tidyReadable() {
+  await modderLeft();
+  if (UI.swept !== APP_VERSION) { await DB.sweep(['pendingJoin', lockKey()]); UI.swept = APP_VERSION; await saveMeta(); }
 }
 function askPassword(title, text, onOk) {
   const err = h('p', { class: 'err', role: 'alert' });
@@ -313,7 +321,7 @@ async function openChangePassword() {
     const saved = await DB.get('meta', lockKey());
     let ok = false; try { ok = sameBytes(await Crypt.unwrapRaw(saved, keep ? cur : a), Crypt.raw); } catch (x) { }
     if (!ok) { if (cur0) await DB.put('meta', cur0); err.textContent = 'Saving the new password failed, so your old password still works.'; btn.disabled = false; btn.textContent = 'Save'; return; }
-    await saveLockToFolder();
+    await saveLockToFolder(); await DB.sweep([lockKey()]); // (what the old password opened is not left behind)
     if (ST.folder) { try { await FS.writeInfo(); } catch (x) { toast('Password changed, but the library folder could not be updated. Open Settings once more with the folder available.', 5000); closeSheet(); return; } }
     closeSheet(); toast(keep ? 'Clue saved.' : 'Password changed. From now on only the new password opens this account on this device.', 4500);
   } }, pwField('cp-old', 'Current password', 'current-password'), pwField('cp-new', 'New password (leave empty to keep it)', 'new-password', true), pwField('cp-new2', 'New password again', 'new-password', true), hintField(cur0 && cur0.hint), err, btn,
@@ -395,12 +403,12 @@ async function deleteAccount(onProg) {
   const gal = await ST.keys('galleries'), th = await ST.keys('thumbs'), im = await ST.keys('images');
   const n = gal.length + th.length + im.length; let i = 0;
   const tick = () => { if (onProg && (++i % 10 === 0 || i === n)) onProg(i, n); };
-  for (const id of gal) { if (await mine(await ST.get('galleries', id))) await ST.del('galleries', id); tick(); }
+  const gals = new Set(); for (const id of gal) { if (await mine(await ST.get('galleries', id))) { gals.add(id); await ST.del('galleries', id); } tick(); }
   const gone = new Set(), kept = new Set();
   for (const id of th) { if (await mine(await ST.get('thumbs', id))) { gone.add(id); await ST.del('thumbs', id); } else kept.add(id); tick(); }
   for (const id of im) { if (gone.has(id) || (!kept.has(id) && await mine(await ST.get('images', id)))) await ST.del('images', id); tick(); }
   for (const k of [lockKey(), mk('sync'), mk('tombs'), mk('sampleGone'), SLOT === '' ? null : mk('defaults')].filter(Boolean)) await DB.del('meta', k).catch(() => { });
-  await saveLockToFolder();
-  if (!(await allLocks()).length) { try { await DB.nuke(); } catch (e) { } }
+  await saveLockToFolder(); await MODDER_OLD.wipe(gals).catch(() => { });
+  if (!(await allLocks()).length) { try { await DB.nuke(); } catch (e) { } } else await DB.sweep();
 }
 

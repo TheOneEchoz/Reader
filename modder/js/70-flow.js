@@ -423,11 +423,12 @@ async function flowSave(gid, P) {
   if (!mod) { mod = { id: uid(), name: 'Story edits', flow: true, on: true, list: await rpyPutJSON(list), files: 0, size: 0, addedAt: Date.now() }; g.game.mods = [...(g.game.mods || []), mod]; }
   else await rpyPutJSON(list, mod.list);
   mod.files = list.length; mod.size = list.reduce((n, f) => n + f.s, 0); mod.on = true;
+  const draft = TKB_REMOTE && g.game.draft; if (draft) delete g.game.draft; // (a Tankōbon game: the mod has every edit now)
   await saveGallery(g);
   // Keep offline and online editors pointed at the same latest draft. This is
   // a copy of node patch data only; original imported game files are intact.
-  await ST.put('meta', { id: 'tkb-legacy-graph-drafts:' + gid,
-    patches: JSON.parse(JSON.stringify(P)), updated: Date.now() }).catch(e => console.warn('Node draft mirror:', e));
+  if (draft) await ST.del('images', draft).catch(() => { });
+  if (!TKB_REMOTE) await tkbSaveDraft(gid, P).catch(e => console.warn('Node draft mirror:', e));
   return text;
 }
 /* the mod's file is written again from the edits kept inside it, so a file written by an older version (or one with a mistake) is put right before the game starts */

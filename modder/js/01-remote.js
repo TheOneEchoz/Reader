@@ -3,7 +3,8 @@
    the modder keeps no copy of the game: its storage of games ("galleries") and of their pieces ("images") is Tankōbon's,
    asked for on a BroadcastChannel as they are needed. Tankōbon (open and unlocked, in another tab or around this page)
    answers, decrypting and encrypting on its side. So the Story edits the flowchart makes are a mod on Tankōbon's game at once,
-   and the game plays from Tankōbon's own files. The modder's own notes (drafts, snapshots: the "meta" store) stay here.
+   and the game plays from Tankōbon's own files. The modder's own storage is not encrypted, so nothing of such a game may be
+   written there: edits not applied yet are kept in the game's record in Tankōbon (tkbDraft, js/80-modder.js).
    Messages: st {rid, op: get|put|del|delMany|reg|saveReg, s, id, rec, ids, o} -> stres {rid, ok, v} | {rid, ok:false, err}  */
 const TKB_REMOTE = (() => {
   const gid = new URLSearchParams(location.search).get('tkb') || window.TKB_GAME || null;

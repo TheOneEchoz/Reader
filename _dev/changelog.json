@@ -1,5 +1,22 @@
 [
  {
+  "v": 150,
+  "name": "1.23.0-beta.52",
+  "date": "2026-12-24",
+  "beta": true,
+  "items": [
+   "New: a new account starts with a tutorial on its shelf, a short manga that shows how to use the app: turning pages, the menu, zoom, reading direction, two pages, adding your own books, tags, password, backup and other devices. Its pages say what fits how you read, and your phone or computer. You can add it yourself: Settings → Add the tutorial.",
+   "Fixed: opening the app again after a while showed what was open for a moment before it locked. It now stays covered until the unlock screen is there.",
+   "Fixed on Windows: the picture that the taskbar and Alt+Tab keep of a minimized window still showed what was open. The window is now covered before it is minimized (with “Hide from screenshots” on, as it is at first). This part needs the new app file: Settings → App updates.",
+   "Fixed: the Modder wrote the story of each game opened in it, and your changes to that game, into a storage of its own that is not encrypted. Someone with access to the device's files could read them. Your library itself was always encrypted. Nothing of your games is written there any more, and what was there is deleted; changes the game did not have yet are kept in the game.",
+   "The first version of the Modder (20 November) also copied whole games there. If such a copy is still on the device, the app tells you, and deletes it when you say so.",
+   "Fixed: a device that joined a library with a pairing code wrote the library's key into its files, unencrypted, until the password was chosen. The key is not written any more, and what was left of it is cleaned up. If someone may have copied the files of a device that joined that way, Change the library key (Settings → Devices & sync) makes the old key useless. If a pairing is interrupted, scan the code again.",
+   "On the website, the browser no longer keeps your tags, names and searches in its own history and in what it remembers of text fields.",
+   "After you change the password or the library key, or delete an account, nothing of the old one stays in the app's files.",
+   "Fixed: on phones, the app's name at the top of the library was cut off, and the Edit button of a gallery was partly off the screen."
+  ]
+ },
+ {
   "v": 149,
   "name": "1.23.0-beta.51",
   "date": "2026-12-24",

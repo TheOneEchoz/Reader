@@ -251,8 +251,10 @@
           await setModOn(g.id,mod.id,!mod.on); await draw();
           toast(mod.on ? 'Story edits enabled for next launch.' : 'Story edits disabled for next launch.',3300);
         } }, (g.game.mods||[]).find(m=>m.flow)?.on ? 'Disable Story edits' : 'Enable Story edits') : null,
-        h('button', { class: 'btn ghost', onclick: async () => { if (!(await askYes('Delete this game?', g.title, 'Delete'))) return; await ST.delMany('images', await rpyIds(g)); await ST.del('galleries', g.id); draw(); } }, 'Delete'))),
-      ...(gs.length ? [] : [h('p', { class: 'hint' }, 'No games yet. Add a Ren\'Py game (a folder or a zip), or use “Mod this game” in Tankōbon.')]));
+        h('button', { class: 'btn ghost', onclick: async () => { if (!(await askYes('Delete this game?', g.title, 'Delete'))) return; const ids = await rpyIds(g), notes = [TKB_STORY + g.id, ...(g.fromTkb ? [] : [TKB_DRAFT + g.id])];
+          await ST.delMany('images', ids); await ST.del('galleries', g.id); await ST.delMany('meta', notes); draw();
+          DB.sweep(ids, 'images').then(() => DB.sweep(notes)).catch(e => console.warn('sweep', e)); } }, 'Delete'))),
+      ...(gs.length ? [h('p', { class: 'hint' }, 'Games kept here are not encrypted. To keep a game encrypted, have it in Tankōbon and use “Mod this game” there: nothing of it is stored here then.')] : [h('p', { class: 'hint' }, 'No games yet. Add a Ren\'Py game (a folder or a zip), or use “Mod this game” in Tankōbon.')]));
     const reg = await RPY.reg(); $('#runtimeinfo').textContent = 'Runtime from ' + RPY_BASE + (Object.keys(reg).length ? ' · have ' + Object.keys(reg).join(', ') : '');
     probeRuntime();
   }
@@ -270,5 +272,6 @@
       inp, h('button', { class: 'btn primary', onclick: save }, 'Use this address')));
   }
   window.ENGINE = { draw, add, play };
+  if (!TKB_REMOTE) await tkbTidy();
   await draw();
 })();

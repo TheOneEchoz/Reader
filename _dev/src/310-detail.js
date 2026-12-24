@@ -40,7 +40,7 @@ async function renderDetail(id, folderId, tq) {
       h('button', { class: 'iconbtn', 'aria-label': atRoot ? 'Back to library' : 'Back', onclick: () => atRoot ? back('library') : back('detail', { id, folder: trail.length > 1 ? chs[trail[trail.length - 2]].id : undefined }) }, icon('back')),
       h('div', { class: 'grow' }, atRoot ? null : h('h2', {}, F.title)),
       atRoot ? h('button', { class: 'btn ghost small', onclick: () => exportZip(g) }, icon('download'), 'Save ZIP') : null,
-      atRoot && EXP ? h('button', { class: 'btn ghost small', id: 'export-one', onclick: () => exportOne(g) }, icon('lock'), 'Encrypted copy') : null,
+      atRoot && EXP ? h('button', { class: 'btn ghost small', id: 'export-one', 'aria-label': 'Encrypted copy', title: 'Encrypted copy', onclick: () => exportOne(g) }, icon('lock'), h('span', { class: 'roomy' }, 'Encrypted copy')) : null,
       h('button', { class: 'btn ghost small', onclick: () => go('editor', atRoot ? { id } : { id, folder: F.id }) }, icon('edit'), 'Edit')),
     atRoot ? h('div', { class: 'hero' },
       h('div', { class: 'cover' }, thumbImg(coverId(g), 'Cover')),
