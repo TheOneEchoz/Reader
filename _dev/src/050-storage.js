@@ -25,16 +25,41 @@ const Channel = {
 /* the change log shows experimental versions only to people using the experimental version */
 const LOG = CHANGELOG.filter(c => !c.beta || APP_CHANNEL === 'beta');
 const Nat = name => ANDROID ? (Capacitor.Plugins[name] || Capacitor.registerPlugin(name)) : null;
-const u8ToB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const u8ToB64 = u8 => { if (u8.toBase64) return u8.toBase64(); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }; // (toBase64: 40 times as fast, in Chrome since 2025)
+/* work that waits for its turn: at most `lanes` at once, holding at most `room` bytes together (one bigger than that goes alone) */
+function gate(lanes, room) {
+  let n = 0, held = 0; const line = [];
+  const next = () => { while (line.length && n < lanes && (!n || held + line[0].size <= room)) { const w = line.shift(); n++; held += w.size; w.go(); } };
+  return async (size, fn) => { await new Promise(go => { line.push({ size, go }); next(); }); try { return await fn(); } finally { n--; held -= size; next(); } };
+}
+/* The Android app's fast way to write files (window.tkbFiles, in app files since December 2026): the bytes cross as they are, and what
+   waits while others cross goes together, many small files in one message. Before that, each file crossed on its own, as text.
+   A message: "TKB1", the length of the heading (4 bytes), the heading (its number, then "length path" of each file), the files.
+   The answer: {id, bad: {which: why}}. With no answer at all, the files are written the old way, and so is everything after. */
+const FastFiles = (() => {
+  const ch = ANDROID && window.tkbFiles, line = [], sent = new Map(), MOST = 4 << 20, AT_ONCE = 4; let n = 0, on = !!(ch && ch.postMessage);
+  if (on) ch.onmessage = e => { let r; try { r = JSON.parse(e.data); } catch (x) { return; } const m = sent.get(r.id); if (!m) return; clearTimeout(m.t); sent.delete(r.id); m.files.forEach((f, i) => r.bad && r.bad[i] ? f.no(new Error(r.bad[i])) : f.ok(true)); go(); };
+  const give_up = () => { on = false; for (const [k, m] of sent) { clearTimeout(m.t); sent.delete(k); m.files.forEach(f => f.ok(false)); } line.splice(0).forEach(f => f.ok(false)); };
+  const go = () => {
+    while (on && line.length && sent.size < AT_ONCE) {
+      const files = []; let size = 0; do { files.push(line.shift()); size += files[files.length - 1].u8.length; } while (line.length && files.length < 200 && size + line[0].u8.length <= MOST);
+      const id = ++n, head = new TextEncoder().encode([id, ...files.map(f => f.u8.length + ' ' + f.rel)].join('\n')), m = new Uint8Array(8 + head.length + size); let at = 8 + head.length;
+      m.set([84, 75, 66, 49]); new DataView(m.buffer).setUint32(4, head.length, true); m.set(head, 8); for (const f of files) { m.set(f.u8, at); at += f.u8.length; }
+      sent.set(id, { files, t: setTimeout(give_up, 60000) }); try { ch.postMessage(m.buffer); } catch (e) { console.warn('fast files', e); give_up(); }
+    }
+  };
+  return { get on() { return on; }, /* true: written; false: it could not be handed over this way */ write: (rel, u8) => on ? new Promise((ok, no) => { line.push({ rel, u8, ok, no }); go(); }) : Promise.resolve(false) };
+})();
 /* File access for the library. Paths are relative to the app's storage folder (Android: the app's own storage; Windows: Documents\Tankobon). */
 const PL = (() => {
   if (ANDROID) {
     let base = ''; const F = () => Nat('Filesystem');
+    const text = gate(6, 9 << 20); // (as text, a file takes up several times its size on its way through Android: two big ones at once, no more)
     return {
       async init() { base = (await F().getUri({ path: '', directory: 'DATA' })).uri.replace(/\/$/, ''); return base; },
       url: rel => Capacitor.convertFileSrc(base + '/' + rel),
-      write: (rel, u8) => F().writeFile({ path: rel, data: u8ToB64(u8), directory: 'DATA', recursive: true }),
-      mkdir: d => F().mkdir({ path: d, directory: 'DATA', recursive: true }),
+      write: async (rel, u8) => { if (!(await FastFiles.write(rel, u8))) await text(u8.length, () => F().writeFile({ path: rel, data: u8ToB64(u8), directory: 'DATA', recursive: true })); },
+      mkdir: d => FastFiles.on ? null : F().mkdir({ path: d, directory: 'DATA', recursive: true }), // (the fast way makes them itself)
       del: rel => F().deleteFile({ path: rel, directory: 'DATA' }),
       list: async d => ((await F().readdir({ path: d, directory: 'DATA' })).files || []).map(f => typeof f === 'string' ? { name: f, dir: false } : { name: f.name, dir: f.type === 'directory' }),
     };
@@ -80,7 +105,7 @@ const NFS = (() => {
       remember(store, rec.id, buf); if (keyCache[store]) keyCache[store].add(rec.id);
     },
     async del(store, id) { if (mem[store]) mem[store].delete(id); try { await PL.del(rel(store, id)); } catch (e) { } if (keyCache[store]) keyCache[store].delete(id); },
-    async delMany(store, ids) { for (const id of ids) await this.del(store, id); },
+    async delMany(store, ids) { const q = [...ids]; await Promise.all(Array.from({ length: 8 }, async () => { while (q.length) await this.del(store, q.pop()); })); },
     rel,
     /* a record written straight to disk by the direct Wi-Fi transfer */
     added(store, id) { if (mem[store]) mem[store].delete(id); if (keyCache[store]) keyCache[store].add(id); },

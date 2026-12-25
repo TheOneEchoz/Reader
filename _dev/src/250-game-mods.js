@@ -27,14 +27,10 @@ async function addMod(gid, items, name) {
   const files = modPaths(items); if (!files.length) return toast('No files for the game folder were found in that mod.', 4000);
   const lbl = h('div', { class: 'num' }, 'Adding the mod…'), bar = h('div', { class: 'bar' }, h('i', { style: 'width:0%' }));
   openSheet('Adding a mod', h('div', { class: 'stack' }, h('div', { class: 'progress' }, lbl, bar)));
-  busy++; const made = [];
+  busy++; const made = [], names = pieceNames();
   try {
-    const total = files.reduce((n, f) => n + (f.size || 0), 0) || 1; let done = 0; const list = [];
-    for (const it of files) {
-      const blob = await it.blob(), c = [];
-      for (let off = 0; off < blob.size || !c.length; off += RPY_CHUNK) { const part = await blob.slice(off, off + RPY_CHUNK).arrayBuffer(); const id = await rpyPut(part); c.push(id); made.push(id); done += part.byteLength; lbl.textContent = `${mb(done)} of ${mb(total)}`; bar.firstChild.style.width = (100 * done / total) + '%'; if (!blob.size) break; }
-      list.push({ p: it.rel, s: blob.size, c });
-    }
+    const total = files.reduce((n, f) => n + (f.size || 0), 0) || 1, t0 = Date.now(); let done = 0;
+    const list = (await screenOn(() => Adding.during(names.tag, null, () => storeFiles(files.map(it => ({ it, p: it.rel })), { made, names, onBytes: n => { done += n; lbl.textContent = `${mb(done)} of ${mb(total)}${timeLeft(t0, done, total)}`; bar.firstChild.style.width = Math.min(100, 100 * done / total) + '%'; } })))).map(({ p, s, c }) => ({ p, s, c }));
     const lid = await rpyPutJSON(list); made.push(lid);
     const g = await S.gal(gid);
     g.game.mods = [...(g.game.mods || []), { id: uid(), name: name || 'Mod', on: true, list: lid, files: list.length, size: list.reduce((n, f) => n + f.s, 0), addedAt: Date.now() }];

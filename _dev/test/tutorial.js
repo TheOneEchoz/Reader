@@ -27,7 +27,7 @@ const PW = 'tutorialpass1', W = 390, H = 844;
   };
   const read = p => p.evaluate(async () => { const g = (await S.gals()).find(x => x.sample); return { title: g.title, prefs: g.prefs, ch: g.chapters.filter(c => c.pages.length).map(c => c.title + ' ' + c.pages.length), n: g.chapters.reduce((n, c) => n + c.pages.length, 0), size: Object.values(g.meta).map(m => m[0] + 'x' + m[1]) }; });
   const open = async p => { await p.click('#v-library .card .play'); await p.waitForFunction(() => CUR.view === 'reader' && R.pages.length > 5, null, { timeout: 15000 }); await p.waitForTimeout(900); };
-  const pos = p => p.evaluate(() => R.pos + 1), click = async (p, x, y) => { await p.mouse.click(W * x, H * y); await p.waitForTimeout(900); };
+  const pos = p => p.evaluate(() => R.pos + 1), click = async (p, x, y) => { await p.mouse.click(W * x, H * y); await p.waitForTimeout(900); }, turned = async (p, n) => { await p.waitForFunction(n => R.pos + 1 === n, n, { timeout: 10000 }).catch(() => { }); return await pos(p) === n; };
   await Promise.all([
     (async () => {
       const { p, errs, ctx } = await start('Manga'), g = await read(p);
@@ -37,7 +37,7 @@ const PW = 'tutorialpass1', W = 390, H = 844;
       ok('the shelf says what it is', await p.evaluate(() => /TUTORIAL/.test(document.querySelector('#v-library .card').textContent)));
       for (const w of [360, 390, 412]) { await p.setViewportSize({ width: w, height: H }); await p.waitForTimeout(200); const cut = await p.evaluate(() => { const m = document.querySelector('#v-library .wordmark'), r = document.createRange(); r.selectNodeContents(m); return r.getBoundingClientRect().right - m.parentElement.getBoundingClientRect().right; }); ok(`the app's name fits a screen ${w} wide`, cut <= 1, cut.toFixed(1)); }
       await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(200);
-      await open(p); await click(p, .08, .5); ok('manga: the left side turns the page', await pos(p) === 2, String(await pos(p))); await click(p, .92, .5); ok('manga: the right side goes back', await pos(p) === 1, String(await pos(p)));
+      await open(p); await click(p, .08, .5); ok('manga: the left side turns the page', await turned(p, 2), String(await pos(p))); await click(p, .92, .5); ok('manga: the right side goes back', await turned(p, 1), String(await pos(p)));
       await click(p, .5, .5); ok('the middle opens the menu', await p.evaluate(() => document.getElementById('reader').classList.contains('ui')));
       ok('it is not part of a backup', await p.evaluate(async () => (await backupList(true)).gals === 0));
       // the last page says: open it from the library, press Edit. On a phone that button has to be on the screen

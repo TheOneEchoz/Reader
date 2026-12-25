@@ -14,7 +14,7 @@ async function zipItemsLazy(file) {
     if (h.getUint32(0, true) !== 0x06064b50) throw new Error('ZIP64 record missing');
     count = Number(h.getBigUint64(32, true)); cdSize = Number(h.getBigUint64(40, true)); cdOff = Number(h.getBigUint64(48, true));
   }
-  const cd = await u8(cdOff, cdOff + cdSize), c = new DataView(cd.buffer), utf8 = new TextDecoder('utf-8'), out = [];
+  const cd = await u8(cdOff, cdOff + cdSize), c = new DataView(cd.buffer), utf8 = new TextDecoder('utf-8'), out = [], offs = [];
   let p = 0;
   for (let k = 0; k < count && p + 46 <= cd.length; k++) {
     if (c.getUint32(p, true) !== 0x02014b50) break;
@@ -27,10 +27,10 @@ async function zipItemsLazy(file) {
       if (id === 1) { let r = q + 4; if (size === 0xffffffff) { size = Number(c.getBigUint64(r, true)); r += 8; } if (comp === 0xffffffff) { comp = Number(c.getBigUint64(r, true)); r += 8; } if (off === 0xffffffff) { off = Number(c.getBigUint64(r, true)); } }
       q += 4 + len;
     }
-    p += 46 + nl + xl + cl;
+    p += 46 + nl + xl + cl; offs.push(off);
     if (name.endsWith('/') || hiddenPath(name)) continue;
     const mtime = new Date(1980 + (dt >> 9), ((dt >> 5) & 15) - 1, dt & 31, tm >> 11, (tm >> 5) & 63, (tm & 31) * 2).getTime();
-    out.push({ path: name.replace(/\\/g, '/'), size, mtime, blob: async () => {
+    out.push({ path: name.replace(/\\/g, '/'), size, mtime, at: { file, off, comp, method, end: 0, ok: !(flags & 1) && (method === 0 || method === 8) }, blob: async () => {
       if (flags & 1) throw new Error('This ZIP is password-protected.');
       const lh = new DataView((await u8(off, off + 30)).buffer);
       if (lh.getUint32(0, true) !== 0x04034b50) throw new Error('Broken ZIP entry: ' + name);
@@ -40,6 +40,9 @@ async function zipItemsLazy(file) {
       return new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
     } });
   }
+  // where each one ends: where the next begins (for storeFiles, which reads neighbours in one go)
+  offs.sort((a, b) => a - b); const after = new Map(); offs.forEach((o, i) => after.set(o, i + 1 < offs.length ? offs[i + 1] : cdOff));
+  for (const { at } of out) { at.end = Math.min(after.get(at.off), at.off + 30 + 131070 + at.comp); if (at.end < at.off + 30 + at.comp) at.ok = false; }
   return out;
 }
 async function zipItems(file) {
@@ -129,27 +132,20 @@ async function rpyImport(found, title, det, rt, onProg = () => { }, cancelled = 
   const saves = withSaves ? found.items.filter(it => /^game\/saves\/[^/]+/i.test(rel(it)) && !hiddenPath(rel(it))) : [];
   const total = files.reduce((n, it) => n + it.size, 0) || 1; let done = 0;
   const g = newGallery(title); Tree.ensureRoot(g);
-  const list = [], made = [];
+  const made = [], names = pieceNames(), opt = { made, names, cancelled };
   try {
-    for (const it of files) {
-      if (cancelled()) throw new Error('Stopped.');
-      const blob = await it.blob(), c = [];
-      for (let off = 0; off < blob.size || (off === 0 && !c.length); off += RPY_CHUNK) {
-        const part = await blob.slice(off, off + RPY_CHUNK).arrayBuffer(); const id = await rpyPut(part); c.push(id); made.push(id);
-        done += part.byteLength; onProg(done, total);
-        if (!blob.size) break;
-      }
-      list.push({ p: rel(it), s: blob.size, c, t: it.mtime || 0 });
-    }
-    const sv = {};
-    for (const it of saves) { const buf = await (await it.blob()).arrayBuffer(); const id = await rpyPut(buf); made.push(id); sv[rel(it)] = { s: buf.byteLength, c: [id] }; }
-    const cov = (await rpyCover(found)) || (await drawnCover(title));
-    const cid = uid(); await S.putBlob('images', cid, cov.blob); await S.putBlob('thumbs', cid, cov.t.thumb); made.push(cid);
-    g.meta[cid] = [cov.t.w, cov.t.h, cov.name]; g.cover = cid; g.customCover = cid;
-    const listId = await rpyPutJSON(list), svId = await rpyPutJSON(sv); made.push(listId, svId);
-    g.game = { engine: 'renpy', ver: det.v || null, py: det.py || null, how: det.how || null, rt, list: listId, sv: svId, files: list.length, size: list.reduce((n, f) => n + f.s, 0), addedAt: Date.now(),
-      root: found.root.replace(/\/$/, '').split('/').pop() || null, saveDir: await gameSaveDirName(list).catch(() => null) };
-    await saveGallery(g);
+    await Adding.during(names.tag, g.id, async () => {
+      const list = await storeFiles(files.map(it => ({ it, p: rel(it) })), { ...opt, onBytes: n => { done += n; onProg(done, total); } });
+      const sv = {};
+      for (const x of await storeFiles(saves.map(it => ({ it, p: rel(it) })), opt)) sv[x.p] = { s: x.s, c: x.c };
+      const cov = (await rpyCover(found)) || (await drawnCover(title));
+      const cid = uid(); await S.putBlob('images', cid, cov.blob); await S.putBlob('thumbs', cid, cov.t.thumb); made.push(cid);
+      g.meta[cid] = [cov.t.w, cov.t.h, cov.name]; g.cover = cid; g.customCover = cid;
+      const listId = await rpyPutJSON(list), svId = await rpyPutJSON(sv); made.push(listId, svId);
+      g.game = { engine: 'renpy', ver: det.v || null, py: det.py || null, how: det.how || null, rt, list: listId, sv: svId, files: list.length, size: list.reduce((n, f) => n + f.s, 0), addedAt: Date.now(),
+        root: found.root.replace(/\/$/, '').split('/').pop() || null, saveDir: await gameSaveDirName(list).catch(() => null) };
+    });
+    await saveGallery(g); await OWN.flush(); // (after Adding has forgotten it: what is noted there is never in use)
     return g;
   } catch (e) { await ST.delMany('images', made).catch(() => { }); await ST.delMany('thumbs', made).catch(() => { }); throw e; }
 }
@@ -190,7 +186,7 @@ async function rpyAddSheet(games, target, opt = {}) {
   for (const gm of games) { if (gm.html) { gm.det = {}; gm.pick = { rt: null }; continue; } gm.det = await rpyVersion(gm.found).catch(() => ({})); gm.pick = rpyChoose(gm.det); }
   const reg = await RPY.reg();
   const status = h('div', { class: 'progress', hidden: true }), lbl = h('div', { class: 'num' }), bar = h('div', { class: 'bar' }, h('i', { style: 'width:0%' }));
-  status.append(lbl, bar);
+  status.append(lbl, bar); if (PHONE) status.append(h('p', { class: 'hint', style: 'margin:0' }, 'Keep the app open until it is done. The screen stays on.'));
   for (const [i, gm] of games.entries()) {
     const files = gm.html ? gm.found.items.filter(it => !htmlSkip(it.path.slice(gm.found.root.length))) : gm.found.items.filter(it => /^game\//i.test(it.path.slice(gm.found.root.length))), size = files.reduce((n, it) => n + it.size, 0);
     gm.name = h('input', { class: 'text', id: 'game-name-' + i, autocomplete: 'off', value: gm.title });
@@ -234,17 +230,18 @@ async function rpyAddSheet(games, target, opt = {}) {
   }
   const btn = h('button', { class: 'btn primary', id: 'game-add', onclick: async () => {
     btn.disabled = true; status.hidden = false; busy++; const made = [];
-    try {
+    try { await screenOn(async () => {
       for (const [j, gm] of games.entries()) {
         if (cancel) break;
         lbl.textContent = 'Reading…';
-        const g = gm.html ? await htmlImport(gm.found, gm.name.value.trim() || gm.title, gm.html, (d, t) => { lbl.textContent = `${games.length > 1 ? `Game ${j + 1} of ${games.length}: ` : ''}${mb(d)} of ${mb(t)}`; bar.firstChild.style.width = (100 * d / t) + '%'; }, () => cancel, gm.withSaves) : await rpyImport(gm.found, gm.name.value.trim() || gm.title, gm.det, gm.pick.rt, (d, t) => { lbl.textContent = `${games.length > 1 ? `Game ${j + 1} of ${games.length}: ` : ''}${mb(d)} of ${mb(t)}`; bar.firstChild.style.width = (100 * d / t) + '%'; }, () => cancel, gm.withSaves);
+        const t0 = Date.now(), prog = (d, t) => { lbl.textContent = `${games.length > 1 ? `Game ${j + 1} of ${games.length}: ` : ''}${mb(d)} of ${mb(t)}${timeLeft(t0, d, t)}`; bar.firstChild.style.width = (100 * d / t) + '%'; };
+        const name = gm.name.value.trim() || gm.title, g = gm.html ? await htmlImport(gm.found, name, gm.html, prog, () => cancel, gm.withSaves) : await rpyImport(gm.found, name, gm.det, gm.pick.rt, prog, () => cancel, gm.withSaves);
         if (gm.upd) { lbl.textContent = 'Updating…'; const u = await rpyUpdateGame(gm.upd, g, [...gm.modOn]); u.updated = true; made.push(u); continue; }
         for (const p of gm.modOn) await splitIntoMod(g.id, [p], p.slice(5).replace(/\.rpa$/i, ''));
         if (into) await placeGame(g.id, into.gal, into.ch);
         made.push(g);
       }
-    } catch (e) { if (!cancel) toast('Could not add the game: ' + (e.message || e), 4500); }
+    }); } catch (e) { if (!cancel) toast('Could not add the game: ' + (e.message || e), 4500); }
     finally { busy = Math.max(0, busy - 1); }
     closeSheet();
     if (!made.length) return;

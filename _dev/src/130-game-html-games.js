@@ -46,32 +46,26 @@ async function htmlImport(found, title, kind, onProg = () => { }, cancelled = ()
   const files = found.items.filter(it => !htmlSkip(rel(it)) && !/^save\//i.test(rel(it)));
   const total = files.reduce((n, it) => n + it.size, 0) || 1; let done = 0;
   const g = newGallery(title); Tree.ensureRoot(g);
-  const list = [], made = [];
+  const made = [], names = pieceNames();
   try {
-    for (const it of files) {
-      if (cancelled()) throw new Error('Stopped.');
-      const blob = await it.blob(), c = [];
-      for (let off = 0; off < blob.size || (off === 0 && !c.length); off += RPY_CHUNK) {
-        const part = await blob.slice(off, off + RPY_CHUNK).arrayBuffer(); const id = await rpyPut(part); c.push(id); made.push(id);
-        done += part.byteLength; onProg(done, total); if (!blob.size) break;
-      }
-      list.push({ p: 'game/' + rel(it), s: blob.size, c, t: it.mtime || 0 });
-    }
-    const sv = {};
-    if (withSaves) for (const [p, text] of Object.entries(await htmlLocalSaves(found, kind).catch(() => ({})))) { const buf = Crypt.te.encode(text).buffer; const id = await rpyPut(buf); made.push(id); sv[p] = { s: buf.byteLength, c: [id], t: Date.now() }; }
-    // cover: the title screen picture, or the biggest picture
-    const pics = found.items.filter(it => /\.(png|jpe?g|webp)$/i.test(it.path) && it.size < 30e6 && !htmlSkip(rel(it)));
-    const rank = it => { const r = rel(it).toLowerCase(); return /^img\/titles1\//.test(r) ? 0 : /(title|cover|splash|key_?art|logo)[^/]*$/.test(r) ? 1 : /^img\/(pictures|parallaxes)\//.test(r) ? 2 : /^icon\//.test(r) ? 6 : 3; };
-    let cov = null;
-    for (const it of pics.sort((a, b) => rank(a) - rank(b) || b.size - a.size).slice(0, 6)) { try { const blob = await it.blob(), t = await makeThumb(blob); if (t.w >= 64) { cov = { blob, t, name: it.path.split('/').pop() }; break; } } catch (e) { } }
-    cov = cov || await drawnCover(title, HTML_KIND[kind]);
-    const cid = uid(); await S.putBlob('images', cid, cov.blob); await S.putBlob('thumbs', cid, cov.t.thumb); made.push(cid);
-    g.meta[cid] = [cov.t.w, cov.t.h, cov.name]; g.cover = cid; g.customCover = cid;
-    const listId = await rpyPutJSON(list), svId = await rpyPutJSON(sv); made.push(listId, svId);
-    const segs = found.root.replace(/\/$/, '').split('/');
-    g.game = { engine: 'html', kind, index: found.index || 'index.html', list: listId, sv: svId, files: list.length, size: list.reduce((n, f) => n + f.s, 0), addedAt: Date.now(),
-      root: (/^www$/i.test(segs[segs.length - 1] || '') ? segs[segs.length - 2] : segs[segs.length - 1]) || null };
-    await saveGallery(g);
+    await Adding.during(names.tag, g.id, async () => {
+      const list = await storeFiles(files.map(it => ({ it, p: 'game/' + rel(it) })), { made, names, cancelled, onBytes: n => { done += n; onProg(done, total); } });
+      const sv = {};
+      if (withSaves) for (const [p, text] of Object.entries(await htmlLocalSaves(found, kind).catch(() => ({})))) { const buf = Crypt.te.encode(text).buffer; const id = await rpyPut(buf); made.push(id); sv[p] = { s: buf.byteLength, c: [id], t: Date.now() }; }
+      // cover: the title screen picture, or the biggest picture
+      const pics = found.items.filter(it => /\.(png|jpe?g|webp)$/i.test(it.path) && it.size < 30e6 && !htmlSkip(rel(it)));
+      const rank = it => { const r = rel(it).toLowerCase(); return /^img\/titles1\//.test(r) ? 0 : /(title|cover|splash|key_?art|logo)[^/]*$/.test(r) ? 1 : /^img\/(pictures|parallaxes)\//.test(r) ? 2 : /^icon\//.test(r) ? 6 : 3; };
+      let cov = null;
+      for (const it of pics.sort((a, b) => rank(a) - rank(b) || b.size - a.size).slice(0, 6)) { try { const blob = await it.blob(), t = await makeThumb(blob); if (t.w >= 64) { cov = { blob, t, name: it.path.split('/').pop() }; break; } } catch (e) { } }
+      cov = cov || await drawnCover(title, HTML_KIND[kind]);
+      const cid = uid(); await S.putBlob('images', cid, cov.blob); await S.putBlob('thumbs', cid, cov.t.thumb); made.push(cid);
+      g.meta[cid] = [cov.t.w, cov.t.h, cov.name]; g.cover = cid; g.customCover = cid;
+      const listId = await rpyPutJSON(list), svId = await rpyPutJSON(sv); made.push(listId, svId);
+      const segs = found.root.replace(/\/$/, '').split('/');
+      g.game = { engine: 'html', kind, index: found.index || 'index.html', list: listId, sv: svId, files: list.length, size: list.reduce((n, f) => n + f.s, 0), addedAt: Date.now(),
+        root: (/^www$/i.test(segs[segs.length - 1] || '') ? segs[segs.length - 2] : segs[segs.length - 1]) || null };
+    });
+    await saveGallery(g); await OWN.flush(); // (after Adding has forgotten it: what is noted there is never in use)
     return g;
   } catch (e) { await ST.delMany('images', made).catch(() => { }); await ST.delMany('thumbs', made).catch(() => { }); throw e; }
 }

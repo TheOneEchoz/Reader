@@ -15,21 +15,23 @@ const saveAcc = () => DB.put('meta', { id: mk('acc'), v: ACC }).catch(() => { })
 const lockAfterSecs = () => ACC.lockAfter ?? UI.lockAfter ?? 60;
 /* Which stored records belong to which account. Everything is encrypted, so without the password nobody can tell whose a record is;
    this list (only record numbers, nothing readable) lets an account be deleted by its username when its password is forgotten. */
-const OWN = { add: new Set(), t: 0,
-  note(id) { if (!Crypt.ready || !id) return; this.add.add(id); clearTimeout(this.t); this.t = setTimeout(() => this.flush(), 2000); },
-  async flush() {
-    if (!this.add.size || !Crypt.ready) return; const add = [...this.add]; this.add.clear();
-    const r = (await DB.get('meta', mk('own')).catch(() => null)) || { id: mk('own'), ids: [] };
-    const set = new Set(r.ids); add.forEach(x => set.add(x)); r.ids = [...set]; await DB.put('meta', r).catch(() => { });
+const OWN = { add: new Set(), t: 0, last: Promise.resolve(),
+  note(id) { if (!Crypt.ready || !id) return; this.add.add(id); this.t = this.t || setTimeout(() => this.flush(), 2000); }, // (never later than that, also while thousands of files are being added)
+  flush() { clearTimeout(this.t); this.t = 0; const ids = [...this.add]; this.add.clear(); return ids.length && Crypt.ready ? this.keep(ids) : this.last; },
+  /* the list is read, added to and written again: one after the other, or one would undo the other's */
+  keep(ids, id = mk('own')) {
+    return this.last = this.last.then(async () => { const r = (await DB.get('meta', id)) || { id, ids: [] }; r.ids = [...new Set([...r.ids, ...ids])]; await DB.put('meta', r); }).catch(e => { ids.forEach(x => this.add.add(x)); console.warn('own', e); });
   },
-  /* the full list, rebuilt from the galleries after unlocking */
+  /* after unlocking: whatever is missing from it is found through the galleries */
   async rebuild() {
     try {
-      const set = new Set();
-      for (const id of await ST.keys('galleries')) { const g = await S.gal(id); if (!g) continue; set.add(id); Object.keys(g.meta || {}).forEach(x => set.add(x)); }
-      const cur = (await DB.get('meta', mk('own')).catch(() => null)) || { ids: [] };
-      cur.ids.forEach(x => set.add(x)); // keep ones not in a gallery (pages still arriving)
-      await DB.put('meta', { id: mk('own'), ids: [...set] });
+      const id = mk('own'), have = new Set(((await DB.get('meta', id)) || { ids: [] }).ids), more = new Set(), add = x => { if (!have.has(x)) more.add(x); };
+      for (const gid of await ST.keys('galleries')) {
+        const g = await S.gal(gid); if (!g) continue; add(gid); Object.keys(g.meta || {}).forEach(add);
+        // (a game's pieces are noted as they are stored, before the lists of them are: one whose lists are here is complete)
+        if (isGame(g) && [g.game.list, ...(g.game.mods || []).map(m => m.list)].some(x => x && !have.has(x))) (await rpyIds(g)).forEach(add);
+      }
+      if (more.size) await this.keep([...more], id);
     } catch (e) { console.warn('own', e); }
   },
 };
@@ -40,7 +42,7 @@ async function allLocks() {
 const withBusy = async fn => { busy++; try { return await fn(); } finally { busy--; } };
 function lockNow() {
   if (locking) return; locking = true; $('#shield').hidden = false; // (nothing of the library is seen while it locks)
-  try { if (CUR.view === 'reader') saveProgress(true); } catch (e) { }
+  try { if (CUR.view === 'reader') saveProgress(true); OWN.flush(); } catch (e) { }
   // say goodbye to the other devices first, so they find this one again right after it is unlocked
   try { Sync.leave(); } catch (e) { }
   setTimeout(() => location.reload(), 400);
@@ -229,12 +231,15 @@ function eraseBox() {
   return h('div', { class: 'stack', style: 'gap:8px' }, h('div', { class: 'label' }, 'Erase this device'),
     h('p', { class: 'hint', style: 'margin:0' }, 'Deletes every account on this device and all their galleries. To do it, type “erase everything”.'), inp, h('div', {}, b));
 }
+/* An account's password lock and all the notes kept beside it. (The first account's 'defaults' are the app's own, so they stay.) */
+const ACC_NOTES = ['sync', 'tombs', 'renpy', 'sampleGone', 'own', 'acc', 'sizes', 'adding'];
+async function dropNotes(slot) { for (const k of [lockIdOf(slot), ...ACC_NOTES.concat(slot === '' ? [] : 'defaults').map(n => mkFor(slot, n))]) await DB.del('meta', k).catch(() => { }); }
 /* Delete an account without its key, using the list of its records. */
 async function deleteAccountOf(slot, onProg) {
   const own = await DB.get('meta', mkFor(slot, 'own')).catch(() => null), ids = own ? own.ids : [];
   let i = 0; for (const id of ids) { for (const st of ['galleries', 'thumbs', 'images']) await ST.del(st, id).catch(() => { }); if (onProg && ++i % 20 === 0) onProg(i, ids.length); }
-  for (const k of [lockIdOf(slot), mkFor(slot, 'sync'), mkFor(slot, 'tombs'), mkFor(slot, 'renpy'), mkFor(slot, 'sampleGone'), mkFor(slot, 'own'), mkFor(slot, 'acc'), slot === '' ? null : mkFor(slot, 'defaults')].filter(Boolean)) await DB.del('meta', k).catch(() => { });
-  await saveLockToFolder(); await MODDER_OLD.wipe(new Set(ids)).catch(() => { });
+  for (const [tag] of await Adding.list(slot)) await Adding.drop(tag).catch(() => { }); // (a game that was only half added)
+  await dropNotes(slot); await saveLockToFolder(); await MODDER_OLD.wipe(new Set(ids)).catch(() => { });
   if (!(await allLocks()).length) { try { await DB.nuke(); } catch (e) { } } else await DB.sweep();
   return { found: !!own };
 }
@@ -263,7 +268,7 @@ async function afterUnlock(fresh, needsName) {
   const st = history.state;
   if (st && st.view) render(st.view, await HIST.params(st));
   else { try { history.replaceState({ view: 'library', params: {}, depth: 0 }, ''); } catch (e) { } render('library', {}); }
-  Sync.start(); saveLockToFolder(); OWN.rebuild();
+  Sync.start(); saveLockToFolder(); OWN.rebuild(); setTimeout(() => Adding.tidy().catch(e => console.warn('tidy', e)), 4000);
   if (needsName) setTimeout(() => askUsername(needsName), 400);
   // the tutorial is drawn in the background while the app is already usable
   if (needSample) addTutorial().then(() => DB.put('meta', { id: mk('sampleGone'), v: true })).catch(e => console.error(e));
@@ -407,8 +412,7 @@ async function deleteAccount(onProg) {
   const gone = new Set(), kept = new Set();
   for (const id of th) { if (await mine(await ST.get('thumbs', id))) { gone.add(id); await ST.del('thumbs', id); } else kept.add(id); tick(); }
   for (const id of im) { if (gone.has(id) || (!kept.has(id) && await mine(await ST.get('images', id)))) await ST.del('images', id); tick(); }
-  for (const k of [lockKey(), mk('sync'), mk('tombs'), mk('sampleGone'), SLOT === '' ? null : mk('defaults')].filter(Boolean)) await DB.del('meta', k).catch(() => { });
-  await saveLockToFolder(); await MODDER_OLD.wipe(gals).catch(() => { });
+  clearTimeout(OWN.t); OWN.add.clear(); await OWN.last; await dropNotes(SLOT); await saveLockToFolder(); await MODDER_OLD.wipe(gals).catch(() => { });
   if (!(await allLocks()).length) { try { await DB.nuke(); } catch (e) { } } else await DB.sweep();
 }
 
