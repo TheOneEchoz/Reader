@@ -88,7 +88,7 @@ async function gameLike(files) {
 /* something that needs a part which is not there: it is kept, and says so */
 function needsPart(v, g, id) {
   const a = Addons.get(id);
-  v.replaceChildren(h('div', { class: 'wrap stack', id: 'needs-part' }, h('div', { class: 'row' }, h('button', { class: 'btn ghost small', onclick: () => back('library') }, icon('back'), 'Library')),
+  v.replaceChildren(h('div', { class: 'wrap stack', id: 'needs-part' }, h('div', { class: 'row' }, h('button', { class: 'btn ghost small', onclick: () => go('library') }, icon('back'), 'Library')),
     h('h1', {}, g.title), h('p', { class: 'hint' }, `To open this, the add-on “${a.name}” is needed. It is kept as it was, with everything in it.`),
     h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'needs-on', onclick: async e => { e.currentTarget.disabled = true; try { await Addons.turnOn(id); } catch (x) { toast(`${a.name} could not be started: ${x.message || x}`, 6000); } render(CUR.view, CUR.params); } }, `Turn on ${a.name}`))));
 }

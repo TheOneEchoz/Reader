@@ -36,9 +36,10 @@ jobs:
           sleep 1
       - name: Tests
         run: |
+          set +e # (every test runs, and each one that fails is named)
           bad=0
           export SITE=http://localhost:8768 APPDIR=/
-          for t in parts addons addons_games smoke bugs newkey video readable modder_left cover tutorial about; do
+          for t in parts addons shelf back two_devices settings smoke bugs newkey video readable modder_left cover tutorial about; do
             echo "== $t"; timeout 240 node _dev/test/$t.js 2>&1 | tee /tmp/$t.log; [ "${PIPESTATUS[0]}" = 0 ] || { bad=1; echo "::error title=$t::$(grep -E 'FAIL|Error' /tmp/$t.log | head -6 | cut -c1-300 | tr '\n' ' ')"; }
           done
           exit $bad

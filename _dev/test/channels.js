@@ -51,7 +51,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await p.reload(); const w2 = await sw('stable'); ok('switched off, the normal version opens', /^\/ stable/.test(w2), w2);
   await unlock(); const l1 = await lib(); ok('with the same library, saves and settings', JSON.stringify(l1) === JSON.stringify(l0), JSON.stringify(l1).slice(0, 300));
   await p.evaluate(id => go('detail', { id }), gid); await p.waitForTimeout(1000);
-  ok('the add-ons are not there', !(await p.$('#game-mod')) && await p.evaluate(async () => { openGlobalSettings(); await new Promise(r => setTimeout(r, 500)); const t = document.querySelector('#sheetBody').innerText; closeSheet(); return !/Add-ons/.test(t) && /Backup/.test(t); }));
+  ok('the add-ons are not there', !(await p.$('#game-mod')) && await p.evaluate(async () => { openGlobalSettings(); if (typeof SET !== 'undefined') { ['Library', 'App'].forEach(x => SET.open.add(x)); openGlobalSettings(true); } await new Promise(r => setTimeout(r, 500)); const t = document.querySelector('#sheetBody').innerText; closeSheet(); return !/Add-ons/.test(t) && /Backup/.test(t); }));
   await p.waitForSelector('#game-continue'); await p.click('#game-continue'); fr = await start(); await p.waitForTimeout(1500); const s1 = await at(fr);
   ok('the game goes on where it was', s1[0] === true && s1[1] === s0[1], JSON.stringify([s0, s1]));
   await p.click('#gamebox .gameexit'); await p.waitForFunction(() => !document.getElementById('gamebox'), null, { timeout: 20000 }).catch(() => { }); await p.waitForTimeout(1000);

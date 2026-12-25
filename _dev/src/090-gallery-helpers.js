@@ -139,7 +139,7 @@ function tqChips(q, onChange, extraTags, opts = {}) {
   const filter = names.length > 12 ? h('input', { class: 'search', type: 'search', placeholder: `Find a tag (${names.length})`, 'aria-label': 'Find a tag', oninput: e => drawNames(e.target.value.trim().toLowerCase().replace(/^#/, '')) }) : null;
   const body = h('div', { class: 'stack', style: 'gap:8px' },
     filter, chipsBox,
-    names.length ? null : h('p', { class: 'hint', style: 'margin:0' }, 'No tags in this account yet. Add them to pages or folders from Edit, or in Settings → Library → Tags.'),
+    names.length ? null : h('p', { class: 'hint', style: 'margin:0' }, 'No tags in this account yet. Select pages or folders to tag them, or add tags in Settings → Library → Tags.'),
     !names.length ? null : h('p', { class: 'hint', style: 'margin:0' }, 'Tap a tag to switch between must have, any of, and must not have (press and hold for “must not have” straight away). The number is how many pages have it here.'));
   if (!opts.key) return body;
   // collapsible: only opened when wanted; remembered

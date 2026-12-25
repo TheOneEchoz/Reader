@@ -1,6 +1,6 @@
 /* ================= editor ================= */
-/* One editing screen for the whole gallery and for every folder inside it. */
-async function renderEditor(id, folderId, view) {
+/* The details of a gallery or of a folder: its name, cover and tags, and every folder inside it. What is in it is arranged on its own page (375-shelf.js). */
+async function renderEditor(id, folderId) {
   { const g0 = await S.gal(id); if (isGame(g0)) return go('detail', { id }, true); }
   const v = $('#v-editor'); const g = await S.gal(id);
   if (!g) return go('library', {}, true);
@@ -9,11 +9,10 @@ async function renderEditor(id, folderId, view) {
   const F = g.chapters[fi0], atRoot = !!F.root;
   const fIdx = () => g.chapters.indexOf(F);
   const inside = () => { const i = fIdx(); return new Set(g.chapters.slice(i + 1, Tree.end(g.chapters, i)).map(c => c.id)); };
-  const word = atRoot ? 'chapter' : 'folder';
   const list = h('div', { class: 'edlist' });
   const collapsed = new Set();
   const commit = async msg => { g.chapters = Tree.norm(g.chapters); await saveGallery(g); draw(); if (msg) toast(msg); };
-  const openFolder = (c, how) => go('editor', { id, folder: c.id, view: how });
+  const openFolder = (c, how) => go(how ? 'detail' : 'editor', { id, folder: c.id });
   const draw = () => {
     const chs = g.chapters, nums = Tree.nums(chs), rows = [], fi = fIdx(), fe = Tree.end(chs, fi), base = Tree.dep(F); let hideDeeper = Infinity;
     for (let i = fi + 1; i < fe; i++) {
@@ -24,13 +23,13 @@ async function renderEditor(id, folderId, view) {
       rows.push(h('div', { class: 'edrow' + (c.pages.length ? '' : ' group') + (Tree.hiddenIn(chs, i) ? ' off' : ''), style: d ? `margin-left:${Math.min(d, 8) * 16}px` : null },
         kids ? h('button', { class: 'twisty' + (closed ? '' : ' open'), 'aria-expanded': String(!closed), 'aria-label': closed ? `Show what is inside ${c.title}` : `Hide what is inside ${c.title}`, onclick: () => { closed ? collapsed.delete(c.id) : collapsed.add(c.id); draw(); } }, icon('chevr')) : h('span'),
         h('span', { class: 'n' }, nums[i]),
-        h('input', { value: c.title, 'aria-label': `${word === 'chapter' ? 'Chapter' : 'Folder'} ${nums[i]} name`, id: 'ch-' + c.id, onchange: e => { c.title = e.target.value.trim() || c.title; saveGallery(g); } }),
+        h('input', { value: c.title, 'aria-label': `Folder ${nums[i]} name`, id: 'ch-' + c.id, onchange: e => { c.title = e.target.value.trim() || c.title; saveGallery(g); } }),
         h('button', { class: 'btn small', onclick: () => openFolder(c, 'folders') }, plural(c.pages.length, 'page')),
         h('button', { class: 'iconbtn', 'aria-label': `More for ${c.title}`, onclick: () => menu(c) }, icon('more'))));
     }
     const n = inside().size;
-    countLbl.textContent = atRoot ? `Chapters · ${chCount(g)}` : `Folders inside · ${n}`;
-    if (!rows.length) rows.push(h('p', { class: 'hint' }, atRoot ? 'No chapters yet. Pages you add without a chapter go on the main level.' : 'No folders inside yet. Tap New folder to make one.'));
+    countLbl.textContent = `Folders inside · ${n}`;
+    if (!rows.length) rows.push(h('p', { class: 'hint' }, 'No folders inside yet. Tap New folder to make one.'));
     list.replaceChildren(...rows);
   };
   /* the ⋯ menu: the same for every chapter and folder, including the one being edited */
@@ -39,18 +38,16 @@ async function renderEditor(id, folderId, view) {
     const subs = e - i - 1, direct = chs.slice(i + 1, e).filter(x => Tree.dep(x) === d + 1).length;
     const pagesIn = chs.slice(i, e).reduce((n, x) => n + x.pages.length, 0);
     const item = (ic, label, sub, fn) => h('button', { class: 'bigopt', onclick: async () => { closeSheet(); await fn(); } }, icon(ic), h('div', {}, h('b', {}, label), sub ? h('span', {}, sub) : null));
-    let armed = false;
     const del = h('button', { class: 'btn danger', onclick: async () => {
-      if (!armed) { armed = true; del.textContent = subs ? `Tap again: delete it, ${plural(subs, 'folder')} inside and ${plural(pagesIn, 'page')}` : `Tap again: delete it and ${plural(pagesIn, 'page')}`; return; }
-      await deleteFolder(g, c); closeSheet();
-      if (self) { await saveGallery(g); toast('Deleted'); const p = Tree.parent(g.chapters, i); back('editor', { id }); return; }
-      await commit('Deleted');
+      closeSheet(); if (self) return askDelete(g, F);
+      if (!(await askYes(`Delete “${c.title}”?`, `${pagesIn ? `${plural(pagesIn, 'page')} will be deleted from this app. ` : ''}Your original files are not touched. This cannot be undone.`, 'Delete'))) return;
+      await deleteFolder(g, c); await commit('Deleted');
     } }, icon('trash'), subs ? 'Delete it with everything inside' : 'Delete it');
     openSheet(c.title, h('div', { class: 'stack' },
-      self ? null : item('edit', 'Edit it', 'Its name, cover, pages and the folders inside', () => openFolder(c)),
+      self ? null : item('edit', 'Details', 'Its name, cover, pages and the folders inside', () => openFolder(c)),
       self ? null : item('image', 'Open its pages', `${plural(c.pages.length, 'page')} directly inside`, () => openFolder(c, 'folders')),
       item('plus', 'Add a folder inside', subs ? `It will go after the ${plural(direct, 'folder')} already inside` : 'Use it to group pages inside', async () => {
-        const n = { id: uid(), title: `Part ${direct + 1}`, pages: [], keep: true, d: d + 1 };
+        const n = { id: uid(), title: `Folder ${direct + 1}`, pages: [], keep: true, d: d + 1 };
         g.chapters.splice(Tree.end(g.chapters, g.chapters.indexOf(c)), 0, n); collapsed.delete(c.id);
         await commit('Folder added. Type a name for it.');
         setTimeout(() => { const f = $('#ch-' + n.id); if (f) { f.focus(); f.select(); } }, 60);
@@ -91,12 +88,12 @@ async function renderEditor(id, folderId, view) {
       if (how === 'desc') kids.sort((a, b) => natural(b.c.title, a.c.title));
       if (how === 'rev') kids.reverse();
     });
-    commit(`${atRoot ? 'Chapter' : 'Folder'} order saved`);
+    commit('Folder order saved');
   };
   const arrows = atRoot && g.chapters.some(c => Tree.dep(c) === 1 && c.title.includes('›'));
   /* cover: the gallery's, or this folder's (shown on its tile) */
   const coverBox = h('div', { class: 'coverrow' });
-  const drawCover = window.__drawCover = () => {
+  const drawCover = () => {
     const cur = atRoot ? g.cover : F.cover, custom = atRoot ? g.customCover : F.customCover;
     const own = custom && cur === custom, page = !own && cur && g.meta[cur];
     const shown = atRoot ? coverId(g) : folderThumb(g, fIdx());
@@ -111,7 +108,7 @@ async function renderEditor(id, folderId, view) {
             if (atRoot) { await dropCustomCover(g); g.cover = null; } else { await dropFolderCover(g, F); F.cover = null; }
             await saveGallery(g); drawCover(); toast('Cover reset to the first page');
           } }, 'Use the first page') : null),
-        h('p', { class: 'hint' }, 'To use a page instead, switch to Folders below, tap the page, then tap Cover.')));
+        h('p', { class: 'hint' }, 'To use a page instead, select it on the page before this one, then tap More.')));
   };
   /* the games kept in this folder (or its folders) */
   function gamesHere() { const s0 = atRoot ? 0 : fIdx(), e0 = atRoot ? g.chapters.length : Tree.end(g.chapters, s0); return [...new Set(g.chapters.slice(s0, e0).flatMap(c => c.games || []))]; }
@@ -143,14 +140,7 @@ async function renderEditor(id, folderId, view) {
     } catch (e) { toast('That image could not be read. Try a JPG or PNG.', 3500); }
   };
   drawCover();
-  let armedDel = false;
-  const delBtn = h('button', { class: 'btn danger', onclick: async () => {
-    if (!armedDel) { armedDel = true; delBtn.textContent = 'Tap again to delete everything'; setTimeout(() => { armedDel = false; delBtn.textContent = atRoot ? 'Delete this gallery' : 'Delete this folder'; }, 3500); return; }
-    if (atRoot) {
-      await purgeGallery(g); if (g.sample) { await DB.put('meta', { id: mk('sampleGone'), v: true }); } else await Sync.deleted(g.id);
-      toast('Gallery deleted'); go('library', {}, true);
-    } else { await deleteFolder(g, F); await saveGallery(g); toast('Folder deleted'); back('editor', { id }); }
-  } }, atRoot ? 'Delete this gallery' : 'Delete this folder');
+  const delBtn = h('button', { class: 'btn danger', onclick: () => askDelete(g, F) }, atRoot ? 'Delete this gallery' : 'Delete this folder');
   const folderTags = h('div', { class: 'row' });
   const drawFolderTags = () => {
     if (atRoot) { // tags on the whole gallery count for every page in it
@@ -169,43 +159,29 @@ async function renderEditor(id, folderId, view) {
   drawFolderTags();
   const newFolderHere = async () => {
     const i = fIdx(), direct = g.chapters.slice(i + 1, Tree.end(g.chapters, i)).filter(x => Tree.dep(x) === Tree.dep(F) + 1).length;
-    const n = { id: uid(), title: atRoot ? `Chapter ${direct + 1}` : `Part ${direct + 1}`, pages: [], keep: true, d: Tree.dep(F) + 1 };
+    const n = { id: uid(), title: `Folder ${direct + 1}`, pages: [], keep: true, d: Tree.dep(F) + 1 };
     g.chapters.splice(Tree.end(g.chapters, i), 0, n); await commit();
     setTimeout(() => { const f = $('#ch-' + n.id); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); f.select(); } }, 60);
   };
   const listPart = h('div', { class: 'stack' },
-      h('button', { class: 'chrow', style: 'background:var(--surface);border-radius:12px', onclick: () => showView('folders') },
-        h('span', { class: 'n' }, icon('folder')), h('span', { class: 't' }, atRoot ? 'Main level' : 'Pages directly in this folder'), h('span', { class: 's num' }, `${plural(F.pages.length, 'page')} · Open`)),
       h('div', { class: 'row', style: 'justify-content:space-between;margin-top:6px' }, countLbl,
         h('div', { class: 'row' },
           h('button', { class: 'btn small', onclick: () => sortCh('asc') }, icon('sort'), 'A–Z'),
           h('button', { class: 'btn small', onclick: () => sortCh('desc') }, 'Z–A'),
           h('button', { class: 'btn small', onclick: () => sortCh('rev') }, 'Reverse'))),
-      arrows ? h('div', { class: 'banner stack', style: 'gap:8px' }, h('span', {}, 'Some chapter names look like folder paths, such as “Volume 1 › Chapter 2”. They can become real sub-chapters.'),
-        h('div', {}, h('button', { class: 'btn small primary', onclick: async () => { g.chapters = Tree.splitArrows(g.chapters); await saveGallery(g); toast('Turned into sub-chapters'); renderEditor(id); } }, 'Turn them into sub-chapters'))) : null,
-      h('p', { class: 'hint' }, `Tap ⋯ on a ${word} to move it, put it inside another folder, tag it or add folders inside. Folders are only for organizing: when reading, every page follows in order. Tap a page count to see or add pages. Changes save on their own.`),
+      arrows ? h('div', { class: 'banner stack', style: 'gap:8px' }, h('span', {}, 'Some folder names look like paths, such as “Volume 1 › Chapter 2”. They can become real folders inside each other.'),
+        h('div', {}, h('button', { class: 'btn small primary', onclick: async () => { g.chapters = Tree.splitArrows(g.chapters); await saveGallery(g); toast('Turned into folders'); renderEditor(id); } }, 'Turn them into folders'))) : null,
+      h('p', { class: 'hint' }, 'Tap ⋯ on a folder to move, tag or hide it. Changes save on their own.'),
       list,
       h('div', { class: 'row' },
         h('button', { class: 'btn', onclick: () => openAddSheet(g, atRoot ? null : F) }, icon('plus'), 'Add more pages'),
-        h('button', { class: 'btn ghost', onclick: newFolderHere }, atRoot ? 'New chapter' : 'New folder'))
+        h('button', { class: 'btn ghost', onclick: newFolderHere }, 'New folder'))
 );
-  const gridPart = h('div', { class: 'stack' });
-  const viewSeg = h('div', { class: 'row', style: 'justify-content:space-between;margin-top:6px' }, h('div', { class: 'label' }, `Show ${atRoot ? 'chapters' : 'what is inside'} as`),
-    h('div', { class: 'seg', role: 'group', 'aria-label': 'Show as' }, [['list', 'List'], ['folders', 'Folders']].map(([k, l]) =>
-      h('button', { 'data-v': k, 'aria-pressed': 'false', onclick: () => showView(k) }, icon(k === 'list' ? 'list' : 'folder'), l))));
-  const showView = (k, keep) => {
-    if (!keep) { UI.edView = k; saveMeta(); }
-    $$('button', viewSeg).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === k)));
-    listPart.hidden = k !== 'list'; gridPart.hidden = k === 'list';
-    if (k === 'list') { gridPart.replaceChildren(); g.chapters = Tree.norm(g.chapters); draw(); drawCover(); }
-    else renderPages(id, F.id, gridPart, g);
-  };
   const trail = []; for (let k = fIdx(); k > 0; k = Tree.parent(g.chapters, k)) trail.unshift(k);
   v.replaceChildren(h('div', { class: 'wrap' },
     h('header', { class: 'appbar' },
-      h('button', { class: 'iconbtn', 'aria-label': 'Back', onclick: () => back('detail', { id }) }, icon('back')),
-      h('div', { class: 'grow' }, h('h2', {}, atRoot ? 'Edit gallery' : 'Edit folder')),
-      h('button', { class: 'btn primary small', onclick: () => go('detail', atRoot ? { id } : { id, folder: F.id }) }, icon('check'), 'Done')),
+      h('button', { class: 'iconbtn', 'aria-label': 'Back', onclick: () => back() }, icon('back')),
+      h('div', { class: 'grow' }, h('h2', {}, 'Details'))),
     h('div', { class: 'stack' },
       atRoot ? null : h('nav', { class: 'crumbs', 'aria-label': 'Folders' },
         h('button', { onclick: () => go('editor', { id }) }, g.title),
@@ -214,12 +190,11 @@ async function renderEditor(id, folderId, view) {
         h('input', { class: 'text', id: 'g-title', value: atRoot ? g.title : F.title, onchange: e => { const t = e.target.value.trim(); if (!t) return; if (atRoot) g.title = t; else F.title = t; saveGallery(g); toast('Name saved'); } })),
       coverBox,
       folderTags,
-      viewSeg, gridPart, listPart,
+      listPart,
       h('div', { class: 'danger-zone' }, h('div', { class: 'label' }, 'Remove'),
         h('p', { class: 'hint' }, atRoot ? 'Deletes the gallery and its copied pages from this app. Your original folder is not touched.' : 'Deletes this folder, the folders inside it and their pages from this gallery. Your original files are not touched.'),
         h('div', {}, delBtn))
     )));
-  showView(view || UI.edView || 'list', !!view);
 }
 /* Delete a folder with everything inside it (pages, folders, its own cover image). */
 async function deleteFolder(g, c) {
@@ -240,7 +215,7 @@ async function dropCustomCover(g) {
   delete g.meta[c]; forgetURL(c); await ST.del('images', c); await ST.del('thumbs', c);
 }
 /* Move pages and folders (keys 'p:<id>' / 'c:<id>') out of one gallery into another. The pictures themselves stay where they are stored. */
-async function moveToGallery(src, keys, dst) {
+async function moveToGallery(src, keys, dst, chId) {
   Tree.ensureRoot(dst);
   const chs = src.chapters, pageIds = keys.filter(k => k[0] === 'p').map(k => k.slice(2));
   const blocks = keys.filter(k => k[0] === 'c').map(k => chs.findIndex(c => c.id === k.slice(2))).filter(i => i > 0)
@@ -255,6 +230,8 @@ async function moveToGallery(src, keys, dst) {
     if (src.cover === id) src.cover = null;
   };
   moved.forEach(carry);
+  blocks.forEach(b => b.forEach(c => { const x = c.customCover; if (x && src.meta[x]) { dst.meta[x] = src.meta[x]; delete src.meta[x]; } })); // (a folder's own cover picture)
+  const gamesIn = blocks.flatMap(b => b.flatMap(c => (c.games || []).map(id => [id, c.id])));
   if (src.audio) {
     const still = new Set(Object.entries(src.audio).filter(([pid]) => !moved.has(pid)).flatMap(([, a]) => a)), copies = {};
     for (const pid of moved) {
@@ -278,8 +255,11 @@ async function moveToGallery(src, keys, dst) {
     dst.chapters.push(...b.map(c => ({ ...c, d: 1 + Tree.dep(c) - base })));
   }
   src.chapters = Tree.norm(src.chapters); dst.chapters = Tree.norm(dst.chapters);
+  const to = chId && dst.chapters.find(c => c.id === chId);
+  if (to && !to.root) moveInside(dst, dst.chapters[0], [...pageIds.map(p => 'p:' + p), ...blocks.map(b => 'c:' + b[0].id)], to);
   INH.delete(src); INH.delete(dst);
   await saveGallery(dst); await saveGallery(src);
+  for (const [id, ch] of gamesIn) { const gm = await S.gal(id); if (isGame(gm)) { gm.game.at = { gal: dst.id, ch }; await saveGallery(gm); } }
   return moved.size;
 }
 /* games in a gallery's folders move like pages: within the gallery (the copy open in Edit is changed), or to another gallery */
@@ -291,19 +271,6 @@ async function moveGamesTo(g, gids, dstGal, dstCh) {
     if (dstGal === g.id) { const gm = await S.gal(gid); if (isGame(gm)) { gm.game.at = { gal: g.id, ch: dstCh }; await saveGallery(gm); } }
     else await placeGame(gid, dstGal, dstCh);
   }
-}
-async function moveToGallerySheet(g, keys, done) {
-  const gameIds = keys.filter(k => k[0] === 'g').map(k => k.slice(2)); keys = keys.filter(k => k[0] !== 'g');
-  const moveTo = async o => { let n = 0; if (keys.length) n = await withBusy(() => moveToGallery(g, keys, o)); if (gameIds.length) { Tree.ensureRoot(o); await moveGamesTo(g, gameIds, o.id, o.chapters[0].id); } return n; };
-  const others = (await S.gals()).filter(x => x.id !== g.id && !isGame(x)).sort((a, b) => natural(a.title, b.title));
-  const list = h('div', { class: 'chlist' }, others.length ? others.map(o => h('button', { class: 'chrow', onclick: async () => {
-    closeSheet(); const n = await moveTo(o); done && done(); toast(`${[n ? plural(n, 'page') : '', gameIds.length ? plural(gameIds.length, 'game') : ''].filter(Boolean).join(' and ')} moved to “${o.title}”.`, 3500);
-  } }, h('span', { class: 'n' }, icon('folder')), h('span', { class: 't' }, o.title), h('span', { class: 's' }, plural(totalPages(o), 'page')))) : h('p', { class: 'hint' }, 'There is no other gallery yet.'));
-  const newG = h('button', { class: 'btn ghost', onclick: async () => {
-    const o = newGallery('New gallery'); Tree.ensureRoot(o); await saveGallery(o);
-    closeSheet(); await moveTo(o); done && done(); toast('Moved to a new gallery. Rename it from its Edit screen.', 4000);
-  } }, icon('plus'), 'Into a new gallery');
-  openSheet(`Move ${plural(keys.length, 'item')} to another gallery`, h('div', { class: 'stack' }, h('p', { class: 'hint', style: 'margin:0' }, 'Pages go to the main level of the other gallery; folders keep what is inside them. Tags, layers and hidden marks come along.'), list, newG));
 }
 async function removePages(g, ids) {
   const set = new Set(ids);

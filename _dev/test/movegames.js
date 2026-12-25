@@ -27,20 +27,20 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
     return { gm: gm.id, gal: cur.id, A: A.id, B: B.id, other: other.id };
   });
   await p.evaluate(i => go('editor', { id: i.gal, folder: i.A, view: 'folders' }), ids); await p.waitForTimeout(1500);
-  ok('the game shows in Edit, in its folder, with the pictures', !!(await p.$(`#v-editor .pcell.game[data-gid="${ids.gm}"]`)));
-  await p.click('#v-editor button:has-text("Select")');
-  await p.click(`#v-editor .pcell.game[data-gid="${ids.gm}"]`);
+  ok('the game shows in its folder, with the pictures', !!(await p.$(`#v-detail .btile.game[data-gid="${ids.gm}"]`)));
+  await p.click('#v-detail [data-act=select]');
+  await p.click(`#v-detail .btile.game[data-gid="${ids.gm}"]`);
   await p.click('#ed-move'); await p.waitForSelector('.chlist');
   await p.click('.chlist .chrow:has-text("B")'); await p.waitForTimeout(1500);
   const st = await p.evaluate(async i => { const g = await S.gal(i.gal), gm = await S.gal(i.gm); return { A: g.chapters.find(c => c.id === i.A).games || [], B: g.chapters.find(c => c.id === i.B).games || [], at: gm.game.at }; }, ids);
   ok('Move puts the game into the other folder', st.A.length === 0 && st.B.includes(ids.gm) && st.at && st.at.ch === ids.B, JSON.stringify(st));
-  ok('it leaves the folder you are in', !(await p.$(`#v-editor .pcell.game[data-gid="${ids.gm}"]`)));
+  ok('it leaves the folder you are in', !(await p.$(`#v-detail .btile.game[data-gid="${ids.gm}"]`)));
   // to another gallery
   await p.evaluate(i => go('editor', { id: i.gal, folder: i.B, view: 'folders' }), ids); await p.waitForTimeout(1500);
-  await p.click('#v-editor button:has-text("Select")');
-  await p.click(`#v-editor .pcell.game[data-gid="${ids.gm}"]`);
+  await p.click('#v-detail [data-act=select]');
+  await p.click(`#v-detail .btile.game[data-gid="${ids.gm}"]`);
   await p.click('#ed-move'); await p.waitForSelector('.chlist');
-  await p.click('#sheetBody button:has-text("Move to another gallery")'); await p.waitForTimeout(500);
+  await p.click('.chlist .chrow:has-text("Other")'); await p.waitForTimeout(500);
   await p.click('.chlist .chrow:has-text("Other")'); await p.waitForTimeout(1500);
   const st2 = await p.evaluate(async i => { const g = await S.gal(i.gal), o = await S.gal(i.other), gm = await S.gal(i.gm); return { left: g.chapters.some(c => (c.games || []).includes(i.gm)), there: o.chapters[0].games || [], at: gm.game.at }; }, ids);
   ok('and to another gallery', !st2.left && st2.there.includes(ids.gm) && st2.at.gal === ids.other, JSON.stringify(st2));

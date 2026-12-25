@@ -25,6 +25,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await A.evaluate(async () => { const mk = () => new Promise(r => { const c = document.createElement('canvas'); c.width = 50; c.height = 50; c.toBlob(bl => r({ name: 'x.png', get: async () => new File([bl], 'x.png', { type: 'image/png' }) })); }); const g = newGallery('Not this one'); Tree.ensureRoot(g); await importInto(g, [{ title: 'x', chId: g.chapters[0].id, items: [await mk()] }], () => { }, () => false); });
   const gid = await A.evaluate(async () => (await S.gals()).find(x => x.game).id);
   await A.evaluate(id => go('detail', { id }), gid); await A.waitForTimeout(1000);
+  if (!(await A.$('#export-one'))) await A.click('#v-detail [data-act=more]');
   await A.click('#export-one'); await A.waitForSelector('.askyes');
   const [dl] = await Promise.all([A.waitForEvent('download', { timeout: 120000 }), A.click('.askyes button:has-text("Save")')]);
   const file = '/tmp/claude-0/' + dl.suggestedFilename(); await dl.saveAs(file);

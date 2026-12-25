@@ -19,19 +19,20 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   });
   await p.evaluate(() => renderLibrary()); await p.waitForTimeout(800);
   // tag both galleries at once; the Tags box must count them right away
-  await p.click('#v-library button:has-text("Select")');
-  for (const id of ids) await p.click(`#v-library .card[data-gid="${id}"]`);
+  await p.click('#v-library [data-act=select]');
+  for (const id of ids) await p.click(`#v-library .btile[data-gid="${id}"]`);
   await p.click('.selbar:not([hidden]) button:has-text("Tags")'); await p.waitForSelector('#libtag-add');
   await p.fill('#libtag-add', 'red, blue'); await p.press('#libtag-add', 'Enter'); await p.waitForTimeout(800);
   await p.evaluate(() => closeSheet()); await p.waitForTimeout(800);
   await p.click('.selbar:not([hidden]) button[aria-label="Stop selecting"]'); await p.waitForTimeout(500);
+  await p.click('#v-library [data-act=search]'); await p.waitForTimeout(500);
   const box = await p.evaluate(() => $('#v-library .tagsel').innerText.replace(/\s+/g, ' '));
   ok('after tagging several galleries, the library\'s Tags box counts the new tags', /2 tags/.test(box), box.slice(0, 120));
   // search the library for #red, then rename red to crimson: the search follows
   await p.evaluate(() => { LIBTAGS = tqSet(tqNew(), 'red', 'must'); renderLibrary(); }); await p.waitForTimeout(800);
-  const n1 = await p.$$eval('#v-library .card', a => a.length);
+  const n1 = await p.$$eval('#v-library .btile', a => a.length);
   await p.evaluate(() => TagReg.rename('red', 'crimson')); await p.evaluate(() => renderLibrary()); await p.waitForTimeout(800);
-  const st = await p.evaluate(() => ({ q: JSON.stringify({ must: LIBTAGS.must, any: LIBTAGS.any, not: LIBTAGS.not }), cards: document.querySelectorAll('#v-library .card').length }));
+  const st = await p.evaluate(() => ({ q: JSON.stringify({ must: LIBTAGS.must, any: LIBTAGS.any, not: LIBTAGS.not }), cards: document.querySelectorAll('#v-library .btile').length }));
   ok('renaming a tag: the library search follows the new name', st.q === '{"must":["crimson"],"any":[],"not":[]}', st.q);
   ok('and still finds the galleries', st.cards === n1 && n1 === 2, `${n1} -> ${st.cards}`);
   // full screen (the app turns it on with the first touch) is still the website: Install stays

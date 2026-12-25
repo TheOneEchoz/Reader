@@ -58,8 +58,8 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await p.evaluate(() => go('library')); await p.waitForTimeout(1500);
   const look = () => p.evaluate(async ([a, b]) => {
     const wait = ms => new Promise(r => setTimeout(r, ms)), out = {}, until = async (ms, fn) => { await wait(ms); for (let i = 0; i < 60 && !fn(); i++) await wait(250); }; // (longer than ms only on a busy computer)
-    const pics = () => [...document.querySelectorAll('#v-library .card img')].filter(i => i.naturalWidth > 0).length, page = () => [...document.querySelectorAll('#reader img, #reader canvas')].some(x => (x.naturalWidth || x.width) > 100), title = () => document.querySelector('#v-detail h1');
-    go('library'); await until(900, () => pics() >= 3); out.cards = document.querySelectorAll('#v-library .card').length; out.seen = pics();
+    const pics = () => [...document.querySelectorAll('#v-library :is(.card, .btile) img')].filter(i => i.naturalWidth > 0).length, page = () => [...document.querySelectorAll('#reader img, #reader canvas')].some(x => (x.naturalWidth || x.width) > 100), title = () => document.querySelector('#v-detail h1');
+    go('library'); await until(900, () => pics() >= 3); out.cards = document.querySelectorAll('#v-library :is(.card, .btile)').length; out.seen = pics();
     go('reader', { id: b, start: 0 }); await until(1500, () => R.pages.length && page()); out.pages = R.pages.length; out.shown = page();
     go('detail', { id: a }); await until(900, () => title() && title().textContent === 'Comic'); out.title = (title() || {}).textContent; out.tags = /crimson/.test(document.querySelector('#v-detail').innerText); go('library'); await wait(400);
     return out;

@@ -63,11 +63,11 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await p.evaluate(() => goToIdx(1)); await p.waitForTimeout(1500);
   // Edit: select the folder, Sound
   await p.evaluate(id => go('editor', { id, view: 'folders' }), ids.id); await p.waitForTimeout(1000);
-  await p.click('#v-editor button:has-text("Select")');
-  await p.click(`#v-editor .pcell.folder[data-cid="${ids.night}"]`);
-  const edBtn = await p.$('#ed-sound');
-  if (edBtn) { await edBtn.click(); await p.waitForSelector('#snd-sheet'); ok('in Edit, a selected folder gets its own sounds', /folder “Night”/.test(await p.$eval('#sheetTitle', e => e.innerText)) && /ding\.ogg/.test(await p.$eval('#snd-sheet', e => e.innerText))); }
-  else ok('in Edit, a selected folder gets its own sounds', false, 'no Sound button');
+  await p.click('#v-detail [data-act=select]');
+  await p.click(`#v-detail .btile.folder[data-cid="${ids.night}"]`);
+  await p.click('#sel-more'); await p.waitForTimeout(300); const edBtn = await p.$('#ed-sound');
+  if (edBtn) { await edBtn.click(); await p.waitForSelector('#snd-sheet'); ok('a selected folder gets its own sounds', /folder “Night”/.test(await p.$eval('#sheetTitle', e => e.innerText)) && /ding\.ogg/.test(await p.$eval('#snd-sheet', e => e.innerText))); }
+  else ok('a selected folder gets its own sounds', false, 'no Sound button');
   ok('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(fails ? `${fails} FAILED` : 'ALL PASSED');
   await b.close(); process.exit(fails ? 1 : 0);

@@ -2,25 +2,51 @@
 /* Its pages are drawn here, on the device: for the way this account reads (in a manga the next page is on the left) and for a finger or a mouse.
    Such a gallery has the mark `sample`: it is not synced and not part of a backup. (Before 2026-12-24 it was a made-up comic.) */
 let tutBusy = false, tutSoon = false; // (soon: a new account gets it in a moment)
+/* Its pages hold nothing private, so they are drawn while the form of a new account is being filled in: then the account opens with the tutorial on its shelf. */
+const TUT = { key: '', job: null, done: false, hurry: false };
+const tutWay = p => ({ down: p.mode === 'vertical', rtl: p.mode !== 'vertical' && p.dir === 'rtl' });
+function tutPrepare(prefs, onProg) {
+  const { down, rtl } = tutWay({ ...DEFAULTS, ...prefs }), touch = PHONE || matchMedia('(pointer: coarse)').matches, key = [down, rtl, touch].join();
+  if (onProg) { TUT.hurry = true; TUT.prog = onProg; }
+  if (TUT.key === key && TUT.job) return TUT.job;
+  TUT.key = key; TUT.done = false;
+  const job = (async () => {
+    // the page's own letters, when they can be had (they come from the internet)
+    if (document.fonts) await Promise.race([Promise.all([document.fonts.load('40px "Dela Gothic One"', 'TANKŌBON本'), document.fonts.load('700 40px "Zen Kaku Gothic New"', 'Aō’')]).catch(() => { }), new Promise(r => setTimeout(r, 3000))]);
+    const pages = tutorialPages({ rtl, down, touch }), out = [];
+    for (const [i, [ch, W, make]] of pages.entries()) {
+      if (TUT.job !== job) return null; // (another way of reading was chosen)
+      out.push([ch, await make(W)]); if (TUT.prog) TUT.prog(i + 1, pages.length);
+      if (!TUT.hurry) await new Promise(r => setTimeout(r, 40)); // (someone is typing)
+    }
+    TUT.done = true; return out;
+  })();
+  job.catch(() => { if (TUT.job === job) TUT.job = null; });
+  return TUT.job = job;
+}
+/* on the lock screen: an account made from inside another one has not been opened yet, and gets its tutorial when it is */
+async function tutAhead() {
+  for (const l of await allLocks()) {
+    const slot = slotOf(l.id); if (slot === '' || await DB.get('meta', mkFor(slot, 'sampleGone')) || await DB.get('meta', mkFor(slot, 'own'))) continue;
+    const p = await DB.get('meta', mkFor(slot, 'defaults')); if (!Crypt.ready) tutPrepare(p ? p.v : {}); return;
+  }
+}
 async function addTutorial() {
   if (tutBusy) return toast('The tutorial is already being prepared.');
   tutBusy = true; const lbl = 'Preparing the tutorial…'; BG.set('sample', lbl, 0, 1);
   if ($('#v-library .empty')) renderLibrary(); // (an empty shelf: its place is kept from now on)
   try {
-    const p = { ...DEFAULTS, ...GLOBAL }, down = p.mode === 'vertical', rtl = !down && p.dir === 'rtl';
-    // the page's own letters, when they can be had (they come from the internet)
-    if (document.fonts) await Promise.race([Promise.all([document.fonts.load('40px "Dela Gothic One"', 'TANKŌBON本'), document.fonts.load('700 40px "Zen Kaku Gothic New"', 'Aō’')]).catch(() => { }), new Promise(r => setTimeout(r, 3000))]);
-    const pages = tutorialPages({ rtl, down, touch: PHONE || matchMedia('(pointer: coarse)').matches }), n = pages.length, entries = [], names = [];
-    for (const [i, [ch, W, make]] of pages.entries()) {
+    const { down, rtl } = tutWay({ ...DEFAULTS, ...GLOBAL }), entries = [], names = [];
+    const pages = await tutPrepare(GLOBAL, (d, n) => BG.set('sample', lbl, d, 2 * n)), n = pages.length;
+    for (const [i, [ch, blob]] of pages.entries()) {
       if (!names.includes(ch)) names.push(ch);
-      const blob = await make(W); BG.set('sample', lbl, i + 1, 2 * n);
       entries.push({ dir: `${String(names.length).padStart(2, '0')} ${ch}`, name: `${String(i + 1).padStart(3, '0')}.jpg`, get: async () => blob });
     }
     const g = newGallery('How to use Tankōbon'); g.sample = 'tutorial'; g.prefs = { mode: down ? 'vertical' : 'single', dir: rtl ? 'rtl' : 'ltr' }; // (what its pages say stays true when the settings change)
     const groups = groupChapters(entries, g.title).map(gr => { const t = gr.title.replace(/^\d+ /, ''); return { ...gr, title: t, path: [t] }; });
     await importInto(g, groups, (d, t) => BG.set('sample', lbl, n + d, n + t), () => false);
-  } finally { BG.clear('sample'); tutBusy = tutSoon = false; if (CUR.view === 'library') renderLibrary(); }
-  toast('The tutorial is on your shelf. Delete it any time from Edit.');
+  } finally { Object.assign(TUT, { key: '', job: null, prog: null, done: false, hurry: false }); BG.clear('sample'); tutBusy = tutSoon = false; if (CUR.view === 'library' && $('#v-lock').hidden) renderLibrary(); }
+  toast('The tutorial is on your shelf. Delete it any time: select it, then tap Delete.');
 }
 /* The pages: [chapter, width, () => picture]. A page is a drawing (SVG) with the words written over it, because a drawing cannot use the page's letters. */
 function tutorialPages({ rtl, down, touch }) {
@@ -171,7 +197,7 @@ function tutorialPages({ rtl, down, touch }) {
     /* ---------- 10: make it yours ---------- */
     page(C, 900, () => {
       let s = head(3, 'MAKE IT YOURS');
-      [['edit', 'Edit', 'Rename, sort, move or hide pages, and choose the cover.'], ['tag', 'Tags', 'Give pages words like *#rain* or *#funny.* Search for them in your library.'], ['music', 'Sounds', 'Give a page its music: turn on *Page sounds* in Settings → Add-ons.']].forEach(([k, a, b], i) => {
+      [['select', 'Select', 'Hold a page or a folder, then move, tag, hide or delete it.'], ['tag', 'Tags', 'Give pages words like *#rain* or *#funny.* Search for them in your library.'], ['music', 'Sounds', 'Give a page its music: turn on *Page sounds* in Settings → Add-ons.']].forEach(([k, a, b], i) => {
         const y = 238 + i * 358, left = i % 2 === 0, X = left ? 50 : 570; s += panel(50, y, 800, 334, rect(X, y, 280, 334, i === 1 ? RED : INK) + dots(X, y, 280, 334, 16, (u, v) => v * 5, i === 1 ? '#8E2015' : '#4a4a4a') + pic(k, X + 60, y + 86, 160, '#fff', 1.7));
         const x = left ? 366 : 84; say(x, y + 92, 450, 56, a.toUpperCase(), { t: 1 }); say(x, y + 156, 450, 38, b); });
       return s;
@@ -198,7 +224,7 @@ function tutorialPages({ rtl, down, touch }) {
       let s = rect(0, 0, 900, H, RED) + rays(450, 640, 90, 330, 1100, '#B52C20') + dots(0, 900, 900, 450, 26, (u, v) => v * 11, '#8E2015') + `<g>${cat(450, 930, 560, { happy: 1, wave: 1 })}</g>`;
       say(450, 170, 860, fit('THAT’S ALL!', 780, 120), 'THAT’S ALL!', { c: 1, t: 1, col: PAPER }); say(450, 258, 800, 44, 'Now add your first book.', { c: 1, col: PAPER });
       s += panel(50, 960, 800, 340, '', PAPER);
-      const y = say(84, 1030, 730, 38, 'Done with this gallery? Open it from your library, press *Edit* and then *Delete this gallery.*') + 20;
+      const y = say(84, 1030, 730, 38, 'Done with this gallery? Open it from your library, press *⋯* and then *Delete this gallery.*') + 20;
       say(84, y, 730, 38, 'To get it back: Settings, *Add the tutorial.*'); return s;
     }),
   ];

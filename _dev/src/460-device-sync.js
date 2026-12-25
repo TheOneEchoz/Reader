@@ -242,18 +242,27 @@ const Sync = (() => {
     await S.putGal(M);
     if (M.kind === 'layerlib') LayLib.cache = null;
     if (L) {
-      const gone = Object.keys(L.meta || {}).filter(id => !(M.meta || {})[id]);
-      if (gone.length) { await ST.delMany('images', gone); await ST.delMany('thumbs', gone); gone.forEach(forgetURL); }
+      const gone = await onlyIn(Object.keys(L.meta || {}).filter(id => !(M.meta || {})[id]), M.id); // (not what moved to another gallery)
+      if (gone.length) dropLater(gone);
     }
     queueMissing(M, pid, new Set(await ST.keys('images')));
     softRefresh(M.id);
+  }
+  /* Pictures no gallery here holds any more. They may only have moved: the gallery they moved to can still be on its way, so they go once it is here
+     (this device may be the only one that has them). */
+  const loose = new Set(); let looseT = 0;
+  function dropLater(ids) { ids.forEach(id => loose.add(id)); clearTimeout(looseT); if (loose.size) looseT = setTimeout(dropLoose, 3000); }
+  async function dropLoose() {
+    if (!Crypt.ready) return; if (wanting.size) return dropLater([]);
+    const ids = await onlyIn([...loose], null); loose.clear(); if (!ids.length) return;
+    await ST.delMany('images', ids); await ST.delMany('thumbs', ids); ids.forEach(forgetURL);
   }
   async function applyTombs(t) {
     let ch = false;
     for (const [id, time] of Object.entries(t)) {
       if ((tombs[id] || 0) >= time) continue;
       tombs[id] = time; ch = true;
-      const g = await S.gal(id); if (g && (g.updatedAt || 0) <= time) await purgeGallery(g);
+      const g = await S.gal(id); if (g && (g.updatedAt || 0) <= time) await purgeGallery(g, dropLater);
     }
     if (ch) { await saveTombs(); softRefresh(); }
   }
@@ -265,6 +274,7 @@ const Sync = (() => {
     refreshT = setTimeout(() => {
       const ids = refreshIds; refreshIds = new Set();
       const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return;
+      if (SH.drag) return softRefresh([...ids][0]); // (something is being dragged)
       const y = window.scrollY;
       const done = () => window.scrollTo(0, y);
       if (CUR.view === 'library') renderLibrary().then(done);
@@ -276,7 +286,7 @@ const Sync = (() => {
     changed.add(id); clearTimeout(changedT);
     changedT = setTimeout(async () => { const ids = [...changed]; changed.clear(); await send({ t: 'changed', list: await listing(ids), tomb: tombs }).catch(console.error); }, 600);
   }
-  async function deleted(id) { tombs[id] = Date.now(); await saveTombs(); if (act && peers.size) send({ t: 'changed', list: [], tomb: tombs }).catch(console.error); }
+  async function deleted(id) { tombs[id] = Date.now(); await saveTombs(); if (!act || !peers.size) return; clearTimeout(changedT); const ids = [...changed]; changed.clear(); send({ t: 'changed', list: await listing(ids), tomb: tombs }).catch(console.error); }
   return {
     load, start, stop, touched, deleted, saveSt, st, subs, recv, savesChanged, gameClosed,
     get status() { return status; }, logs, get libId() { return libId; },

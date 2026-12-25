@@ -1,6 +1,6 @@
 {
- "version": 158,
- "name": "1.24.0-beta.6",
+ "version": 159,
+ "name": "1.24.0-beta.7",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
@@ -25,7 +25,17 @@
   "qrcode.js"
  ],
  "notes": [
-  "Games is now an add-on. If your library has a game, it is on by itself; otherwise turn it on in Settings → Add-ons, or add a game's files and the app offers it. With it off, your games and their saves are kept.",
-  "The Modder needs Games: turning it on turns on Games too."
+  "The library, a gallery and a folder are now the same page, with the same buttons in the same places. \"Gallery\" is only the name of the topmost folders.",
+  "Three looks, with a button to change between them: Tiles, Cover and List. Each device remembers its own.",
+  "Select, move, tag, hide and delete work everywhere, without opening Edit. Hold something to select it, or hold and drag to move it.",
+  "Galleries can go inside other galleries, folders can become galleries, and galleries can be put in your own order (⋯ → Sort → My order).",
+  "Back now goes one level up (page, folder, gallery, library) instead of undoing the way you came. The phone's own back button does the same, and first closes an open menu or a selection.",
+  "Search in the library also finds the folders inside galleries.",
+  "Moving and hiding can be undone for a few seconds, and deleting always asks first.",
+  "Name, cover and tags are now under ⋯ → Details.",
+  "Settings are one menu of sections that fold, the same in the library and while reading. Opened while reading, only Reading is unfolded.",
+  "A search on top of the settings finds a setting by its name or by other words for it, like \"dark\" or \"manga\".",
+  "While reading, choose whether a change is for this gallery or for all galleries.",
+  "A new account opens with the tutorial already on its shelf."
  ]
 }

@@ -20,15 +20,15 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const pages = await p.evaluate(async id => (await S.gal(id)).chapters[0].pages, gid);
   // Edit: select pages 1 and 2, Sound, add rain.ogg
   await p.evaluate(id => go('editor', { id, view: 'folders' }), gid); await p.waitForTimeout(1200);
-  await p.click('#v-editor button:has-text("Select")');
-  for (const id of pages.slice(0, 2)) await p.click(`#v-editor .pcell[data-id="${id}"]`);
-  await p.click('#ed-sound'); await p.waitForSelector('#snd-add');
+  await p.click('#v-detail [data-act=select]');
+  for (const id of pages.slice(0, 2)) await p.click(`#v-detail .btile[data-id="${id}"]`);
+  await p.click('#sel-more'); await p.click('#ed-sound'); await p.waitForSelector('#snd-add');
   const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#snd-add')]); await fc.setFiles('/tmp/claude-0/snd/rain.ogg');
   await p.waitForTimeout(1500);
   let st = await p.evaluate(async id => { const g = await S.gal(id); return { audio: g.audio, sounds: Object.values(g.meta).filter(m => m[3] === 'a').map(m => m[2]) }; }, gid);
-  ok('Edit → Sound puts a sound on the selected pages (kept once)', st.sounds.length === 1 && st.sounds[0] === 'rain.ogg' && pages.slice(0, 2).every(x => st.audio[x] && st.audio[x].length === 1), JSON.stringify(st));
+  ok('Sound puts a sound on the selected pages (kept once)', st.sounds.length === 1 && st.sounds[0] === 'rain.ogg' && pages.slice(0, 2).every(x => st.audio[x] && st.audio[x].length === 1), JSON.stringify(st));
   await p.evaluate(() => closeSheet());
-  const marks = await p.$$eval('#v-editor .pcell .sndmark', a => a.length);
+  const marks = await p.$$eval('#v-detail .btile .sndmark', a => a.length);
   ok('pages with sound are marked', marks === 2, String(marks));
   // the reader: page 3 gets theme.mp3 (a new file), page 4 gets rain.ogg (from the gallery) and theme
   await p.evaluate(id => go('reader', { id }), gid); await p.waitForTimeout(1500);

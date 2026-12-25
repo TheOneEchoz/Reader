@@ -33,7 +33,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   ok('the page says Ren\'Py is not downloaded yet and that it will ask', /not downloaded yet .*asked before/.test(txt), txt.slice(0, 300));
   // library card
   await p.evaluate(() => go('library')); await p.waitForTimeout(800);
-  const card = await p.$$eval('#v-library .card', a => a.map(e => e.innerText.replace(/\s+/g, ' ')).join(' | '));
+  const card = await p.$$eval('#v-library .btile', a => a.map(e => e.innerText.replace(/\s+/g, ' ')).join(' | '));
   ok('the library shows it as a game', /GAME the question Ren'Py game · 14 MB/.test(card), card);
   // delete it: everything it stored goes
   const before = await p.evaluate(async () => (await ST.keys('images')).length);

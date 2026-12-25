@@ -62,7 +62,7 @@ async function openGame(id, cont) {
   if (g.game.engine === 'html') return openHtmlGame(id, g, cont);
   GAME.errors = []; GAME.errToastAt = 0;
   const v = g.game.rt;
-  if (!(await RPY.has(v)) && !(await rpyAskDownload(v, `To play “${g.title}”, the app needs Ren'Py ${v}.`))) return back('detail', { id });
+  if (!(await RPY.has(v)) && !(await rpyAskDownload(v, `To play “${g.title}”, the app needs Ren'Py ${v}.`))) return back();
   if (CUR.view !== 'game' || CUR.params.id !== id) return;
   closeGame();
   const lbl = h('div', { class: 'num' }, 'Opening…'), bar = h('div', { class: 'bar' }, h('i', { style: 'width:0%' }));
@@ -70,7 +70,7 @@ async function openGame(id, cont) {
   const load = h('div', { class: 'gameload', role: 'status' }, cover, h('b', {}, g.title), h('div', { class: 'progress' }, lbl, bar));
   const frame = h('iframe', { title: g.title, sandbox: 'allow-scripts', allow: 'autoplay; gamepad', referrerpolicy: 'no-referrer' });
   // leaving or locking saves to the auto-save first
-  const exit = h('button', { class: 'gameexit', 'aria-label': 'Leave the game (it is saved to the auto-save first)', title: 'Leave (saved to the auto-save)', onclick: async () => { exit.disabled = true; if (GAME.loaded && await gameAutosave()) toast('Saved to the auto-save.'); back('detail', { id }); } }, icon('x'));
+  const exit = h('button', { class: 'gameexit', 'aria-label': 'Leave the game (it is saved to the auto-save first)', title: 'Leave (saved to the auto-save)', onclick: async () => { exit.disabled = true; if (GAME.loaded && await gameAutosave()) toast('Saved to the auto-save.'); back(); } }, icon('x'));
   const lockB = h('button', { class: 'gameexit gamelock', 'aria-label': 'Lock the app (the game is saved to the auto-save first)', title: 'Lock (saved to the auto-save)', onclick: async () => { lockB.disabled = true; if (GAME.loaded) await gameAutosave(); lockNow(); } }, icon('lock'));
   /* what is on screen now: [layer, index, files] in drawing order, and what is playing */
   const onScreen = async () => { const [l, pl] = await askGame(frame, 'onScreen', { t: 'onscreen' }, 8000) || []; return l ? { ents: l, playing: pl || [] } : null; };
@@ -212,7 +212,7 @@ async function openGame(id, cont) {
         const had = GAME.had || (GAME.had = new Set()); for (const f of m.files || []) had.add(f.p);
         persistSaves(id, m.files || [], { had });
       } else if (m.t === 'exit') {
-        setTimeout(() => back('detail', { id }), 300);
+        setTimeout(() => back(), 300);
       } else if (m.t === 'error') {
         console.warn('game:', m.msg);
         if (!load.hidden) { bar.parentNode.classList.remove('busy'); lbl.textContent = 'The game could not start: ' + m.msg; }
@@ -237,7 +237,7 @@ async function openGame(id, cont) {
     }
   }
   // the frame may only ever show the page made here: if the game tries to go to a web page, it is stopped
-  frame.addEventListener('load', () => { if (++GAME.loads > 1 && GAME.frame === frame) { toast('The game tried to open a web page, so it was stopped.', 4500); back('detail', { id }); } });
+  frame.addEventListener('load', () => { if (++GAME.loads > 1 && GAME.frame === frame) { toast('The game tried to open a web page, so it was stopped.', 4500); back(); } });
   frame.srcdoc = rpyDoc(html, rt.loader); box.prepend(frame);
 }
 

@@ -55,6 +55,7 @@ document.addEventListener('visibilitychange', () => {
 /* a message left for the next start (for example after deleting an account) */
 async function showNotice() { try { const n = await DB.get('meta', 'notice'); if (n) { await DB.del('meta', 'notice'); setTimeout(() => toast(n.v, 4500), 300); } } catch (e) { } }
 function lockShell(...kids) {
+  shelfForget(); LIBTAGS = tqNew();
   showNotice();
   for (const v of ['library', 'detail', 'editor', 'pages']) $('#v-' + v).hidden = true;
   $('#reader').hidden = true; document.body.classList.remove('reading');
@@ -133,7 +134,7 @@ async function showSetup(joinRaw) {
       if (joinRaw) { Sync.st.enabled = true; await Sync.saveSt(); }
     });
     afterUnlock(!joinRaw);
-  } }, userField('user1'), pwField('pw1', 'Password', 'new-password'), pwField('pw2', 'Type the password again', 'new-password'), hintField(''), legacy ? null : readAsField(v => { readAs = v; }), err, btn, prog);
+  } }, userField('user1'), pwField('pw1', 'Password', 'new-password'), pwField('pw2', 'Type the password again', 'new-password'), hintField(''), legacy ? null : readAsField(v => { readAs = v; if (!joinRaw) tutPrepare(v); }), err, btn, prog);
   lockShell(
     h('h1', {}, joinRaw ? 'Set a password for this device' : 'Protect your library'),
     h('p', { class: 'hint' }, joinRaw
@@ -182,6 +183,7 @@ function showUnlock(locks) {
   const forgot = h('div', { class: 'danger-zone', hidden: true },
     h('p', { class: 'hint' }, 'Nobody can open an account without its password, not even the app. If you forgot yours, you can delete that account from this device and start it again: type its username below. Other accounts are not touched. If another paired device still has your library, pair with it again and your galleries come back.'),
     forgetAccountBox(), h('hr'), eraseBox());
+  setTimeout(() => tutAhead().catch(() => { }), 300);
   lockShell(
     h('h1', {}, 'Unlock your library'),
     h('form', { class: 'stack', onsubmit: async e => {
@@ -259,21 +261,25 @@ function askUsername(suggest) {
 }
 async function afterUnlock(fresh, needsName) {
   await prepareStorage();
-  $('#v-lock').hidden = true; $('#v-lock').replaceChildren();
+  const opened = () => { $('#v-lock').hidden = true; $('#v-lock').replaceChildren(); };
   let needSample = false;
   if (fresh || SLOT !== '') { try { needSample = tutSoon = !(await S.gals()).length && !(await DB.get('meta', mk('sampleGone'))); } catch (e) { } }
+  if (!needSample) opened();
   await Sync.load();
   await TagReg.init().catch(() => { });
   await LayLib.init().catch(() => { });
   await Addons.start();
   if (!(await keyOpensLibrary())) toast('Your galleries could not be decrypted with this key. Nothing was deleted.', 8000);
+  // a new account opens with its tutorial on the shelf: the pages are drawn already, they only have to be put away. (When that takes long, it follows in the background.)
+  if (needSample) {
+    const t = addTutorial().then(() => DB.put('meta', { id: mk('sampleGone'), v: true })).catch(e => console.error(e));
+    await Promise.race([t, new Promise(r => setTimeout(r, 3000))]); opened();
+  }
   const st = history.state;
-  if (st && st.view) render(st.view, await HIST.params(st));
-  else { try { history.replaceState({ view: 'library', params: {}, depth: 0 }, ''); } catch (e) { } render('library', {}); }
+  if (st && st.view) go(st.view, await HIST.params(st));
+  else go('library');
   Sync.start(); saveLockToFolder(); OWN.rebuild(); setTimeout(() => Adding.tidy().catch(e => console.warn('tidy', e)), 4000);
   if (needsName) setTimeout(() => askUsername(needsName), 400);
-  // the tutorial is drawn in the background while the app is already usable
-  if (needSample) addTutorial().then(() => DB.put('meta', { id: mk('sampleGone'), v: true })).catch(e => console.error(e));
   if (RECEIVED.length) { const f = RECEIVED; RECEIVED = []; receiveFiles(f); } else takeIncoming();
   if (NATIVE && UI.openUpdates) { UI.openUpdates = false; openUpdates(); }
   setTimeout(() => tidyReadable().catch(e => console.warn('tidy', e)), 3000);
@@ -377,7 +383,7 @@ function openNewAccount(fromLock) {
     }
   } },
     h('p', { class: 'hint' }, 'Every account has its own username, password, galleries, settings and sync. Accounts cannot see or change each other.'),
-    userField('na-user'), pwField('na-pw1', 'Password for the new account', 'new-password'), pwField('na-pw2', 'Type it again', 'new-password'), hintField(''), readAsField(v => { readAs = v; }), err, btn, prog);
+    userField('na-user'), pwField('na-pw1', 'Password for the new account', 'new-password'), pwField('na-pw2', 'Type it again', 'new-password'), hintField(''), readAsField(v => { readAs = v; if (fromLock) tutPrepare(v); }), err, btn, prog);
   openSheet('New account', form);
   setTimeout(() => { const f = $('#na-user'); if (f) f.focus(); }, 60);
 }

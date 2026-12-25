@@ -15,16 +15,6 @@ async function placeGame(gid, galId, chId) {
   } else delete gm.game.at;
   await saveGallery(gm);
 }
-async function gameTiles(F) {
-  const out = [];
-  for (const id of F.games || []) {
-    const gg = await S.gal(id); if (!isGame(gg)) continue;
-    out.push(h('button', { class: 'btile', 'aria-label': `Game ${gg.title}`, onclick: () => go('detail', { id }) },
-      h('span', { class: 'bthumb' }, lazyThumb(coverId(gg)), h('span', { class: 'bchip' }, 'GAME')),
-      h('span', { class: 'bcap' }, h('b', {}, gg.title), h('span', { class: 'num' }, `${gameKind(gg)} · ${mb(gg.game.size)}`))));
-  }
-  return out;
-}
 /* where a game goes: pick a gallery, then one of its folders */
 async function moveGameSheet(gid) {
   const gals = (await S.gals()).filter(x => !isGame(x)).sort((a, b) => natural(a.title, b.title));

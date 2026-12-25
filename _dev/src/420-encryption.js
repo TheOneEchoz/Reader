@@ -98,10 +98,11 @@ async function switchLibraryKey(raw, pw, onProg) {
   await saveLockToFolder(); await DB.sweep([lockKey()]); // (the old key, locked with the password, is not left behind)
   URLS.forEach(u => URL.revokeObjectURL(u)); URLS.clear();
 }
-async function purgeGallery(g) {
+async function purgeGallery(g, drop) {
   if (isGame(g)) await ST.delMany('images', await rpyIds(g)).catch(() => { });
-  const ids = Object.keys(g.meta || {});
-  await ST.delMany('images', ids); await ST.delMany('thumbs', ids); ids.forEach(forgetURL);
+  const ids = await onlyIn(Object.keys(g.meta || {}), g.id); // (pictures that were moved to another gallery stay)
   await ST.del('galleries', g.id);
+  if (drop) return drop(ids);
+  await ST.delMany('images', ids); await ST.delMany('thumbs', ids); ids.forEach(forgetURL);
 }
 

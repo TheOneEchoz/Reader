@@ -16,7 +16,7 @@ async function openHtmlGame(id, g, cont) {
     GAME.onRmSaved = ok => { clearTimeout(t); GAME.onRmSaved = null; setTimeout(() => res(ok), 50); };
     frame.contentWindow.postMessage({ t: 'rmsave' }, '*');
   });
-  const exit = h('button', { class: 'gameexit', 'aria-label': rmKind ? 'Leave the game (it is saved first)' : 'Leave the game', title: 'Leave', onclick: async () => { exit.disabled = true; const ok = await rmSave(); await new Promise(r => setTimeout(r, 400)); await gameSaveChain; if (ok) toast('Saved. Continue on the game\'s page starts here.'); back('detail', { id }); } }, icon('x'));
+  const exit = h('button', { class: 'gameexit', 'aria-label': rmKind ? 'Leave the game (it is saved first)' : 'Leave the game', title: 'Leave', onclick: async () => { exit.disabled = true; const ok = await rmSave(); await new Promise(r => setTimeout(r, 400)); await gameSaveChain; if (ok) toast('Saved. Continue on the game\'s page starts here.'); back(); } }, icon('x'));
   const lockB = h('button', { class: 'gameexit gamelock', 'aria-label': 'Lock the app', title: 'Lock', onclick: async () => { lockB.disabled = true; await rmSave(); await gameSaveChain; lockNow(); } }, icon('lock'));
   const box = h('div', { id: 'gamebox' }, load, exit, lockB);
   Object.assign(GAME, { box, frame, g, loaded: false, loads: 0 });
@@ -64,7 +64,7 @@ async function openHtmlGame(id, g, cont) {
   window.addEventListener('message', GAME.onMsg);
   GAME.onHide = () => { if (document.visibilityState === 'hidden' && GAME.frame === frame) rmSave(); };
   document.addEventListener('visibilitychange', GAME.onHide); window.addEventListener('pagehide', GAME.onHide);
-  frame.addEventListener('load', () => { if (++GAME.loads > 1 && GAME.frame === frame) { toast('The game tried to open a web page, so it was stopped.', 4500); back('detail', { id }); } });
+  frame.addEventListener('load', () => { if (++GAME.loads > 1 && GAME.frame === frame) { toast('The game tried to open a web page, so it was stopped.', 4500); back(); } });
   frame.srcdoc = htmlDoc(html, base); box.prepend(frame);
 }
 /* the game's page, sealed: its scripts and style sheets are taken out and loaded by htmlBoot, from the app */

@@ -16,10 +16,9 @@ async function openReader(id, ch, page, start, scope, only, tq) {
   else if (R.noProgress) R.pos = 0;
   else { const pi = progressInfo(g); R.pos = pi && at(pi.ci, pi.page) >= 0 ? at(pi.ci, pi.page) : 0; R.startFrac = pi && g.progress && g.progress.frac != null && paged(R.p.mode) ? g.progress.frac : null; if (pi && g.progress.anchor != null && at(pi.ci, g.progress.anchor.page) >= 0) R.anchor = { idx: at(pi.ci, g.progress.anchor.page), frac: g.progress.anchor.frac }; }
   R.pos = clamp(R.pos, 0, Math.max(0, R.pages.length - 1));
-  if ((ch != null || start) && history.state && history.state.view === 'reader') HIST.set(true, 'reader', { id, scope, only, ...tqParams(tq) }, history.state.depth);
   R.lastCh = -1;
   reader.classList.remove('ui');
-  if (!R.pages.length) { layout(); reader.classList.add('ui'); rToast(R.tq ? 'No pages with these tags' : 'No pages yet', R.tq ? tagLabel(R.tq) : 'Add pages from Edit'); return; }
+  if (!R.pages.length) { layout(); reader.classList.add('ui'); rToast(R.tq ? 'No pages with these tags' : 'No pages yet', R.tq ? tagLabel(R.tq) : 'Add pages with the Add button'); return; }
   layout();
   const c = R.pages[R.pos]; R.lastCh = c.ch;
   R.nums = Tree.nums(g.chapters);
@@ -32,9 +31,9 @@ function leaveReader() {
   $('#warmN').replaceChildren(); $('#warmP').replaceChildren();
   PRE.clear(); READY.clear(); PIN.clear();
   for (const [k, u] of [...URLS]) if (k[0] === 'i') { URLS.delete(k); URL.revokeObjectURL(u); }
-  saveProgress(true); teardownStrip(); wakeOff(); clearTimeout(tapTimer);
+  const saved = saveProgress(true); teardownStrip(); wakeOff(); clearTimeout(tapTimer);
   try { if (document.fullscreenElement && UI.fullscreen === false) exitFull(); } catch (e) { }
-  spread.replaceChildren();
+  spread.replaceChildren(); return saved; // (once the page you were on is noted)
 }
 function layout() {
   const p = R.p, pg = paged(p.mode);
@@ -247,7 +246,7 @@ async function endCard() {
   openSheet('The end', h('div', { class: 'endcard' },
     h('p', { class: 'hint', style: 'margin:0' }, scoped ? 'You reached the last page of these pages.' : `You finished “${g.title}”.`),
     next && !scoped ? h('button', { class: 'btn primary', onclick: () => { closeSheet(); go('reader', { id: next.id }); } }, icon('play'), `Read next: ${next.title}`) : null,
-    h('button', { class: 'btn', onclick: () => { closeSheet(); back('detail', { id: g.id }); } }, 'Back to the gallery'),
+    h('button', { class: 'btn', onclick: () => { closeSheet(); go('detail', { id: g.id }); } }, 'Back to the gallery'),
     h('button', { class: 'btn', onclick: () => { closeSheet(); go('library'); } }, 'Back to the library'),
     h('button', { class: 'btn ghost', onclick: () => { closeSheet(); goToIdx(0); } }, 'Start again from the first page')));
 }
@@ -297,7 +296,7 @@ function saveProgress(now) {
       await S.putGal(cur); Sync.touched(cur.id);
     } catch (e) { console.error(e); }
   };
-  now ? doit() : (saveT = setTimeout(doit, 350));
+  if (now) return doit(); saveT = setTimeout(doit, 350);
 }
 /* the layered image on screen now, if any */
 function shownLayered() {
@@ -347,9 +346,12 @@ function drawModeButtons() {
       setReaderPref('shift', cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id]);
     } }, icon('sort'), 'Shift pairs') : '');
 }
-function setReaderPref(k, v) {
+/* all: for every gallery without a choice of its own; this one goes back to following them */
+function setReaderPref(k, v, all) {
   const wasPaged = paged(R.p.mode);
-  R.p[k] = v; R.g.prefs = { ...(R.g.prefs || {}), [k]: v }; saveProgress(true);
+  R.p[k] = v; R.g.prefs = { ...(R.g.prefs || {}), [k]: v };
+  if (all) { delete R.g.prefs[k]; GLOBAL[k] = v; if (k === 'dblTapScale') { delete R.g.prefs.dblTapZoom; delete GLOBAL.dblTapZoom; } saveMeta(); }
+  saveProgress(true);
   if (k === 'dim') { $('#dim').style.opacity = v / 100; return; }
   if (k === 'pageNumber') return updateUI();
   if (k === 'keepAwake') return v ? wakeOn() : wakeOff();
@@ -696,7 +698,7 @@ reader.addEventListener('wheel', e => {
 document.addEventListener('keydown', e => {
   if (CUR.view !== 'reader' || !$('#sheet').hidden || e.target.tagName === 'INPUT') { if (e.key === 'Escape') closeSheet(); return; }
   const k = e.key;
-  if (k === 'Escape') { if (reader.classList.contains('ui')) toggleUI(false); else back('detail', { id: R.g.id }); return; }
+  if (k === 'Escape') { if (reader.classList.contains('ui')) toggleUI(false); else back(); return; }
   if (k === 'm' || k === 'Enter') return toggleUI();
   if (k === 'p' && Vid.el) return Vid.toggle();
   if (k === '+' || k === '=') { e.preventDefault(); return zoomStep(1); }
@@ -753,13 +755,9 @@ if (DESK && TkbDesktop.onCover) TkbDesktop.onCover(() => new Promise(done => {
 let ownExit = 0;
 const exitFull = () => { ownExit = performance.now() + 1500; return document.exitFullscreen(); };
 function appBack() {
-  if (!$('#sheet').hidden) return closeSheet();
+  if (closeTop()) return;
   if (CUR.view === 'reader' && reader.classList.contains('ui')) return toggleUI(false);
-  if (CUR.view === 'reader') return back('detail', { id: R.g.id });
-  if (CUR.view === 'detail' && CUR.params.folder) return back('detail', { id: CUR.params.id });
-  if (CUR.view === 'detail') return back('library');
-  if (CUR.view === 'editor') return back('detail', { id: CUR.params.id });
-  if (CUR.view === 'pages') return back('editor', { id: CUR.params.id });
+  if (CUR.view !== 'library') back();
 }
 document.addEventListener('fullscreenchange', () => {
   if (document.fullscreenElement || performance.now() < ownExit || UI.fullscreen === false) return;
@@ -790,7 +788,7 @@ $('#rLayers').addEventListener('click', () => {
     onPresets: () => readerRebuild(id) });
 });
 $('#rBack').append(icon('back')); $('#rChapters').append(icon('list')); $('#rSettings').append(icon('tune')); $('#rFull').append(icon('full'));
-$('#rBack').addEventListener('click', () => back('detail', { id: R.g.id }));
+$('#rBack').addEventListener('click', () => back());
 $('#rFull').addEventListener('click', async () => {
   if (ANDROID) { UI.fullscreen = UI.fullscreen === false; saveMeta(); return nativeScreen(); }
   try { if (document.fullscreenElement) { UI.fullscreen = false; saveMeta(); await exitFull(); } else { UI.fullscreen = true; saveMeta(); await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } }
@@ -808,15 +806,7 @@ $('#rChapters').addEventListener('click', () => {
   openSheet('Chapters', list);
   const cur = $('.chrow.current', list); if (cur) setTimeout(() => cur.scrollIntoView({ block: 'center' }), 30);
 });
-$('#rSettings').addEventListener('click', () => {
-  const vals = { ...R.p };
-  openSheet('Reading settings', h('div', { class: 'stack' },
-    h('p', { class: 'hint' }, `These settings are saved for “${R.g.title}”.`),
-    settingsForm(vals, (k, v) => setReaderPref(k, v)),
-    h('div', { class: 'row' },
-      h('button', { class: 'btn small', onclick: () => { Object.assign(GLOBAL, R.p); saveMeta(); toast('Saved as the default for all galleries'); } }, 'Use as default for all galleries'),
-      h('button', { class: 'btn ghost small', onclick: () => { R.g.prefs = {}; R.p = effPrefs(R.g); saveProgress(true); closeSheet(); layout(); toast('Back to your default settings'); } }, 'Reset to default'))));
-});
+$('#rSettings').addEventListener('click', () => openGlobalSettings());
 async function wakeOn() {
   if (ANDROID) { if (R.p && R.p.keepAwake) Nat('Tankobon').keepAwake({ on: true }).catch(() => { }); return; }
   if (!R.p || !R.p.keepAwake || R.wake) return;

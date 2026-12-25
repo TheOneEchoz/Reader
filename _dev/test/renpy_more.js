@@ -137,7 +137,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const placed = await p.evaluate(async id => { const gs = await S.gals(); const sm = gs.find(x => x.sample); const c = sm.chapters.find(c => (c.games || []).includes(id)); return { inFolder: c ? c.title : null, at: (await S.gal(id)).game.at, sample: sm.id, ch: c && c.id }; }, gid);
   ok('Move puts the game in the chosen folder', placed.inFolder === folderName, JSON.stringify(placed));
   await p.evaluate(() => go('library')); await p.waitForTimeout(800);
-  const lib = await p.$$eval('#v-library .card h3', a => a.map(e => e.textContent));
+  const lib = await p.$$eval('#v-library .btile .bcap b', a => a.map(e => e.textContent));
   ok('a game in a folder is not shown loose in the library', !lib.includes('the question'), lib.join(', '));
   await p.evaluate(pl => go('detail', { id: pl.sample, folder: pl.ch }), placed); await p.waitForTimeout(1200);
   const tile = await p.$('#v-detail .btile[aria-label="Game the question"]');
@@ -163,7 +163,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await p.evaluate(id => go('detail', { id }), gid); await p.waitForTimeout(800);
   await p.click('#game-move'); await p.waitForSelector('#sheetBody .chrow'); await p.click('#sheetBody .chrow:has-text("In the library")'); await p.waitForTimeout(1200);
   await p.evaluate(() => go('library')); await p.waitForTimeout(800);
-  ok('moved back, it is in the library again', (await p.$$eval('#v-library .card h3', a => a.map(e => e.textContent))).includes('the question'));
+  ok('moved back, it is in the library again', (await p.$$eval('#v-library .btile .bcap b', a => a.map(e => e.textContent))).includes('the question'));
   errs.splice(0, errs.length, ...errs.filter(e => !/serviceWorker/.test(e))); ok('no errors in the app', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(fails ? `${fails} FAILED` : 'ALL PASSED');
   await b.close(); process.exit(fails ? 1 : 0);

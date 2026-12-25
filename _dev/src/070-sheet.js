@@ -6,7 +6,7 @@ function openSheet(title, body, onClose) {
     : sheetScroll && sheetScroll.title === title && Date.now() - sheetScroll.at < 600 ? sheetScroll.top : 0;
   sheetScroll = null;
   $('#sheetTitle').textContent = title;
-  if (sheetBack) { sheetBack = null; body = h('div', { class: 'stack' }, h('button', { class: 'btn ghost small', style: 'justify-self:start', onclick: () => { closeSheet(); openGlobalSettings(); } }, icon('back'), 'Settings'), body); }
+  $('#sheetBack').hidden = !sheetBack; sheetBack = null;
   sb.replaceRaw(body); $('#sheet .sp').classList.remove('half');
   $('#sheet').hidden = false; sheetOnClose = onClose || null; LOSTSCROLL.delete(sb);
   sb.scrollTop = again || 0; // a different menu starts at the top
@@ -19,5 +19,6 @@ function closeSheet() {
   const f = sheetOnClose; sheetOnClose = null; f && f();
 }
 $('#sheet .scrim').addEventListener('click', closeSheet);
+$('#sheetBack').append(icon('back')); $('#sheetBack').addEventListener('click', () => { closeSheet(); openGlobalSettings(true); });
 $('#sheetClose').append(icon('x')); $('#sheetClose').addEventListener('click', closeSheet);
 

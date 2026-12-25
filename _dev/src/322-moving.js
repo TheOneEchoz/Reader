@@ -1,0 +1,95 @@
+/* ================= moving: between folders, galleries and the library =================
+   A gallery is only a folder at the top: put inside another it becomes a folder there, and a folder moved to the library becomes a gallery. */
+/* the pictures (of ids) that no other gallery has: only these may go when a gallery goes */
+async function onlyIn(ids, galId) {
+  const left = new Set(ids); if (!left.size) return [];
+  for (const g of await S.gals()) if (g.id !== galId) for (const id of Object.keys(g.meta || {})) left.delete(id);
+  return [...left];
+}
+async function galleryToFolder(g, dst, chId) {
+  Tree.ensureRoot(g); Tree.ensureRoot(dst);
+  const r = g.chapters[0], hide = !!g.hide;
+  g.chapters.forEach(c => { c.d = Tree.dep(c) + 1; }); delete r.root; r.title = g.title; r.keep = true;
+  r.cover = g.cover || null; r.customCover = g.customCover || null; g.cover = g.customCover = null;
+  g.chapters.unshift({ id: uid(), title: g.title, pages: [], d: 0, root: true, keep: true });
+  if (hide) Hide.folder(g, 1, true);
+  dst.read = [...new Set([...(dst.read || []), ...(g.read || [])])];
+  if (!progressInfo(dst) && g.progress) { dst.progress = g.progress; dst.progressAt = Date.now(); }
+  await moveToGallery(g, ['c:' + r.id], dst, chId);
+  await purgeGallery(g); if (g.sample) await DB.put('meta', { id: mk('sampleGone'), v: true }); else await Sync.deleted(g.id);
+}
+async function folderToGallery(g, cid) {
+  const i = g.chapters.findIndex(c => c.id === cid); if (i <= 0) return null;
+  const c = g.chapters[i], block = g.chapters.slice(i, Tree.end(g.chapters, i)), ids = new Set(block.map(b => b.id));
+  const dst = newGallery(c.title); dst.prefs = { ...(g.prefs || {}) };
+  if (c.hide) { dst.hide = true; block.forEach(b => { delete b.hide; b.pages.forEach(p => { if (g.hid) delete g.hid[p]; }); }); }
+  dst.read = (g.read || []).filter(x => ids.has(x));
+  if (g.progress && ids.has(g.progress.chapterId)) { dst.progress = g.progress; dst.progressAt = Date.now(); dst.lastReadAt = g.lastReadAt || 0; g.progress = null; g.progressAt = Date.now(); }
+  await moveToGallery(g, ['c:' + cid], dst);
+  // the folder is the gallery's main level now
+  const chs = dst.chapters.slice(1), r = chs[0]; chs.forEach(x => { x.d = Tree.dep(x) - 1; }); r.root = true; r.keep = true; delete r.at;
+  dst.cover = r.cover || null; dst.customCover = r.customCover || null; delete r.cover; delete r.customCover;
+  dst.chapters = Tree.norm(chs); INH.delete(dst); await saveGallery(dst);
+  return dst;
+}
+/* within one gallery: put pages and folders (keys) inside another of its folders */
+function moveInside(g, from, keys, to) {
+  const set = new Set(keys.filter(k => k[0] === 'p').map(k => k.slice(2))), pages = from.pages.filter(p => set.has(p));
+  if (pages.length) { Tree.fixAt(g.chapters, set); from.pages = from.pages.filter(p => !set.has(p)); to.pages.push(...pages); }
+  for (const k of keys) if (k[0] === 'c') { const i = g.chapters.findIndex(c => c.id === k.slice(2)), t = g.chapters.indexOf(to); if (i >= 0 && t >= 0) Tree.moveInto(g.chapters, i, t); }
+  g.chapters = Tree.norm(g.chapters); INH.delete(g);
+}
+const galleriesN = n => n === 1 ? '1 gallery' : `${n.toLocaleString()} galleries`;
+/* Where to? The same sheet for galleries (keys 'G:'), folders ('c:'), pages ('p:') and games ('g:').
+   g, ch: the gallery and folder they are in (none: the library). done(text, undo) runs after the move. */
+async function openMoveSheet({ g, ch, keys, done }) {
+  const of = t => keys.filter(k => k[0] === t).map(k => k.slice(2)), pages = of('p'), folders = of('c'), games = of('g'), gals = of('G');
+  const pics = keys.filter(k => k[0] === 'p' || k[0] === 'c'), what = keys.length === 1 ? 'it' : `${keys.length} items`;
+  const others = (await S.gals()).filter(x => !isGame(x) && !gals.includes(x.id) && !(g && x.id === g.id)).sort((a, b) => natural(a.title, b.title));
+  others.forEach(Tree.ensureRoot);
+  const blocked = new Set(ch ? [ch.id] : []); // (not into itself)
+  for (const f of folders) { const i = g.chapters.findIndex(c => c.id === f); g.chapters.slice(i, Tree.end(g.chapters, i)).forEach(c => blocked.add(c.id)); }
+  const body = h('div', { class: 'stack' });
+  const row = (ic, t, s, fn, d) => h('button', { class: 'chrow', style: d > 0 ? `padding-left:${14 + Math.min(d, 8) * 18}px` : null, onclick: fn }, h('span', { class: 'n' }, icon(ic)), h('span', { class: 't' }, t), h('span', { class: 's num' }, s || ''));
+  const go1 = fn => async () => { closeSheet(); const r = await withBusy(fn); if (r) done(r.text, r.undo); };
+  const toFolder = (x, c, name) => go1(async () => {
+    const title = name || (c.root ? x.title : c.title);
+    if (g && x === g) {
+      const snap = games.length ? null : snapGallery(g);
+      moveInside(g, ch, pics, c); if (games.length) await moveGamesTo(g, games, g.id, c.id); else await saveGallery(g);
+      return { text: `Moved into “${title}”`, undo: snap && (() => restoreGallery(g, snap)) };
+    }
+    if (gals.length && !(await askInside(gals.length, title))) return null;
+    if (pics.length) await moveToGallery(g, pics, x, c.id);
+    for (const id of gals) { const s = await S.gal(id); if (s) await galleryToFolder(s, x, c.id); }
+    if (games.length) { if (g) await moveGamesTo(g, games, x.id, c.id); else for (const id of games) await placeGame(id, x.id, c.id); }
+    return { text: `Moved into “${title}”` };
+  });
+  const newHere = go1(async () => { // a folder around them, where the first of them is
+    const all = shelfKeys(g, ch), at = all.findIndex(k => keys.includes(k)), snap = games.length ? null : snapGallery(g);
+    const n = { id: uid(), title: 'New folder', pages: [], keep: true, d: Tree.dep(ch) + 1 };
+    g.chapters.splice(Tree.end(g.chapters, g.chapters.indexOf(ch)), 0, n);
+    const its = all.filter(k => k[0] !== 'g'), p = Math.max(0, its.indexOf(all.slice(at).find(k => k[0] !== 'g')));
+    Tree.setOrder(g.chapters, g.chapters.indexOf(ch), [...its.slice(0, p), 'c:' + n.id, ...its.slice(p)].map(k => ({ t: k[0], id: k.slice(2) })));
+    moveInside(g, ch, pics, n); if (games.length) await moveGamesTo(g, games, g.id, n.id); else await saveGallery(g);
+    return { text: 'Moved into “New folder”', undo: snap && (() => restoreGallery(g, snap)) };
+  });
+  const newGal = go1(async () => { const o = newGallery('New gallery'); Tree.ensureRoot(o); await saveGallery(o);
+    if (pics.length) await moveToGallery(g, pics, o); for (const id of gals) { const s = await S.gal(id); if (s) await galleryToFolder(s, o); }
+    if (games.length) { if (g) await moveGamesTo(g, games, o.id, o.chapters[0].id); else for (const id of games) await placeGame(id, o.id, o.chapters[0].id); }
+    return { text: 'Moved into “New gallery”' }; });
+  const toLib = go1(async () => { for (const f of folders) await folderToGallery(g, f); if (games.length) await moveGamesTo(g, games, null, null); return { text: `Moved to the library` }; });
+  const inside = x => {
+    const own = x === g, list = h('div', { class: 'chlist' }), rows = q => x.chapters.filter(c => !(own && blocked.has(c.id)) && (!q || (c.root ? x.title : c.title).toLowerCase().includes(q)));
+    const draw = q => { const hit = rows(q); list.replaceChildren(own && !q ? row('plus', 'A new folder here', '', newHere) : '', ...hit.map(c => row('folder', c.root ? x.title : c.title, plural(c.pages.length, 'page'), toFolder(x, c), Tree.dep(c))), hit.length ? '' : h('p', { class: 'hint', style: 'padding:12px 14px;margin:0' }, q ? 'No folder matches.' : 'There is no other folder here yet.')); };
+    draw(''); $('#sheetBody') && ($('#sheetBody').scrollTop = 0);
+    body.replaceChildren(own ? '' : h('button', { class: 'btn ghost small', style: 'justify-self:start', onclick: () => g ? inside(g) : top() }, icon('back'), 'Back'),
+      x.chapters.length > 6 ? h('input', { class: 'search', id: 'move-find', type: 'search', placeholder: 'Find a folder', 'aria-label': 'Find a folder', autocomplete: 'off', oninput: e => draw(e.target.value.trim().toLowerCase()) }) : '', list,
+      own ? h('div', { class: 'label' }, 'Somewhere else') : '', own ? h('div', { class: 'chlist' }, elsewhere()) : '');
+  };
+  const elsewhere = () => [g && !pages.length ? row('list', 'The library', folders.length ? 'as a gallery' : '', toLib) : null, row('plus', 'A new gallery', '', newGal), ...others.map(x => row('folder', x.title, plural(totalPages(x), 'page'), () => inside(x)))].filter(Boolean);
+  const top = () => body.replaceChildren(h('div', { class: 'chlist' }, elsewhere()));
+  g ? inside(g) : top();
+  openSheet(`Move ${what} to…`, body);
+}
+const askInside = (n, title) => askYes(`Put ${n === 1 ? 'this gallery' : galleriesN(n)} inside “${title}”?`, `${n === 1 ? 'It becomes a folder' : 'They become folders'} there and ${n === 1 ? 'uses' : 'use'} that gallery's reading settings. You can move ${n === 1 ? 'it' : 'them'} back to the library later.`, 'Move');

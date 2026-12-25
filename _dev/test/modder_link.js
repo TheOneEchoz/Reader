@@ -33,7 +33,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   ok('(the game is in Tankōbon)', !!gid);
 
   // Extra apps: get the modder
-  await p.evaluate(() => openGlobalSettings()); await p.click('.setitem:has-text("Add-ons")'); await p.waitForSelector('#apps-list');
+  await p.evaluate(() => openGlobalSettings()); await p.click('.foldhead:has-text("App")'); await p.click('.setitem:has-text("Add-ons")'); await p.waitForSelector('#apps-list');
   const appTxt = await p.$eval('#apps-list', e => e.innerText);
   ok('Settings › Add-ons lists the modder, marked beta and not completely stable', /Modder/.test(appTxt) && /Beta/i.test(appTxt) && /not completely stable/.test(appTxt), appTxt.slice(0, 300));
   await p.click('#app-get-modder'); await p.waitForSelector('#app-open-modder');

@@ -29,7 +29,7 @@ async function renderHtmlGameDetail(v, g) {
     await persistSaves(id, files2, { allowEmpty: true }); toast(`${plural(n, 'save')} imported.`); renderDetail(id);
   } }, icon('download'), 'Import saves');
   v.replaceChildren(h('div', { class: 'wrap' },
-    h('header', { class: 'appbar' }, h('button', { class: 'iconbtn', 'aria-label': 'Back', onclick: () => G.at ? back('detail', { id: G.at.gal, folder: G.at.ch }) : back('library') }, icon('back')), h('div', { class: 'grow' }),
+    h('header', { class: 'appbar' }, h('button', { class: 'iconbtn', 'aria-label': 'Back', onclick: () => back() }, icon('back')), h('div', { class: 'grow' }),
       h('button', { class: 'btn ghost small', id: 'game-move', onclick: () => moveGameSheet(id) }, icon('move'), 'Move')),
     h('div', { class: 'hero' }, h('div', { class: 'cover' }, thumbImg(coverId(g), 'Cover')),
       h('div', {}, h('h1', {}, g.title), h('div', { class: 'sub num' }, `${gameKind(g)} · ${mb(G.size)}`), h('div', { class: 'sub' }, `Made with ${HTML_KIND[G.kind] || 'HTML'}. Plays in the app; nothing to download.`),
@@ -83,7 +83,7 @@ async function renderGameDetail(v, g) {
   }).catch(() => { });
   name.addEventListener('change', async () => { const t = name.value.trim(); if (!t) return; const cur = await S.gal(id); cur.title = t; await saveGallery(cur); toast('Renamed.'); });
   v.replaceChildren(h('div', { class: 'wrap' },
-    h('header', { class: 'appbar' }, h('button', { class: 'iconbtn', 'aria-label': 'Back', onclick: () => G.at ? back('detail', { id: G.at.gal, folder: G.at.ch }) : back('library') }, icon('back')), h('div', { class: 'grow' }),
+    h('header', { class: 'appbar' }, h('button', { class: 'iconbtn', 'aria-label': 'Back', onclick: () => back() }, icon('back')), h('div', { class: 'grow' }),
       h('button', { class: 'btn ghost small', id: 'game-move', onclick: () => moveGameSheet(id) }, icon('move'), 'Move')),
     h('div', { class: 'hero' }, h('div', { class: 'cover' }, thumbImg(coverId(g), 'Cover')),
       h('div', {}, h('h1', {}, g.title), h('div', { class: 'sub num' }, `Ren'Py game · ${mb(G.size)}`), h('div', { class: 'sub' }, made),

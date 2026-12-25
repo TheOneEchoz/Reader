@@ -34,10 +34,11 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
     const items = []; for (const v of versions) { const bl = await new Promise(r => mika(v).toBlob(r, 'image/png')); items.push({ name: `Mika ${v}.png`, get: async () => new File([bl], 'a.png', { type: 'image/png' }) }); }
     const g = newGallery(title); Tree.ensureRoot(g); await importInto(g, [{ title, chId: g.chapters[0].id, items }], () => { }, () => false); return g.id;
   }, [title, versions]);
-  const openEd = async id => { await p.evaluate(id => { window.__was = document.querySelector('#v-editor').firstElementChild; go('editor', { id, view: 'folders' }); }, id); await p.waitForFunction(() => { const e = document.querySelector('#v-editor').firstElementChild; return e && e !== window.__was; }, null, { timeout: 20000 }); await p.waitForSelector('#v-editor:not([hidden]) button:has-text("Select")'); await p.waitForTimeout(700); };
+  const openEd = async id => { await p.evaluate(id => { window.__was = document.querySelector('#v-detail').firstElementChild; go('detail', { id }); }, id); await p.waitForFunction(() => { const e = document.querySelector('#v-detail').firstElementChild; return e && e !== window.__was; }, null, { timeout: 20000 }); await p.waitForSelector('#v-detail:not([hidden]) [data-act=select]'); await p.waitForTimeout(700); };
   const tools = async name => { // everything here, then Editing tools › name
-    await p.click('#v-editor button:has-text("Select")'); await p.click('.selbar:not([hidden]) button:has-text("Select all")'); await p.waitForTimeout(300);
-    await p.click('.selbar:not([hidden]) button:has-text("Editing tools")'); await p.waitForSelector('#sheetBody .bigopt');
+    if (await p.isVisible('#v-detail .selbar')) await p.click('#v-detail [aria-label="Stop selecting"]');
+    await p.click('#v-detail [data-act=select]'); await p.click('.selbar:not([hidden]) button:has-text("Select all")'); await p.waitForTimeout(300);
+    await p.click('#sel-more'); await p.click('#sheetBody button:has-text("Editing tools")'); await p.waitForSelector('#sheetBody .bigopt');
     const dis = await p.$$eval('#sheetBody .bigopt', (a, name) => { const e = a.find(x => x.querySelector('b').innerText.trim() === name); return e ? e.disabled : 'missing'; }, name);
     if (dis) throw new Error(`${name}: ${dis}`);
     await p.evaluate(name => [...document.querySelectorAll('#sheetBody .bigopt')].find(x => x.querySelector('b').innerText.trim() === name).click(), name);

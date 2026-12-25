@@ -410,7 +410,7 @@ function showDropHint() {
   S.gal(t.id).then(g => { if (!g || dropSeen !== key) return; const F = t.folder && g.chapters.find(c => c.id === t.folder); b.textContent = `Drop to add to “${F ? F.title : g.title}”`; s.textContent = 'You can still choose to make a new gallery instead'; });
 }
 function openAddSheet(existing, folder) {
-  const name = h('input', { class: 'text', id: 'add-name', placeholder: existing ? 'Added pages' : 'Uses the folder name if left empty', value: '' });
+  const name = h('input', { class: 'text', id: 'add-name', placeholder: existing ? 'Leave empty to put pictures right here' : 'Uses the folder\'s name if left empty', value: '' });
   const status = h('div', { class: 'progress', hidden: true });
   const opts = h('div', { class: 'stack' });
   const folderOK = NATIVE || 'webkitdirectory' in document.createElement('input');
@@ -437,8 +437,8 @@ function openAddSheet(existing, folder) {
       if (!entries.length) { toast('No images found there. Supported: JPG, PNG, WEBP, GIF, AVIF, BMP, ZIP, CBZ, PDF.', 3500); opts.hidden = false; status.hidden = true; return; }
       const g = existing || newGallery(name.value.trim() || title || 'Untitled gallery');
       if (!existing) await saveGallery(g);
-      const groups = groupChapters(entries, existing ? (name.value.trim() || 'Added pages') : g.title);
-      if (existing) groups.forEach(gr => { if (!gr.path.length) gr.path = [gr.title]; if (folder) gr.baseId = folder.id; });
+      const groups = groupChapters(entries, existing ? name.value.trim() || 'Added pages' : g.title);
+      if (existing) { Tree.ensureRoot(g); groups.forEach(gr => { if (folder) gr.baseId = folder.id; if (gr.path.length) return; if (name.value.trim()) gr.path = [gr.title]; else gr.chId = (folder || g.chapters[0]).id; }); } // (loose pictures: right here, or in a new folder with the name given)
       const r = await importInto(g, groups, (d, t) => { lbl.textContent = `Adding page ${d.toLocaleString()} of ${t.toLocaleString()}`; bar.firstChild.style.width = (100 * d / t) + '%'; }, () => cancel);
       await applyCover(g, coverE);
       if (!g.chapters.length) { await ST.del('galleries', g.id); closeSheet(); toast('Nothing was added.'); return render(CUR.view, CUR.params); }
@@ -449,22 +449,24 @@ function openAddSheet(existing, folder) {
     finally { busy = Math.max(0, busy - 1); }
   };
   const createEmpty = async () => {
-    const g = newGallery(name.value.trim() || 'New gallery');
-    Tree.ensureRoot(g); g.chapters.push({ id: uid(), title: 'Chapter 1', pages: [], keep: true, d: 1 });
-    await saveGallery(g); closeSheet();
-    toast('Gallery created. Add chapters, then open a chapter to add images.', 4500);
-    go('editor', { id: g.id });
+    closeSheet();
+    if (existing) {
+      const g = existing, F = folder || g.chapters[0], n = { id: uid(), title: name.value.trim() || 'New folder', pages: [], keep: true, d: Tree.dep(F) + 1 };
+      g.chapters.splice(Tree.end(g.chapters, g.chapters.indexOf(F)), 0, n); await saveGallery(g); render(CUR.view, CUR.params); return toast(`“${n.title}” is here now. Drag things onto it to put them inside.`, 3500);
+    }
+    const g = newGallery(name.value.trim() || 'New gallery'); Tree.ensureRoot(g); await saveGallery(g);
+    go('detail', { id: g.id });
   };
   opts.append(
-    existing ? null : h('button', { class: 'bigopt', onclick: createEmpty }, icon('plus'), h('div', {}, h('b', {}, 'Create an empty gallery'), h('span', {}, `Start from nothing. Make your own chapters and add images to each one from anywhere on your ${THIS_DEVICE}.`))),
-    h('button', { class: 'bigopt picks', onclick: () => choose('folder') }, icon('folder'), h('div', {}, h('b', {}, 'Choose a folder'), h('span', {}, folderOK ? 'Images in subfolders become chapters. CBZ/ZIP files inside also count as chapters.' : 'Your browser may not support picking folders. Try the options below.'))),
-    h('button', { class: 'bigopt picks', onclick: () => choose('images') }, icon('image'), h('div', {}, h('b', {}, 'Choose images'), h('span', {}, 'Pick several pictures at once. They go into one chapter.'))),
+    h('button', { class: 'bigopt', id: 'add-empty', onclick: createEmpty }, icon('plus'), h('div', {}, h('b', {}, existing ? 'New folder' : 'New gallery'), h('span', {}, 'Empty, to fill as you like.'))),
+    h('button', { class: 'bigopt picks', onclick: () => choose('folder') }, icon('folder'), h('div', {}, h('b', {}, 'Choose a folder'), h('span', {}, folderOK ? 'With the folders inside it. CBZ and ZIP files in it become folders.' : 'Your browser may not support picking folders. Try the options below.'))),
+    h('button', { class: 'bigopt picks', onclick: () => choose('images') }, icon('image'), h('div', {}, h('b', {}, 'Choose images'), h('span', {}, 'Pick several pictures at once.'))),
     !Parts.has('games') ? null : h('button', { class: 'bigopt picks', id: 'add-game', onclick: () => chooseGame(false) }, icon('play'), h('div', {}, h('b', {}, 'Add a game'), h('span', {}, folderOK ? 'A Ren\'Py or RPG Maker MV/MZ game: choose the game\'s folder. You can also drop a game folder, its ZIP or a Ren\'Py game\'s Android APK on the window.' : 'A Ren\'Py or RPG Maker MV/MZ game: choose its ZIP, or the APK of a Ren\'Py game for Android.'))),
     Parts.has('games') && folderOK ? h('button', { class: 'btn ghost small', id: 'add-game-file', style: 'justify-self:start', onclick: () => chooseGame(true) }, 'Or choose a game\'s ZIP or Android APK') : null,
-    h('button', { class: 'bigopt picks', onclick: () => choose('zip') }, icon('archive'), h('div', {}, h('b', {}, 'Choose ZIP, CBZ or PDF files'), h('span', {}, 'Each page of a PDF becomes a picture. Folders inside a ZIP become chapters. Picking several files makes one chapter per file.')))
+    h('button', { class: 'bigopt picks', onclick: () => choose('zip') }, icon('archive'), h('div', {}, h('b', {}, 'Choose ZIP, CBZ or PDF files'), h('span', {}, 'Each page of a PDF becomes a picture. Folders inside a ZIP stay folders. Several files make one folder each.')))
   );
-  openSheet(folder ? `Add pages to “${folder.title}”` : existing ? 'Add pages to this gallery' : 'Add a gallery', h('div', { class: 'stack' },
-    h('div', { class: 'field' }, h('label', { class: 'label', for: 'add-name' }, existing ? 'Chapter name for loose images' : 'Gallery name'), name),
+  openSheet(existing ? `Add to “${!folder || folder.root ? existing.title : folder.title}”` : 'Add a gallery', h('div', { class: 'stack' },
+    h('div', { class: 'field' }, h('label', { class: 'label', for: 'add-name' }, existing ? 'Folder name' : 'Gallery name'), name),
     opts, status,
     h('p', { class: 'hint' }, 'Pages are copied into this app, so the gallery keeps working even if you move the original folder.' + (PHONE ? ' Android will ask you to confirm access to the folder.' : ''))));
 }
