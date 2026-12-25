@@ -1,5 +1,14 @@
 [
  {
+  "v": 161,
+  "name": "1.23.1",
+  "date": "2026-12-25",
+  "items": [
+   "The app no longer says when a new password is already used by another account on the device: that told anyone what somebody else's password is. Accounts may have the same password; each opens with its own username.",
+   "Opening a library folder asks for its username too, and an account made before usernames chooses one before its password can be changed."
+  ]
+ },
+ {
   "v": 153,
   "name": "1.24.0-beta.1",
   "date": "2026-12-25",
