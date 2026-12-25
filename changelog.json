@@ -1,5 +1,14 @@
 [
  {
+  "v": 164,
+  "name": "1.23.2",
+  "date": "2026-12-25",
+  "items": [
+   "Fixed: restoring a backup of one account into another account on the same device could take galleries away from the first. Both now keep everything.",
+   "Switching between this version and the experimental one no longer asks for your username again."
+  ]
+ },
+ {
   "v": 161,
   "name": "1.23.1",
   "date": "2026-12-25",
