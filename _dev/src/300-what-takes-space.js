@@ -67,5 +67,5 @@ function openStorage() {
   else store.textContent = '';
   const persisted = h('p', { class: 'hint' });
   if (!NATIVE && navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(p => persisted.textContent = p ? 'Chrome has marked your library as protected from automatic cleanup.' : `Chrome may clear stored pages if your ${THIS_DEVICE} runs very low on space. ${PHONE ? 'Adding the app to your home screen' : 'Installing the app'} makes this less likely.`);
-  subSheet('Storage', h('div', { class: 'stack' }, storagePanel(), store, ST.folder ? null : persisted, EXP ? h('button', { class: 'btn', id: 'storage-what', onclick: () => storageOverview() }, icon('list'), 'See what takes space') : null));
+  subSheet('Storage', h('div', { class: 'stack' }, storagePanel(), store, ST.folder ? null : persisted, h('button', { class: 'btn', id: 'storage-what', onclick: () => storageOverview() }, icon('list'), 'See what takes space')));
 }

@@ -214,6 +214,7 @@ body:has(#sheet:not([hidden])) #toast{top:calc(16px + env(safe-area-inset-top,0p
 #sheet .sp.half{max-height:52dvh}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:120;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:500;max-width:calc(100% - 32px);pointer-events:none;transition:opacity .2s}
 .hint{font-size:13px;color:var(--muted);margin:0}
+.hint a{color:var(--ink);font-weight:700;text-underline-offset:3px}
 img,svg,.btile,.card,.pcell,.savecard,.chrow,.btn,.iconbtn,.cover,.hero,.bgrid,.seg,.rbar,.gamecover{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* nothing turns blue when tapped, double-tapped or long-pressed: only what you type in (and code or errors to copy) can be selected */
 body{-webkit-user-select:none;user-select:none}

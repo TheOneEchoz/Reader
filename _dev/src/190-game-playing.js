@@ -1206,7 +1206,7 @@ function gameErrors(list, title) {
   openSheet('Errors in the game', h('div', { class: 'stack', id: 'gameerrors' },
     h('p', { class: 'hint' }, `These are mistakes in “${title}” itself (they would show on a computer too). The app skips them, like the Ignore button on the game's error screen. If the game gets stuck afterwards, use Saves to go back to a save. You can send this to the game's maker.`),
     ...[...new Map((list || []).map(e => [errKey(e), e])).values()].slice(-6).map(e => h('pre', { class: 'errlog' }, e.short.trim())),
-    GAME.g && isRenpy(GAME.g) && hasApp('modder') && (list || []).length ? h('p', { class: 'hint' }, 'To fix them, use “Mod this game” on the game\'s page: the modder can change the game\'s scenes.') : null,
+    EXP && GAME.g && isRenpy(GAME.g) && hasApp('modder') && (list || []).length ? h('p', { class: 'hint' }, 'To fix them, use “Mod this game” on the game\'s page: the modder can change the game\'s scenes.') : null,
     (list || []).length ? null : h('p', { class: 'hint' }, 'No errors.'),
     h('div', { class: 'row' }, h('button', { class: 'btn small', onclick: async () => { try { await navigator.clipboard.writeText(text); toast('Copied.'); } catch (e) { toast('Could not copy.'); } } }, 'Copy the full details'))));
 }

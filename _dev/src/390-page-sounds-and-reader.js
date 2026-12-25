@@ -500,11 +500,11 @@ function readerRedraw(id) {
   else $$('.pg', strip).forEach(el => { if (R.pages[+el.dataset.i].id === id && el._want) { el.replaceChildren(); loadPg(el); } });
 }
 function updateUI() {
-  const g = R.g; $('#rLayers').hidden = !shownLayered(); $('#rSound').hidden = !EXP; $('#rSound').classList.toggle('on', Snd.playing() > 0); $('#rTitle').textContent = R.tq ? `${g.title} · ${tagLabel(R.tq)}` : R.extra ? `${g.title} · extras` : g.title;
+  const g = R.g; $('#rLayers').hidden = !shownLayered(); $('#rSound').classList.toggle('on', Snd.playing() > 0); $('#rTitle').textContent = R.tq ? `${g.title} · ${tagLabel(R.tq)}` : R.extra ? `${g.title} · extras` : g.title;
   const c = R.pages[R.pos];
   if (!c) { $('#rChap').textContent = ''; $('#rLabel').textContent = ''; $('#pnum').hidden = true; return; }
   const list = R.chPages[c.ch], n = list.length, posIn = k => list.indexOf(k) + 1;
-  const L0 = EXP && c.v != null && Lay.of(g, c.id), comb = L0 && L0.presets[c.v] ? ` · ${L0.presets[c.v].name}` : '';
+  const L0 = c.v != null && Lay.of(g, c.id), comb = L0 && L0.presets[c.v] ? ` · ${L0.presets[c.v].name}` : '';
   $('#rChap').textContent = (R.nums[c.ch] ? R.nums[c.ch] + ' · ' : '') + Tree.crumb(g.chapters, c.ch) + comb;
   const shown = paged(R.p.mode) ? currentIdx().map(posIn) : [posIn(R.pos)];
   const pageTxt = shown.length > 1 ? `${shown[0]}–${shown[1]}` : shown[0];

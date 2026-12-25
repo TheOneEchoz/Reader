@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tankōbon: a manga shelf with a lock on it</title>
+<meta name="description" content="Tankōbon is a free reader for the manga, comics and visual novels you already have, for Android, Windows and the browser. Everything you add is encrypted with your password.">
+<meta property="og:title" content="Tankōbon: a manga shelf with a lock on it">
+<meta property="og:description" content="A free reader for the manga, comics and visual novels you already have. Everything you add is encrypted with your password.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://theoneechoz.github.io/Reader/about/">
+<meta property="og:image" content="https://theoneechoz.github.io/Reader/about/card.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#D0382A">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#FBFBF8;--card:#fff;--ink:#111;--soft:#53575F;--line:#111;--red:#D0382A;--link:#B52C20;
+  --title:"Dela Gothic One","Arial Black",Impact,system-ui,sans-serif;--text:"Zen Kaku Gothic New",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1013;--card:#17191E;--ink:#ECEEF1;--soft:#A9AFBA;--line:#E4E6EA;--link:#F2826F}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 var(--text);overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--link)}
+h1,h2,h3{font-family:var(--title);font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0}
+p,li{text-wrap:pretty}
+.w{max-width:1240px;margin-inline:auto;padding-inline:max(5vw,18px)}
+:focus-visible{outline:3px solid #1B6FE0;outline-offset:3px}
+
+/* the top: red, with the cat */
+.top{position:relative;isolation:isolate;overflow:hidden;background:var(--red);color:#fff}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:url(rays.svg) 50% 50%/cover}
+.top::after,.tone::after{content:"";position:absolute;inset:auto 0 0;height:306px;z-index:-1;background:#8E2015;-webkit-mask:url(tone.svg) 0 100%/18px 306px repeat-x;mask:url(tone.svg) 0 100%/18px 306px repeat-x}
+.bar{display:flex;align-items:center;gap:8px 26px;flex-wrap:wrap;padding-block:20px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font:400 22px/1 var(--title);color:#fff;text-decoration:none}
+.logo i{display:grid;place-items:center;width:32px;height:32px;border-radius:7px;background:#111;color:#fff;font-style:normal;font-size:17px;transform:rotate(-4deg)}
+.bar a:not(.logo){color:#fff;text-decoration:none;font-weight:700;padding-block:8px}
+.bar a:not(.logo):hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.first{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:24px;align-items:end}
+.first>div{align-self:center;padding-block:26px 74px}
+h1{font-size:clamp(38px,5.3vw,68px);line-height:1.06}
+.first p{font-size:clamp(17px,1.5vw,20px);max-width:33em;margin-top:22px}
+.first .small{font-size:16px;margin-top:20px}
+.cat{width:100%;max-width:600px;justify-self:end;margin-bottom:-26px}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:10px 24px;border:3px solid #111;border-radius:999px;background:#FBFBF8;color:#111;font:700 17px/1.2 var(--text);text-decoration:none;transition:transform .12s}
+.btn.k{background:#111;color:#fff}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:none}
+
+/* a page of panels */
+.page{padding-block:clamp(36px,5vw,72px)}
+.panels{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+figure{margin:0;grid-column:span 12;display:flex;flex-direction:column;border:4px solid var(--line);background:var(--card);overflow:hidden}
+figure>picture,figure>img,figure>.pic{border-bottom:4px solid var(--line)}
+figure img{width:100%}
+figcaption{padding:22px 26px 26px;flex:0 0 auto}
+figcaption h2{font-size:clamp(22px,2.2vw,29px)}
+figcaption p{margin-top:10px;max-width:62ch;color:var(--soft)}
+.s7{grid-column:span 7}.s5{grid-column:span 5}
+.pic{position:relative;isolation:isolate;overflow:hidden;flex:1 1 auto;display:flex;justify-content:center;gap:5%;padding:26px 8% 0;background:var(--red)}
+.pic.tone::after{height:220px;-webkit-mask-size:13px 220px;mask-size:13px 220px}
+.pic img{width:44%;border:5px solid #111;border-bottom:0;border-radius:20px 20px 0 0;aspect-ratio:390/600;object-fit:cover;object-position:top}
+.fill{flex:1 1 auto;aspect-ratio:700/560;object-fit:cover}
+.shot{flex:none;aspect-ratio:1200/750;object-fit:cover;object-position:top}
+
+/* the small ones */
+.more{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.more li{display:grid;grid-template-columns:84px minmax(0,1fr);border:4px solid var(--line);background:var(--card)}
+.more svg{width:100%;height:100%;padding:20px;background:var(--red);fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.more li:nth-child(even) svg{background:#111}
+.more div{padding:14px 18px 16px;font-size:16px;line-height:1.45;color:var(--soft)}
+.more h3{font-size:19px;color:var(--ink);margin-bottom:4px}
+
+/* the night */
+.night{position:relative;isolation:isolate;overflow:hidden;background:#141414;color:#fff}
+.night>img{position:absolute;inset:auto 0 0;width:100%;height:100%;object-fit:cover;object-position:74% 100%;z-index:-1}
+.night .w{min-height:clamp(420px,40vw,760px);display:flex;flex-direction:column;justify-content:center;padding-block:56px}
+.night h2,.sec h2{font-size:clamp(30px,3.9vw,50px)}
+.night h2{max-width:8.6em;width:fit-content}
+.night p{max-width:27em;margin-top:18px;font-size:18px}
+.night h2,.night p{background:#141414;box-shadow:0 0 0 10px #141414}
+
+/* getting it */
+.sec{padding-block:clamp(44px,6vw,84px)}
+.sec>.w>p{margin-top:12px;color:var(--soft);max-width:60ch}
+.get{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,auto);column-gap:14px;margin-top:30px}
+.get>div{display:grid;grid-row:span 5;grid-template-rows:subgrid;align-content:start;border:4px solid var(--line);background:var(--card);padding:24px 26px 26px}
+.get h3{font-size:26px}
+.get .on{margin-top:4px;color:var(--soft);font-size:16px}
+.get ol{margin:18px 0 22px;padding:0;list-style:none;counter-reset:n;display:grid;align-content:start;gap:12px}
+.get li{counter-increment:n;padding-left:42px;position:relative;font-size:16.5px;line-height:1.5}
+.get li::before{content:counter(n);position:absolute;left:0;top:-1px;width:29px;height:29px;border-radius:50%;background:var(--red);color:#fff;font:400 15px/29px var(--title);text-align:center}
+.get .note{margin-top:14px;font-size:15px;line-height:1.5;color:var(--soft)}
+.get .btn{align-self:end}
+.nb{white-space:nowrap}
+@media (prefers-color-scheme:dark){.get .btn{border-color:#FBFBF8}}
+
+/* questions */
+.ask{border-top:4px solid var(--line);margin-top:28px}
+.ask details{border-bottom:4px solid var(--line)}
+.ask summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:18px 4px;font-weight:700;font-size:19px;line-height:1.35}
+.ask summary::-webkit-details-marker{display:none}
+.ask summary::after{content:"+";flex:none;font:400 26px/1 var(--title);color:var(--red)}
+.ask details[open] summary::after{content:"–"}
+.ask p{padding:0 4px 22px;max-width:70ch;color:var(--soft)}
+.foot{background:#111;color:#D8DADF;padding-block:34px 42px;font-size:16px}
+.foot .w{display:flex;flex-wrap:wrap;gap:10px 30px}
+.foot a{color:#fff}
+.foot p{flex-basis:100%;color:#A9AFBA}
+
+@media (max-width:860px){
+  .first{grid-template-columns:minmax(0,1fr);gap:0}
+  .first>div{padding-block:18px 8px}
+  .cat{justify-self:center;width:min(88%,430px);margin-top:14px}
+  .s7,.s5{grid-column:span 12}
+  .more{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .get{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:14px}
+  .get>div{grid-row:auto;grid-template-rows:none}
+  .night{display:flex;flex-direction:column}
+  .night .w{width:100%;min-height:0;padding-block:52px 0}
+  .night>img{order:1;position:static;height:clamp(330px,62vw,480px);object-position:90% 100%}
+}
+@media (max-width:560px){
+  .more{grid-template-columns:minmax(0,1fr)}
+  figcaption{padding:18px 18px 22px}
+  .bar{padding-block:14px;gap:2px 20px}.logo{flex-basis:100%}
+  .go .btn{width:100%}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="w">
+    <nav class="bar" aria-label="This page"><a class="logo" href="../"><i aria-hidden="true">本</i>TANKŌBON</a><a href="#does">What it does</a><a href="#get">Get it</a><a href="#ask">Questions</a></nav>
+    <div class="first">
+      <div>
+        <h1>A manga shelf with a lock on it</h1>
+        <p>Tankōbon reads the manga, comics and visual novels you already have, on your phone and on your computer. Everything you add is encrypted with your password.</p>
+        <div class="go"><a class="btn k" href="../">Open it in your browser</a><a class="btn" href="#get">Get the app</a></div>
+        <p class="small">Free, with no ads and no sign-up.</p>
+      </div>
+      <img class="cat" src="cat.svg" width="800" height="820" alt="A black cat reads a book in front of a full moon.">
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="page" id="does">
+  <div class="w">
+    <div class="panels">
+      <figure>
+        <picture><source srcset="library-dark.webp" media="(prefers-color-scheme:dark)"><img src="library-light.webp" width="1600" height="1000" alt="The library: covers of eight books in rows, with the page reached in each."></picture>
+        <figcaption><h2>Your own books, on one shelf</h2><p>Add a folder of pictures, a ZIP, a CBZ or a PDF. Every folder inside becomes a chapter, and each book opens where you stopped.</p></figcaption>
+      </figure>
+      <figure class="s7">
+        <img class="shot" src="reader.webp" width="1400" height="875" loading="lazy" alt="Two pages of a manga side by side, as in an open book.">
+        <figcaption><h2>It reads the way you do</h2><p>From right to left, from left to right, two pages side by side, or one long scroll. Every book remembers its own way.</p></figcaption>
+      </figure>
+      <figure class="s5">
+        <div class="pic tone"><img src="phone-library.webp" width="585" height="1170" loading="lazy" alt="The same library on a phone."><img src="phone-reader.webp" width="585" height="1170" loading="lazy" alt="A page being read on a phone."></div>
+        <figcaption><h2>One library, all your devices</h2><p>Pair your phone and your computer with a code. They send the pages to each other directly, and no server keeps them.</p></figcaption>
+      </figure>
+      <figure class="s5">
+        <img class="fill" src="lock.svg" width="700" height="560" loading="lazy" alt="A large red padlock, with the cat beside it.">
+        <figcaption><h2>Nobody else gets in</h2><p>Pages, titles and tags are stored encrypted (<span class="nb">AES-256</span>), and only your password opens them. The app locks itself a minute after you leave it, or right away if you prefer. Nobody can reset the password, not even the maker of the app.</p></figcaption>
+      </figure>
+      <figure class="s7">
+        <img class="shot" src="game.webp" width="1400" height="875" loading="lazy" alt="A visual novel being played in the app: Mika asks what you will do, with three answers to choose from.">
+        <figcaption><h2>It plays games, too</h2><p>Add a game made with Ren’Py, or with RPG Maker MV or MZ, and play it in the app. Its saves stay in your library, encrypted like everything else.</p></figcaption>
+      </figure>
+    </div>
+    <ul class="more">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.2V4.5A1.5 1.5 0 014.5 3h7.7l8.9 8.9a1.5 1.5 0 010 2.1l-7.1 7.1a1.5 1.5 0 01-2.1 0z"/><circle cx="8" cy="8" r="1.6"/></svg><div><h3>Tags</h3>For pages, chapters or whole books. Search for several at once.</div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><div><h3>Sounds</h3>Give a page its own music. It plays while you read.</div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 2.6a2 2 0 012.9 2.9L12 14.8 9.2 12z"/><path d="M8.5 13.2c-2 0-3.5 1.5-3.5 3.6 0 1.3-.8 2.3-2 2.7 1.2 1 2.8 1.5 4.3 1.5 2.7 0 4.5-2 4.5-4.4z"/></svg><div><h3>Picture editor</h3>Brush, eraser, colours and layers, to repair a page on the spot.</div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5"/></svg><div><h3>Layered pictures</h3>Lay pictures over each other and switch each one on or off.</div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5l12.5 7.5L7 19.5z"/></svg><div><h3>Videos</h3>MP4, WebM and MOV files can be pages as well.</div></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></svg><div><h3>Backup</h3>Save your whole library as a file. It stays encrypted.</div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="night">
+  <img src="night.svg" alt="" loading="lazy">
+  <div class="w"><h2>It comes without books</h2><p>Tankōbon is only the reader. There is no shop and no catalogue in it: you bring your own files. One short manga waits on the shelf, and it shows you how everything works.</p></div>
+</section>
+
+<section class="sec" id="get">
+  <div class="w">
+    <h2>Get it</h2>
+    <p>The browser is the quickest way to try it. The apps keep your library in a place of their own, and update themselves.</p>
+    <div class="get">
+      <div>
+        <h3>In the browser</h3><p class="on">Best in Chrome or Edge</p>
+        <ol><li>Open it, and choose a username and a password.</li><li>Do you want it as an app, with its own icon? Press Install at the top of the library.</li></ol>
+        <a class="btn k" href="../">Open Tankōbon</a>
+        <p class="note">The library is kept inside that browser. If you clear its data for this site, the library is gone too, so make a backup now and then.</p>
+      </div>
+      <div>
+        <h3>Android</h3><p class="on">Android 7 or newer, 5 MB</p>
+        <ol><li>Download the app file and open it.</li><li>Android asks whether your browser may install apps. Allow it.</li><li>Open Tankōbon, and choose a username and a password.</li></ol>
+        <a class="btn k" href="https://github.com/TheOneEchoz/Reader/releases/latest/download/Tankobon.apk">Download for Android</a>
+        <p class="note">The app is not in the Play Store, so Android may warn you before it installs it.</p>
+      </div>
+      <div>
+        <h3>Windows</h3><p class="on">Windows 10 or 11, 112 MB</p>
+        <ol><li>Download the installer and open it.</li><li>If Windows says that it protected your PC, press More info and then Run anyway.</li><li>Choose a username and a password.</li></ol>
+        <a class="btn k" data-setup href="https://github.com/TheOneEchoz/Reader/releases">Download for Windows</a>
+        <p class="note">Windows shows that message because a certificate for the installer costs money every year, and this app is free.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="ask" style="padding-top:0">
+  <div class="w">
+    <h2>Questions</h2>
+    <div class="ask">
+      <details><summary>Does it cost anything?</summary><p>No. There are no ads and nothing to buy. The username and the password you choose exist only on your device.</p></details>
+      <details><summary>Can anybody see what I read?</summary><p>Your library is never sent to the maker or to a server. The app goes online for its own updates, for its lettering (Google Fonts), for the engine a game needs, and for Ren’Py Sync if you use it. If you turn on syncing between your devices, public relay servers help them to find each other; the messages that pass through them are encrypted.</p></details>
+      <details><summary>What if I forget my password?</summary><p>Then nobody can open that library any more. If another of your devices still has it, pair with that device and your books come back. When you choose a password you can leave yourself a clue.</p></details>
+      <details><summary>Which files does it open?</summary><p>Pictures (JPG, PNG, WebP, GIF, AVIF, BMP), videos (MP4, WebM, MOV), and ZIP, CBZ and PDF files. Games made with Ren’Py, or with RPG Maker MV or MZ. It does not open CBR and RAR files: turn those into CBZ first.</p></details>
+      <details><summary>What is the experimental version?</summary><p>New things arrive there first, and they may still have faults. You can switch to it and back on the unlock screen, and your library stays.</p></details>
+      <details><summary>Something does not work. Where can I say so?</summary><p>Write it down on <a href="https://github.com/TheOneEchoz/Reader/issues">GitHub</a>. What you did, what happened, and which device you use helps the most.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="w"><a href="../">Open Tankōbon</a><a href="https://github.com/TheOneEchoz/Reader">Source on GitHub</a><a href="https://github.com/TheOneEchoz/Reader/issues">Report a problem</a><p>Made by TheOneEchoz. The books and the game in the pictures are made up.</p></div></footer>
+<script>
+// the newest installer has its own address each time: GitHub knows it (without an answer, the button opens the list of downloads)
+for (const a of document.querySelectorAll('[data-setup]')) a.addEventListener('click', async e => {
+  e.preventDefault(); let to = a.href;
+  try {
+    const list = await (await fetch('https://api.github.com/repos/TheOneEchoz/Reader/releases?per_page=30', { signal: AbortSignal.timeout(6000) })).json();
+    for (const r of list) { const f = !r.draft && !r.prerelease && (r.assets || []).find(x => x.name === 'Tankobon-Setup.exe'); if (f) { to = f.browser_download_url; break; } }
+  } catch (x) { }
+  location.href = to;
+});
+</script>
+</body>
+</html>

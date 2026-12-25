@@ -1,6 +1,6 @@
 {
- "version": 98,
- "name": "1.22.0",
+ "version": 152,
+ "name": "1.23.0",
  "channel": "stable",
  "files": [
   "Sortable.min.js",
@@ -22,13 +22,21 @@
   "qrcode.js"
  ],
  "notes": [
-  "Accounts have a username now: unlock with your username and password. Older accounts choose one the first time. If you forget a password, type the account's username on the unlock screen to delete just that account; erasing every account needs \u201cerase everything\u201d typed.",
-  "Only the clue of the username you typed is shown. The auto-lock time is now per account. Deleting an account says so after the restart. Paired devices can be removed in Devices & sync.",
-  "Reader: dim, page number and messages now show in one-page and two-page modes; tapping the edge while zoomed moves around the page before turning; the mouse wheel, arrow keys, Home/End and Page Up/Down work in every mode (press ? for the list); a lock button at the top; tall webtoon pages fit the width; your spot inside a tall page is remembered; \u201cShift pairs\u201d for two-page spreads; an end card with \u201cRead next\u201d; dark panels while reading; the tap map only shows the first few times.",
-  "Library: choose several galleries to tag or delete together; results say how many galleries match; plain words search titles and # searches tags; sort by most pages; the search stays at the top.",
-  "Editing: type several tags at once with commas (the box empties after adding); Shift-click to select a range, Ctrl+A for all, \u201cSelect all\u201d stays in the bar; make any page the gallery cover; Move can send pages and folders to another gallery; merging two tags by renaming asks first; Done leaves Edit; Undo for hiding, deleting a layer and Combine as layers, which uses the image you tapped first as the base.",
-  "Import: PDF files can be added like ZIP and CBZ files: each page becomes a picture (about 2200 pixels on its long side). Choose them in \u201cChoose ZIP, CBZ or PDF files\u201d, drop them on the window, share them to the app, or put them in a folder you add. It works offline. A cover.jpg next to chapter folders (in a folder, ZIP or CBZ) becomes the gallery's cover.",
-  "Menus keep their place: switching something or changing a setting no longer scrolls the menu back to the top, and a different menu always opens at the top. \u201cWhat's new\u201d starts closed for new users and shows the latest versions first.",
-  "Still in the experimental version only, while they are tested: Edit image, the new Find variants (including by hand), and the new layer menu changes."
+  "New accounts start with a tutorial on the shelf: a short manga that shows how to use the app, for the way you read. You can add it yourself: Settings → Add the tutorial.",
+  "A page shows what Tankōbon does, for someone who does not know it yet: theoneechoz.github.io/Reader/about",
+  "Games: a Ren'Py game (its folder, its ZIP, or its Android APK) or an RPG Maker MV or MZ game can be added to the library and played in the app. The app asks before it downloads the part of Ren'Py a game needs (20 to 40 MB, once per version). A game, its saves and its mods are kept encrypted like everything else, and it cannot reach the internet or the rest of the app.",
+  "Playing: leaving a game saves it, and Continue goes on from there. See, export, delete and import saves (the Windows app finds the ones Ren'Py keeps on the computer), and share them with your other devices that have the same game. Mistakes in the game itself are skipped, with Details to see them. Big games load their pictures as they are needed.",
+  "A game's pictures can be looked through like a gallery, made into one, or used as a cover, also the ones on screen while you play, with the music that is playing. Mods can be added, and switched on and off while playing. Updating a game keeps its saves and mods.",
+  "Sounds: music and sound effects on a page, a folder or a whole gallery, played while reading (the note button at the top). They go on from page to page, and each has its own loudness and number of times.",
+  "Videos can be pages: MP4, WebM or MOV files, added like pictures.",
+  "Edit image (Edit → Tools): brush, eraser, colours, light and contrast, splitting a picture into two layers and merging layers. Find variants is new: up to 20 pictures at once, finer parts, or everything by hand. In Layers, groups can be renamed, and a layer that no saved page shows is pointed out.",
+  "Settings → Backup saves the whole library as a file that stays encrypted with your password, and restores it. Encrypted copy does the same for one gallery or game. Storage → See what takes space lists what is biggest.",
+  "Devices & sync: Change the library key locks out a device you lost or gave away. New accounts choose what they mostly read (manga, comics or webtoons).",
+  "Fixed: opening the app again after a while showed what was open for a moment before it locked. On Windows, the picture that the taskbar and Alt+Tab keep of a minimized window showed it too; that part needs the new app file (Settings → App updates).",
+  "Fixed: after tagging several galleries at once, or renaming a tag, searching the library for it found nothing until the library was opened again; joining a library from another device made the account forget its username.",
+  "Fixed: a device that joined a library with a pairing code wrote the library's key into its files, unencrypted, until the password was chosen. The key is not written any more, and what was left of it is cleaned up. If someone may have copied the files of a device that joined that way, Change the library key (Settings → Devices & sync) makes the old key useless.",
+  "On the website, the browser no longer keeps your tags, names and searches in its own history and in what it remembers of text fields. After you change the password or the library key, or delete an account, nothing of the old one stays in the app's files.",
+  "On Android there is a new app file (Settings → App updates). It is signed with a private key, so nobody else can make an update that passes for Tankōbon's, and adding a game is faster with it.",
+  "Still in the experimental version only, while it is tested: Add-ons, with the Modder for Ren'Py games."
  ]
 }

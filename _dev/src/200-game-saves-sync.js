@@ -59,7 +59,6 @@ async function gsvMerge(k, files, gone = {}) {
 async function openGame(id, cont) {
   const g = await S.gal(id);
   if (!isGame(g)) return go('library', {}, true);
-  if (!EXP) { toast('Games can be played in the experimental version of the app for now.', 3500); return back('detail', { id }); }
   if (g.game.engine === 'html') return openHtmlGame(id, g, cont);
   GAME.errors = []; GAME.errToastAt = 0;
   const v = g.game.rt;

@@ -35,9 +35,8 @@ async function renderHtmlGameDetail(v, g) {
       h('div', {}, h('h1', {}, g.title), h('div', { class: 'sub num' }, `${gameKind(g)} · ${mb(G.size)}`), h('div', { class: 'sub' }, `Made with ${HTML_KIND[G.kind] || 'HTML'}. Plays in the app; nothing to download.`),
         h('div', { class: 'sub' }, g.lastReadAt ? ago(g.lastReadAt).replace('Read', 'Played') : 'Not played yet'))),
     h('div', { class: 'stack' },
-      EXP ? h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'game-play', style: 'flex:1', onclick: () => go('game', { id }) }, icon('play'), 'Play'),
-        nSaves && G.kind !== 'html' ? h('button', { class: 'btn', id: 'game-continue', onclick: () => go('game', { id, cont: 1 }) }, icon('play'), 'Continue') : null)
-        : h('div', { class: 'banner' }, 'Games can be played in the experimental version of the app for now.'),
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'game-play', style: 'flex:1', onclick: () => go('game', { id }) }, icon('play'), 'Play'),
+        nSaves && G.kind !== 'html' ? h('button', { class: 'btn', id: 'game-continue', onclick: () => go('game', { id, cont: 1 }) }, icon('play'), 'Continue') : null),
       h('div', { class: 'panel stack', style: 'gap:10px' }, h('div', { class: 'label' }, 'Saves'),
         h('p', { class: 'hint', style: 'margin:0' }, (nSaves ? `${plural(nSaves, 'saved game')} · ${mb(svSize)}, kept encrypted with the game.` : 'No saved games yet. Saves you make in the game are kept here, encrypted.') + (G.kind !== 'html' ? ' Leaving the game (×, the lock, or switching away from the app) saves it in a slot of the app\'s own, while you are walking around; Continue starts from your newest save.' : '') + (Sync.st.enabled && !Sync.st.noGameSaves ? ' With sync on, they are shared with your other devices that have this game too.' : '')),
         h('div', { class: 'row', style: 'flex-wrap:wrap' }, G.kind !== 'html' ? importB : null,
@@ -51,13 +50,13 @@ async function renderHtmlGameDetail(v, g) {
       h('div', { class: 'row', style: 'flex-wrap:wrap' },
         h('button', { class: 'btn', id: 'game-assets', style: 'flex:1', onclick: () => openAssets(id) }, icon('image'), 'See the game\'s pictures'),
         h('button', { class: 'btn ghost', id: 'game-adjust', onclick: () => adjustCover(id) }, icon('edit'), 'Adjust the cover'),
-        EXP ? h('button', { class: 'btn ghost', id: 'export-one', onclick: async () => exportOne(await S.gal(id)) }, icon('lock'), 'Encrypted copy') : null,
-        EXP ? h('button', { class: 'btn ghost', id: 'game-update', onclick: async () => {
+        h('button', { class: 'btn ghost', id: 'export-one', onclick: async () => exportOne(await S.gal(id)) }, icon('lock'), 'Encrypted copy'),
+        h('button', { class: 'btn ghost', id: 'game-update', onclick: async () => {
           const files = await pickFiles({ folder: true }); if (!files.length) return;
           const { games } = await rpyGamesIn(files).catch(() => ({ games: [] }));
           if (games.length !== 1) return toast(games.length ? 'Choose the folder of one game.' : 'No game was found in that folder.', 4500);
           rpyAddSheet(games, null, { update: id });
-        } }, icon('download'), 'Update the game') : null))));
+        } }, icon('download'), 'Update the game')))));
 }
 async function renderGameDetail(v, g) {
   const id = g.id, G = g.game, reg = await RPY.reg(), ready = !!(reg[G.rt] && reg[G.rt].done);
@@ -90,52 +89,51 @@ async function renderGameDetail(v, g) {
       h('div', {}, h('h1', {}, g.title), h('div', { class: 'sub num' }, `Ren'Py game · ${mb(G.size)}`), h('div', { class: 'sub' }, made),
         h('div', { class: 'sub' }, g.lastReadAt ? ago(g.lastReadAt).replace('Read', 'Played') : 'Not played yet'))),
     h('div', { class: 'stack' },
-      EXP ? h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'game-play', style: 'flex:1', onclick: () => go('game', { id }) }, icon('play'), (G.mods || []).some(m => m.on) ? `Play with ${(G.mods || []).filter(m => m.on).map(m => m.name).join(', ')}` : 'Play'),
-        nSaves ? (() => { const b = h('button', { class: 'btn', id: 'game-continue', onclick: () => go('game', { id, cont: 1 }) }, icon('play'), 'Continue'); rpySaveCards(saves).then(cs => { const c = cs[0]; if (c && c.shot && b.isConnected) { const im = h('img', { class: 'contshot', alt: 'Where you left off', src: URL.createObjectURL(c.shot) }); b.replaceChildren(im, h('span', {}, 'Continue')); b.title = `${saveLabel(c.name)} · ${new Date(c.t).toLocaleString()}`; } }); return b; })() : null)
-        : h('div', { class: 'banner' }, 'Games can be played in the experimental version of the app for now.'),
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'game-play', style: 'flex:1', onclick: () => go('game', { id }) }, icon('play'), (G.mods || []).some(m => m.on) ? `Play with ${(G.mods || []).filter(m => m.on).map(m => m.name).join(', ')}` : 'Play'),
+        nSaves ? (() => { const b = h('button', { class: 'btn', id: 'game-continue', onclick: () => go('game', { id, cont: 1 }) }, icon('play'), 'Continue'); rpySaveCards(saves).then(cs => { const c = cs[0]; if (c && c.shot && b.isConnected) { const im = h('img', { class: 'contshot', alt: 'Where you left off', src: URL.createObjectURL(c.shot) }); b.replaceChildren(im, h('span', {}, 'Continue')); b.title = `${saveLabel(c.name)} · ${new Date(c.t).toLocaleString()}`; } }); return b; })() : null),
       modsPanel(id, G),
       EXP && hasApp('modder') ? h('button', { class: 'btn', id: 'game-mod', style: 'justify-self:start', onclick: () => openModderFor(id) }, icon('edit'), 'Mod this game') : null,
       h('div', { class: 'panel stack', style: 'gap:10px' }, h('div', { class: 'label' }, 'Ren\'Py'),
         h('p', { class: 'hint', style: 'margin:0' }, ready ? `Plays with Ren'Py ${G.rt}, which is downloaded.` : `Plays with Ren'Py ${G.rt}, which is not downloaded yet (about ${rpyRuntime(G.rt).mb} MB). You will be asked before it is downloaded.`),
         pick,
-        EXP ? h('div', { class: 'stack', style: 'gap:6px' }, h('div', { class: 'label' }, 'Game errors'),
+        h('div', { class: 'stack', style: 'gap:6px' }, h('div', { class: 'label' }, 'Game errors'),
           h('div', { class: 'seg', role: 'group', id: 'game-errors', 'aria-label': 'Game errors' }, [['skip', 'Skip them'], ['show', 'Show the game\'s error screen']].map(([v, l]) =>
             h('button', { 'aria-pressed': String((G.errors === 'show' ? 'show' : 'skip') === v), onclick: async () => { const x = await S.gal(id); if (v === 'show') x.game.errors = 'show'; else delete x.game.errors; await saveGallery(x); renderDetail(id); } }, l))),
-          h('p', { class: 'hint', style: 'margin:0' }, 'Mistakes in the game itself (the grey “An exception has occurred” screen) are skipped, like its Ignore button, and the game goes on; a note says so, with the details.')) : null,
-        EXP ? (() => {
+          h('p', { class: 'hint', style: 'margin:0' }, 'Mistakes in the game itself (the grey “An exception has occurred” screen) are skipped, like its Ignore button, and the game goes on; a note says so, with the details.')),
+        (() => {
           const big = (G.size || 0) > RPY_LAZY_MB * 1e6, cur = G.lazy === true ? 'on' : G.lazy === false ? 'off' : 'auto';
           const seg = h('div', { class: 'seg', role: 'group', id: 'game-lazy', 'aria-label': 'Load pictures and sounds' }, [['auto', 'Automatic'], ['on', 'As needed'], ['off', 'All at the start']].map(([v, l]) =>
             h('button', { 'aria-pressed': String(v === cur), onclick: async () => { const x = await S.gal(id); if (v === 'auto') delete x.game.lazy; else x.game.lazy = v === 'on'; await saveGallery(x); renderDetail(id); } }, l)));
           return h('div', { class: 'stack', style: 'gap:6px' }, h('div', { class: 'label' }, 'Pictures and sounds'), seg,
             h('p', { class: 'hint', style: 'margin:0' }, `As needed: they are read when the story is about to show or play them, so a big game starts quickly and uses much less memory (a picture may appear a moment late). Automatic does this for games over ${RPY_LAZY_MB} MB${cur === 'auto' ? ` — ${big ? 'this one is, so it is on' : 'this one is smaller, so everything is read at the start'}` : ''}.`));
-        })() : null,
+        })(),
         h('div', { class: 'row', style: 'flex-wrap:wrap' },
-          !ready && EXP ? h('button', { class: 'btn small', onclick: async () => { if (await rpyAskDownload(G.rt)) renderDetail(id); } }, icon('download'), `Download Ren'Py ${G.rt}`) : null,
+          !ready ? h('button', { class: 'btn small', onclick: async () => { if (await rpyAskDownload(G.rt)) renderDetail(id); } }, icon('download'), `Download Ren'Py ${G.rt}`) : null,
           ready ? h('button', { class: 'btn ghost small', onclick: async () => { if (await askYes(`Delete the downloaded Ren'Py ${G.rt}?`, 'Games that use it will ask to download it again when you play them.', 'Delete')) { await RPY.remove(G.rt); renderDetail(id); } } }, `Delete the downloaded Ren'Py ${G.rt}`) : null)),
       h('div', { class: 'panel stack', style: 'gap:10px' }, h('div', { class: 'label' }, 'Saves'), localNote,
         h('p', { class: 'hint', style: 'margin:0' }, (nSaves ? `${plural(nSaves, 'saved game')} · ${mb(svSize)}, kept encrypted with the game.` : 'No saved games yet. Saves you make in the game are kept here, encrypted.') + (Sync.st.enabled && !Sync.st.noGameSaves ? ' With sync on, they are shared with your other devices that have this game too.' : '')),
         nSaves ? (() => { const box = h('div', { id: 'game-saves-list', hidden: true }); const b = h('button', { class: 'btn ghost small', id: 'game-show-saves', style: 'justify-self:start', onclick: () => { box.hidden = !box.hidden; b.lastChild.textContent = box.hidden ? 'Show the saves' : 'Hide the saves'; if (!box.hidden) savesList(id, box); } }, icon('list'), h('span', {}, 'Show the saves')); return [b, box]; })() : null,
-        h('div', { class: 'row', style: 'flex-wrap:wrap' }, EXP ? h('button', { class: 'btn small', id: 'game-import-saves', onclick: () => importSaves(id) }, icon('download'), 'Import saves') : null,
+        h('div', { class: 'row', style: 'flex-wrap:wrap' }, h('button', { class: 'btn small', id: 'game-import-saves', onclick: () => importSaves(id) }, icon('download'), 'Import saves'),
         Object.keys(saves).length ? h('button', { class: 'btn ghost small', id: 'game-export-saves', onclick: () => exportSaves(id) }, icon('archive'), 'Export saves') : null,
-        EXP ? h('button', { class: 'btn ghost small', id: 'game-lost-saves', onclick: () => findLostSaves(id) }, icon('search'), 'Look for lost saves') : null,
+        h('button', { class: 'btn ghost small', id: 'game-lost-saves', onclick: () => findLostSaves(id) }, icon('search'), 'Look for lost saves'),
         Object.keys(saves).length ? h('button', { class: 'btn ghost small', onclick: async () => {
           if (!(await askYes('Delete all saves?', `Every saved game and setting of “${g.title}” will be deleted. This cannot be undone.`, 'Delete saves'))) return;
           const cur = await S.gal(id), idx = (await rpyGetJSON(cur.game.sv)) || {}; await ST.delMany('images', Object.values(idx).flatMap(s => s.c)); await rpyPutJSON({}, cur.game.sv); renderDetail(id);
         } }, 'Delete all saves') : null),
-        EXP ? h('p', { class: 'hint', style: 'margin:0' }, 'Saves from before the game was in the app: on Windows they are in %APPDATA%\\RenPy, in a folder named after the game. Pick that folder, or the whole RenPy folder.') : null),
+        h('p', { class: 'hint', style: 'margin:0' }, 'Saves from before the game was in the app: on Windows they are in %APPDATA%\\RenPy, in a folder named after the game. Pick that folder, or the whole RenPy folder.')),
       h('div', { class: 'panel stack', style: 'gap:10px' }, h('div', { class: 'field' }, h('label', { class: 'label', for: 'game-title' }, 'Name'), name),
         h('p', { class: 'hint', style: 'margin:0' }, `${plural(G.files, 'file')}. Games stay on this device: they are not sent to your other devices.`), h('div', {}, del)),
       h('div', { class: 'row', style: 'flex-wrap:wrap' },
         h('button', { class: 'btn', id: 'game-assets', style: 'flex:1', onclick: () => openAssets(id) }, icon('image'), 'See the game\'s pictures'),
         h('button', { class: 'btn ghost', id: 'game-adjust', onclick: () => adjustCover(id) }, icon('edit'), 'Adjust the cover'),
-        EXP ? h('button', { class: 'btn ghost', id: 'export-one', onclick: async () => exportOne(await S.gal(id)) }, icon('lock'), 'Encrypted copy') : null,
-        EXP ? h('button', { class: 'btn ghost', id: 'game-zip', onclick: () => exportGameZip(id) }, icon('download'), 'Save ZIP') : null,
-        EXP ? h('button', { class: 'btn ghost', id: 'game-update', onclick: async () => {
+        h('button', { class: 'btn ghost', id: 'export-one', onclick: async () => exportOne(await S.gal(id)) }, icon('lock'), 'Encrypted copy'),
+        h('button', { class: 'btn ghost', id: 'game-zip', onclick: () => exportGameZip(id) }, icon('download'), 'Save ZIP'),
+        h('button', { class: 'btn ghost', id: 'game-update', onclick: async () => {
           const files = await pickFiles({ folder: true }); if (!files.length) return;
           const { games } = await rpyGamesIn(files).catch(() => ({ games: [] }));
           if (games.length !== 1) return toast(games.length ? 'Choose the folder of one game.' : 'No Ren\'Py game was found in that folder. Choose the folder that has the game\'s “game” folder inside.', 4500);
           rpyAddSheet(games, null, { update: id });
-        } }, icon('download'), 'Update the game') : null),
+        } }, icon('download'), 'Update the game')),
       h('p', { class: 'hint', style: 'margin:0;text-align:center' }, 'Go through them like a gallery, make a gallery from any of them, or pick one as the cover.'))));
 }
 async function withBusyGame(fn) { busy++; try { return await fn(); } finally { busy = Math.max(0, busy - 1); } }

@@ -2,7 +2,7 @@ name: Tests
 # Builds the experimental version from _dev/src and runs the browser tests that need no game files.
 on:
   push:
-    paths: ['_dev/**', '.github/workflows/tests.yml']
+    paths: ['_dev/**', 'about/**', '.github/workflows/tests.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +19,7 @@ jobs:
           sparse-checkout: |
             _dev
             beta
+            about
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -30,13 +31,14 @@ jobs:
         run: |
           python3 _dev/build.py beta /tmp/bt
           for f in index.html sw.js version.json; do cmp /tmp/bt/$f beta/$f || { echo "::error::beta/$f is not what _dev builds. Run python3 _dev/build.py beta"; exit 1; }; done
+          cp -r about /tmp/bt/about
           (python3 -m http.server 8768 -d /tmp/bt >/dev/null 2>&1 &)
           sleep 1
       - name: Tests
         run: |
           bad=0
           export SITE=http://localhost:8768 APPDIR=/
-          for t in smoke bugs newkey video readable modder_left cover tutorial; do
+          for t in smoke bugs newkey video readable modder_left cover tutorial about; do
             echo "== $t"; timeout 240 node _dev/test/$t.js 2>&1 | tee /tmp/$t.log; [ "${PIPESTATUS[0]}" = 0 ] || { bad=1; echo "::error title=$t::$(grep -E 'FAIL|Error' /tmp/$t.log | head -6 | cut -c1-300 | tr '\n' ' ')"; }
           done
           exit $bad

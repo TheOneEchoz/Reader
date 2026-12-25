@@ -2,7 +2,7 @@ name: Android app
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'try-*'] # (a branch named try-… is a rehearsal: everything is built, nothing is published)
     paths: ['android-app/**', '.github/workflows/android.yml', 'version.json']
   workflow_dispatch:
 
@@ -24,6 +24,16 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Check that the signing key is set
+        env:
+          KEY_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          NEW_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEY_B64" ] || [ -z "$NEW_PASS" ]; then
+            echo "::error::Add the secrets ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
       - name: Put the web app inside the Android project
         run: |
           cd android-app
@@ -42,22 +52,47 @@ jobs:
           cd android-app/android
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee ../../build.log
-          cp app/build/outputs/apk/release/app-release.apk ../../Tankobon.apk
+
+      # Signed with the private key. The old key (public, in this repository) only hands over to it, so the update
+      # installs over older apps on Android 9 and later. Android 7 to 8.1 cannot rotate keys: they see the old one.
+      - name: Sign the app file
+        env:
+          KEY_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          NEW_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          OLD_PASS: tankobon-app
+          NEW_CERT: 0b11821c319cec24f88ac7436d6f5a13964cc1bd3d963a41d44bc642d7ee9643
+        run: |
+          set -euo pipefail
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/*/ | grep -E '/[0-9.]+/$' | sort -V | tail -1)"
+          W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
+          umask 077
+          printf '%s' "$KEY_B64" | base64 -d > "$W/new.p12"
+          OLD=(--ks android-app/keystore/tankobon.jks --ks-key-alias tankobon --ks-pass env:OLD_PASS --key-pass env:OLD_PASS)
+          NEW=(--ks "$W/new.p12" --ks-key-alias tankobon --ks-pass env:NEW_PASS)
+          "$BT/zipalign" -P 16 -f 4 android-app/android/app/build/outputs/apk/release/app-release-unsigned.apk "$W/app.apk"
+          "$BT/apksigner" rotate --out "$W/lineage" --old-signer "${OLD[@]}" --new-signer "${NEW[@]}"
+          "$BT/apksigner" sign --lineage "$W/lineage" --rotation-min-sdk-version 28 --out Tankobon.apk \
+            "${OLD[@]}" --next-signer "${NEW[@]}" "$W/app.apk"
+          # Stop here, before publishing, unless Android 9 and later see the private key and only that one.
+          "$BT/apksigner" verify Tankobon.apk
+          "$BT/apksigner" verify --min-sdk-version 28 --print-certs Tankobon.apk | tee "$W/certs" signature.txt
+          test "$(grep -oE 'certificate SHA-256 digest: [0-9a-f]{64}' "$W/certs" | awk '{print $NF}' | sort -u)" = "$NEW_CERT"
 
       - name: Publish on the Releases page
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: android-${{ github.run_number }}
-          name: Tankōbon Android app (build ${{ github.run_number }})
-          body: Download Tankobon.apk on your phone and open it to install. Later screen updates arrive inside the app.
-          files: Tankobon.apk
-          make_latest: true
+        if: github.ref == 'refs/heads/main'
+        env: # (GitHub's own tool: no action from elsewhere runs in the job that has the key)
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T="android-$GITHUB_RUN_NUMBER"
+          gh release create "$T" Tankobon.apk --latest --target "$GITHUB_SHA" --title "Tankōbon Android app (build $GITHUB_RUN_NUMBER)" \
+            --notes "Download Tankobon.apk on your phone and open it to install. Later screen updates arrive inside the app." \
+            || gh release upload "$T" Tankobon.apk --clobber
 
       - name: Save the build log
         if: always()
         run: |
           mkdir -p /tmp/ci && cp build.log /tmp/ci/ 2>/dev/null || true
-          { echo "run ${{ github.run_number }}"; echo "status ${{ job.status }}"; ls -la Tankobon.apk 2>&1; } > /tmp/ci/status.txt
+          { echo "run ${{ github.run_number }}"; echo "status ${{ job.status }}"; ls -la Tankobon.apk 2>&1; cat signature.txt 2>/dev/null; } > /tmp/ci/status.txt
           cd /tmp/ci && git init -q && git checkout -q -b ci-log && git add . \
             && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "build ${{ github.run_number }}" \
             && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ci-log

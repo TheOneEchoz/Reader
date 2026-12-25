@@ -151,7 +151,7 @@ function openLayerSheet(g, id, opts = {}) {
     if (prevBox) rows.push(prevBox);
     if (L && preset != null) rows.push(h('div', { class: 'banner', style: 'margin:0' }, `This page is the saved combination “${T.name}”. Switching layers here changes it.`));
     // new layers that no saved page shows would never be seen while reading
-    if (EXP && L && L.presets.length) {
+    if (L && L.presets.length) {
       const unused = L.list.filter(l => !L.presets.some(p => p.on.includes(l.id)));
       if (unused.length) rows.push(h('div', { class: 'banner', style: 'margin:0;display:grid;gap:8px' },
         h('span', {}, `${unused.map(l => l.name).join(', ')} ${unused.length === 1 ? 'is' : 'are'} not on any saved page, so ${unused.length === 1 ? 'it does' : 'they do'} not show while reading.`),
@@ -189,7 +189,7 @@ function openLayerSheet(g, id, opts = {}) {
         const base = (L.baseNames || {})[gr.name.toLowerCase()], one = pick1(gr);
         rows.push(h('div', { class: 'laygroup' },
           h('div', { class: 'row', style: 'justify-content:space-between;align-items:center' },
-            h('div', { style: 'min-width:0;flex:1' }, !EXP ? h('b', {}, gr.name) : h('input', { class: 'grpname', value: gr.name, 'aria-label': `Rename the group ${gr.name}`, onchange: e => {
+            h('div', { style: 'min-width:0;flex:1' }, h('input', { class: 'grpname', value: gr.name, 'aria-label': `Rename the group ${gr.name}`, onchange: e => {
               const to = e.target.value.trim().slice(0, 40); if (!to || to === gr.name) return; const lo = gr.name.toLowerCase();
               gr.items.forEach(l => { l.group = to; });
               if (L.pickOne && L.pickOne[lo] !== undefined) { L.pickOne[to.toLowerCase()] = L.pickOne[lo]; if (to.toLowerCase() !== lo) delete L.pickOne[lo]; }
@@ -249,7 +249,7 @@ function openLayerSheet(g, id, opts = {}) {
                 await withBusy(async () => { await LayLib.put(r, b, (g.meta[l.id] || [])[2] || l.name + '.png', ''); const it = r.items[r.items.length - 1]; it.name = l.name; it.from = l.id; await LayLib.save(r); });
                 toast(`${l.name} saved to the layer library. Use it on any image with “Add from the layer library”.`, 4000);
               } }, icon('bookmark')),
-              !EXP ? null : h('button', { class: 'iconbtn', 'aria-label': `Edit ${l.name}`, title: 'Edit: brush, eraser, colours, split in two', onclick: async () => { if (saveT) await flush(); openImageEditor(g, id, { target: l.id, done: nid => { changed && changed(); if (nid && nid !== id) { closeSheet(); openLayerSheet(g, nid, opts); } else if (box.isConnected) reopen(); } }); } }, icon('edit')),
+              h('button', { class: 'iconbtn', 'aria-label': `Edit ${l.name}`, title: 'Edit: brush, eraser, colours, split in two', onclick: async () => { if (saveT) await flush(); openImageEditor(g, id, { target: l.id, done: nid => { changed && changed(); if (nid && nid !== id) { closeSheet(); openLayerSheet(g, nid, opts); } else if (box.isConnected) reopen(); } }); } }, icon('edit')),
               h('button', { class: 'iconbtn', 'aria-label': `Move ${l.name} up`, disabled: k === L.list.length - 1, onclick: () => { L.list.splice(k + 1, 0, ...L.list.splice(k, 1)); commit(); } }, icon('up')),
               h('button', { class: 'iconbtn', 'aria-label': `Move ${l.name} down`, disabled: !k, onclick: () => { L.list.splice(k - 1, 0, ...L.list.splice(k, 1)); commit(); } }, icon('down')),
               h('button', { class: 'iconbtn', 'aria-label': `Delete ${l.name}`, onclick: async e => {
@@ -264,7 +264,7 @@ function openLayerSheet(g, id, opts = {}) {
               } }, icon('trash')))));
         });
         rows.push(h('div', { class: 'layrow base' }, h('button', { class: 'laythumb', type: 'button', 'aria-label': 'See the base image full size', title: 'See it full size', onclick: () => openViewer('Base image', [{ label: 'Base', make: () => S.blob('images', id) }]) }), h('div', { class: 'sub' }, h('b', {}, 'Base image'), ' · always shown'),
-          !EXP ? null : h('button', { class: 'iconbtn', 'aria-label': 'Edit the base image', title: 'Edit the base image', onclick: async () => { if (saveT) await flush(); openImageEditor(g, id, { done: nid => { changed && changed(); if (nid && nid !== id) { closeSheet(); openLayerSheet(g, nid, opts); } else if (box.isConnected) reopen(); } }); } }, icon('edit'))));
+          h('button', { class: 'iconbtn', 'aria-label': 'Edit the base image', title: 'Edit the base image', onclick: async () => { if (saveT) await flush(); openImageEditor(g, id, { done: nid => { changed && changed(); if (nid && nid !== id) { closeSheet(); openLayerSheet(g, nid, opts); } else if (box.isConnected) reopen(); } }); } }, icon('edit'))));
       }
       rows.push(h('div', { class: 'row', style: 'flex-wrap:wrap' },
         h('button', { class: 'btn primary', onclick: addLayers }, icon('plus'), 'Add layer images'),
@@ -318,7 +318,7 @@ function openLayerSheet(g, id, opts = {}) {
   };
   draw(); showPrev();
   openSheet(edit ? `Layers · ${Lay.nameOf(g, id)}` : 'Layers', box, () => { LAYDROP = null; if (saveT) flush(); });
-  if (EXP && !edit && CUR.view === 'reader') $('#sheet .sp').classList.add('half');
+  if (!edit && CUR.view === 'reader') $('#sheet .sp').classList.add('half');
   // while this is open, files dropped on the window become layers
   if (edit) LAYDROP = { label: `Drop to add as layers of “${Lay.nameOf(g, id)}”`, add: addLayers, box };
 }

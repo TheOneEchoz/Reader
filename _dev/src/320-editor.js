@@ -114,7 +114,7 @@ async function renderEditor(id, folderId, view) {
         h('p', { class: 'hint' }, 'To use a page instead, switch to Folders below, tap the page, then tap Cover.')));
   };
   /* the games kept in this folder (or its folders) */
-  function gamesHere() { if (!EXP) return []; const s0 = atRoot ? 0 : fIdx(), e0 = atRoot ? g.chapters.length : Tree.end(g.chapters, s0); return [...new Set(g.chapters.slice(s0, e0).flatMap(c => c.games || []))]; }
+  function gamesHere() { const s0 = atRoot ? 0 : fIdx(), e0 = atRoot ? g.chapters.length : Tree.end(g.chapters, s0); return [...new Set(g.chapters.slice(s0, e0).flatMap(c => c.games || []))]; }
   const setFolderPic = async (bytes, name) => {
     const blob = new Blob([bytes], { type: sniff(bytes) }), t = await makeThumb(blob), cid = uid();
     await S.putBlob('images', cid, blob); await S.putBlob('thumbs', cid, t.thumb);

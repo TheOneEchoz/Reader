@@ -20,6 +20,9 @@ import androidx.core.content.pm.PackageInfoCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.webkit.WebMessageCompat;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -36,7 +39,10 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Small native helpers for Tankobon:
@@ -55,6 +61,37 @@ public class TankobonPlugin extends Plugin {
     @Override
     public void load() {
         instance = this;
+        takeFiles();
+    }
+
+    /* ---------- writing library files fast ---------- */
+
+    /**
+     * Gives the page window.tkbFiles: it hands over files as they are, many small ones in one message (see FileBatch),
+     * where the Filesystem plugin takes one at a time, as text. Only where this phone's WebView can do it: a page that
+     * does not find it uses the plugin. Only the app's own page has it, not the games (they run in frames).
+     */
+    private void takeFiles() {
+        try {
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
+                || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_ARRAY_BUFFER)) return;
+            final FileBatch batch = new FileBatch(getContext().getFilesDir());
+            final ExecutorService writers = Executors.newFixedThreadPool(3);
+            final String page = getBridge().getScheme() + "://" + getBridge().getHost();
+            WebViewCompat.addWebMessageListener(getBridge().getWebView(), "tkbFiles", Collections.singleton(page),
+                (view, message, source, isMainFrame, reply) -> {
+                    if (!isMainFrame || message.getType() != WebMessageCompat.TYPE_ARRAY_BUFFER) return;
+                    final byte[] files = message.getArrayBuffer();
+                    writers.execute(() -> {
+                        final String answer = batch.write(files);
+                        getBridge().executeOnMainThread(() -> {
+                            try { reply.postMessage(answer); } catch (Exception ignored) {} // (the page is gone)
+                        });
+                    });
+                });
+        } catch (Exception ignored) {
+            // the page writes its files with the plugin then
+        }
     }
 
     /** Called by the activity for every intent it receives. */

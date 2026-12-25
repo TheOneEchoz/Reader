@@ -110,7 +110,7 @@ function card(g, tq) {
   return h('article', { class: 'card' }, h('div', { class: 'cwrap' },
     h('button', { class: 'cover', 'aria-label': tag ? `Pages tagged ${tag} in ${g.title}` : `Open ${g.title}`, onclick: () => go('detail', { id: g.id, ...tqParams(tq) }) }, thumbImg(coverId(g)),
       isGame(g) ? h('span', { class: 'chip' }, 'GAME') : g.sample ? h('span', { class: 'chip' }, g.sample === 'tutorial' ? 'TUTORIAL' : 'SAMPLE') : (chCount(g) > 0 ? h('span', { class: 'chip num' }, `${chCount(g)} CH`) : null)),
-    isGame(g) ? h('button', { class: 'play', 'aria-label': `Play ${g.title}`, onclick: () => go(EXP ? 'game' : 'detail', { id: g.id }) }, icon('play')) :
+    isGame(g) ? h('button', { class: 'play', 'aria-label': `Play ${g.title}`, onclick: () => go('game', { id: g.id }) }, icon('play')) :
     h('button', { class: 'play', 'aria-label': tag ? `Read pages tagged ${tag} in ${g.title}` : `${pi ? 'Continue' : 'Start'} reading ${g.title}`, onclick: () => go('reader', { id: g.id, ...tqParams(tq) }) }, icon('play'))),
     h('div', { style: 'display:grid;gap:4px' }, h('h3', {}, g.title), h('p', { class: 'meta num' }, meta),
       isGame(g) ? null : h('div', { class: 'bar' }, h('i', { style: `width:${pi ? (100 * pi.flat / tp).toFixed(1) : 0}%` }))));
@@ -162,7 +162,7 @@ function openGlobalSettings() {
       })),
     setGroup('Library',
       setItem('archive', 'Storage', h('span', {}, NATIVE ? (DESK ? 'Documents › Tankobon' : 'The app\'s own storage') : ST.folder ? 'A phone folder' : 'This browser', ' · ', usage), () => { closeSheet(); openStorage(); }),
-      EXP ? setItem('archive', 'Backup', 'Save your whole library, still encrypted, as a file; or bring one back', () => { closeSheet(); openBackup(); }) : null,
+      setItem('archive', 'Backup', 'Save your whole library, still encrypted, as a file; or bring one back', () => { closeSheet(); openBackup(); }),
       setItem('tag', 'Tags', 'Rename, delete or add this account\'s tags', () => { closeSheet(); openTagManager(); }),
       setItem('layers', 'Layer library', 'Layer images to reuse on any layered image', () => { closeSheet(); openLayerLibrary(); }),
       setItem('plus', 'Add the tutorial', 'A short gallery that shows how the app works', () => { closeSheet(); addTutorial(); })),

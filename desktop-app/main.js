@@ -148,7 +148,7 @@ async function walk(root, dir, out, depth) {
     if (d.name.startsWith('.')) continue;
     const abs = path.join(dir, d.name);
     if (d.isDirectory()) await walk(root, abs, out, depth + 1);
-    else if (d.isFile()) out.push({ path: path.relative(root, abs).split(path.sep).join('/'), name: d.name, uri: abs, size: (await fsp.stat(abs)).size, type: '' });
+    else if (d.isFile()) { const st = await fsp.stat(abs); out.push({ path: path.relative(root, abs).split(path.sep).join('/'), name: d.name, uri: abs, size: st.size, mtime: Math.round(st.mtimeMs), type: '' }); }
   }
 }
 ipcMain.handle('pick:folder', async () => {

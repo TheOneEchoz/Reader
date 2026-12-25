@@ -139,6 +139,7 @@ async function showSetup(joinRaw) {
     h('p', { class: 'hint' }, joinRaw
       ? 'Your pairing code worked. Choose a password for this device. It can be the same as on your other device. Your galleries will arrive when both devices are open on the same Wi‑Fi.'
       : 'Choose a password. Your pages are stored encrypted on this device, and the app asks for the password when you open it.'),
+    joinRaw || legacy || NATIVE ? null : h('p', { class: 'hint' }, 'New here? ', h('a', { id: 'what-is', href: SITE + 'about/' }, 'See what Tankōbon does'), '.'),
     legacy ? h('div', { class: 'banner' }, `Your ${plural(legacy, 'gallery').replace('gallerys', 'galleries')} on this device will be encrypted now.`) : null,
     form,
     h('p', { class: 'hint' }, 'Nobody can reset this password, not even the app. If you forget it, the library on this device cannot be opened.'),

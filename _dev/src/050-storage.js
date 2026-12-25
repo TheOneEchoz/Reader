@@ -15,7 +15,7 @@ const SITE = 'https://theoneechoz.github.io/Reader/';
 /* Two versions of the app: the normal one, and an experimental one to try new things before everyone gets them.
    The experimental one lives in the beta/ folder of the website. Which one a device uses is chosen on the unlock screen. */
 const APP_CHANNEL = 'stable'; // replaced by the build: 'stable' or 'beta'
-const EXP = APP_CHANNEL === 'beta'; // features still being tested: only in the experimental version
+const EXP = APP_CHANNEL === 'beta'; // features still being tested: only in the experimental version (now: the add-ons, and the Modder with them)
 const SITE_OF = ch => ch === 'beta' ? SITE + 'beta/' : SITE;
 const Channel = {
   cur: APP_CHANNEL,

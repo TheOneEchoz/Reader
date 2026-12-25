@@ -1,4 +1,4 @@
-/* ================= Ren'Py games (experimental) =================
+/* ================= Ren'Py games =================
    A Ren'Py game (its folder, or a ZIP of it) dropped on the app becomes a game in the library. Only its game/ folder is
    kept, encrypted in pieces like the pages; the Windows/Mac/Linux launchers and the engine that came with it are left out.
    To play, the web version of Ren'Py runs in a sealed frame: no network, no storage of its own, no pop-ups. That part of

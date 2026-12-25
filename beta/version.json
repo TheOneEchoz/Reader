@@ -1,6 +1,6 @@
 {
- "version": 151,
- "name": "1.23.0-beta.53",
+ "version": 153,
+ "name": "1.24.0-beta.1",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
@@ -22,8 +22,6 @@
   "qrcode.js"
  ],
  "notes": [
-  "Adding a game is several times faster, most of all on a phone, where a big one could take more than half an hour. Many of its files are read, encrypted and saved at the same time now. The time that is left is shown, and the screen stays on until it is done.",
-  "If the app is closed while a game or a mod is being added, what was already saved of it is deleted the next time the library is opened. It used to stay and take up space.",
-  "Fixed: deleting an account from the lock screen could leave pieces of a game behind, if the app was closed right after the game was added."
+  "Everything in 1.23.0. Only in this experimental version, while it is tested: Add-ons (Settings), with the Modder: see a Ren'Py game's story as a flowchart and change its scenes, choices and lines."
  ]
 }

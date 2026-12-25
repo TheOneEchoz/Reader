@@ -212,11 +212,8 @@ async function renderPages(id, chId, host, gIn) {
         one ? null : 'Select exactly one image to use this', () => openLayerSheet(g, pages[0], { edit: true, save: () => saveGallery(g), changed: draw })),
       tool('layers', 'Combine as layers', 'The first selected image becomes the base; the others become layers on top of it',
         n >= 2 ? null : 'Select 2 or more images, or a folder with them, to use this', combineSel),
-      !EXP ? null : tool('edit', 'Edit image', 'Brush, eraser, colour picker, exposure, contrast, saturation, hue and warmth, and splitting into layers or merging layers. Works on the image or any of its layers',
+      tool('edit', 'Edit image', 'Brush, eraser, colour picker, exposure, contrast, saturation, hue and warmth, and splitting into layers or merging layers. Works on the image or any of its layers',
         one ? null : 'Select exactly one image to use this', () => openImageEditor(g, pages[0], { done: async nid => { sel.clear(); const cur = await S.gal(g.id).catch(() => null); if (nid && (cur ? cur.chapters.some(c => c.pages.includes(nid)) : ch.pages.includes(nid))) sel.add('p:' + nid); draw(); } })),
-      !EXP ? tool('variants', 'Find variants', 'For versions of the same picture: finds what they share and makes a layer with only what is different in each',
-        n >= 2 && n <= 12 ? null : n > 12 ? `Works with up to 12 images; ${n} are selected` : 'Select 2 to 12 images, or a folder with them, to use this',
-        () => openVariantSheetOld(g, pages, id => { sel.clear(); if (ch.pages.includes(id)) sel.add('p:' + id); draw(); })) :
       tool('variants', 'Find variants', 'For versions of the same picture: finds what they share and makes a layer with only what is different in each',
         n >= 2 && n <= 20 ? null : n > 20 ? `Works with up to 20 images; ${n} are selected` : 'Select 2 to 20 images, or a folder with them, to use this',
         () => openVariantSheet(g, pages, id => { sel.clear(); if (ch.pages.includes(id)) sel.add('p:' + id); draw(); }))));
@@ -274,7 +271,7 @@ async function renderPages(id, chId, host, gIn) {
         } }, icon(allOff ? 'eye' : 'eyeoff'), allOff ? 'Show in reading' : 'Hide from reading');
       })(),
       h('button', { class: 'btn', onclick: () => openTools() }, icon('tools'), 'Editing tools'),
-      EXP && (pages.length || [...sel].some(k => k[0] === 'c')) ? h('button', { class: 'btn', id: 'ed-sound', onclick: () => pages.length ? soundSheet(g, pages, draw) : soundSheet(g, [], draw, false, [...sel].filter(k => k[0] === 'c').map(k => k.slice(2))) }, icon('music'), 'Sound') : null,
+      (pages.length || [...sel].some(k => k[0] === 'c')) ? h('button', { class: 'btn', id: 'ed-sound', onclick: () => pages.length ? soundSheet(g, pages, draw) : soundSheet(g, [], draw, false, [...sel].filter(k => k[0] === 'c').map(k => k.slice(2))) }, icon('music'), 'Sound') : null,
       sel.size === 1 && pages.length === 1 ? h('button', { class: 'btn', onclick: async () => {
         if (ch.root) { await dropCustomCover(g); g.cover = pages[0]; } else { await dropFolderCover(g, ch); ch.cover = pages[0]; }
         await saveGallery(g); sel.clear(); draw(); window.__drawCover && window.__drawCover(); toast(ch.root ? 'Gallery cover updated' : 'Folder cover updated');

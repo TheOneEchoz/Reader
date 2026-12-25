@@ -1,5 +1,602 @@
 [
  {
+  "v": 153,
+  "name": "1.24.0-beta.1",
+  "date": "2026-12-25",
+  "beta": true,
+  "items": [
+   "Everything in 1.23.0. Only in this experimental version, while it is tested: Add-ons (Settings), with the Modder: see a Ren'Py game's story as a flowchart and change its scenes, choices and lines."
+  ]
+ },
+ {
+  "v": 152,
+  "name": "1.23.0",
+  "date": "2026-12-25",
+  "items": [
+   "New accounts start with a tutorial on the shelf: a short manga that shows how to use the app, for the way you read. You can add it yourself: Settings → Add the tutorial.",
+   "A page shows what Tankōbon does, for someone who does not know it yet: theoneechoz.github.io/Reader/about",
+   "Games: a Ren'Py game (its folder, its ZIP, or its Android APK) or an RPG Maker MV or MZ game can be added to the library and played in the app. The app asks before it downloads the part of Ren'Py a game needs (20 to 40 MB, once per version). A game, its saves and its mods are kept encrypted like everything else, and it cannot reach the internet or the rest of the app.",
+   "Playing: leaving a game saves it, and Continue goes on from there. See, export, delete and import saves (the Windows app finds the ones Ren'Py keeps on the computer), and share them with your other devices that have the same game. Mistakes in the game itself are skipped, with Details to see them. Big games load their pictures as they are needed.",
+   "A game's pictures can be looked through like a gallery, made into one, or used as a cover, also the ones on screen while you play, with the music that is playing. Mods can be added, and switched on and off while playing. Updating a game keeps its saves and mods.",
+   "Sounds: music and sound effects on a page, a folder or a whole gallery, played while reading (the note button at the top). They go on from page to page, and each has its own loudness and number of times.",
+   "Videos can be pages: MP4, WebM or MOV files, added like pictures.",
+   "Edit image (Edit → Tools): brush, eraser, colours, light and contrast, splitting a picture into two layers and merging layers. Find variants is new: up to 20 pictures at once, finer parts, or everything by hand. In Layers, groups can be renamed, and a layer that no saved page shows is pointed out.",
+   "Settings → Backup saves the whole library as a file that stays encrypted with your password, and restores it. Encrypted copy does the same for one gallery or game. Storage → See what takes space lists what is biggest.",
+   "Devices & sync: Change the library key locks out a device you lost or gave away. New accounts choose what they mostly read (manga, comics or webtoons).",
+   "Fixed: opening the app again after a while showed what was open for a moment before it locked. On Windows, the picture that the taskbar and Alt+Tab keep of a minimized window showed it too; that part needs the new app file (Settings → App updates).",
+   "Fixed: after tagging several galleries at once, or renaming a tag, searching the library for it found nothing until the library was opened again; joining a library from another device made the account forget its username.",
+   "Fixed: a device that joined a library with a pairing code wrote the library's key into its files, unencrypted, until the password was chosen. The key is not written any more, and what was left of it is cleaned up. If someone may have copied the files of a device that joined that way, Change the library key (Settings → Devices & sync) makes the old key useless.",
+   "On the website, the browser no longer keeps your tags, names and searches in its own history and in what it remembers of text fields. After you change the password or the library key, or delete an account, nothing of the old one stays in the app's files.",
+   "On Android there is a new app file (Settings → App updates). It is signed with a private key, so nobody else can make an update that passes for Tankōbon's, and adding a game is faster with it.",
+   "Still in the experimental version only, while it is tested: Add-ons, with the Modder for Ren'Py games."
+  ]
+ },
+ {
+  "v": 151,
+  "name": "1.23.0-beta.53",
+  "date": "2026-12-25",
+  "beta": true,
+  "items": [
+   "Adding a game is several times faster, most of all on a phone, where a big one could take more than half an hour. Many of its files are read, encrypted and saved at the same time now. The time that is left is shown, and the screen stays on until it is done.",
+   "If the app is closed while a game or a mod is being added, what was already saved of it is deleted the next time the library is opened. It used to stay and take up space.",
+   "Fixed: deleting an account from the lock screen could leave pieces of a game behind, if the app was closed right after the game was added."
+  ]
+ },
+ {
+  "v": 150,
+  "name": "1.23.0-beta.52",
+  "date": "2026-12-24",
+  "beta": true,
+  "items": [
+   "New: a new account starts with a tutorial on its shelf, a short manga that shows how to use the app: turning pages, the menu, zoom, reading direction, two pages, adding your own books, tags, password, backup and other devices. Its pages say what fits how you read, and your phone or computer. You can add it yourself: Settings → Add the tutorial.",
+   "Fixed: opening the app again after a while showed what was open for a moment before it locked. It now stays covered until the unlock screen is there.",
+   "Fixed on Windows: the picture that the taskbar and Alt+Tab keep of a minimized window still showed what was open. The window is now covered before it is minimized (with “Hide from screenshots” on, as it is at first). This part needs the new app file: Settings → App updates.",
+   "Fixed: the Modder wrote the story of each game opened in it, and your changes to that game, into a storage of its own that is not encrypted. Someone with access to the device's files could read them. Your library itself was always encrypted. Nothing of your games is written there any more, and what was there is deleted; changes the game did not have yet are kept in the game.",
+   "The first version of the Modder (20 November) also copied whole games there. If such a copy is still on the device, the app tells you, and deletes it when you say so.",
+   "Fixed: a device that joined a library with a pairing code wrote the library's key into its files, unencrypted, until the password was chosen. The key is not written any more, and what was left of it is cleaned up. If someone may have copied the files of a device that joined that way, Change the library key (Settings → Devices & sync) makes the old key useless. If a pairing is interrupted, scan the code again.",
+   "On the website, the browser no longer keeps your tags, names and searches in its own history and in what it remembers of text fields.",
+   "After you change the password or the library key, or delete an account, nothing of the old one stays in the app's files.",
+   "Fixed: on phones, the app's name at the top of the library was cut off, and the Edit button of a gallery was partly off the screen."
+  ]
+ },
+ {
+  "v": 149,
+  "name": "1.23.0-beta.51",
+  "date": "2026-12-24",
+  "beta": true,
+  "items": [
+   "Fixed: in the Windows app, and with a library kept in a folder, no game could be opened in the Modder (“could not find label 'start'”), and trying it could empty the game's list of saves.",
+   "Saves of a game: a new “Look for lost saves” finds saves that are still kept on this device but are missing from the game's list, and puts them back.",
+   "If a game's list of files or saves can't be read, the app now says so and leaves it alone, instead of going on as if it were empty.",
+   "Games that come from a Ren'Py web build show their pictures: before, they stopped at each one with a download error.",
+   "Layers: when turning on “One at a time” takes layers out of a saved combination, the app now tells you which ones, with Undo.",
+   "On a computer the app no longer speaks of “your phone”, and the choice of what you mostly read, for new accounts, says what each one does."
+  ]
+ },
+ {
+  "v": 148,
+  "name": "1.23.0-beta.50",
+  "date": "2026-12-24",
+  "beta": true,
+  "items": [
+   "Videos can be pages: add MP4, WebM or MOV files like pictures (chosen, dropped, in a folder or in a ZIP). The video on screen plays by itself and repeats; play, pause, sound, repeat and a slider are over the page, and P plays or pauses. A video can be up to 700 MB, and must be of a kind Chrome can play.",
+   "Animated GIFs keep playing as pages, as before.",
+   "Pages that are videos have a play mark in Edit. The layer and image editing tools are only for pictures."
+  ]
+ },
+ {
+  "v": 147,
+  "name": "1.23.0-beta.49",
+  "date": "2026-12-24",
+  "beta": true,
+  "items": [
+   "Devices & sync: a new “Change the library key”. After removing a device you lost or gave away, the app offers it: everything is encrypted again with a new key, so that device is really locked out. Your other devices must then be paired again.",
+   "New accounts choose what they mostly read: manga (right to left), comics (left to right) or webtoons (scroll down). Accounts you already have keep their settings.",
+   "Fixed: joining a library from another device made this account forget its username and its list of downloaded Ren'Py versions.",
+   "Behind the scenes: the app's code is now kept in small parts instead of one very large file, to make it easier to keep working well."
+  ]
+ },
+ {
+  "v": 146,
+  "name": "1.23.0-beta.48",
+  "date": "2026-11-21",
+  "beta": true,
+  "items": [
+   "Extra apps are now called Add-ons (Settings › Add-ons): things to add to Tankōbon, for those who want them.",
+   "“Mod this game” opens the Modder straight into the game's flowchart. The Modder no longer copies the game or keeps a library of its own: it works on Tankōbon's game, and every change is saved into Tankōbon at once, as the Story edits mod on that game (no Send to Tankōbon). Keep Tankōbon open and unlocked while modding."
+  ]
+ },
+ {
+  "v": 145,
+  "name": "1.23.0-beta.47",
+  "date": "2026-11-20",
+  "beta": true,
+  "items": [
+   "Desktop app: Extra apps is there too, and the Modder works. As the desktop app cannot open another window, the Modder opens inside Tankōbon's window, over it (Close comes back). Its files still come from the website each time, so it keeps its own updates; the last copy is kept for when the computer is offline."
+  ]
+ },
+ {
+  "v": 144,
+  "name": "1.23.0-beta.46",
+  "date": "2026-11-20",
+  "beta": true,
+  "items": [
+   "Modding is now a separate app, the Modder, with its own updates, for those who want it. Settings › Extra apps lists it (and other apps that work with Tankōbon, as they come). It is in beta: not completely stable or easy to use yet.",
+   "With the Modder got, each Ren'Py game's page has “Mod this game”: it opens the Modder with the game handed over. What you change there comes back with Send to Tankōbon, as a mod on the game (“Story edits (from the modder)”) that you can switch off.",
+   "Taken out of Tankōbon: Modding mode (the flowchart), the Fix this error sheets, Edit this scene and the mod file editor; they are the Modder's job now. Tankōbon keeps playing games, saves, Ren'Py Sync, skipping errors and switching mods on and off. Mods you already made (Fixes, Scene edits, Story edits) keep working."
+  ]
+ },
+ {
+  "v": 143,
+  "name": "1.23.0-beta.45",
+  "date": "2026-11-17",
+  "beta": true,
+  "items": [
+   "Modding mode: shared scenes. A scene that five or more scenes lead to (a world map, a helper, a shared ending) is now a shared scene, like a function in Unreal Engine: it sits in a block of its own at the top, marked with ƒ and “used by N”, and no arrows are drawn to it. Each scene that uses it shows ƒ and a small ↗ link in the line that calls it; tap the link to go there. Select the shared scene to see which scenes use it, outlined, and to list them. You can also choose Show the arrows for a moment.",
+   "In the panel of any scene you can choose Make it a shared scene, or Draw it as a normal scene for one that was made shared automatically. This is remembered for each game.",
+   "With the shared scenes out of the way, the rest of the story is a lot tidier: on a 700-scene story the crossings went from about 3,100 to about 2,100."
+  ]
+ },
+ {
+  "v": 142,
+  "name": "1.23.0-beta.44",
+  "date": "2026-11-17",
+  "beta": true,
+  "items": [
+   "Save ZIP on a gallery now includes the Ren'Py games kept in it: each game goes in a folder of its own, with its files (and the mods that are switched on) and a small tankobon.json that says which Ren'Py it needs. Games over about 1.5 GB ask first, since a ZIP that big may not fit in memory.",
+   "A game's own page has a Save ZIP button too, for a game that is not in a gallery.",
+   "Adding a ZIP (or a folder) that holds several games now adds all of them, each with its own name, instead of mixing them into one. A ZIP made by the app also tells the app which Ren'Py version to use."
+  ]
+ },
+ {
+  "v": 141,
+  "name": "1.23.0-beta.43",
+  "date": "2026-11-17",
+  "beta": true,
+  "items": [
+   "Modding mode: select several boxes and move them together. Shift-click or Ctrl-click a box to add or remove it, drag a rectangle with Shift held over empty space to select what it touches, or turn on the new Select button (for touch screens) and just tap. Esc clears the selection.",
+   "Modding mode: a new layout that follows the story. Scenes go from left to right in the order the story reaches them, scenes that lead to the same scene sit one above the other in the column before it, and the order is chosen so as few arrows as possible cross. The solid jump arrows decide the layout; the dashed and dotted ones (calls and fall-through) only matter for scenes no jump leads to. On a 700-scene story, crossings went from about 16,500 to about 3,100 and no jump points backward any more.",
+   "Long arrows now run in lanes between the columns instead of behind boxes. Tidy puts everything back in this layout."
+  ]
+ },
+ {
+  "v": 140,
+  "name": "1.23.0-beta.42",
+  "date": "2026-11-17",
+  "beta": true,
+  "items": [
+   "Modding mode is much smoother with big stories: only the boxes in view are drawn, the arrows are drawn on a canvas, and zoomed far out the boxes are drawn simply (tap one to zoom in on it). On a story with 700 scenes, moving around went from about 4 frames a second to a smooth 60.",
+   "Modding mode: a better layout. Scenes that lead to each other are grouped, long columns wrap instead of going on for hundreds of boxes, and scenes nothing leads to sit in a tidy grid below. A scene that many others lead to (a shared helper) no longer ties everything together, and its arrows only show while it, or a scene that leads to it, is selected.",
+   "Modding mode: move a box by dragging its title. Where you put it is remembered with the game. “Tidy” puts every box back in its place. Opening a box (“+ N more”) makes room for it."
+  ]
+ },
+ {
+  "v": 139,
+  "name": "1.23.0-beta.41",
+  "date": "2026-11-16",
+  "beta": true,
+  "items": [
+   "Ren'Py games: Modding mode. In a game, the new flowchart button (next to the pencil) opens the game's story as a flowchart: one box per scene with its lines, and arrows for every jump and call. Tap a line to change what is said and who says it, tap a jump to make it go to another scene, tap a choice to rename it, hide it or make it lead somewhere else, add a choice to a menu, or make a whole new scene. Drag to move around, pinch or scroll to zoom, and search for a scene or a line. The changes are kept in a “Story edits” mod (switch it off on the game's page to play the game as it was) and work in the running game at once."
+  ]
+ },
+ {
+  "v": 138,
+  "name": "1.23.0-beta.40",
+  "date": "2026-11-15",
+  "beta": true,
+  "items": [
+   "Ren'Py games: saves from the same game on another device, with Ren'Py Sync. In the game there (a phone, say), open Save or Load and press “Upload Sync”; it shows a code. Here, in the game's Saves (the list button), open “Saves from another device” and type the code. The saves come into the game and the app's Saves list.",
+   "“Send these saves to another device” does the opposite: the game shows a code to type in the other device's “Download Sync”.",
+   "The game still cannot reach the internet: only Ren'Py's sync server, and only through the app. Ren'Py Sync needs games made with Ren'Py 8.1 or newer."
+  ]
+ },
+ {
+  "v": 137,
+  "name": "1.23.0-beta.39",
+  "date": "2026-11-15",
+  "beta": true,
+  "items": [
+   "Games from phones: a Ren'Py game's Android APK can be added like its ZIP. The app takes the game out of the APK (the files Android keeps renamed under assets/x-game) and finds which Ren'Py made it.",
+   "On phones, Add a game asks for the game's ZIP or APK (phones cannot choose folders). On computers there is also “Or choose a game's ZIP or Android APK”. An APK or ZIP shared to the app, opened with it or dropped on it is added the same way.",
+   "Big ZIPs and APKs are read a piece at a time instead of all at once, so a game of several gigabytes can be added on a phone without running out of memory (also ZIPs over 4 GB)."
+  ]
+ },
+ {
+  "v": 136,
+  "name": "1.23.0-beta.38",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Ren'Py games: a new Edit this scene button (the brush, top right) changes the scene you are in. Each edit works at once in the game, and is kept in a mod of its own, “Scene edits”: switch it off on the game's page to play the game as it was.",
+   "Pictures made of layers: each part shown now, with its picture. Change a part's picture, remove a part, or add a part. Other pictures: change the picture, or hide it. Choose whether a change applies only at this line or everywhere.",
+   "Add a picture to this line: a file of the game, or any picture the game has a name for (also a layered picture with its parts, like “dawn3a happy”). Put it left, centre, right or over the whole screen, in front of or behind the characters. It shows while this line is on screen.",
+   "Add a step before or after this line: one or more pictures, over the scene or on their own, and a line of text if you like (with who says it). Preview draws it; then the game goes on as normal.",
+   "Skip this line: the story jumps over it from now on, so what it shows or says is left out.",
+   "The edits made at a line are listed there, and each can be taken back."
+  ]
+ },
+ {
+  "v": 135,
+  "name": "1.23.0-beta.37",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Big games: while a picture that should be on screen is still loading, a loading wheel turns in the corner of the game, and goes away as soon as the picture is there. Pictures loading ahead of time (not on screen yet) show no wheel, and quick ones show none either."
+  ]
+ },
+ {
+  "v": 134,
+  "name": "1.23.0-beta.36",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Big games (pictures loaded when needed): pictures that arrived are now kept instead of freed a minute later, so a character or place that comes back appears straight away instead of being loaded again. They are kept as long as they fit in a share of the device's memory; past that, the oldest go first."
+  ]
+ },
+ {
+  "v": 133,
+  "name": "1.23.0-beta.35",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Big games (pictures loaded when needed): a picture still on its way no longer flashes blue for a moment, in the game or in the fix tools. The stand-in Ren'Py shows until a picture arrives is now see-through instead of blue.",
+   "The pictures in the fix tools (choices, parts of a layered picture, Preview) are drawn again once the pictures they need have arrived, so they are never shown with stand-ins."
+  ]
+ },
+ {
+  "v": 132,
+  "name": "1.23.0-beta.34",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Pictures no longer turn blue when tapped, double-tapped or long-pressed: anywhere in the app (the picture choices when fixing errors too), and inside games (Ren'Py, and the pictures and canvas of HTML and RPG Maker games). Only boxes you type in, and errors and code meant for copying, can still be selected."
+  ]
+ },
+ {
+  "v": 131,
+  "name": "1.23.0-beta.33",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Fixing a missing picture or a picture named after a variable: Preview draws the scene with the fix straight over the game, with no restart. If the game could not show the picture at all, Preview draws it in (for a part of a layered picture, the whole picture). Replaying the scene is still there as a smaller button. A fix that changes a script line still needs the scene played again.",
+   "For a picture named after a variable (like “dawn3a b[dawb]”): a new “Give the variable a value that has pictures” at the top shows the value the variable has now and the values the game has pictures for, each with its picture. Choosing one gives the variable that value whenever it has one with no pictures. It is set in the game at once and stays in your saves.",
+   "Choosing a value also offers to remove the earlier fixes it replaces: pictures like “…0” made to show the “…2” files one by one, and the variable made to follow another one."
+  ]
+ },
+ {
+  "v": 130,
+  "name": "1.23.0-beta.32",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Fix the conditions, for a picture made of layers: it now lists all the parts of the picture (each layer, with its picture), and marks the part that has no picture, which is what causes the error. Parts not shown now are listed too, folded away.",
+   "“Choose a picture for this part” gives a picture to the missing part only; the other parts stay as they are. The search starts from the name the other parts' files share."
+  ]
+ },
+ {
+  "v": 129,
+  "name": "1.23.0-beta.31",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Fix the conditions offers only the picture that causes this error. Pictures from scenes already played, which also choose nothing but are not on screen, are no longer listed.",
+   "Each picture it offers is shown, as it looks now (with the empty part left out), so you can tell them apart.",
+   "Preview: shows the scene with your change drawn over the game straight away, without restarting it. Back to the fix returns to the sheet with your changes kept. Replaying the scene is still there as a smaller button.",
+   "Save the fix also puts the fix to work in the game that is open now. On Ren'Py's error page, press Ignore to go on.",
+   "When fixing a picture's name, each suggestion shows its picture (for a picture named after a variable, the picture that variable gives), not only the name."
+  ]
+ },
+ {
+  "v": 128,
+  "name": "1.23.0-beta.30",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Fixing game errors: “Fix the conditions” and the other fix tools now find the broken picture while Ren'Py's own error page (“An exception has occurred”) is showing. Before, they looked only at the error page itself, not at the game behind it, and said “No picture with conditions is choosing nothing right now”."
+  ]
+ },
+ {
+  "v": 127,
+  "name": "1.23.0-beta.29",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Fixing game errors: “Fix the conditions” now also works for pictures made of layers (Ren'Py's layered images), where an “if” layer has no picture. It no longer says “No picture with conditions is choosing nothing right now” for these: it uses the picture caught when the error happened (even after the game took it off the screen to go on), and also looks at what is on screen.",
+   "The fix applies wherever the game builds that picture, so it works for layered images too. It is saved in the Fixes mod as before, and Try it shows the scene with it."
+  ]
+ },
+ {
+  "v": 126,
+  "name": "1.23.0-beta.28",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Fixing game errors: “Fix the conditions”, for a picture that switches on conditions (Ren'Py's ConditionSwitch) and now chooses nothing. It finds that picture by itself, shows its rows in order (each condition, editable, and the picture it shows, with Change or Nothing), marks the row that is true now and shows the variables' values; rows can be added (“True” for otherwise) or deleted. Try it plays the scene with the changes; the fix goes into the Fixes mod. Works for games that only include compiled scripts.",
+   "For a picture chosen by the game's code: “Or replace the picture” shows one picture of your choice in its place, or leaves it out."
+  ]
+ },
+ {
+  "v": 125,
+  "name": "1.23.0-beta.27",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Editing a fixes mod: picture fixes show the picture they use, with the name the game looks for; “Change” opens the game's pictures to choose another. After changing, saving or deleting something the file stays open where you were (closing the picture chooser goes back to it too).",
+   "Pictures, tiles and buttons can no longer be selected like text, so they no longer turn blue after a long press or a drag."
+  ]
+ },
+ {
+  "v": 124,
+  "name": "1.23.0-beta.26",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Game errors from a picture the game chooses with its own code (like “'NoneType' object has no attribute 'style'”): the broken picture is taken off the screen instead of the error repeating on every line (which made the story skip ahead). Fix shows the code that picks the picture, the variables it looks at with their values now, and the numbers it compares them with; “Set it now” tries a value in the game, to see which one brings the picture back.",
+   "Mods can be edited: the edit button next to a mod on the game's page lists its files; open a text file (like a script or the fixes file) to change it, or delete it. The fixes file shows each fix on its own, so one made by mistake (like a wrong picture) can be deleted."
+  ]
+ },
+ {
+  "v": 123,
+  "name": "1.23.0-beta.25",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Fixing game errors: every fix sheet can now choose a picture. When the error is not recognised and no broken picture is on screen any more, “Is it a missing picture?” suggests the pictures the game could not find earlier (like “mox4dawn 0”), or lets you type the name; then choose the picture it should be from the game's pictures."
+  ]
+ },
+ {
+  "v": 122,
+  "name": "1.23.0-beta.24",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Fixing game errors: errors that are not a typo (like “'NoneType' object has no attribute 'style'”) now look for a picture on screen that the game cannot find, and say which one it is; then choose the picture it should be from the game's pictures. Several broken pictures can be chosen between.",
+   "For games that only include their compiled scripts, the fix sheet shows what the game does around the broken line (rebuilt from the compiled script), for context.",
+   "Fixed: the Fix button could open a sheet whose Try it stayed greyed out."
+  ]
+ },
+ {
+  "v": 121,
+  "name": "1.23.0-beta.23",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Fixing game errors is much faster: Try it (and Undo) no longer start the whole game again. The fix is written into the running game and Ren'Py reloads its script in place (a few seconds, even for big games), then plays the scene again. If that cannot be done, the game starts again as before."
+  ]
+ },
+ {
+  "v": 120,
+  "name": "1.23.0-beta.22",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Fixing a missing picture (also one named after a variable): “Search the game's pictures” opens all the game's pictures, already searched by the picture's name, to choose the one it should be. The fix makes the missing name show that picture; Try it plays the scene again with it."
+  ]
+ },
+ {
+  "v": 119,
+  "name": "1.23.0-beta.21",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Fixing game errors: every error now has a Fix button. Pictures named after a variable with a typo (like “mox4dawn [dawb]” that should use dawn) are recognised: the variables that give a picture the game really has are listed first and marked ✓. Other kinds of error open the lines around the broken one to edit by hand (or, when the game has no script files, a place to write a fix).",
+   "The same error repeated on many lines (a picture that stays on screen) is listed once. Skipped picture errors stop repeating, as with the Ignore button.",
+   "Try it now reliably goes back to the scene with the error after the game restarts. Continue and the save list no longer pick Ren'Py's own error saves."
+  ]
+ },
+ {
+  "v": 118,
+  "name": "1.23.0-beta.20",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Ren'Py games: fixing a game's own mistakes. When an error is skipped, Details (or the new error button in the player's corner) has a Fix button. For a misspelt name it lists the names the game really has, closest spelling first, and shows the broken line before and after; missing scenes and pictures are offered the closest ones too.",
+   "Try it starts the game again with the fix, goes back to where you were and plays that scene again; then Keep the fix or Undo. Fixes go into one mod, “Fixes” (or another one you choose or make), so the game's own files are never changed and the mod can be switched off any time. When the game includes its script, the fix is a corrected copy of that script file.",
+   "Games kept in a gallery's folders show in Edit with the pictures, and move like them: Select, then Move into another folder or to another gallery.",
+   "Encrypted copy: one game (with its saves and mods) or one gallery as an encrypted file, to move it to another device or account; restore it from Settings → Backup.",
+   "Settings → Storage → See what takes space: every gallery, game and downloaded Ren'Py, biggest first, with what each is made of (pages, sounds, files, mods, saves); open or delete from there."
+  ]
+ },
+ {
+  "v": 117,
+  "name": "1.23.0-beta.19",
+  "date": "2026-11-08",
+  "beta": true,
+  "items": [
+   "Ren'Py games: a Saves button in the player lists your saves, each with its picture; tap one to go there (where you are is kept in the auto-save first), or Save here in the first free slot. The game's page shows the last thing you saw on its Continue button.",
+   "Mistakes in a game itself (the grey “An exception has occurred” screen) are skipped, like its Ignore button, and the game goes on; a note says so, with Details to see or copy what went wrong. Each game's page can switch back to the game's own error screen.",
+   "Pictures on screen: “Art only” selects the scene's pictures without menus, text boxes or buttons. The gallery you added to last gets a one-tap button, in the sheet and in the player itself (the art, as one picture, with the music playing).",
+   "Sounds: each can play for as long as you stay (Loops), or once, 2, 3, 5 or 10 times. Sounds can be set on a folder or on the whole gallery (from the reader, or by selecting folders in Edit): every page inside plays them with its own.",
+   "Sounds while scrolling (vertical and horizontal modes): the page in the middle of the screen decides, once it stays there a moment, so pages you pass by do not make the music flicker."
+  ]
+ },
+ {
+  "v": 116,
+  "name": "1.23.0-beta.18",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "RPG Maker MV/MZ games: leaving with ×, locking, or switching away from the app now saves the game (while you are walking around on the map) in a save slot of the app's own, past the game's last slot, so none of your own saves is ever replaced.",
+   "Their page has a Continue button that starts straight from your newest save, the app's or one you made in the game."
+  ]
+ },
+ {
+  "v": 115,
+  "name": "1.23.0-beta.17",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "RPG Maker MZ games: fixed “SecurityError: Failed to construct 'Worker'” when starting (MZ decodes its music in a background worker). Workers now start from the game's own files, and the files they load are answered by the app too.",
+   "HTML games wait for the files their scripts asked for before the page counts as loaded, as RPG Maker MZ expects."
+  ]
+ },
+ {
+  "v": 114,
+  "name": "1.23.0-beta.16",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "Sounds for a page: each sound has its own loudness slider. It is kept with the gallery, so the sound plays at that level on every page that has it; the overall volume still sets how loud everything is."
+  ]
+ },
+ {
+  "v": 113,
+  "name": "1.23.0-beta.15",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "Sounds for a page: “Search all sounds” lists every sound in your account — the ones on pages of any gallery, and the music and sounds inside your games (also inside their archives). Search by name, game or gallery, listen to any of them, and add one: it is copied into this gallery and put on the page(s)."
+  ]
+ },
+ {
+  "v": 112,
+  "name": "1.23.0-beta.14",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "Ren'Py games: in Pictures on screen, each sound under Playing now has a Listen button that plays just that sound, so you can tell what it is. The game's own sound pauses while you listen and comes back when you stop or close the sheet."
+  ]
+ },
+ {
+  "v": 111,
+  "name": "1.23.0-beta.13",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "Sounds on pages: music and sound effects can be added to pictures, to listen to while reading. A page's sounds loop for as long as you are on it; if the next page has the same sound it keeps playing without a break, and a different one fades in as the old one fades out. A page can have several sounds.",
+   "Add them from the reader (the note button at the top: add sound files, or one the gallery already has; listen; volume and mute) or to many pages at once in Edit (select the pages, then Sound). Pages with sound show a note mark. Sounds are kept encrypted with the gallery, and go with it in backups and sync.",
+   "Ren'Py games: Pictures on screen also lists the music and sounds playing now; switched on, they go with the picture(s) you make or add, and play when you look at them in the gallery."
+  ]
+ },
+ {
+  "v": 110,
+  "name": "1.23.0-beta.12",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "Ren'Py games: opening a game shows only the app's own loading screen (the game's cover, its name and the app's progress bar) until the game's first screen appears. Ren'Py's own blue loading bar is no longer shown; its steps (unpacking the engine, loading the story) appear in the app's loading screen instead."
+  ]
+ },
+ {
+  "v": 109,
+  "name": "1.23.0-beta.11",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "Pictures on screen: the pictures you select are now put together into one picture, drawn as they are in the game (each in its place, in front of or behind the others). Make a gallery, Add to a gallery and Use as the cover use that one picture; View shows it first. “Each on its own” keeps them separate.",
+   "The camera button is gone: Pictures on screen does that job.",
+   "RPG Maker MV and MZ games (and other games made as a web page) can be added like a Ren'Py game: drop the game's folder or ZIP, or use Add → Add a game. They play sealed inside the app with nothing to download; the Windows player that comes with them is left out.",
+   "Their saves are kept encrypted with the game (and shared with your other devices when sync is on). Saves from playing on a computer (the save folder) are picked up when adding the game, or with Import saves on its page."
+  ]
+ },
+ {
+  "v": 108,
+  "name": "1.23.0-beta.10",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "Ren'Py games: a camera button while playing takes a picture of the screen and keeps it in the game's own screenshots gallery (made the first time).",
+   "Mods can be switched while playing: the mods button saves the game, starts it again with the mods you chose and puts you back where you were.",
+   "Big games (over 300 MB) load their pictures and sounds as the story needs them, using Ren'Py's own look-ahead, instead of reading the whole game into memory at the start: they open much faster and use far less memory. A game's page has a setting for this (Automatic, As needed, All at the start). Picture sizes are measured once, the first time."
+  ]
+ },
+ {
+  "v": 107,
+  "name": "1.23.0-beta.9",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "Ren'Py games: Continue on a game's page starts straight in your newest save.",
+   "Leaving a game with ×, locking it with the new lock button, or switching away from or closing the app now saves to the game's newest auto-save first, so nothing is lost.",
+   "While playing, the new pictures button shows the pictures on screen right now (backgrounds, characters, interface), with a preview. Pick one as the cover, make a gallery from them, or add them to a gallery you have. The game keeps running.",
+   "Game updates: Update the game on a game's page (or dropping a newer copy on it, or adding a game with the same name) replaces its files and keeps its saves, mods, cover, name and folder. A mod still inside the new folder is not added twice.",
+   "Game saves are shared with your other devices that have the same game, when sync is on (Settings → Sync can switch this off). The newer save wins; a deleted save stays deleted; the games themselves stay on each device.",
+   "Backup (Settings → Backup): save your whole library — galleries, pages, tags and, if you like, games — as a file that stays encrypted with your password. Restore adds back what is missing and keeps what you have; a backup made with another password can be restored with that password. Big libraries are split into several files.",
+   "A folder or gallery holding games can take its cover from any of those games' pictures (Edit → From a game's pictures).",
+   "Fixed: renaming a tag now updates the library's tag search; the library's Tags box counts tags added to several galleries at once; full screen in the browser is no longer taken for the installed app; edits to a page show up right away."
+  ]
+ },
+ {
+  "v": 106,
+  "name": "1.23.0-beta.8",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "Ren'Py games: mods. A game's page has a Mods section where each mod can be switched on or off before playing; Play says which are on. Add a mod as a folder, files or a ZIP, or drop it on the game's page. Mods are kept encrypted like the game.",
+   "When adding a game, .rpa archives that look like mods (by their name, or because their date is far from the game's own files) are listed, with a switch to keep each one as a mod you can switch off.",
+   "Games added before: “Turn files into a mod” lets you pick files or folders of the game folder to make them a mod; archives that look like mods are ticked already."
+  ]
+ },
+ {
+  "v": 105,
+  "name": "1.23.0-beta.7",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "Ren'Py games: the game's pictures can be put in different orders: Suggested, Name, File size, Picture size, and Similar, which puts look-alike pictures together (the same character in different poses or outfits, the same scene with small changes), with the ones like no other at the end.",
+   "Picture size and Similar look at every picture once; the result is kept, encrypted, with the game, so it is instant afterwards. The order you chose is remembered while the app is open."
+  ]
+ },
+ {
+  "v": 104,
+  "name": "1.23.0-beta.6",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "Ren'Py games: “Show the saves” on a game's page lists its saves, each with its picture, name and date. Delete one with the bin button; Undo brings it back.",
+   "Importing saves can be undone: the message after an import has Undo, which puts the saves back as they were.",
+   "“Export saves” gives a ZIP of the game's saves laid out like Ren'Py's own save folder, to keep as a copy or put back on a computer. The app's save keys are left out of it, so they can never replace a computer's own."
+  ]
+ },
+ {
+  "v": 103,
+  "name": "1.23.0-beta.5",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "Ren'Py games, Windows app: the app looks for the game's saves in Ren'Py's save folder (%APPDATA%\\RenPy) by itself, after adding a game and on the game's page, and asks whether to import them. It reads the folder name the game itself uses, even from its compiled scripts. “Not now” stops it asking until new saves appear there. (Needs the new Windows app, build 8 or newer.)",
+   "Saves in the game's own folder (game/saves) are now shown when adding the game, with a switch to include them or leave them out.",
+   "Imported saves are copies, kept encrypted in the app; the originals are left untouched."
+  ]
+ },
+ {
+  "v": 102,
+  "name": "1.23.0-beta.4",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "Ren'Py games: “See the game's pictures” at the bottom of a game's page shows every picture in the game, including those in its archives. Select any number to make a gallery of them; with one selected you can also make it the cover.",
+   "Go through the game's pictures like a gallery: tap the corner button of a picture, or View, then use the arrows, the arrow keys or swipe. You can select pictures and set the cover from there too.",
+   "Choosing a cover lets you choose what part of the picture it shows: drag it and zoom it in the cover's frame. “Adjust the cover” frames it again later, starting from the whole picture.",
+   "Import saves from before the game was in the app: on Windows they are in %APPDATA%\\RenPy. Pick the game's folder there, or the whole RenPy folder; the app finds this game's saves, and brings the computer's save keys so Ren'Py does not ask whether to trust them.",
+   "The pictures list no longer jumps while pictures are loading."
+  ]
+ },
+ {
+  "v": 101,
+  "name": "1.23.0-beta.3",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "Ren'Py games: sound works. Ren'Py's web version could not play music and sounds kept in the game's .rpa archives (where most games keep them); they are now handed to Ren'Py as plain files, without using extra memory.",
+   "Enter works in the game's text boxes (for example when a game asks for your name).",
+   "A game's cover is now a picture of its main menu, taken by itself the first time you play. Or tap Cover on the game's page to pick any picture from the game, including those inside its archives.",
+   "Games can go into a gallery's folders: tap Move on the game's page, drop a game while a gallery or folder is open, or use Add → “Add a Ren'Py game” inside a gallery. If its folder is deleted, the game goes back to the library."
+  ]
+ },
+ {
+  "v": 100,
+  "name": "1.23.0-beta.2",
+  "date": "2026-11-07",
+  "beta": true,
+  "items": [
+   "Ren'Py games: drop a game's folder (or its ZIP) on the window, or use Add → “Add a Ren'Py game”, and it becomes a game in your library. Only the game's own files are copied, encrypted; its launchers are left out.",
+   "The app finds out which Ren'Py made the game and which version plays it. That part of Ren'Py (about 20–40 MB) is downloaded once from the Tankōbon website, only after asking you, and kept encrypted with your library.",
+   "Games play inside the app, sealed off: they cannot reach the internet or store anything of their own, and the game's files are only decrypted into memory while you play. Saves are kept encrypted with the game.",
+   "Games stay on the device they were added on: they are not sent to your other devices yet."
+  ]
+ },
+ {
   "v": 99,
   "name": "1.23.0-beta.1",
   "date": "2026-10-04",
