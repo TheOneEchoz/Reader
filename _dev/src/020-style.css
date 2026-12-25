@@ -374,6 +374,8 @@ button.laythumb{padding:0;cursor:zoom-in;border:0}
 .tagchip.link{padding:0 12px;background:var(--surface2)}
 .tagchip.link[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .clue{margin:0;padding:10px 12px;border-radius:10px;background:var(--surface2);font-size:14px;word-break:break-word}
+.pwsays{display:grid;gap:5px;margin-top:6px}.pwsays[hidden]{display:none}.pwbar{height:4px;border-radius:2px;background:var(--tone);overflow:hidden}.pwbar span{display:block;height:100%;width:25%;background:var(--accent);transition:width .15s}
+.pwsays[data-s="1"] .pwbar span{width:60%;background:#C98A1B}.pwsays[data-s="2"] .pwbar span{width:100%;background:var(--ok)}
 .err{color:var(--accent);font-size:14px;font-weight:500;min-height:1.2em;margin:0}
 .wordmark{white-space:nowrap;overflow:hidden}
 @media (max-width:440px){.wordmark{font-size:18px;font-size:min(20px,calc((100cqi - 33px)/7.5));gap:7px}.wordmark .hanko{width:24px;height:24px;font-size:13px}.appbar .btn.small{padding:0 10px}.syncpill+.btn,.appbar .roomy{display:none}}

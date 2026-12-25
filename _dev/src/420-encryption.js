@@ -1,4 +1,7 @@
 /* ================= encryption ================= */
+/* How many rounds a password is worked through before it opens a lock: what makes every guess slow for someone who copied the files. Each lock
+   keeps the number it was made with, so older ones still open, and are made again with this one then (upgradeLock). */
+const KDF_ROUNDS = 600000;
 const Crypt = (() => {
   const te = new TextEncoder(), td = new TextDecoder();
   let key = null, raw = null;
@@ -28,7 +31,7 @@ const Crypt = (() => {
     encJSON: o => enc(te.encode(JSON.stringify(o))),
     decJSON: async (b, k) => JSON.parse(td.decode(await dec(b, k || key))),
     async wrapRaw(u8, pw) {
-      const salt = crypto.getRandomValues(new Uint8Array(16)), iter = 310000;
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iter = KDF_ROUNDS;
       return { id: 'lock', v: 1, salt: b64(salt), iter, data: b64(new Uint8Array(await enc(u8, await kdf(pw, salt, iter)))) };
     },
     async unwrapRaw(rec, pw) { return new Uint8Array(await dec(unb64(rec.data), await kdf(pw, unb64(rec.salt), rec.iter))); },

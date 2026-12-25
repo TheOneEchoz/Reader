@@ -93,9 +93,37 @@ function clueButton(hints) {
   const out = h('div', { class: 'stack', style: 'gap:6px', hidden: true }, hints.map(t => h('p', { class: 'clue' }, t)));
   return h('div', { class: 'stack', style: 'gap:6px' }, h('button', { class: 'btn ghost small', type: 'button', onclick: e => { out.hidden = !out.hidden; e.currentTarget.textContent = (out.hidden ? 'Show ' : 'Hide ') + (one ? 'password clue' : 'password clues'); } }, one ? 'Show password clue' : 'Show password clues'), out);
 }
-function pwField(id, label, auto, optional) {
+/* How hard a new password is to guess, in bits. Guessing programs try words, names, years and rows of keys first, so those count little, however long they are. */
+const PW_COMMON = new Set('password passwort senha qwerty qwertz azerty letmein welcome admin login master dragon monkey sunshine princess football baseball iloveyou superman batman pokemon naruto onepiece manga anime tankobon shadow michael jordan jennifer charlie abc abcd abcdef asdf asdfgh zxcvbn trustno'.split(' '));
+function pwBits(pw, user) {
+  let s = pw.toLowerCase(), bits = 0; const seen = new Set(), u = normUser(user);
+  if (u.length > 1) s = s.split(u).join('');
+  for (const part of s.match(/\p{L}+|\p{N}+|[^\p{L}\p{N}]+/gu) || []) {
+    if (seen.has(part) || new Set(part).size === 1) { bits += 2; seen.add(part); continue; } seen.add(part);
+    const row = '01234567890 09876543210 qwertyuiop asdfghjkl zxcvbnm abcdefghijklmnopqrstuvwxyz'.includes(part) && part.length > 2;
+    if (row || PW_COMMON.has(part)) bits += 5;
+    else if (/^\p{N}+$/u.test(part)) bits += /^(19|20)\d\d$/.test(part) ? 6 : Math.min(part.length * 3.3, 40);
+    else if (/^\p{L}+$/u.test(part)) { const v = (part.match(/[aeiouyàáâãäåèéêëìíîïòóôõöùúûü]/g) || []).length / part.length; bits += v >= .2 && v <= .7 ? Math.min(part.length * 4, 13) : part.length * 4.7; } // (it could be a word: a list of them holds some thousands)
+    else bits += /^ +$/.test(part) ? 0 : Math.min(part.length * 4, 20);
+  }
+  if (/\p{Lu}/u.test(pw.slice(1)) && /\p{Ll}/u.test(pw)) bits += 3;
+  return bits;
+}
+function pwSays(pw, user) {
+  if (!pw) return null; const b = pwBits(pw, user);
+  return pw.length < 6 ? [0, 'Too short: use at least 6 characters.'] : b < 30 ? [0, 'Weak: someone who copies the files of this device could guess it. Four unrelated words are much safer, and easy to remember.']
+    : b < 45 ? [1, 'Fair. One more unrelated word would make it much safer.'] : [2, 'Strong.'];
+}
+/* It only warns: the password is the reader's own choice. */
+function pwMeter(id, user) {
+  const bar = h('span'), txt = h('p', { class: 'hint', role: 'status' }), box = h('div', { class: 'pwsays', hidden: true }, h('div', { class: 'pwbar' }, bar), txt);
+  box.look = () => { const f = document.getElementById(id), r = pwSays(f.value, typeof user === 'function' ? user() : user); box.hidden = !r; if (r) { box.dataset.s = r[0]; if (txt.textContent !== r[1]) txt.textContent = r[1]; } };
+  return box;
+}
+function pwField(id, label, auto, optional, user) {
+  const says = user ? pwMeter(id, user) : null;
   return h('div', { class: 'field' }, h('label', { class: 'label', for: id }, label),
-    h('input', { class: 'text', id, type: 'password', autocomplete: auto, required: !optional }));
+    h('input', { class: 'text', id, type: 'password', autocomplete: auto, required: !optional, oninput: () => { if (says) says.look(); } }), says);
 }
 /* A new account says how it mostly reads; this becomes its default (each gallery can still have its own). */
 const READ_AS = { manga: { mode: 'single', dir: 'rtl' }, comic: { mode: 'single', dir: 'ltr' }, webtoon: { mode: 'vertical', dir: 'ltr' } };
@@ -134,7 +162,7 @@ async function showSetup(joinRaw) {
       if (joinRaw) { Sync.st.enabled = true; await Sync.saveSt(); }
     });
     afterUnlock(!joinRaw);
-  } }, userField('user1'), pwField('pw1', 'Password', 'new-password'), pwField('pw2', 'Type the password again', 'new-password'), hintField(''), legacy ? null : readAsField(v => { readAs = v; if (!joinRaw) tutPrepare(v); }), err, btn, prog);
+  } }, userField('user1'), pwField('pw1', 'Password', 'new-password', false, () => $('#user1').value), pwField('pw2', 'Type the password again', 'new-password'), hintField(''), legacy ? null : readAsField(v => { readAs = v; if (!joinRaw) tutPrepare(v); }), err, btn, prog);
   lockShell(
     h('h1', {}, joinRaw ? 'Set a password for this device' : 'Protect your library'),
     h('p', { class: 'hint' }, joinRaw
@@ -149,13 +177,25 @@ async function showSetup(joinRaw) {
 ), lockUpdates(), channelPanel(), changeLogPanel());
   setTimeout(() => { const f = $('#user1'); if (f) f.focus(); }, 50);
 }
+/* A lock made with fewer rounds is made again once its password is known, and the old one, quicker to guess, is not left behind. Nothing else changes in it. */
+let LOCK_LATER = null; // (a library in a folder: an older one is known by its lock, so the folder is opened first: prepareStorage)
+async function upgradeLock(lk, pw, raw, folder) {
+  LOCK_LATER = null; if (lk.old || !(lk.iter < KDF_ROUNDS)) return; // (with a change of key still to finish: the next time)
+  if (!NATIVE && !ST.folder) { const m = await DB.get('meta', 'storage').catch(() => null); if (folder || (m && m.v && m.v.mode === 'folder')) { LOCK_LATER = () => upgradeLock(lk, pw, raw); return; } }
+  try {
+    const { salt, iter, data } = await Crypt.wrapRaw(raw, pw), up = { ...lk, salt, iter, data };
+    if (!sameBytes(await Crypt.unwrapRaw(up, pw), raw)) throw new Error('mismatch');
+    await DB.put('meta', up); await saveLockToFolder(); if (ST.folder) await FS.writeInfo().catch(e => console.warn('folder lock', e));
+    DB.sweep([lk.id]).catch(() => { });
+  } catch (e) { console.warn('the lock stays as it was', e); }
+}
 /* Open the account with this username and password. Accounts made before usernames existed open with the password alone. */
-async function unlockUser(user, pw) {
+async function unlockUser(user, pw, folder) {
   const lk = await lockOfUser(user);
   if (lk) {
     let raw; try { raw = await Crypt.unwrapRaw(lk, pw); } catch (e) { throw new Error('wrong password'); }
     SLOT = slotOf(lk.id); await Crypt.setRaw(raw); await loadAccountSettings(); USERNAME = (await readName(lk)) || user.trim();
-    return lk;
+    await upgradeLock(lk, pw, raw, folder); return lk;
   }
   const legacy = (await allLocks()).filter(l => !l.uh);
   if (!legacy.length) throw new Error(normUser(user) ? 'no such user' : 'no user');
@@ -163,7 +203,7 @@ async function unlockUser(user, pw) {
   const k = res.findIndex(r => r.status === 'fulfilled');
   if (k < 0) throw new Error(normUser(user) ? 'no such user' : 'wrong password');
   SLOT = slotOf(legacy[k].id); await Crypt.setRaw(res[k].value); await loadAccountSettings(); USERNAME = '';
-  return { ...legacy[k], needsName: normUser(user) ? user.trim() : ' ' };
+  await upgradeLock(legacy[k], pw, res[k].value, folder); return { ...legacy[k], needsName: normUser(user) ? user.trim() : ' ' };
 }
 function showUnlock(locks) {
   const err = h('p', { class: 'err', role: 'alert' });
@@ -342,7 +382,7 @@ async function openChangePassword() {
     await saveLockToFolder(); await DB.sweep([lockKey()]); // (what the old password opened is not left behind)
     if (ST.folder) { try { await FS.writeInfo(); } catch (x) { toast('Password changed, but the library folder could not be updated. Open Settings once more with the folder available.', 5000); closeSheet(); return; } }
     closeSheet(); toast(keep ? 'Clue saved.' : 'Password changed. From now on only the new password opens this account on this device.', 4500);
-  } }, pwField('cp-old', 'Current password', 'current-password'), pwField('cp-new', 'New password (leave empty to keep it)', 'new-password', true), pwField('cp-new2', 'New password again', 'new-password', true), hintField(cur0 && cur0.hint), err, btn,
+  } }, pwField('cp-old', 'Current password', 'current-password'), pwField('cp-new', 'New password (leave empty to keep it)', 'new-password', true, () => USERNAME), pwField('cp-new2', 'New password again', 'new-password', true), hintField(cur0 && cur0.hint), err, btn,
     h('p', { class: 'hint' }, 'This changes the password on this device only. Your other devices keep their own passwords.')));
 }
 
@@ -383,7 +423,7 @@ function openNewAccount(fromLock) {
     }
   } },
     h('p', { class: 'hint' }, 'Every account has its own username, password, galleries, settings and sync. Accounts cannot see or change each other.'),
-    userField('na-user'), pwField('na-pw1', 'Password for the new account', 'new-password'), pwField('na-pw2', 'Type it again', 'new-password'), hintField(''), readAsField(v => { readAs = v; if (fromLock) tutPrepare(v); }), err, btn, prog);
+    userField('na-user'), pwField('na-pw1', 'Password for the new account', 'new-password', false, () => $('#na-user').value), pwField('na-pw2', 'Type it again', 'new-password'), hintField(''), readAsField(v => { readAs = v; if (fromLock) tutPrepare(v); }), err, btn, prog);
   openSheet('New account', form);
   setTimeout(() => { const f = $('#na-user'); if (f) f.focus(); }, 60);
 }

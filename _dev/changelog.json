@@ -1,5 +1,24 @@
 [
  {
+  "v": 162,
+  "name": "1.24.0-beta.9",
+  "date": "2026-12-25",
+  "beta": true,
+  "items": [
+   "Safety: guessing a password from copied files takes about twice as long per try. Accounts you already have change over the next time you unlock them, and that one time takes a little longer.",
+   "Choosing a password shows how hard it is to guess, and warns about a weak one. It only warns: the choice is yours."
+  ]
+ },
+ {
+  "v": 161,
+  "name": "1.23.1",
+  "date": "2026-12-25",
+  "items": [
+   "The app no longer says when a new password is already used by another account on the device: that told anyone what somebody else's password is. Accounts may have the same password; each opens with its own username.",
+   "Opening a library folder asks for its username too, and an account made before usernames chooses one before its password can be changed."
+  ]
+ },
+ {
   "v": 160,
   "name": "1.24.0-beta.8",
   "date": "2026-12-25",

@@ -1,4 +1,4 @@
-/* add-on images for version 160 */
+/* add-on images for version 162 */
 /* ================= find variants =================
    Several versions of the same picture (a hat added, another expression…) become one layered image:
    a base with what they all share, plus one layer per version with only what is different about it.

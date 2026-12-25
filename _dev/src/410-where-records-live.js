@@ -163,9 +163,11 @@ async function prepareStorage() {
     if (!h || !(await folderAccess(h, ask))) return false;
     const info = await FS.readInfo(h);
     if (!(await folderIsOurs(info))) return 'missing';
-    FS.root = h; if (!(SLOT !== '' ? info.fp2 : info.fp)) FS.writeInfo().catch(() => { });
+    FS.root = h; if (!(SLOT !== '' ? info.fp2 : info.fp)) await FS.writeInfo().catch(() => { });
+    if (later) await later();
     return true;
   };
+  const later = LOCK_LATER; LOCK_LATER = null;
   let ok = await tryUse(h0, true);
   while (ok !== true) {
     const missing = ok === 'missing';
@@ -277,7 +279,7 @@ async function openLibraryFolder() {
       e.preventDefault(); btn.disabled = true; err.textContent = '';
       await DB.put('meta', { ...info.lock, id: 'lock' });
       if (info.lock2) await DB.put('meta', { ...info.lock2, id: 'lock2' });
-      try { await unlockUser(named ? $('#of-user').value : '', $('#of-pw').value); }
+      try { await unlockUser(named ? $('#of-user').value : '', $('#of-pw').value, true); }
       catch (x) { err.textContent = named ? 'That username and password do not open this library.' : 'That password is not right.'; btn.disabled = false; return; }
       STORE = { mode: 'folder', handle: dir, name: dir.name }; await DB.put('meta', { id: 'storage', v: STORE });
       afterUnlock(false);

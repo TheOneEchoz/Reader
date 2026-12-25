@@ -35,7 +35,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const info = await A.$eval('#sheetBody', e => e.innerText.replace(/\s+/g, ' '));
   ok('the backup sheet counts the galleries and games', /2 galleries, 1 game/.test(info), info.slice(0, 200));
   const [dl] = await Promise.all([A.waitForEvent('download', { timeout: 120000 }), A.click('#bk-make')]);
-  const file = '/tmp/claude-0/' + dl.suggestedFilename(); await dl.saveAs(file);
+  const file = '/tmp/claude-0/' + process.pid + ' ' + dl.suggestedFilename(); await dl.saveAs(file);
   const size = fs.statSync(file).size, head = fs.readFileSync(file).subarray(0, 600).toString('latin1');
   ok('a backup file is saved', /Tankobon backup \d{4}-\d\d-\d\d\.tkb/.test(file) && size > 5e6, `${file} ${(size / 1e6).toFixed(1)} MB`);
   const plain = fs.readFileSync(file).toString('latin1');
@@ -73,5 +73,5 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const real = errs.filter(e => !/serviceWorker/.test(e));
   ok('no errors', real.length === 0, real.slice(0, 3).join(' | '));
   console.log(fails ? `${fails} FAILED` : 'ALL PASSED');
-  await b.close(); process.exit(fails ? 1 : 0);
+  try { fs.unlinkSync(file); } catch (e) { } await b.close(); process.exit(fails ? 1 : 0);
 })();
