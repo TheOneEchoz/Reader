@@ -1,0 +1,7 @@
+run 14
+status success
+-rw------- 1 runner runner 5117161 Dec 25 19:38 Tankobon.apk
+V3.0 Signer: certificate DN: CN=Tankobon
+V3.0 Signer: certificate SHA-256 digest: 0b11821c319cec24f88ac7436d6f5a13964cc1bd3d963a41d44bc642d7ee9643
+V3.0 Signer: certificate SHA-1 digest: fff5002ef218ac88d29fdab68901a276d6b6791f
+V3.0 Signer: certificate MD5 digest: e17b1e8b159be5322ff809ddb2f24a72
