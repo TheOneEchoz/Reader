@@ -272,7 +272,7 @@ async function openLibraryFolder() {
   if (!info || !info.lock) return toast('No Tankōbon library in that folder. Pick the Tankobon folder itself.', 4000);
   const err = h('p', { class: 'err', role: 'alert' });
   const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Open library');
-  const named = !!(info.lock.uh || (info.lock2 && info.lock2.uh));
+  const named = hasName(info.lock) || hasName(info.lock2);
   lockShell(h('h1', {}, 'Open your library'),
     h('p', { class: 'hint' }, `Found a library in “${dir.name}”. Enter its ${named ? 'username and ' : ''}password.`),
     h('form', { class: 'stack', onsubmit: async e => {

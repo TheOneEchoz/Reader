@@ -169,7 +169,7 @@ const Sync = (() => {
     }
   }
   function queueMissing(g, pid, have) {
-    const ids = Object.keys(g.meta || {}).filter(id => !have.has(id) && !queued.has(id));
+    const ids = Object.keys(g.meta || {}).filter(id => okId(id) && !have.has(id) && !queued.has(id));
     if (!ids.length) return;
     let q = pend.get(pid); if (!q) { q = { queue: [], batch: null }; pend.set(pid, q); }
     ids.forEach(id => { queued.add(id); q.queue.push(id); }); recv.want += ids.length; emit(); pump(pid);
@@ -220,13 +220,17 @@ const Sync = (() => {
   /* pages per second, for the progress card */
   const speed = (() => { let t0 = 0, n0 = 0; return { reset() { t0 = 0; }, rate(got) { const now = Date.now(); if (!t0) { t0 = now; n0 = got; return 0; } const dt = (now - t0) / 1000; return dt > 1.5 ? (got - n0) / dt : 0; } }; })();
   async function onFile(data, md, pid) {
-    if (!md || !md.id || !data || !data.byteLength) return;
-    await ST.put(md.s === 't' ? 'thumbs' : 'images', { id: md.id, t: md.t, e: data });
+    const p = peers.get(pid), store = md && md.s === 't' ? 'thumbs' : 'images';
+    if (!p || !p.dev || p.blocked || !md || !okId(md.id) || !data || !data.byteLength) return; // (a device that was removed sends nothing)
+    try { await Crypt.dec(data); } catch (e) { return failed(pid, 'a page that was not encrypted for this library'); } // like every message: only what was made with the library's key
+    if (await notOurs(store, md.id)) return;
+    await ST.put(store, { id: md.id, t: okMime(md.t), e: data });
     if (md.s === 'i') { if (recv.want) recv.got = Math.min(recv.want, recv.got + 1); emit(); refreshSoon(); }
   }
   async function merge(R, pid) {
-    if (!R || !R.id || (tombs[R.id] && tombs[R.id] >= (R.updatedAt || 0))) return;
+    if (!R || !okId(R.id) || (tombs[R.id] && tombs[R.id] >= (R.updatedAt || 0))) return;
     const L = await S.gal(R.id); let M;
+    if (!L && await notOurs('galleries', R.id)) return; // (another account of this device has it: it is not written over)
     if (R.kind === 'tags') { // the account's tag list: keep every tag either device has
       const list = [...(L ? L.list || [] : []), ...(R.list || [])].filter((t, i, a) => a.findIndex(x => tagEq(x, t)) === i).sort(natural);
       await S.putGal({ ...(L && (L.updatedAt || 0) > (R.updatedAt || 0) ? L : R), list }); TagReg.cache = null; TAGS = null; return;

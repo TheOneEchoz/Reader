@@ -18,11 +18,13 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   // the lock as an earlier version made it
   const old = await p.evaluate(async () => { const g = newGallery('Mine'); Tree.ensureRoot(g); await S.putGal(g); const l = await DB.get('meta', lockKey()), b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), salt = crypto.getRandomValues(new Uint8Array(16));
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode('dragon12'), 'PBKDF2', false, ['deriveKey']), k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
-    const n = { ...l, iter: 310000, salt: b64(salt), data: b64(await Crypt.enc(Crypt.raw, k)) }; await DB.put('meta', n); return n; });
+    const { uk, us, ui, ...q } = l, n = { ...q, uh: await userHash('kaito'), iter: 310000, salt: b64(salt), data: b64(await Crypt.enc(Crypt.raw, k)) }; await DB.put('meta', n); return n; });
   await unlock('kaito', 'wrong one'); await p.waitForFunction(() => document.querySelector('#v-lock .err').textContent, null, { timeout: 60000 }); ok('a wrong password changes nothing', (await p.evaluate(async () => (await DB.get('meta', 'lock')).iter)) === 310000);
   await unlock('kaito', 'dragon12'); await inside(); const L2 = await lock();
   ok('opened, it has today\'s rounds, a new salt and new data', L2.iter === 600000 && L2.salt !== old.salt && L2.data !== old.data, L2);
-  ok('the rest of it is as it was', ['id', 'v', 'uh', 'un', 'hint'].every(k => L2[k] === old[k]) && Object.keys(L2).sort().join() === Object.keys(old).sort().join(), L2);
+  ok('the rest of it is as it was', ['id', 'v', 'hint'].every(k => L2[k] === old[k]) && Object.keys(L2).sort().join() === 'data,hint,id,iter,salt,ui,uk,un,us,v', L2);
+  ok('the username is kept as a slow fingerprint with a salt, no longer as a quick one', L1.uk && !L1.uh && L2.uk && !L2.uh && L2.ui === 600000 && L2.us !== L1.us && L2.uk !== L1.uk && (await p.evaluate(() => USERNAME)) === 'kaito', L2);
+  ok('any way of typing it finds the account, another name does not', await p.evaluate(async () => !!(await lockOfUser('  KAITO ')) && !(await lockOfUser('kaito2')) && !(await lockOfUser(''))));
   await unlock('kaito', 'dragon12'); await inside(); const L3 = await lock(); ok('it opens again with the same password, and is left alone', L3.salt === L2.salt && (await p.evaluate(async () => (await S.gals()).some(g => g.title === 'Mine'))));
   // an account from before usernames
   await p.evaluate(async o => { const { uh, un, ...l } = o; await DB.put('meta', l); }, old); await unlock('', 'dragon12'); await inside(); const L4 = await p.evaluate(async () => DB.get('meta', lockKey())); ok('one from before usernames too', L4.iter === 600000 && !L4.uh, L4);

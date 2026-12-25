@@ -15,14 +15,6 @@ function jobPool(lanes, room) {
     async done() { while (all.size) await Promise.all(all); if (failed) throw failed; },
   };
 }
-/* unpack a file of a ZIP that is in memory */
-async function inflateRaw(u8, size) {
-  const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter(), rd = ds.readable.getReader(), out = new Uint8Array(size); let n = 0;
-  w.write(u8).catch(() => { }); w.close().catch(() => { });
-  for (;;) { const { value, done } = await rd.read(); if (done) break; if (n + value.length > size) throw new Error('longer than it says'); out.set(value, n); n += value.length; }
-  if (n !== size) throw new Error('shorter than it says');
-  return out;
-}
 /* Pieces of one thing being added share the start of their names, so that they can be found again if the app is closed in the
    middle; the end decides the folder they go to (Android has to make each one: 36, not 1,296). */
 function pieceNames(tag = uid()) { let n = 0; return { tag, next: () => tag + (n++).toString(36).padStart(4, '0') + Math.floor(Math.random() * 36).toString(36) + tag.slice(-1) }; }
@@ -31,10 +23,12 @@ function pieceNames(tag = uid()) { let n = 0; return { tag, next: () => tag + (n
 async function storeFiles(list, { made, names = pieceNames(), onBytes = () => { }, cancelled = () => false }) {
   const out = list.map(({ it, p }) => ({ p, s: 0, c: [], t: it.mtime || 0 })), pool = jobPool(STORE_LANES, STORE_ROOM), at = i => list[i].it.at;
   const few = gate(FastFiles.on ? 200 : 24, Infinity); // (files at once, however tiny they are: a game can have thousands of them)
+  const zips = [...new Set(list.map(({ it }) => it.at && it.at.file).filter(Boolean))]; for (const f of zips) await zipGuard(f);
+  const room = zipRoom(zips.find(f => ZIPSEEN.get(f).odd)), longer = i => () => zipLonger(at(i).file, list[i].it.path);
   const stop = () => pool.failed || cancelled(), broken = i => new Error('Broken ZIP entry: ' + list[i].it.path);
   const piece = async (i, k, u8) => {
     if (cancelled()) return;
-    const id = names.next(), e = await Crypt.enc(u8); made.push(id);
+    await room(u8.byteLength); const id = names.next(), e = await Crypt.enc(u8); made.push(id);
     await ST.put('images', { id, t: 'application/octet-stream', e }); out[i].c[k] = id; out[i].s += u8.byteLength; onBytes(u8.byteLength);
   };
   const cut = size => Array.from({ length: Math.max(1, Math.ceil(size / RPY_CHUNK)) }, (_, k) => [k, k * RPY_CHUNK, Math.min(size, (k + 1) * RPY_CHUNK)]);
@@ -55,7 +49,7 @@ async function storeFiles(list, { made, names = pieceNames(), onBytes = () => { 
     const r = await Promise.allSettled(w.files.map(i => few(0, async () => {
       const a = at(i), o = a.off - w.from; if (o + 30 > u8.length || dv.getUint32(o, true) !== 0x04034b50) throw broken(i);
       const from = o + 30 + dv.getUint16(o + 26, true) + dv.getUint16(o + 28, true); let d = u8.subarray(from, from + a.comp); if (d.length !== a.comp) throw broken(i);
-      if (a.method === 8) d = await inflateRaw(d, list[i].it.size).catch(() => { throw broken(i); });
+      if (a.method === 8) d = await inflateRaw(d, list[i].it.size, longer(i)).catch(() => { throw broken(i); });
       await piece(i, 0, d);
     })));
     const bad = r.find(x => x.reason); if (bad) throw bad.reason;
@@ -65,14 +59,15 @@ async function storeFiles(list, { made, names = pieceNames(), onBytes = () => { 
     const from = a.off + 30 + h.getUint16(26, true) + h.getUint16(28, true);
     if (a.method === 0) { for (const [k, x, y] of cut(a.comp)) { if (stop()) return; await pool.add(y - x, async () => { const d = await part(a.file, from + x, from + y); if (d.length !== y - x) throw broken(i); await piece(i, k, d); }); } return; }
     // unpacked while it is read: it is never whole in memory
-    const rd = a.file.slice(from, from + a.comp).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(); let buf = new Uint8Array(RPY_CHUNK), n = 0, k = 0, all = 0;
+    const rd = a.file.slice(from, from + a.comp).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(); let buf = new Uint8Array(RPY_CHUNK), n = 0, k = 0, all = 0, more = false;
     const save = () => { const d = buf.subarray(0, n), kk = k++; buf = new Uint8Array(RPY_CHUNK); n = 0; return pool.add(d.length, () => piece(i, kk, d)); };
     for (;;) {
       const { value, done } = await rd.read().catch(() => { throw broken(i); }); if (done) break;
       if (stop()) { rd.cancel().catch(() => { }); return; }
+      if (!more && all + value.length > size && !(more = await longer(i)())) { rd.cancel().catch(() => { }); throw broken(i); }
       for (let o = 0; o < value.length;) { const m = Math.min(value.length - o, RPY_CHUNK - n); buf.set(value.subarray(o, o + m), n); n += m; o += m; all += m; if (n === RPY_CHUNK) await save(); }
     }
-    if (n || !k) await save(); if (all !== size) throw broken(i);
+    if (n || !k) await save(); if (all < size) throw broken(i);
   };
   try {
     for (const x of plan) { if (stop()) break; if (x.files) await pool.add(Math.max(x.size, x.to - x.from), () => together(x)); else await big(x.big); }

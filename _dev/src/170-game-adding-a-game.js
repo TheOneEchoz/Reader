@@ -3,46 +3,20 @@ const fileItem = f => ({ path: (f.relPath || f.webkitRelativePath || f.name).rep
 /* the files in a ZIP (or an Android APK, which is a ZIP): read from the file a piece at a time, so a game of several gigabytes
    never has to fit in memory (a phone could not hold it); each file is unpacked only when it is needed */
 async function zipItemsLazy(file) {
-  const u8 = async (a, b) => new Uint8Array(await file.slice(a, b).arrayBuffer());
-  const n = file.size, tailLen = Math.min(n, 65557 + 20), tail = await u8(n - tailLen, n), dv = new DataView(tail.buffer);
-  let e = -1; for (let i = tail.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
-  if (e < 0) throw new Error('not a ZIP');
-  let count = dv.getUint16(e + 10, true), cdSize = dv.getUint32(e + 12, true), cdOff = dv.getUint32(e + 16, true);
-  if (count === 0xffff || cdSize === 0xffffffff || cdOff === 0xffffffff) { // ZIP64 (over 4 GB, or very many files)
-    const L = e - 20; if (L < 0 || dv.getUint32(L, true) !== 0x07064b50) throw new Error('ZIP64 locator missing');
-    const z64 = Number(dv.getBigUint64(L + 8, true)), h = new DataView((await u8(z64, z64 + 56)).buffer);
-    if (h.getUint32(0, true) !== 0x06064b50) throw new Error('ZIP64 record missing');
-    count = Number(h.getBigUint64(32, true)); cdSize = Number(h.getBigUint64(40, true)); cdOff = Number(h.getBigUint64(48, true));
-  }
-  const cd = await u8(cdOff, cdOff + cdSize), c = new DataView(cd.buffer), utf8 = new TextDecoder('utf-8'), out = [], offs = [];
-  let p = 0;
-  for (let k = 0; k < count && p + 46 <= cd.length; k++) {
-    if (c.getUint32(p, true) !== 0x02014b50) break;
-    const flags = c.getUint16(p + 8, true), method = c.getUint16(p + 10, true), tm = c.getUint16(p + 12, true), dt = c.getUint16(p + 14, true);
-    let comp = c.getUint32(p + 20, true), size = c.getUint32(p + 24, true), off = c.getUint32(p + 42, true);
-    const nl = c.getUint16(p + 28, true), xl = c.getUint16(p + 30, true), cl = c.getUint16(p + 32, true);
-    const name = utf8.decode(cd.subarray(p + 46, p + 46 + nl));
-    for (let q = p + 46 + nl, end = q + xl; q + 4 <= end;) { // ZIP64 sizes and offset
-      const id = c.getUint16(q, true), len = c.getUint16(q + 2, true);
-      if (id === 1) { let r = q + 4; if (size === 0xffffffff) { size = Number(c.getBigUint64(r, true)); r += 8; } if (comp === 0xffffffff) { comp = Number(c.getBigUint64(r, true)); r += 8; } if (off === 0xffffffff) { off = Number(c.getBigUint64(r, true)); } }
-      q += 4 + len;
-    }
-    p += 46 + nl + xl + cl; offs.push(off);
-    if (name.endsWith('/') || hiddenPath(name)) continue;
-    const mtime = new Date(1980 + (dt >> 9), ((dt >> 5) & 15) - 1, dt & 31, tm >> 11, (tm >> 5) & 63, (tm & 31) * 2).getTime();
-    out.push({ path: name.replace(/\\/g, '/'), size, mtime, at: { file, off, comp, method, end: 0, ok: !(flags & 1) && (method === 0 || method === 8) }, blob: async () => {
+  const u8 = async (a, b) => new Uint8Array(await file.slice(a, b).arrayBuffer()), dir = await zipDir(file), out = [];
+  for (const { name, flags, method, mtime, comp, size, off, end } of dir.files) {
+    if (hiddenPath(name)) continue;
+    out.push({ path: name.replace(/\\/g, '/'), size, mtime, at: { file, off, comp, method, end, ok: !(flags & 1) && (method === 0 || method === 8) && end >= off + 30 + comp }, blob: async () => {
       if (flags & 1) throw new Error('This ZIP is password-protected.');
       const lh = new DataView((await u8(off, off + 30)).buffer);
       if (lh.getUint32(0, true) !== 0x04034b50) throw new Error('Broken ZIP entry: ' + name);
       const start = off + 30 + lh.getUint16(26, true) + lh.getUint16(28, true), data = file.slice(start, start + comp);
       if (method === 0) return data;
       if (method !== 8) throw new Error('Unsupported ZIP packing in ' + name);
-      return new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+      if (size > 64e6) return new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(); // (not all in memory)
+      return new Blob([await inflateRaw(new Uint8Array(await data.arrayBuffer()), size, () => zipLonger(file, name))]);
     } });
   }
-  // where each one ends: where the next begins (for storeFiles, which reads neighbours in one go)
-  offs.sort((a, b) => a - b); const after = new Map(); offs.forEach((o, i) => after.set(o, i + 1 < offs.length ? offs[i + 1] : cdOff));
-  for (const { at } of out) { at.end = Math.min(after.get(at.off), at.off + 30 + 131070 + at.comp); if (at.end < at.off + 30 + at.comp) at.ok = false; }
   return out;
 }
 async function zipItems(file) {
@@ -241,7 +215,7 @@ async function rpyAddSheet(games, target, opt = {}) {
         if (into) await placeGame(g.id, into.gal, into.ch);
         made.push(g);
       }
-    }); } catch (e) { if (!cancel) toast('Could not add the game: ' + (e.message || e), 4500); }
+    }); } catch (e) { if (!cancel) toast(sayFailed('Could not add the game', e), 4500); }
     finally { busy = Math.max(0, busy - 1); }
     closeSheet();
     if (!made.length) return;

@@ -20,7 +20,7 @@ async function backupList(withGames, only) {
 async function makeBackup(withGames, onProg = () => { }, cancelled = () => false, only = null, label = null) {
   const { list, games, gals } = await backupList(withGames, only);
   const lock = await DB.get('meta', lockKey()), bid = uid(), created = Date.now();
-  const header = part => Crypt.te.encode(JSON.stringify({ kind: 'tankobon-backup', v: 1, id: bid, part, created, fp: FP, lock: { ...lock, id: 'lock' }, gals, games, records: list.length }));
+  const header = part => Crypt.te.encode(JSON.stringify({ kind: 'tankobon-backup', v: 1, id: bid, part, created, fp: FP, lock: { id: 'lock', v: lock.v, salt: lock.salt, iter: lock.iter, data: lock.data }, gals, games, records: list.length }));
   const FP = await Crypt.hash('fingerprint');
   const stamp = new Date(created).toISOString().slice(0, 10), base = label ? `${label.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').trim().slice(0, 80) || 'Item'} (Tankobon) ${stamp}` : `Tankobon backup ${stamp}`;
   // where it goes: one file written as it is made (computers), or parts of at most PART bytes
@@ -93,28 +93,45 @@ async function restoreBackup(heads, pw, onProg = () => { }, cancelled = () => fa
   let key2 = null;
   if (!same) { if (!pw) throw new Error('password'); try { key2 = await Crypt.importKey(await Crypt.unwrapRaw(h0.lock, pw)); } catch (e) { throw new Error('password'); } }
   const have = Object.fromEntries(await Promise.all(BK_STORES.map(async st0 => [st0, new Set(await ST.keys(st0))])));
+  /* Another account of this device can have records with the same names (it made this backup, or restored it too): those stay as they are, and what comes in
+     gets names of this account's own, everywhere they are mentioned. The same ones each time, so that restoring twice adds nothing. */
+  const shared = (await allLocks()).length > 1, mine = new Set(), theirs = new Map(), gamesTo = [], pre = shared ? (await Crypt.hash('restored')).slice(0, 8) : '';
+  const named = o => { const out = new Set(), walk = v => { if (typeof v === 'string') out.add(v); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { out.add(k); walk(x); } }; walk(o); return out; };
+  const mineToo = async g => { mine.add(g.id); for (const x of named(g)) mine.add(x); if (isGame(g)) for (const x of await rpyIds(g)) mine.add(x); };
+  if (shared) for (const id of have.galleries) { const g = await S.gal(id); if (g) await mineToo(g); }
+  const see = async id => { // (is it another account's? looked at once)
+    if (mine.has(id) || theirs.has(id) || !okId(id)) return; let no = false;
+    for (const s of BK_STORES) if (!no && have[s].has(id)) no = await notOurs(s, id);
+    theirs.set(id, no ? pre + id.slice(-56) : '');
+  };
+  const to = id => theirs.get(id) || id;
+  const renamed = async o => { if (!shared) return o; for (const x of named(o)) await see(x); const walk = v => typeof v === 'string' ? to(v) : Array.isArray(v) ? v.map(walk) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [to(k), walk(x)])) : v; return walk(o); };
   let done = 0, added = 0, galsAdded = 0, galsNewer = 0, gamesAdded = 0, complete = false;
   for (const { body } of heads) {
     for await (const r of backupRecords(body)) {
       if (r.end) { complete = true; continue; }
       if (cancelled()) throw new Error('Stopped.');
       done++; if (done % 25 === 0) onProg(done, h0.records);
+      if (!okId(r.id)) continue;
+      if (shared) { await see(r.id); r.id = to(r.id); }
       let e = r.e;
       if (r.store === 'galleries') {
-        const g = same ? await Crypt.decJSON(e) : await Crypt.decJSON(e, key2);
+        const g = await renamed(same ? await Crypt.decJSON(e) : await Crypt.decJSON(e, key2)); g.id = r.id;
         if (have.galleries.has(r.id)) {
           const cur = await S.open(await ST.get('galleries', r.id));
           if (cur && (cur.updatedAt || 0) >= (g.updatedAt || 0)) continue;
           galsNewer++;
         } else if (g.game) gamesAdded++; else if (!g.kind) galsAdded++;
-        await ST.put('galleries', { id: r.id, e: await Crypt.encJSON(g) }); added++;
+        await ST.put('galleries', { id: r.id, e: await Crypt.encJSON(g) }); added++; if (shared && isGame(g)) gamesTo.push(g);
         continue;
       }
       if (have[r.store].has(r.id)) continue;
       if (!same) e = await Crypt.enc(await Crypt.dec(e, key2));
-      await ST.put(r.store, { id: r.id, t: r.t, e }); added++;
+      await ST.put(r.store, { id: r.id, t: okMime(r.t), e }); added++;
     }
   }
+  // a game's files are named in lists that are records themselves
+  for (const { game: G } of gamesTo) for (const id of [G.list, G.sv, G.vfs, ...(G.mods || []).map(m => m.list)]) { const o = await rpyGetJSON(id); if (o) { const n = await renamed(o); if (JSON.stringify(n) !== JSON.stringify(o)) await rpyPutJSON(n, id); } }
   TAGS = null; await OWN.rebuild();
   return { done, added, galsAdded, galsNewer, gamesAdded, complete };
 }

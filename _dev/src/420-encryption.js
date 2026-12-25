@@ -56,6 +56,11 @@ const S = {
     return new Blob([plain], { type: r.t || sniff(plain) });
   },
 };
+/* A record's name is also its file's name: from a backup or another device, only one the app itself could have made is taken. */
+const okId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id);
+const okMime = t => typeof t === 'string' && /^((image|video|audio)\/[\w.+-]+|application\/(octet-stream|json))$/.test(t) ? t : ''; // (without one, what it is is seen from its content)
+/* All accounts of a device keep their records in one place. Is the one with this name another account's? (It does not open with this one's key.) */
+async function notOurs(store, id) { const r = await ST.get(store, id); if (!r || !r.e) return false; try { await Crypt.dec(r.e); return false; } catch (e) { return (await allLocks()).length > 1; } }
 /* Re-encrypt every record with newK. Unencrypted records get encrypted; records under oldK get moved to newK. */
 async function reencrypt(oldK, newK, resume, onProg) {
   const stores = ['galleries', 'thumbs', 'images'];
@@ -89,7 +94,7 @@ async function switchLibraryKey(raw, pw, onProg) {
   if (!sameBytes(await Crypt.unwrapRaw(cur, pw), oldRaw) || !(await keyOpensLibrary())) throw new Error('The key in memory does not match this library. Lock the app, unlock it and try again.');
   const name = USERNAME || await readName(cur);
   const lk = { ...cur, ...(await Crypt.wrapRaw(raw, pw)), id: lockKey(), old: await Crypt.wrapRaw(oldRaw, pw) };
-  if (name && cur.uh) await nameFields(lk, name, newK);
+  if (name && (cur.uh || cur.uk)) await nameFields(lk, name, newK);
   if (!sameBytes(await Crypt.unwrapRaw(lk, pw), raw) || !sameBytes(await Crypt.unwrapRaw(lk.old, pw), oldRaw)) throw new Error('The new key could not be checked, so nothing was changed.');
   Sync.stop(); // nothing may arrive under the old key while records move
   await DB.put('meta', lk);

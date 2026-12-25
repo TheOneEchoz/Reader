@@ -113,7 +113,7 @@ function ago(t) {
   const d = Math.floor(s / 86400);
   return d === 1 ? 'Read yesterday' : `Read ${d} days ago`;
 }
-function mb(n) { return n > 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.round(n / 1e6) + ' MB'; }
+function mb(n) { return n < 1e6 && n > 0 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : n > 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.round(n / 1e6) + ' MB'; }
 
 let toastTimer;
 function toast(msg, ms = 2200) {

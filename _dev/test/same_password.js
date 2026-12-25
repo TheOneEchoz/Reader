@@ -22,7 +22,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   for (const [u, t] of [['carla', 'Of Carla'], ['anna', 'Of Anna'], ['bruno', 'Of Bruno']]) { await unlock(u, PW); await inside(); ok(`${u} opens ${t}`, (await mine()) === t, await mine()); }
   await unlock('carla', 'carlas own 1'); await until(() => document.querySelector('#v-lock').hidden || document.querySelector('#v-lock .err').textContent); ok('the old password no longer opens it', !(await p.$eval('#v-lock', e => e.hidden)));
   // an account from before usernames: it gets one before its password can change
-  await unlock('bruno', PW); await inside(); await p.evaluate(async () => { const l = await DB.get('meta', lockKey()); delete l.uh; delete l.un; await DB.put('meta', l); await openChangePassword(); }); await wait(300);
+  await unlock('bruno', PW); await inside(); await p.evaluate(async () => { const l = await DB.get('meta', lockKey()); delete l.uk; delete l.us; delete l.un; await DB.put('meta', l); await openChangePassword(); }); await wait(300);
   ok('without a username, the username comes first', !!(await p.$('#un-new')) && !(await p.$('#cp-new'))); await p.fill('#un-new', 'bruno2'); await p.evaluate(() => document.querySelector('#sheet button[type=submit]').click()); await closed();
   await unlock('bruno2', PW); await inside(); ok('and then it opens by it', (await mine()) === 'Of Bruno', await mine());
   // a library folder is opened by username and password (the folder itself is made up here)

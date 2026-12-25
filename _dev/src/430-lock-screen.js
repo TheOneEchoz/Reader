@@ -74,9 +74,24 @@ async function userHash(name) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tankobon-user:' + normUser(name)));
   return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
-async function lockOfUser(name) { if (!normUser(name)) return null; const hs = await userHash(name); return (await allLocks()).find(l => l.uh === hs) || null; }
+/* The fingerprint kept with a lock is made slowly, and with a salt of its own: a quick one, the same on every device, would let whoever copied the files
+   try a list of names in no time. (A lock with uh has the quick one, of the versions before, and gets the slow one when it is opened: upgradeLock.) */
+const SLOWNAME = new Map();
+function slowName(name, us, ui) {
+  const k = us + ui + normUser(name); if (SLOWNAME.size > 30) SLOWNAME.clear();
+  if (!SLOWNAME.has(k)) SLOWNAME.set(k, (async () => {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode('tankobon-user:' + normUser(name)), 'PBKDF2', false, ['deriveBits']);
+    return u8ToB64(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: b64ToU8(us), iterations: ui, hash: 'SHA-256' }, base, 256)));
+  })());
+  return SLOWNAME.get(k);
+}
+const hasName = lk => !!(lk && (lk.uh || lk.uk));
+async function lockOfUser(name) {
+  if (!normUser(name)) return null; const locks = await allLocks(), hs = await userHash(name), quick = locks.find(l => l.uh === hs); if (quick) return quick;
+  const slow = locks.filter(l => l.uk && !l.uh), ks = await Promise.all(slow.map(l => slowName(name, l.us, l.ui))); return slow.find((l, i) => l.uk === ks[i]) || null;
+}
 const b64ToU8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function nameFields(lk, name, key) { lk.uh = await userHash(name); lk.un = u8ToB64(new Uint8Array(await Crypt.enc(new TextEncoder().encode(name.trim()), key || Crypt.key))); return lk; }
+async function nameFields(lk, name, key) { delete lk.uh; lk.us = u8ToB64(crypto.getRandomValues(new Uint8Array(16))); lk.ui = KDF_ROUNDS; lk.uk = await slowName(name, lk.us, lk.ui); lk.un = u8ToB64(new Uint8Array(await Crypt.enc(new TextEncoder().encode(name.trim()), key || Crypt.key))); return lk; }
 async function readName(lk) { try { return lk && lk.un ? new TextDecoder().decode(await Crypt.dec(b64ToU8(lk.un))) : ''; } catch (e) { return ''; } }
 let USERNAME = '';
 function userField(id, value) {
@@ -177,13 +192,14 @@ async function showSetup(joinRaw) {
 ), lockUpdates(), channelPanel(), changeLogPanel());
   setTimeout(() => { const f = $('#user1'); if (f) f.focus(); }, 50);
 }
-/* A lock made with fewer rounds is made again once its password is known, and the old one, quicker to guess, is not left behind. Nothing else changes in it. */
+/* A lock made with fewer rounds is made again once its password is known, and so is a quick fingerprint of the username; the old ones are not left behind. */
 let LOCK_LATER = null; // (a library in a folder: an older one is known by its lock, so the folder is opened first: prepareStorage)
 async function upgradeLock(lk, pw, raw, folder) {
-  LOCK_LATER = null; if (lk.old || !(lk.iter < KDF_ROUNDS)) return; // (with a change of key still to finish: the next time)
+  LOCK_LATER = null; const slower = lk.iter < KDF_ROUNDS, name = lk.uh ? USERNAME : ''; if (lk.old || !(slower || name)) return; // (with a change of key still to finish: the next time)
   if (!NATIVE && !ST.folder) { const m = await DB.get('meta', 'storage').catch(() => null); if (folder || (m && m.v && m.v.mode === 'folder')) { LOCK_LATER = () => upgradeLock(lk, pw, raw); return; } }
   try {
-    const { salt, iter, data } = await Crypt.wrapRaw(raw, pw), up = { ...lk, salt, iter, data };
+    const up = { ...lk }; if (slower) { const { salt, iter, data } = await Crypt.wrapRaw(raw, pw); Object.assign(up, { salt, iter, data }); }
+    if (name) { await nameFields(up, name); if (await readName(up) !== name.trim()) throw new Error('name'); }
     if (!sameBytes(await Crypt.unwrapRaw(up, pw), raw)) throw new Error('mismatch');
     await DB.put('meta', up); await saveLockToFolder(); if (ST.folder) await FS.writeInfo().catch(e => console.warn('folder lock', e));
     DB.sweep([lk.id]).catch(() => { });
@@ -197,7 +213,7 @@ async function unlockUser(user, pw, folder) {
     SLOT = slotOf(lk.id); await Crypt.setRaw(raw); await loadAccountSettings(); USERNAME = (await readName(lk)) || user.trim();
     await upgradeLock(lk, pw, raw, folder); return lk;
   }
-  const legacy = (await allLocks()).filter(l => !l.uh);
+  const legacy = (await allLocks()).filter(l => !hasName(l));
   if (!legacy.length) throw new Error(normUser(user) ? 'no such user' : 'no user');
   const res = await Promise.allSettled(legacy.map(l => Crypt.unwrapRaw(l, pw)));
   const k = res.findIndex(r => r.status === 'fulfilled');
@@ -355,7 +371,7 @@ async function keyOpensLibrary() {
 }
 async function openChangePassword() {
   const cur0 = await DB.get('meta', lockKey());
-  if (cur0 && !cur0.uh) return askUsername(''); // (made before usernames: it opens by its password alone, so it gets a username before the password can change)
+  if (cur0 && !hasName(cur0)) return askUsername(''); // (made before usernames: it opens by its password alone, so it gets a username before the password can change)
   const err = h('p', { class: 'err', role: 'alert' });
   const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Save');
   openSheet('Change password or clue', h('form', { class: 'stack', onsubmit: async e => {

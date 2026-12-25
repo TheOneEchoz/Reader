@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- What this page may load and reach. Games run in sealed frames with a stricter one of their own, but get this one too, so it has to leave them their scripts. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:; style-src 'self' 'unsafe-inline' blob: data: https://fonts.googleapis.com; font-src 'self' blob: data: https://fonts.gstatic.com; connect-src 'self' blob: data: https://theoneechoz.github.io https://api.github.com https://sync.renpy.org wss: ws://localhost:*; object-src 'none'; base-uri 'self' https://game.invalid; form-action 'self'">
 <title>Tankōbon Reader</title>
 <meta name="description" content="A free reader for the manga, comics and visual novels you already have, for Android, Windows and the browser. Everything you add is encrypted with your password.">
 <meta property="og:title" content="Tankōbon: a manga shelf with a lock on it">

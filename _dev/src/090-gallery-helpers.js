@@ -231,12 +231,12 @@ async function openTagManager() {
   setTimeout(() => { $('#sheetBody').scrollTop = 0; }, 30);
 }
 /* a yes/no question in a small panel over everything (resolves true for yes) */
-function askYes(title, text, yes) {
+function askYes(title, text, yes, careful) { // (careful: what the other button says; it is then the main one)
   return new Promise(res => {
     const done = v => { el.remove(); res(v); };
     const el = h('div', { class: 'askyes', role: 'dialog', 'aria-modal': 'true' }, h('div', { class: 'askbox' }, h('h3', {}, title), h('p', { class: 'hint' }, text),
-      h('div', { class: 'row', style: 'justify-content:flex-end;flex-wrap:wrap' }, h('button', { class: 'btn ghost', onclick: () => done(false) }, 'Cancel'), h('button', { class: 'btn primary', onclick: () => done(true) }, yes || 'Yes'))));
-    document.body.append(el);
+      h('div', { class: 'row', style: 'justify-content:flex-end;flex-wrap:wrap' }, h('button', { class: careful ? 'btn primary' : 'btn ghost', onclick: () => done(false) }, careful || 'Cancel'), h('button', { class: careful ? 'btn ghost' : 'btn primary', onclick: () => done(true) }, yes || 'Yes'))));
+    document.body.append(el); if (careful) $('.btn', el).focus();
   });
 }
 /* Tags a page or folder gets from the folders around it. Cached per gallery until its tags or folders change. */

@@ -26,7 +26,7 @@ async function addMod(gid, items, name) {
     g.game.mods = [...(g.game.mods || []), { id: uid(), name: name || 'Mod', on: true, list: lid, files: list.length, size: list.reduce((n, f) => n + f.s, 0), addedAt: Date.now() }];
     await saveGallery(g);
     closeSheet(); toast(`Mod “${name}” added and switched on.`, 3500); render(CUR.view, CUR.params);
-  } catch (e) { await ST.delMany('images', made).catch(() => { }); closeSheet(); toast('Could not add the mod: ' + (e.message || e), 4500); }
+  } catch (e) { await ST.delMany('images', made).catch(() => { }); closeSheet(); toast(sayFailed('Could not add the mod', e), 4500); }
   finally { busy = Math.max(0, busy - 1); }
 }
 /* a mod from picked/dropped files: a folder, a ZIP, or loose files */

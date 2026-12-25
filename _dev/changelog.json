@@ -1,5 +1,16 @@
 [
  {
+  "v": 163,
+  "name": "1.24.0-beta.10",
+  "date": "2026-12-25",
+  "beta": true,
+  "items": [
+   "Fixed: restoring a backup of one account into another account on the same device could take galleries away from the first. Both now keep everything.",
+   "Safer: files copied from a device can no longer be used to quickly try out usernames, pages from your other devices are checked before they are kept, and the app only talks to the few websites it needs.",
+   "A ZIP that looks like a “ZIP bomb” (a small file made to fill up a device), or a picture of enormous size, is pointed out before it is added. You can still add it."
+  ]
+ },
+ {
   "v": 162,
   "name": "1.24.0-beta.9",
   "date": "2026-12-25",

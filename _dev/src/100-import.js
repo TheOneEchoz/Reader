@@ -35,9 +35,122 @@ function pickFiles({ folder = false, accept = '', multiple = true } = {}) {
 const baseName = n => n.replace(/\.[^.]+$/, '');
 const hiddenPath = p => p.split('/').some(s => s.startsWith('.') || s === '__MACOSX');
 
+/* The list at the end of a ZIP: what is in it, where, and how big each file says it is. Nothing is unpacked, and only the list is read. */
+async function zipDir(file) {
+  const u8 = async (a, b) => new Uint8Array(await file.slice(a, b).arrayBuffer());
+  const n = file.size, tailLen = Math.min(n, 65557 + 20), tail = await u8(n - tailLen, n), dv = new DataView(tail.buffer);
+  let e = -1; for (let i = tail.length - 22; i >= 0; i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('not a ZIP');
+  let count = dv.getUint16(e + 10, true), cdSize = dv.getUint32(e + 12, true), cdOff = dv.getUint32(e + 16, true);
+  if (count === 0xffff || cdSize === 0xffffffff || cdOff === 0xffffffff) { // ZIP64 (over 4 GB, or very many files)
+    const L = e - 20; if (L < 0 || dv.getUint32(L, true) !== 0x07064b50) throw new Error('ZIP64 locator missing');
+    const z64 = Number(dv.getBigUint64(L + 8, true)), h = new DataView((await u8(z64, z64 + 56)).buffer);
+    if (h.getUint32(0, true) !== 0x06064b50) throw new Error('ZIP64 record missing');
+    count = Number(h.getBigUint64(32, true)); cdSize = Number(h.getBigUint64(40, true)); cdOff = Number(h.getBigUint64(48, true));
+  }
+  const cd = await u8(cdOff, cdOff + cdSize), c = new DataView(cd.buffer), utf8 = new TextDecoder('utf-8'), out = [], offs = [];
+  let p = 0;
+  for (let k = 0; k < count && p + 46 <= cd.length; k++) {
+    if (c.getUint32(p, true) !== 0x02014b50) break;
+    const flags = c.getUint16(p + 8, true), method = c.getUint16(p + 10, true), tm = c.getUint16(p + 12, true), dt = c.getUint16(p + 14, true);
+    let comp = c.getUint32(p + 20, true), size = c.getUint32(p + 24, true), off = c.getUint32(p + 42, true);
+    const nl = c.getUint16(p + 28, true), xl = c.getUint16(p + 30, true), cl = c.getUint16(p + 32, true);
+    const name = utf8.decode(cd.subarray(p + 46, p + 46 + nl));
+    for (let q = p + 46 + nl, end = q + xl; q + 4 <= end;) { // ZIP64 sizes and offset
+      const id = c.getUint16(q, true), len = c.getUint16(q + 2, true);
+      if (id === 1) { let r = q + 4; if (size === 0xffffffff) { size = Number(c.getBigUint64(r, true)); r += 8; } if (comp === 0xffffffff) { comp = Number(c.getBigUint64(r, true)); r += 8; } if (off === 0xffffffff) { off = Number(c.getBigUint64(r, true)); } }
+      q += 4 + len;
+    }
+    p += 46 + nl + xl + cl; offs.push(off); if (name.endsWith('/')) continue;
+    const mtime = new Date(1980 + (dt >> 9), ((dt >> 5) & 15) - 1, dt & 31, tm >> 11, (tm >> 5) & 63, (tm & 31) * 2).getTime();
+    out.push({ name, flags, method, mtime, comp, size, off, end: 0 });
+  }
+  // where each one ends: where the next begins (for storeFiles, which reads neighbours in one go)
+  offs.sort((a, b) => a - b); const after = new Map(); offs.forEach((o, i) => after.set(o, i + 1 < offs.length ? offs[i + 1] : cdOff));
+  for (const x of out) x.end = Math.min(after.get(x.off), x.off + 30 + 131070 + x.comp);
+  return { files: out, total: out.reduce((n, x) => n + x.size, 0), overlap: new Set(offs).size < offs.length || out.some(x => x.end < x.off + 30 + x.comp) };
+}
+/* ---------- ZIP bombs ----------
+   Small files made to unpack into enormous ones. The list says how big everything gets, and shows files laid over each other (a trick no real ZIP uses), so most
+   are seen before anything is unpacked; one that lies is noticed when a file goes on past the size it gave. Real files can look like this too, so it is always
+   the reader who decides, once for each ZIP. If it was added all the same, it still stops before the device is full. */
+const ZIPSEEN = new WeakMap(); // file -> {go: the answer, odd: it looked wrong}
+const stopped = why => Object.assign(new Error(why), { said: true }), sayFailed = (what, e) => e && e.said ? e.message : `${what}: ${(e && e.message) || e}`;
+async function roomLeft() { if (window.ROOM_TEST != null) return ROOM_TEST; try { const e = await navigator.storage.estimate(); return e.quota ? e.quota - (e.usage || 0) : Infinity; } catch (e) { return Infinity; } }
+async function zipLook(file) {
+  let d; try { d = await zipDir(file); } catch (e) { return ''; } // (not one that can be read this way: opening it says what is wrong)
+  const was = `“${file.name || 'This ZIP'}” is ${mb(file.size)}`;
+  if (d.overlap) return `${was}, and the files inside it lie on top of each other, which real ZIPs do not do. It would unpack to ${mb(d.total)}.`;
+  if (d.total > 256e6 && d.total > file.size * 50) return `${was}, but it would unpack to ${mb(d.total)}.`;
+  const room = await roomLeft();
+  return d.total * 1.02 > room ? `room:${was} and unpacks to ${mb(d.total)}, but only about ${mb(Math.max(0, room))} seems to be free here: about ${mb(d.total * 1.02 - room)} is missing.` : '';
+}
+let zipAsk = Promise.resolve();
+function zipGuard(file) {
+  const was = ZIPSEEN.get(file); if (was) return was.go;
+  const x = { odd: false, go: null }; ZIPSEEN.set(file, x);
+  x.go = (async () => {
+    const why = await zipLook(file); if (!why) return; const full = why.startsWith('room:'); x.odd = true;
+    const ask = zipAsk = zipAsk.then(() => full ? askYes('There may not be enough space', `${why.slice(5)} You can still try; it stops before the device is full.`, 'Try anyway', 'Cancel')
+      : askYes('This ZIP looks wrong', `${why} That is how a “ZIP bomb” works: a file made to fill up a device. If you know where it comes from and trust it, you can add it anyway.`, 'Add anyway', 'Cancel'));
+    if (!(await ask)) { ZIPSEEN.delete(file); throw stopped(`“${file.name}” was not added.`); }
+  })(); x.go.catch(() => { });
+  return x.go;
+}
+/* a file inside went on past the size it gave: go on? (asked once for each ZIP) */
+function zipLonger(file, name) {
+  const x = ZIPSEEN.get(file) || { go: Promise.resolve() }; ZIPSEEN.set(file, x); x.odd = true;
+  return x.longer = x.longer || (zipAsk = zipAsk.then(() => askYes('This ZIP is not what it says', `“${name.split('/').pop()}” inside “${file.name}” is bigger than the ZIP says it is. The file may be damaged, or a “ZIP bomb”, made to fill up a device. Go on unpacking it?`, 'Go on', 'Stop')));
+}
+/* while something that looked wrong is being added: is there still room? (looked at every 50 MB) */
+function zipRoom(file) {
+  const x = file && ZIPSEEN.get(file); if (!x || !x.odd) return async () => { };
+  let left = 0; return async n => { left -= n; if (left > 0) return; left = 50e6; if (await roomLeft() < 300e6) throw stopped('Stopped: the device was almost full. What had been added from this ZIP was removed again.'); };
+}
+/* The size a picture says it has, from its first bytes: a tiny file can claim more dots than there is memory for. */
+async function imgDims(blob) {
+  try {
+    const u = new Uint8Array(await blob.slice(0, 262144).arrayBuffer()), d = new DataView(u.buffer), n = u.length, s = (a, l) => String.fromCharCode(...u.subarray(a, a + l));
+    if (n < 30) return null;
+    if (s(1, 3) === 'PNG') return [d.getUint32(16), d.getUint32(20)];
+    if (s(0, 3) === 'GIF') return [d.getUint16(6, true), d.getUint16(8, true)];
+    if (s(0, 2) === 'BM') return [Math.abs(d.getInt32(18, true)), Math.abs(d.getInt32(22, true))];
+    if (s(0, 4) === 'RIFF' && s(8, 4) === 'WEBP') {
+      const k = s(12, 4); if (k === 'VP8X') return [1 + (d.getUint32(24, true) & 0xffffff), 1 + (d.getUint32(26, true) >>> 8)];
+      if (k === 'VP8L') { const b = d.getUint32(21, true); return [1 + (b & 0x3fff), 1 + ((b >>> 14) & 0x3fff)]; }
+      return [d.getUint16(26, true) & 0x3fff, d.getUint16(28, true) & 0x3fff];
+    }
+    if (u[0] === 0xff && u[1] === 0xd8) for (let p = 2; p + 9 < n;) { if (u[p] !== 0xff) { p++; continue; } const m = u[p + 1]; if (m === 0xff) { p++; continue; } if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [d.getUint16(p + 7), d.getUint16(p + 5)]; p += m === 1 || (m >= 0xd0 && m <= 0xd8) ? 2 : 2 + d.getUint16(p + 2); }
+    if (s(4, 4) === 'ftyp') { let w = 0, h = 0; for (let p = 8; p + 16 < Math.min(n, 65536); p++) if (u[p] === 105 && s(p, 4) === 'ispe') { w = Math.max(w, d.getUint32(p + 8)); h = Math.max(h, d.getUint32(p + 12)); } return w ? [w, h] : null; }
+  } catch (e) { }
+  return null;
+}
+const HUGE_PIC = (PHONE ? 120 : 250) * 1e6; // dots
+/* unpack a file that is in memory; over(): it is longer than it says, go on? */
+async function inflateRaw(u8, size, over) {
+  const rd = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(); let out = new Uint8Array(size), n = 0, more = false;
+  for (;;) {
+    const { value, done } = await rd.read(); if (done) break;
+    if (n + value.length > out.length) {
+      if (!more && !(more = !!(over && await over()))) { rd.cancel().catch(() => { }); throw new Error('longer than it says'); }
+      const b = new Uint8Array(Math.max(out.length * 2, n + value.length, 65536)); b.set(out.subarray(0, n)); out = b;
+    }
+    out.set(value, n); n += value.length;
+  }
+  if (n < size) throw new Error('shorter than it says');
+  return more ? out.slice(0, n) : out;
+}
+
+/* one file of a ZIP, counted while it is unpacked */
+const unzipOne = (file, z) => new Promise((res, rej) => {
+  const says = (z._data && z._data.uncompressedSize) || 0, out = []; let n = 0, more = false; const st = z.internalStream('uint8array');
+  st.on('data', d => { out.push(d.slice()); n += d.length; if (!more && n > says) { st.pause(); zipLonger(file, z.name).then(y => { if (!y) return rej(new Error('longer than it says')); more = true; st.resume(); }, rej); } });
+  st.on('error', e => more && /mismatch/.test(e.message) ? res(new Blob(out)) : rej(e)).on('end', () => res(new Blob(out))); st.resume();
+});
 async function expandArchive(file, prefix, entries) {
   if (PDF_EXT.test(file.name || '') || /pdf/i.test(file.type || '')) return expandPdf(file, prefix, entries);
   if (typeof JSZip === 'undefined') throw new Error('The ZIP reader could not load. Check your connection and try again.');
+  await zipGuard(file);
   const zip = await JSZip.loadAsync(file);
   let items = Object.values(zip.files).filter(z => !z.dir && isPageName(z.name) && !hiddenPath(z.name));
   let paths = items.map(z => z.name.replace(/\\/g, '/'));
@@ -48,7 +161,7 @@ async function expandArchive(file, prefix, entries) {
     const name = parts.pop(); const inner = parts.join('/');
     const dir = [prefix, inner].filter(Boolean).join('/');
     const ext = (name.split('.').pop() || '').toLowerCase();
-    entries.push({ dir, name, get: async () => new Blob([await z.async('arraybuffer')], { type: MIME[ext] || 'image/jpeg' }) });
+    entries.push({ dir, name, zip: file, get: async () => new Blob([await unzipOne(file, z)], { type: MIME[ext] || 'image/jpeg' }) });
   });
   return strip ? strip.slice(0, -1) : '';
 }
@@ -155,7 +268,7 @@ const MAX_VIDEO = 700 * 1024 * 1024;
 /* Import into a new or existing gallery. onProgress(done,total). Returns gallery. */
 async function importInto(g, groups, onProgress, cancelled) {
   Tree.ensureRoot(g);
-  const total = groups.reduce((n, c) => n + c.items.length, 0); let done = 0, skipped = 0;
+  const total = groups.reduce((n, c) => n + c.items.length, 0), rooms = new Map(), made = []; let done = 0, skipped = 0, full = null, huge = null;
   for (const grp of groups) {
     const baseIdx = grp.baseId ? Math.max(0, g.chapters.findIndex(c => c.id === grp.baseId)) : 0;
     let ch = grp.chId ? g.chapters.find(c => c.id === grp.chId) : Tree.ensurePath(g.chapters, grp.path || [grp.title], baseIdx);
@@ -164,20 +277,29 @@ async function importInto(g, groups, onProgress, cancelled) {
     let k = 0;
     const worker = async () => {
       while (k < queue.length) {
-        if (cancelled()) return;
+        if (cancelled() || full) return;
         const i = k++; const e = queue[i];
         try {
           let blob = await e.get(); const vid = VID_EXT.test(e.name) || (blob.type || '').startsWith('video/');
           if (vid) { if (blob.size > MAX_VIDEO) throw new Error('video too big'); blob = blob.slice(0, blob.size, MIME[(e.name.split('.').pop() || '').toLowerCase()] || blob.type.replace('quicktime', 'mp4')); }
-          const t = await makeThumb(blob); const id = uid();
+          if (e.zip) { if (!rooms.has(e.zip)) rooms.set(e.zip, zipRoom(e.zip)); await rooms.get(e.zip)(blob.size); }
+          const sz = vid ? null : await imgDims(blob);
+          if (sz && sz[0] * sz[1] > HUGE_PIC && !(await (huge = huge || askYes('A picture of enormous size', `“${e.name}” says it is ${sz[0].toLocaleString()} × ${sz[1].toLocaleString()} dots. Opening it could use up the memory of this device. Real pictures are rarely this big, though some very long pages are. (The answer counts for all such pictures now.)`, 'Add it anyway', 'Skip it')))) throw new Error('too big');
+          const t = await makeThumb(blob); const id = uid(); made.push(id);
           await S.putBlob('images', id, blob); await S.putBlob('thumbs', id, t.thumb);
           g.meta[id] = vid ? [t.w, t.h, e.name, 'v', +(t.sec || 0).toFixed(1)] : [t.w, t.h, e.name]; results[i] = id;
           if (e.sounds && e.sounds.length) { const aids = []; for (const sd of e.sounds) { try { aids.push(await keepSound(g, sd.name, await sd.get())); } catch (x) { } } if (aids.length) { g.audio = g.audio || {}; g.audio[id] = [...new Set(aids)]; } }
-        } catch (err) { skipped++; }
+        } catch (err) { if (err.said) { full = err; return; } skipped++; }
         done++; onProgress(done, total);
       }
     };
     await Promise.all([worker(), worker(), worker()]);
+    if (full) { // (the device is almost full: what was added now goes again)
+      const gone = new Set(made); g.chapters.forEach(c => { c.pages = c.pages.filter(id => !gone.has(id)); }); made.forEach(id => { delete g.meta[id]; if (g.audio) delete g.audio[id]; });
+      await ST.delMany('images', made); await ST.delMany('thumbs', made);
+      if (g.chapters.some(c => c.pages.length)) await saveGallery(g); else await ST.del('galleries', g.id);
+      throw full;
+    }
     results.forEach(id => id && ch.pages.push(id));
     await saveGallery(g);
     if (cancelled()) break;
@@ -233,7 +355,7 @@ async function receiveFiles(files) {
         await applyCover(g, coverE);
         made.push(g); added += r.done - r.skipped;
       }
-    } catch (e) { console.error(e); toast('Could not read those files: ' + (e.message || e), 4500); }
+    } catch (e) { console.error(e); toast(sayFailed('Could not read those files', e), 4500); }
     finally { busy = Math.max(0, busy - 1); }
     closeSheet();
     if (!made.length) return toast('No images were found in those files.', 3500);
@@ -361,7 +483,7 @@ async function handleDrop(files) {
       closeSheet();
       toast(`${cancel ? 'Stopped. ' : ''}${plural(r.done - r.skipped, 'page')} added to ${where}${r.skipped ? `, ${r.skipped} could not be read` : ''}.`, 3500);
       render(CUR.view, CUR.params);
-    } catch (e) { console.error(e); closeSheet(); toast('Adding failed: ' + (e.message || e), 4500); }
+    } catch (e) { console.error(e); closeSheet(); toast(sayFailed('Adding failed', e), 4500); }
     finally { busy = Math.max(0, busy - 1); }
   } }, icon('plus'), `Add to “${where}”`);
   const alt = h('button', { class: 'btn ghost', onclick: () => { closeSheet(); newGalleries(); } }, 'Make a new gallery instead');
@@ -387,7 +509,7 @@ async function galleriesFromFolders(files, tops) {
       await applyCover(g, coverE);
       if (g.chapters.some(c => c.pages.length)) made.push(g); else await ST.del('galleries', g.id);
     }
-  } catch (e) { console.error(e); toast('Could not read those folders: ' + (e.message || e), 4500); }
+  } catch (e) { console.error(e); toast(sayFailed('Could not read those folders', e), 4500); }
   finally { busy = Math.max(0, busy - 1); }
   closeSheet();
   if (!made.length) return toast('No images were found in those folders.', 3500);
