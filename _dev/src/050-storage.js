@@ -80,8 +80,9 @@ const PL = (() => {
 })();
 const NFS = (() => {
   let base = '';
-  const keyCache = {}, mem = { galleries: new Map(), thumbs: new Map() }, MEM_MAX = { galleries: Infinity, thumbs: 800 };
+  const keyCache = {}, listing = {}, mem = { galleries: new Map(), thumbs: new Map() }, MEM_MAX = { galleries: Infinity, thumbs: 800 };
   const remember = (store, id, buf) => { const m = mem[store]; if (!m) return; m.delete(id); m.set(id, buf); if (m.size > MEM_MAX[store]) m.delete(m.keys().next().value); };
+  const changes = {}, know = (store, id, there) => { if (changes[store]) changes[store].set(id, there); if (keyCache[store]) keyCache[store][there ? 'add' : 'delete'](id); };
   const shard = id => (id.slice(-2).replace(/[^a-z0-9]/gi, '_') || '__');
   const rel = (store, id) => store === 'galleries' ? `lib/galleries/${id}.tkb` : `lib/${store === 'images' ? 'pages' : 'thumbs'}/${shard(id)}/${id}.tkb`;
   /* Android fails when two writes create the same new folder at once, so each folder is created once, before writing. */
@@ -103,24 +104,31 @@ const NFS = (() => {
       await ensureDir(dir);
       try { await PL.write(path, u8); }
       catch (e) { dirs.delete(dir); await ensureDir(dir); await PL.write(path, u8); }
-      remember(store, rec.id, buf); if (keyCache[store]) keyCache[store].add(rec.id);
+      remember(store, rec.id, buf); know(store, rec.id, true);
     },
-    async del(store, id) { if (mem[store]) mem[store].delete(id); try { await PL.del(rel(store, id)); } catch (e) { } if (keyCache[store]) keyCache[store].delete(id); },
-    async delMany(store, ids) { const q = [...ids]; await Promise.all(Array.from({ length: 8 }, async () => { while (q.length) await this.del(store, q.pop()); })); },
+    async del(store, id) { if (mem[store]) mem[store].delete(id); try { await PL.del(rel(store, id)); } catch (e) { } know(store, id, false); },
+    async delMany(store, ids) { const q = [...ids]; await Promise.all(Array.from({ length: 32 }, async () => { while (q.length) await this.del(store, q.pop()); })); },
     rel,
     /* a record written straight to disk by the direct Wi-Fi transfer */
-    added(store, id) { if (mem[store]) mem[store].delete(id); if (keyCache[store]) keyCache[store].add(id); },
+    added(store, id) { if (mem[store]) mem[store].delete(id); know(store, id, true); },
+    /* (one listing at a time, or an older one would bring back what was deleted since; what comes and goes meanwhile is known after it) */
     async keys(store) {
-      if (keyCache[store]) return [...keyCache[store]];
-      const set = new Set();
+      return [...(keyCache[store] || await (listing[store] = listing[store] || this.list(store).finally(() => { listing[store] = null; })))];
+    },
+    async relist(store) { if (listing[store]) await listing[store]; keyCache[store] = null; return this.keys(store); },
+    async list(store) {
+      const set = new Set(), late = changes[store] = new Map();
       const ls = async path => { try { return await PL.list(path); } catch (e) { return []; } };
       const add = list => list.forEach(f => { if (!f.dir && f.name.endsWith('.tkb')) set.add(f.name.slice(0, -4)); });
       if (store === 'galleries') add(await ls('lib/galleries'));
       else { const top = store === 'images' ? 'lib/pages' : 'lib/thumbs'; for (const d of await ls(top)) if (d.dir) add(await ls(top + '/' + d.name)); }
-      keyCache[store] = set; return [...set];
+      for (const [id, there] of late) if (there) set.add(id); else set.delete(id);
+      changes[store] = null; return keyCache[store] = set;
     },
   };
 })();
+/* While an account is deleted, and after: its notes (their ids, here) and any new record are not written again by something that was still at work. */
+let GONE = null;
 const DB = (() => {
   const STORES = ['galleries', 'images', 'thumbs', 'meta'];
   let db = null, mem = null;
@@ -145,7 +153,7 @@ const DB = (() => {
   return {
     open, get memory() { return !!mem; },
     get: (s, id) => mem ? Promise.resolve(mem[s].get(id)) : run(s, 'readonly', st => st.get(id)),
-    put: (s, o) => mem ? (mem[s].set(o.id, o), Promise.resolve()) : run(s, 'readwrite', st => st.put(o)),
+    put: (s, o) => GONE && s === 'meta' && GONE.has(o.id) ? Promise.resolve() : mem ? (mem[s].set(o.id, o), Promise.resolve()) : run(s, 'readwrite', st => st.put(o)),
     del: (s, id) => mem ? (mem[s].delete(id), Promise.resolve()) : run(s, 'readwrite', st => st.delete(id)),
     all: s => mem ? Promise.resolve([...mem[s].values()]) : run(s, 'readonly', st => st.getAll()),
     delMany: (s, ids) => mem ? (ids.forEach(i => mem[s].delete(i)), Promise.resolve()) : run(s, 'readwrite', st => { ids.forEach(i => st.delete(i)); }),

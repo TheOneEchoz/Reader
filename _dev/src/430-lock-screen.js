@@ -165,15 +165,6 @@ async function unlockUser(user, pw) {
   SLOT = slotOf(legacy[k].id); await Crypt.setRaw(res[k].value); await loadAccountSettings(); USERNAME = '';
   return { ...legacy[k], needsName: normUser(user) ? user.trim() : ' ' };
 }
-async function unlockWith(pw) {
-  const locks = await allLocks();
-  const res = await Promise.allSettled(locks.map(l => Crypt.unwrapRaw(l, pw)));
-  const k = res.findIndex(r => r.status === 'fulfilled');
-  if (k < 0) throw new Error('wrong password');
-  SLOT = slotOf(locks[k].id); await Crypt.setRaw(res[k].value);
-  await loadAccountSettings();
-  return locks[k];
-}
 function showUnlock(locks) {
   const err = h('p', { class: 'err', role: 'alert' });
   const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Unlock');
@@ -236,11 +227,25 @@ function eraseBox() {
 }
 /* An account's password lock and all the notes kept beside it. (The first account's 'defaults' are the app's own, so they stay.) */
 const ACC_NOTES = ['sync', 'tombs', 'renpy', 'sampleGone', 'own', 'acc', 'sizes', 'adding'];
-async function dropNotes(slot) { for (const k of [lockIdOf(slot), ...ACC_NOTES.concat(slot === '' ? [] : 'defaults').map(n => mkFor(slot, n))]) await DB.del('meta', k).catch(() => { }); }
+const notesOf = slot => [lockIdOf(slot), ...ACC_NOTES.concat(slot === '' ? [] : 'defaults').map(n => mkFor(slot, n))];
+async function dropNotes(slot) { for (const k of notesOf(slot)) await DB.del('meta', k).catch(() => { }); }
+/* the records the other accounts have on their lists */
+async function ownOfOthers(slot) {
+  const out = new Set(); for (const l of await allLocks()) { const o = slotOf(l.id); if (o === slot) continue; const r = await DB.get('meta', mkFor(o, 'own')).catch(() => null); for (const id of (r && r.ids) || []) out.add(id); } return out;
+}
+/* Delete these records wherever they are, many at a time; the galleries first (without them the pictures belong to nothing). */
+async function dropRecords(ids, onProg) {
+  const want = new Set(ids), jobs = []; let n = 0, i = 0;
+  for (const st of ['galleries', 'images', 'thumbs']) { const l = (await ST.keys(st)).filter(id => want.has(id)); n += l.length; for (let k = 0; k < l.length; k += 400) jobs.push([st, l.slice(k, k + 400)]); }
+  if (onProg) onProg(0, n);
+  for (const [st, l] of jobs) { try { await ST.delMany(st, l); } catch (e) { for (const id of l) await ST.del(st, id).catch(() => { }); } i += l.length; if (onProg) onProg(i, n); }
+  // (one that could not be deleted, because something had it open, is tried again)
+  for (let k = 0; k < 3; k++) { let m = 0; for (const st of ['galleries', 'images', 'thumbs']) { const l = (await ST.relist(st)).filter(id => want.has(id)); m += l.length; if (l.length) await ST.delMany(st, l).catch(() => { }); } if (!m) break; await new Promise(r => setTimeout(r, 200)); }
+}
 /* Delete an account without its key, using the list of its records. */
 async function deleteAccountOf(slot, onProg) {
-  const own = await DB.get('meta', mkFor(slot, 'own')).catch(() => null), ids = own ? own.ids : [];
-  let i = 0; for (const id of ids) { for (const st of ['galleries', 'thumbs', 'images']) await ST.del(st, id).catch(() => { }); if (onProg && ++i % 20 === 0) onProg(i, ids.length); }
+  const own = await DB.get('meta', mkFor(slot, 'own')).catch(() => null), others = await ownOfOthers(slot);
+  const ids = (own ? own.ids : []).filter(id => !others.has(id)); await dropRecords(ids, onProg);
   for (const [tag] of await Adding.list(slot)) await Adding.drop(tag).catch(() => { }); // (a game that was only half added)
   await dropNotes(slot); await saveLockToFolder(); await MODDER_OLD.wipe(new Set(ids)).catch(() => { });
   if (!(await allLocks()).length) { try { await DB.nuke(); } catch (e) { } } else await DB.sweep();
@@ -310,6 +315,7 @@ async function keyOpensLibrary() {
 }
 async function openChangePassword() {
   const cur0 = await DB.get('meta', lockKey());
+  if (cur0 && !cur0.uh) return askUsername(''); // (made before usernames: it opens by its password alone, so it gets a username before the password can change)
   const err = h('p', { class: 'err', role: 'alert' });
   const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Save');
   openSheet('Change password or clue', h('form', { class: 'stack', onsubmit: async e => {
@@ -318,7 +324,6 @@ async function openChangePassword() {
     if (!keep && a.length < 6) { err.textContent = 'Use at least 6 characters.'; return; }
     if (!keep && a !== b) { err.textContent = 'The new passwords are different.'; return; }
     if (badHint($('#pw-hint').value, keep ? cur : a)) { err.textContent = 'The clue must not contain the password.'; return; }
-    if (!keep && await passwordTaken(a, lockKey())) { err.textContent = 'That password already opens another account on this device. Choose a different one.'; return; }
     btn.disabled = true; btn.textContent = 'Saving…';
     try { const lock = await DB.get('meta', lockKey()); await Crypt.unwrapRaw(lock, cur); }
     catch (x) { err.textContent = 'Your current password is not right.'; btn.disabled = false; btn.textContent = 'Save'; return; }
@@ -342,12 +347,8 @@ async function openChangePassword() {
 }
 
 /* ---------- local accounts ---------- */
-/* Does this password already open an account (other than `except`)? */
-async function passwordTaken(pw, except) {
-  const others = (await allLocks()).filter(l => l.id !== except);
-  const r = await Promise.allSettled(others.map(l => Crypt.unwrapRaw(l, pw)));
-  return r.some(x => x.status === 'fulfilled');
-}
+/* Accounts may have the same password: each is opened by its username. Never check a password against another account's, and never say that it is in use:
+   that would tell anyone at this device what somebody else's password is. */
 /* Settings that belong to each account (reading defaults). App-wide ones (lock timer, updates, full screen) stay shared. */
 async function loadAccountSettings() {
   try { const d = await DB.get('meta', mk('defaults')); GLOBAL = d ? { ...DEFAULTS, ...d.v } : SLOT === '' ? GLOBAL : { ...DEFAULTS }; } catch (e) { }
@@ -366,7 +367,6 @@ function openNewAccount(fromLock) {
     if (a !== b) { err.textContent = 'The two passwords are different. Type them again.'; return; }
     if (badHint(hint, a)) { err.textContent = 'The clue must not contain the password.'; return; }
     btn.disabled = true; prog.textContent = 'Setting up…';
-    if (await passwordTaken(a)) { err.textContent = 'That password already opens an account on this device. Choose a different one.'; btn.disabled = false; prog.textContent = ''; return; }
     const raw = crypto.getRandomValues(new Uint8Array(32)), slot = uid();
     const lk = await Crypt.wrapRaw(raw, a); lk.id = lockIdOf(slot); if (hint) lk.hint = hint;
     await nameFields(lk, user, await Crypt.importKey(raw));
@@ -410,17 +410,22 @@ function openAccounts() {
       h('button', { class: 'btn', onclick: () => { closeSheet(); openChangePassword(); } }, 'Change this account\'s password or clue')),
     h('div', { class: 'danger-zone' }, h('div', { class: 'label' }, 'Delete'), h('p', { class: 'hint' }, 'Removes the account that is open now and everything in it from this device.'), h('div', {}, del))));
 }
-/* Delete every record the open account's key can read, then its password lock and settings. */
+/* Delete everything of the open account, then its password lock and settings. What belongs to it is known from its list and its galleries, so its pictures are not
+   opened for that; only what is on nobody's list is (left by an old version, or stored in the last seconds). */
 async function deleteAccount(onProg) {
-  const mine = async r => { if (!r || !r.e) return false; try { await Crypt.dec(r.e); return true; } catch (e) { return false; } };
-  const gal = await ST.keys('galleries'), th = await ST.keys('thumbs'), im = await ST.keys('images');
-  const n = gal.length + th.length + im.length; let i = 0;
-  const tick = () => { if (onProg && (++i % 10 === 0 || i === n)) onProg(i, n); };
-  const gals = new Set(); for (const id of gal) { if (await mine(await ST.get('galleries', id))) { gals.add(id); await ST.del('galleries', id); } tick(); }
-  const gone = new Set(), kept = new Set();
-  for (const id of th) { if (await mine(await ST.get('thumbs', id))) { gone.add(id); await ST.del('thumbs', id); } else kept.add(id); tick(); }
-  for (const id of im) { if (gone.has(id) || (!kept.has(id) && await mine(await ST.get('images', id)))) await ST.del('images', id); tick(); }
-  clearTimeout(OWN.t); OWN.add.clear(); await OWN.last; await dropNotes(SLOT); await saveLockToFolder(); await MODDER_OLD.wipe(gals).catch(() => { });
+  const mine = async (st, id) => { try { const r = await ST.get(st, id); await Crypt.dec(r.e); return true; } catch (e) { return false; } };
+  await OWN.flush(); await OWN.rebuild(); await OWN.flush(); GONE = new Set(notesOf(SLOT)); clearTimeout(OWN.t);
+  try {
+    await Promise.race([Promise.allSettled([...ST.writing]), new Promise(r => setTimeout(r, 10000))]); await OWN.last;
+    const others = await ownOfOthers(SLOT), own = await DB.get('meta', mk('own')), ids = new Set([...((own && own.ids) || []), ...OWN.add].filter(id => !others.has(id))), listed = new Set((own && own.ids) || []), gals = new Set();
+    for (const st of ['galleries', 'thumbs', 'images']) {
+      const all = await ST.relist(st), q = all.filter(id => !ids.has(id) && (!others.has(id) || listed.has(id)));
+      await Promise.all(Array.from({ length: 6 }, async () => { while (q.length) { const id = q.pop(); if (await mine(st, id)) ids.add(id); } }));
+      if (st === 'galleries') all.forEach(id => { if (ids.has(id)) gals.add(id); });
+    }
+    await dropRecords(ids, onProg);
+    OWN.add.clear(); await dropNotes(SLOT); await saveLockToFolder(); await MODDER_OLD.wipe(gals).catch(() => { });
+  } catch (e) { GONE = null; throw e; }
   if (!(await allLocks()).length) { try { await DB.nuke(); } catch (e) { } } else await DB.sweep();
 }
 

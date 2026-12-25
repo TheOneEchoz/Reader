@@ -43,7 +43,9 @@ const files = [{ name: 'Small/Small.exe', data: crypto.randomBytes(3000) }, { na
   // 2. a third one, deleted while it is open
   await fresh('third'); await add(); await pick(ZIP); const cut3 = await half('game'); await unlock('third');
   await p.evaluate(async () => { await withBusy(() => deleteAccount()); }); await p.waitForTimeout(2600); r = await intact();
-  ok('deleted while it is open: nothing is left', cut3 > 20 && r.miss === 0 && r.more === 0 && r.notes.length === 0, JSON.stringify([cut3, r])); await p.reload();
+  ok('deleted while it is open: nothing is left', cut3 > 20 && r.miss === 0 && r.more === 0 && r.notes.length === 0, JSON.stringify([cut3, r]));
+  await p.evaluate(async () => { await saveMeta(); await ST.put('images', { id: 'late0000', t: 'x', e: new ArrayBuffer(40) }).catch(() => { }); }); await p.reload(); await p.waitForSelector('#user'); r = await intact();
+  ok('nor after starting again, or by something that was still at work', r.miss === 0 && r.more === 0 && r.notes.length === 0, JSON.stringify(r));
 
   // 3. the first one still has its game, and a mod that was only half added goes away the next time
   await unlock('keeper'); await pick(MOD); const m = await half('mod'); await unlock('keeper'); await p.waitForFunction(async () => !(await Adding.list()).length, null, { timeout: 20000 }).catch(() => { }); await p.waitForTimeout(300); r = await intact();

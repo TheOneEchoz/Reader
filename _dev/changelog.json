@@ -1,5 +1,16 @@
 [
  {
+  "v": 160,
+  "name": "1.24.0-beta.8",
+  "date": "2026-12-25",
+  "beta": true,
+  "items": [
+   "Safety: the app no longer says when a password is already used by another account on the device. That told anyone who tried it that the password was right for somebody. Accounts may now have the same password; each opens with its own username.",
+   "Opening a library folder asks for the username too.",
+   "Deleting an account is several times faster: its pictures are no longer opened one by one first."
+  ]
+ },
+ {
   "v": 159,
   "name": "1.24.0-beta.7",
   "date": "2026-12-25",

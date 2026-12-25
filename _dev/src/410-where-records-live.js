@@ -77,7 +77,7 @@ const FS = (() => {
       if (keyCache[store]) keyCache[store].add(rec.id);
     },
     async del(store, id) { forget(store, id); try { await DB.del(store, id); if (store === 'images' && (await loadIdx()).delete(id)) saveIdx(); } catch (e) { } try { const d = await dirFor(store, id); await d.removeEntry(file(id)); } catch (e) { } if (keyCache[store]) keyCache[store].delete(id); },
-    async delMany(store, ids) { for (const id of ids) await this.del(store, id); },
+    async delMany(store, ids) { const q = [...ids]; await Promise.all(Array.from({ length: 8 }, async () => { while (q.length) await this.del(store, q.pop()); })); },
     async keys(store) {
       if (keyCache[store]) return [...keyCache[store]];
       const set = new Set();
@@ -114,7 +114,13 @@ let STORE = { mode: 'app' };
 const ST = {
   get folder() { return !NATIVE && STORE.mode === 'folder' && !!FS.root; },
   get: (s, id) => NATIVE ? NFS.get(s, id) : ST.folder ? FS.get(s, id) : DB.get(s, id),
-  put: (s, r) => { OWN.note(r && r.id); return NATIVE ? NFS.put(s, r) : ST.folder ? FS.put(s, r) : DB.put(s, r); },
+  writing: new Set(), // (what is being stored right now)
+  put: (s, r) => {
+    if (GONE) return Promise.reject(new Error('This account is being deleted.'));
+    OWN.note(r && r.id); const w = Promise.resolve(NATIVE ? NFS.put(s, r) : ST.folder ? FS.put(s, r) : DB.put(s, r)), end = () => { ST.writing.delete(w); }; ST.writing.add(w); w.then(end, end); return w;
+  },
+  /* the ids as they are in the files themselves, not as remembered */
+  relist: s => NATIVE ? NFS.relist(s) : ST.keys(s),
   del: (s, id) => NATIVE ? NFS.del(s, id) : ST.folder ? FS.del(s, id) : DB.del(s, id),
   delMany: (s, ids) => NATIVE ? NFS.delMany(s, ids) : ST.folder ? FS.delMany(s, ids) : DB.delMany(s, ids),
   keys: s => NATIVE ? NFS.keys(s) : ST.folder ? FS.keys(s) : DB.keys(s),
@@ -264,19 +270,20 @@ async function openLibraryFolder() {
   if (!info || !info.lock) return toast('No Tankōbon library in that folder. Pick the Tankobon folder itself.', 4000);
   const err = h('p', { class: 'err', role: 'alert' });
   const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Open library');
+  const named = !!(info.lock.uh || (info.lock2 && info.lock2.uh));
   lockShell(h('h1', {}, 'Open your library'),
-    h('p', { class: 'hint' }, `Found a library in “${dir.name}”. Enter its password.`),
+    h('p', { class: 'hint' }, `Found a library in “${dir.name}”. Enter its ${named ? 'username and ' : ''}password.`),
     h('form', { class: 'stack', onsubmit: async e => {
       e.preventDefault(); btn.disabled = true; err.textContent = '';
       await DB.put('meta', { ...info.lock, id: 'lock' });
       if (info.lock2) await DB.put('meta', { ...info.lock2, id: 'lock2' });
-      try { await unlockWith($('#of-pw').value); }
-      catch (x) { err.textContent = 'That password is not right.'; btn.disabled = false; return; }
+      try { await unlockUser(named ? $('#of-user').value : '', $('#of-pw').value); }
+      catch (x) { err.textContent = named ? 'That username and password do not open this library.' : 'That password is not right.'; btn.disabled = false; return; }
       STORE = { mode: 'folder', handle: dir, name: dir.name }; await DB.put('meta', { id: 'storage', v: STORE });
       afterUnlock(false);
-    } }, pwField('of-pw', 'Password', 'current-password'), err, btn),
+    } }, named ? userField('of-user') : null, pwField('of-pw', 'Password', 'current-password'), err, btn),
     clueButton(info.lock.hint),
     h('button', { class: 'btn ghost small', type: 'button', onclick: () => showSetup() }, 'Back'));
-  setTimeout(() => { const f = $('#of-pw'); if (f) f.focus(); }, 50);
+  setTimeout(() => { const f = $('#of-user') || $('#of-pw'); if (f) f.focus(); }, 50);
 }
 
