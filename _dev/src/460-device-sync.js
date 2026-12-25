@@ -72,44 +72,44 @@ const Sync = (() => {
   let rejoinT = 0;
   function stop() { if (serving.on) { serving.on = false; serving.token = ''; LAN.stop(); } try { room && room.leave(); } catch (e) { } room = act = fact = null; peers.clear(); pend.clear(); queued.clear(); wanting.clear(); recv.got = recv.want = 0; sent.n = 0; status = 'off'; emit(); }
   function dropPeer(pid) { retries.delete(pid); chains.delete(pid); if (serving.on && peers.size === 0) { serving.on = false; serving.token = ''; LAN.stop(); } const q = pend.get(pid); if (q) { q.queue.forEach(id => queued.delete(id)); (q.batch || []).forEach(id => queued.delete(id)); (q.nb || []).flat().forEach(id => queued.delete(id)); } pend.delete(pid); if (!pend.size) recv.got = recv.want = 0; }
-  async function hello(pid) { await send({ t: 'hello', dev: device, list: await listing(), tomb: tombs, lan: { serve: LAN.canServe() && !st.noLan, fetch: LAN.canFetch() && !st.noLan } }, pid); if (!st.noGameSaves) await send({ t: 'gsvlist', games: await gsvListing() }, pid).catch(() => { }); }
+  async function hello(pid) { await send({ t: 'hello', dev: device, list: await listing(), tomb: tombs, lan: { serve: LAN.canServe() && !st.noLan, fetch: LAN.canFetch() && !st.noLan } }, pid); if (!st.noGameSaves) await send({ t: 'gsvlist', games: await GameSaves().listing() }, pid).catch(() => { }); }
   /* games' saves: compare lists, ask for the newer files, send them */
   async function onGsv(m, pid) {
     if (st.noGameSaves) return;
     if (m.t === 'gsvlist') {
-      const mine = new Map((await gsvListing()).map(x => [x.k, x])), want = [];
+      const mine = new Map((await GameSaves().listing()).map(x => [x.k, x])), want = [];
       for (const th of m.games || []) {
         const me = mine.get(th.k); if (!me) continue; // that game is not on this device
-        const paths = gsvWanted(me, th), gone = Object.fromEntries(Object.entries(th.gone || {}).filter(([p, t]) => (me.gone[p] || 0) < t));
+        const paths = GameSaves().wanted(me, th), gone = Object.fromEntries(Object.entries(th.gone || {}).filter(([p, t]) => (me.gone[p] || 0) < t));
         if (paths.length || Object.keys(gone).length) want.push({ k: th.k, paths, gone });
       }
       for (const w of want) {
-        if (Object.keys(w.gone).length && !w.paths.length) { await gsvMerge(w.k, [], w.gone); continue; }
+        if (Object.keys(w.gone).length && !w.paths.length) { await GameSaves().merge(w.k, [], w.gone); continue; }
         await send({ t: 'gsvwant', k: w.k, paths: w.paths }, pid);
         if (Object.keys(w.gone).length) GSVGONE.set(w.k, w.gone);
       }
     } else if (m.t === 'gsvwant') {
       // one message per file, so a big save never makes one huge message
-      const g = await gsvGameOf(m.k); if (!g) return;
+      const g = await GameSaves().of(m.k); if (!g) return;
       const list = m.paths || [];
-      for (const [i, p] of list.entries()) { const [f] = await gsvRead(m.k, [p]); if (f) await send({ t: 'gsvfile', k: m.k, f, last: i === list.length - 1 }, pid); }
+      for (const [i, p] of list.entries()) { const [f] = await GameSaves().read(m.k, [p]); if (f) await send({ t: 'gsvfile', k: m.k, f, last: i === list.length - 1 }, pid); }
       if (!list.length) await send({ t: 'gsvfile', k: m.k, f: null, last: true }, pid);
     } else if (m.t === 'gsvfile') {
       const q = GSVIN.get(m.k) || []; if (m.f) q.push(m.f); GSVIN.set(m.k, q);
       if (!m.last) return;
       GSVIN.delete(m.k); const gone = GSVGONE.get(m.k) || {}; GSVGONE.delete(m.k);
-      const n = await gsvMerge(m.k, q, gone), g = await gsvGameOf(m.k);
+      const n = await GameSaves().merge(m.k, q, gone), g = await GameSaves().of(m.k);
       if (n === -1) { GSVLATER.add(pid); log(`Saves for “${g ? g.title : 'a game'}” will come once you stop playing it`); }
       else if (n > 0) { log(`Received ${plural(q.length, 'save file')} for “${g ? g.title : 'a game'}” from ${peerName(pid)}`); if (CUR.view === 'detail' && g && CUR.params.id === g.id) renderDetail(g.id); }
     } else if (m.t === 'gsvask') {
-      await send({ t: 'gsvlist', games: await gsvListing() }, pid);
+      await send({ t: 'gsvlist', games: await GameSaves().listing() }, pid);
     }
   }
   const GSVIN = new Map(), GSVGONE = new Map(), GSVLATER = new Set(); let gsvT = 0;
   /* our saves changed (a game was played): tell the other devices */
   function savesChanged() {
     if (!act || !peers.size || st.noGameSaves) return;
-    clearTimeout(gsvT); gsvT = setTimeout(async () => { await send({ t: 'gsvlist', games: await gsvListing() }).catch(console.error); }, 1500);
+    clearTimeout(gsvT); gsvT = setTimeout(async () => { await send({ t: 'gsvlist', games: await GameSaves().listing() }).catch(console.error); }, 1500);
   }
   /* a game was closed: ask for what could not be taken while it was played */
   function gameClosed() { if (!act) return; for (const pid of GSVLATER) if (peers.has(pid)) send({ t: 'gsvask' }, pid).catch(() => { }); GSVLATER.clear(); }

@@ -10,7 +10,7 @@ const files = [{ name: 'Small/Small.exe', data: crypto.randomBytes(3000) }, { na
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined }), ctx = await b.newContext({ viewport: { width: 1100, height: 800 }, serviceWorkers: 'block' });
   await ctx.route('**/fonts.g*/**', r => r.abort()); await ctx.route('https://theoneechoz.github.io/**', r => r.abort());
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  const inside = async () => { await p.waitForFunction(() => Crypt.ready && document.getElementById('v-lock').hidden && ['library', 'detail', 'editor', 'pages'].some(v => !document.getElementById('v-' + v).hidden) && !tutBusy && !tutSoon, null, { timeout: 60000 }); await p.waitForTimeout(400); }; // (something is shown only once it is known if the tutorial comes)
+  const inside = async () => { await p.waitForFunction(() => Crypt.ready && document.getElementById('v-lock').hidden && ['library', 'detail', 'editor', 'pages'].some(v => !document.getElementById('v-' + v).hidden) && !tutBusy && !tutSoon, null, { timeout: 60000 }); await p.waitForTimeout(400); await p.evaluate(() => Addons.turnOn('games')); }; // (something is shown only once it is known if the tutorial comes)
   const lock = async id => { await p.waitForSelector('#' + id); await p.waitForFunction(id => document.activeElement && document.activeElement.id === id, id).catch(() => { }); }; // (what is typed before that can be lost)
   const fresh = async (user, first) => {
     if (first) { await lock('user1'); await p.fill('#user1', user); await p.fill('#pw1', user + 'pass12'); await p.fill('#pw2', user + 'pass12'); await p.click('#v-lock button[type=submit]'); return inside(); }

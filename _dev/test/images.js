@@ -9,7 +9,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1');
   await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'user1').catch(() => { });
-  await p.fill('#user1', 'painter'); await p.fill('#pw1', 'painterpw1'); await p.fill('#pw2', 'painterpw1'); await p.click('#v-lock button[type=submit]');
+  await p.evaluate(() => Addons.turnOn('images')); await p.fill('#user1', 'painter'); await p.fill('#pw1', 'painterpw1'); await p.fill('#pw2', 'painterpw1'); await p.click('#v-lock button[type=submit]');
   await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForTimeout(1500);
   /* one character: plain, with a hat, blushing, with the hat and a smile */
   const make = (title, versions) => p.evaluate(async ([title, versions]) => {

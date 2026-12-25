@@ -3,17 +3,25 @@
    python3 build.py beta     -> ../beta/ (the site's experimental folder)   (experimental: every changelog entry, EXP features on)
    python3 build.py stable   -> ../ (the site's root)        (normal: entries marked "beta" left out)
    python3 build.py beta OUT -> OUT/ (for testing)
+   python3 build.py beta OUT --without games,sounds -> without those parts (parts.json), for testing that the rest works alone
    python3 build.py join FILE -> only joins src/ into one file, nothing filled in (what modder/tools/parts.py reads)
 The version is the newest changelog entry the channel shows. Other files (scripts, icons, wasm) are copied from
 the existing site folder unless they already exist in OUT."""
 import json, os, re, shutil, sys
+skip = set()
+if '--without' in sys.argv: i = sys.argv.index('--without'); skip = set(sys.argv[i + 1].split(',')); del sys.argv[i:i + 2]
 ch = sys.argv[1]; assert ch in ('beta', 'stable', 'join')
 here = os.path.dirname(os.path.abspath(__file__))
-def join():
-    d = os.path.join(here, 'src')
-    return ''.join(open(os.path.join(d, f), encoding='utf-8').read() for f in sorted(os.listdir(d)) if re.match(r'\d{3}-.*\.(html|css|js)$', f))
+parts = json.load(open(os.path.join(here, 'parts.json'), encoding='utf-8'))
+d = os.path.join(here, 'src')
+names = lambda: sorted(f for f in os.listdir(d) if re.match(r'\d{3}-.*\.(html|css|js)$', f))
+read = lambda f: open(os.path.join(d, f), encoding='utf-8').read()
+def join(whole=False):
+    assert not skip - set(parts), 'no such part'; assert not skip or len(sys.argv) > 2, 'only for testing: say where to'
+    out = {n for p in parts if p in skip or ('file' in parts[p] and not whole) for n in parts[p]['files']}  # (a part with a file of its own is not in the page)
+    return ''.join(read(f) for f in names() if f[:3] not in out)
 if ch == 'join':
-    open(sys.argv[2], 'w', encoding='utf-8', newline='\n').write(join()); sys.exit()
+    open(sys.argv[2], 'w', encoding='utf-8', newline='\n').write(join(True)); sys.exit()
 site = os.path.join(here, '..') if os.path.isdir(os.path.join(here, '..', 'beta')) else os.path.join(here, '..', 'reader')  # the website: this repo's root
 out = sys.argv[2] if len(sys.argv) > 2 else (os.path.join(site, 'beta') if ch == 'beta' else site)
 src = join()
@@ -29,6 +37,12 @@ rep(r"const CHANGELOG = \[\]; // replaced", "const CHANGELOG = " + json.dumps(lo
 rep(r"const APP_CHANNEL = 'stable'; //", f"const APP_CHANNEL = '{ch}'; //")
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8', newline='\n').write(src)
+# add-ons in files of their own: read by the app when they are on (150-add-ons.js)
+addons = []
+for p, x in parts.items():
+    if 'file' not in x: continue
+    addons.append(x['file']); body = '' if p in skip else f'/* add-on {p} for version {v} */\n' + ''.join(read(f) for f in names() if f[:3] in x['files'])
+    open(os.path.join(out, x['file']), 'w', encoding='utf-8', newline='\n').write(body)
 # shared files: take them from the site folder of the same channel if missing
 base = os.path.join(site, 'beta') if ch == 'beta' else site
 shell = ['Sortable.min.js', 'apple-touch-icon.png', 'capacitor.js', 'icon-192.png', 'icon-512.png', 'jbig2.wasm', 'jsQR.js', 'jszip.min.js',
@@ -38,7 +52,7 @@ for f in shell + (os.listdir(extra) if os.path.isdir(extra) else []):
     dst = os.path.join(out, f)
     if os.path.isdir(extra) and os.path.exists(os.path.join(extra, f)): shutil.copy(os.path.join(extra, f), dst)
     elif not os.path.exists(dst) and os.path.abspath(base) != os.path.abspath(out): shutil.copy(os.path.join(base, f), dst)
-files = sorted(set(shell + (os.listdir(extra) if os.path.isdir(extra) else []) + ['index.html']))
+files = sorted(set(shell + addons + (os.listdir(extra) if os.path.isdir(extra) else []) + ['index.html']))
 pre = 'tankobon-beta-' if ch == 'beta' else 'tankobon-v'
 sw = open(os.path.join(here, 'sw.js'), encoding='utf-8').read()
 sw = sw.replace('__CACHE__', f"{'tankobon-beta-v' if ch == 'beta' else 'tankobon-v'}{v}").replace('__PREFIX__', pre)

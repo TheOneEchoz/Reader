@@ -10,7 +10,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1');
   await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'user1').catch(() => { });
-  await p.fill('#user1', 'updater'); await p.fill('#pw1', 'updpass123'); await p.fill('#pw2', 'updpass123'); await p.click('#v-lock button[type=submit]');
+  await p.evaluate(() => typeof Addons !== 'undefined' && Addons.turnOn('games')); await p.fill('#user1', 'updater'); await p.fill('#pw1', 'updpass123'); await p.fill('#pw2', 'updpass123'); await p.click('#v-lock button[type=submit]');
   await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 });
   await p.waitForFunction(() => S.gals().then(l => l.some(g => g.sample)), null, { timeout: 30000 }); await p.waitForTimeout(1200); // (the library is drawn again when the sample is there)
   const add = async dir => {

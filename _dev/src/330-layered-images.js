@@ -9,6 +9,8 @@ async function decodeImg(blob) {
   const u = URL.createObjectURL(blob);
   try { const i = new Image(); i.src = u; await i.decode(); return i; } finally { setTimeout(() => URL.revokeObjectURL(u), 1000); }
 }
+/* while a sheet that takes pictures as layers is open: where files dropped on the window go */
+let LAYDROP = null;
 const Lay = {
   cache: new Map(), // page id -> { key, url: Promise<string> }
   of(g, id) { const L = g && g.layers && g.layers[id]; return L && L.list.length ? L : null; },
@@ -249,7 +251,7 @@ function openLayerSheet(g, id, opts = {}) {
                 await withBusy(async () => { await LayLib.put(r, b, (g.meta[l.id] || [])[2] || l.name + '.png', ''); const it = r.items[r.items.length - 1]; it.name = l.name; it.from = l.id; await LayLib.save(r); });
                 toast(`${l.name} saved to the layer library. Use it on any image with “Add from the layer library”.`, 4000);
               } }, icon('bookmark')),
-              h('button', { class: 'iconbtn', 'aria-label': `Edit ${l.name}`, title: 'Edit: brush, eraser, colours, split in two', onclick: async () => { if (saveT) await flush(); openImageEditor(g, id, { target: l.id, done: nid => { changed && changed(); if (nid && nid !== id) { closeSheet(); openLayerSheet(g, nid, opts); } else if (box.isConnected) reopen(); } }); } }, icon('edit')),
+              h('button', { class: 'iconbtn', 'aria-label': `Edit ${l.name}`, title: 'Edit: brush, eraser, colours, split in two', onclick: async () => { if (saveT) await flush(); Parts.ask('editImage', g, id, { target: l.id, done: nid => { changed && changed(); if (nid && nid !== id) { closeSheet(); openLayerSheet(g, nid, opts); } else if (box.isConnected) reopen(); } }); } }, icon('edit')),
               h('button', { class: 'iconbtn', 'aria-label': `Move ${l.name} up`, disabled: k === L.list.length - 1, onclick: () => { L.list.splice(k + 1, 0, ...L.list.splice(k, 1)); commit(); } }, icon('up')),
               h('button', { class: 'iconbtn', 'aria-label': `Move ${l.name} down`, disabled: !k, onclick: () => { L.list.splice(k - 1, 0, ...L.list.splice(k, 1)); commit(); } }, icon('down')),
               h('button', { class: 'iconbtn', 'aria-label': `Delete ${l.name}`, onclick: async e => {
@@ -264,11 +266,11 @@ function openLayerSheet(g, id, opts = {}) {
               } }, icon('trash')))));
         });
         rows.push(h('div', { class: 'layrow base' }, h('button', { class: 'laythumb', type: 'button', 'aria-label': 'See the base image full size', title: 'See it full size', onclick: () => openViewer('Base image', [{ label: 'Base', make: () => S.blob('images', id) }]) }), h('div', { class: 'sub' }, h('b', {}, 'Base image'), ' · always shown'),
-          h('button', { class: 'iconbtn', 'aria-label': 'Edit the base image', title: 'Edit the base image', onclick: async () => { if (saveT) await flush(); openImageEditor(g, id, { done: nid => { changed && changed(); if (nid && nid !== id) { closeSheet(); openLayerSheet(g, nid, opts); } else if (box.isConnected) reopen(); } }); } }, icon('edit'))));
+          h('button', { class: 'iconbtn', 'aria-label': 'Edit the base image', title: 'Edit the base image', onclick: async () => { if (saveT) await flush(); Parts.ask('editImage', g, id, { done: nid => { changed && changed(); if (nid && nid !== id) { closeSheet(); openLayerSheet(g, nid, opts); } else if (box.isConnected) reopen(); } }); } }, icon('edit'))));
       }
       rows.push(h('div', { class: 'row', style: 'flex-wrap:wrap' },
         h('button', { class: 'btn primary', onclick: addLayers }, icon('plus'), 'Add layer images'),
-        h('button', { class: 'btn', onclick: () => openLayLibPicker(async items => {
+        h('button', { class: 'btn', onclick: () => Parts.ask('pickLayers', async items => {
           const L2 = Lay.ensure(g, id), r = await LayLib.get(), [bw, bh] = g.meta[id]; let odd = 0;
           for (const i of items) {
             if (L2.list.some(l => l.id === i.id)) continue;

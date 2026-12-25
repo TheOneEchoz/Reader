@@ -7,11 +7,12 @@ const page = {
     const img = n => new Promise(r => { const c = document.createElement('canvas'); c.width = 300; c.height = 420; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 300, 420); x.fillStyle = '#000'; x.fillText(n, 50, 50); c.toBlob(r); });
     const g = newGallery('Key test'); const items = []; for (let i = 1; i <= 4; i++) { const b = await img('p' + i); items.push({ name: i + '.png', get: async () => b }); }
     await S.putGal(g); await importInto(g, [{ title: 'Key test', items }], () => { }, () => false);
-    await RPY.saveReg({ '8.3.7': { done: true, probe: 1 } });
+    await Addons.turnOn('games'); await RPY.saveReg({ '8.3.7': { done: true, probe: 1 } });
     return g.id;
   },
   /* how many of the records open with the key in memory */
   count: async () => {
+    await Addons.turnOn('games');
     let n = 0, all = 0; for (const s of ['galleries', 'thumbs', 'images']) for (const id of await ST.keys(s)) { const r = await ST.get(s, id); all++; try { await Crypt.dec(r.e); n++; } catch (e) { } }
     const l = await DB.get('meta', lockKey()); return { n, all, old: !!l.old, user: await readName(l), reg: Object.keys(await RPY.reg()).length, key: Crypt.b64u(Crypt.raw), dir: GLOBAL.dir, mode: GLOBAL.mode };
   },
@@ -34,6 +35,7 @@ const page = {
   ok('manga reads right to left by default', s1.dir === 'rtl' && s1.mode === 'single', `${s1.dir} ${s1.mode}`);
   // the first account changes its key
   await unlock('first', 'firstpass1');
+  await p.evaluate(() => Addons.turnOff('games')); await unlock('first', 'firstpass1'); ok('(the key is changed with Games off: what games keep has to move all the same)', await p.evaluate(() => typeof RPY === 'undefined'));
   await p.evaluate(() => newLibraryKey()); await p.fill('#ask-pw', 'firstpass1'); await p.click('#sheet button[type=submit]');
   await p.waitForFunction(() => /key was changed/.test(document.querySelector('#sheetTitle').textContent), null, { timeout: 60000 });
   const c = await p.evaluate(page.count);

@@ -1,5 +1,57 @@
 [
  {
+  "v": 158,
+  "name": "1.24.0-beta.6",
+  "date": "2026-12-25",
+  "beta": true,
+  "items": [
+   "Games is now an add-on. If your library has a game, it is on by itself; otherwise turn it on in Settings → Add-ons, or add a game's files and the app offers it. With it off, your games and their saves are kept.",
+   "The Modder needs Games: turning it on turns on Games too."
+  ]
+ },
+ {
+  "v": 157,
+  "name": "1.24.0-beta.5",
+  "date": "2026-12-25",
+  "beta": true,
+  "items": [
+   "Image editing is now an add-on: the image editor, making layers, Find variants and the layer library. If your library already has layered pictures, it is on by itself; otherwise turn it on in Settings → Add-ons.",
+   "Layered pictures are read as before with the add-on off, and their layers can still be switched while reading."
+  ]
+ },
+ {
+  "v": 156,
+  "name": "1.24.0-beta.4",
+  "date": "2026-12-25",
+  "beta": true,
+  "items": [
+   "Page sounds is now an add-on. If your library already has sounds, it is on by itself; otherwise turn it on in Settings → Add-ons. Turning it off deletes nothing.",
+   "A page with sound still shows the music button when the add-on is off, and tapping it offers to turn it on.",
+   "Settings → Add-ons is there for everyone now, on phones too."
+  ]
+ },
+ {
+  "v": 155,
+  "name": "1.24.0-beta.3",
+  "date": "2026-12-25",
+  "beta": true,
+  "items": [
+   "Inside, the app is now a reader plus separate parts: games, image editing, page sounds and the Modder. Nothing looks or works differently yet. It is the first step towards add-ons that you turn on only if you want them."
+  ]
+ },
+ {
+  "v": 154,
+  "name": "1.24.0-beta.2",
+  "date": "2026-12-25",
+  "beta": true,
+  "items": [
+   "Settings → Storage → See what takes space also finds what is left over from a game whose adding was interrupted in an older version, and can delete it. It asks first. What may be a lost save stays.",
+   "The app remembers that you chose the experimental version: when a new app file opens the normal version, the experimental one is offered again. (This starts to help once the normal version inside the app file has it too.)",
+   "Updating waits while something is being added or saved. It used to start the app again and lose what was being added.",
+   "On a device whose browser part is too old for the app, it says what to update. It used to show an empty screen."
+  ]
+ },
+ {
   "v": 153,
   "name": "1.24.0-beta.1",
   "date": "2026-12-25",

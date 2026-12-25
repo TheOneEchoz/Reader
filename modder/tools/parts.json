@@ -32,10 +32,6 @@
     "+2"
    ],
    [
-    "async function gameFileList(",
-    "/* where a mod's files go"
-   ],
-   [
     "async function setModOn(",
     "+1"
    ],

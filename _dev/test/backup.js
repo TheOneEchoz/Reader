@@ -13,7 +13,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(user + ': ' + e.message));
     await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1');
     await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'user1').catch(() => { });
-    await p.fill('#user1', user); await p.fill('#pw1', pw); await p.fill('#pw2', pw); await p.click('#v-lock button[type=submit]');
+    await p.evaluate(() => typeof Addons !== 'undefined' && Addons.turnOn('games')); await p.fill('#user1', user); await p.fill('#pw1', pw); await p.fill('#pw2', pw); await p.click('#v-lock button[type=submit]');
     await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 });
     await p.waitForFunction(() => S.gals().then(l => l.some(g => g.sample)), null, { timeout: 30000 }); await p.waitForTimeout(1200); // (its message must not cover the ones looked for below)
     await p.evaluate(() => { delete window.showSaveFilePicker; window.showSaveFilePicker = undefined; });

@@ -1,0 +1,6 @@
+{
+ "games": {"files": ["110", "120", "130", "145", "160", "170", "180", "190", "200", "210", "220", "230", "240", "250", "255"], "file": "addon-games.js"},
+ "modder": {"files": ["155"], "needs": ["games"]},
+ "images": {"files": ["340", "360", "370", "372"], "file": "addon-images.js"},
+ "sounds": {"files": ["387"], "file": "addon-sounds.js"}
+}

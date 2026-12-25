@@ -2,7 +2,7 @@
 async function renderDetail(id, folderId, tq) {
   const v = $('#v-detail'); const g = await S.gal(id);
   if (!g) return go('library', {}, true);
-  if (isGame(g)) return g.game.engine === 'html' ? renderHtmlGameDetail(v, g) : renderGameDetail(v, g);
+  if (isGame(g)) { await Addons.needed(g); return Parts.has('games') ? Parts.ask('gameDetail', v, g) : needsPart(v, g, 'games'); }
   if (tq) return renderTagged(v, g, tq, folderId, await accountTagNames());
   const chs = g.chapters, fi = Math.max(0, folderId ? chs.findIndex(c => c.id === folderId) : 0), F = chs[fi], atRoot = fi === 0;
   const p = effPrefs(g), pi = progressInfo(g), tp = totalPages(g), nums = Tree.nums(chs);

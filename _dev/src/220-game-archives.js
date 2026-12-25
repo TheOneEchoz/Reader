@@ -270,7 +270,7 @@ async function openAssets(gid, opts = {}) {
     const again = alone && alone.name === name; stopAlone(); if (again) return;
     try {
       gameFiles = gameFiles || await gameFileList(g0, 'on'); const r = await gameFileReader(gameFiles, name); if (!r) throw new Error('missing');
-      const el = new Audio(URL.createObjectURL(new Blob([await r()]))); el.loop = true; el.volume = Snd.vol;
+      const el = new Audio(URL.createObjectURL(new Blob([await r()]))); el.loop = true; el.volume = UI.sndVol ?? .8;
       gameSound(false); alone = { name, el, btn }; btn.replaceChildren(icon('x'), h('span', {}, 'Stop'));
       el.play().catch(() => { });
     } catch (e) { toast('That sound could not be played.'); gameSound(true); }

@@ -1,8 +1,6 @@
 /* ---------- HTML games: RPG Maker MV and MZ, and other games made as a web page ----------
    Kept like a Ren'Py game (files encrypted in pieces), stored under "game/" + the path from the folder with index.html. */
 const HTML_KIND = { rmmv: 'RPG Maker MV', rmmz: 'RPG Maker MZ', html: 'a web page (HTML)' };
-const gameKind = g => !g || !g.game ? '' : g.game.engine === 'html' ? (g.game.kind === 'rmmv' ? 'RPG Maker MV game' : g.game.kind === 'rmmz' ? 'RPG Maker MZ game' : 'HTML game') : 'Ren\'Py game';
-const isRenpy = g => isGame(g) && g.game.engine !== 'html';
 // what is left out of an HTML game: the Windows/Mac player (NW.js) that comes with it
 const htmlSkip = rel => /^(locales|swiftshader|lib|pnacl)\//i.test(rel) || /^[^/]+\.(exe|dll|pak|dat|bin|so|dylib|nexe)$/i.test(rel) || /^(credits\.html|natives_blob\.bin|snapshot_blob\.bin|v8_context_snapshot\.bin)$/i.test(rel) || hiddenPath(rel);
 function htmlFind(items) {

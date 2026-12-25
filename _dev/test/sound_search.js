@@ -10,7 +10,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1');
   await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'user1').catch(() => { });
-  await p.fill('#user1', 'sndsearch'); await p.fill('#pw1', 'searchpw12'); await p.fill('#pw2', 'searchpw12'); await p.click('#v-lock button[type=submit]');
+  await p.evaluate(() => Addons.turnOn('sounds')); await p.evaluate(() => typeof Addons !== 'undefined' && Addons.turnOn('games')); await p.fill('#user1', 'sndsearch'); await p.fill('#pw1', 'searchpw12'); await p.fill('#pw2', 'searchpw12'); await p.click('#v-lock button[type=submit]');
   await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForTimeout(1200);
   await p.click('#v-library button:has-text("Add")'); await p.waitForSelector('#add-game');
   const [ch] = await Promise.all([p.waitForEvent('filechooser'), p.click('#add-game')]); await ch.setFiles(GAMEDIR);
@@ -22,7 +22,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
     const out = {};
     for (const t of ['Alpha', 'Beta']) { const g = newGallery(t); Tree.ensureRoot(g); await importInto(g, [{ title: t, chId: g.chapters[0].id, items: [await mk('#c33'), await mk('#3c3')] }], () => { }, () => false); out[t] = g.id; }
     const A = await S.gal(out.Alpha);
-    const aid = await Snd.add(A, 'birds.ogg', new Blob([new Uint8Array(5000)], { type: 'audio/ogg' })); A.audio = { [A.chapters[0].pages[0]]: [aid] }; await saveGallery(A);
+    const aid = await keepSound(A, 'birds.ogg', new Blob([new Uint8Array(5000)], { type: 'audio/ogg' })); A.audio = { [A.chapters[0].pages[0]]: [aid] }; await saveGallery(A);
     return out;
   });
   const B = await p.evaluate(async id => (await S.gal(id)).chapters[0].pages, ids.Beta);

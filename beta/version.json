@@ -1,9 +1,12 @@
 {
- "version": 153,
- "name": "1.24.0-beta.1",
+ "version": 158,
+ "name": "1.24.0-beta.6",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
+  "addon-games.js",
+  "addon-images.js",
+  "addon-sounds.js",
   "apple-touch-icon.png",
   "capacitor.js",
   "icon-192.png",
@@ -22,6 +25,7 @@
   "qrcode.js"
  ],
  "notes": [
-  "Everything in 1.23.0. Only in this experimental version, while it is tested: Add-ons (Settings), with the Modder: see a Ren'Py game's story as a flowchart and change its scenes, choices and lines."
+  "Games is now an add-on. If your library has a game, it is on by itself; otherwise turn it on in Settings → Add-ons, or add a game's files and the app offers it. With it off, your games and their saves are kept.",
+  "The Modder needs Games: turning it on turns on Games too."
  ]
 }

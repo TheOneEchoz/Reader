@@ -5,7 +5,6 @@
    Ren'Py is downloaded once from this app's website (only after asking) and kept encrypted with the library too.
    The game's files are decrypted into the frame's memory only, and its saves come back here to be encrypted. */
 const RPY_BASE = SITE + 'renpy/';
-const RPY_CHUNK = 4 << 20;
 /* the Ren'Py versions on the website (renpy/versions.txt), newest first; mb: download size */
 const RPY_RUNTIMES = [
   { v: '8.5.3', py: '3.12', mb: 41 }, { v: '8.4.1', py: '3.12', mb: 42 }, { v: '8.3.7', py: '3.11', mb: 41 }, { v: '8.2.3', py: '3.11', mb: 39 },
@@ -17,5 +16,4 @@ const RPY_FILES = {
   'index.js': ['web/index.html', 'web/index.js', 'web/index.wasm', 'web/pythonhome-data.js', 'web/pythonhome.data', 'web/pyapp-data.js', 'web/pyapp.data', 'engine.zip'],
 };
 const vcmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
-const isGame = g => !!(g && g.game);
 

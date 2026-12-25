@@ -48,10 +48,13 @@ const UPB = ANDROID ? (() => {
   onNotifyClick: cb => TkbDesktop.onOpenUpdates(cb),
   cleanup: keep => TkbDesktop.cleanupVersions(keep),
 } : null;
+/* An update starts the app again: what is being added or saved would be cut off */
+function stillBusy() { if (busy) throw new Error('something is still being added or saved. Try again when it is done.'); }
 const Upd = (() => {
   let latest = null, checking = null, timer = 0;
   // a version of the other kind (normal / experimental) counts as an update, even with a smaller number
-  const newer = () => latest && (latest.version > APP_VERSION || (latest.channel || 'stable') !== APP_CHANNEL) ? latest : null;
+  // (but only of the kind that is chosen: what was found before the switch was turned does not count)
+  const newer = () => latest && (latest.channel || 'stable') === Channel.cur && (latest.version > APP_VERSION || (latest.channel || 'stable') !== APP_CHANNEL) ? latest : null;
   const getJSON = url => UPB.getJSON(url), download = (v, p) => UPB.download(v, p, SITE_OF(v.channel || 'stable'));
   async function notify(v) {
     if (UI.notifiedVersion === v.version) return;
@@ -87,7 +90,7 @@ const Upd = (() => {
     },
     /* Download and switch now. The app restarts and asks for the password again. */
     async install(onProg) {
-      const v = newer() || await api.check(true); if (!v) return;
+      stillBusy(); const v = newer() || await api.check(true); if (!v) return;
       busy++;
       try {
         await download(v, onProg);
@@ -96,7 +99,7 @@ const Upd = (() => {
         await UPB.use(v.version);
       } finally { busy = Math.max(0, busy - 1); }
     },
-    async useBuiltIn() { await DB.del('meta', 'pendingUpdate').catch(() => { }); await UPB.builtIn(); },
+    async useBuiltIn() { stillBusy(); await DB.del('meta', 'pendingUpdate').catch(() => { }); await Channel.set('stable'); await UPB.builtIn(); }, // (the version inside an app file is the normal one)
     /* At start: switch to a version that auto-update already downloaded, then keep checking now and then. */
     async boot() {
       if (!NATIVE) return;
@@ -132,20 +135,23 @@ function changeLogPanel() {
 }
 /* The switch for the experimental version, on the unlock screen. */
 function channelPanel() {
-  const on = APP_CHANNEL === 'beta', prog = h('p', { class: 'hint num', style: 'margin:0' });
+  const on = (NATIVE ? Channel.cur : APP_CHANNEL) === 'beta', prog = h('p', { class: 'hint num', style: 'margin:0' });
   const sw = h('button', { class: 'switch', id: 'sw-beta', type: 'button', role: 'switch', 'aria-checked': String(on), 'aria-label': 'Use the experimental version', onclick: async () => {
-    const want = on ? 'stable' : 'beta'; sw.disabled = true;
+    const want = on ? 'stable' : 'beta', was = Channel.cur; sw.disabled = true;
     await Channel.set(want);
+    if (NATIVE && want === APP_CHANNEL) { panel.replaceWith(channelPanel()); drawLockUpdates(); Upd.check(false); return; } // (chosen, but the normal one was running)
     if (!NATIVE) { prog.textContent = 'Switching…'; location.replace(want === 'beta' ? 'beta/' : '../'); return; }
     prog.textContent = want === 'beta' ? 'Getting the experimental version…' : 'Going back to the normal version…';
     try { const v = await Upd.check(false); if (!v) throw new Error('it could not be found. Are you online?'); await Upd.install((i, n) => prog.textContent = `Downloading ${i} of ${n}`); }
-    catch (x) { await Channel.set(APP_CHANNEL); sw.disabled = false; prog.textContent = 'Could not switch: ' + (x.message || x); }
+    catch (x) { await Channel.set(was); sw.disabled = false; prog.textContent = 'Could not switch: ' + (x.message || x); }
   } });
-  return h('div', { class: 'panel', style: 'background:var(--surface2);margin-top:8px' },
+  const panel = h('div', { class: 'panel', style: 'background:var(--surface2);margin-top:8px' },
     h('div', { class: 'setrow inline' }, h('div', {}, h('div', { class: 'lab' }, 'Experimental version'),
-      h('div', { class: 'hint' }, on ? 'You are using the experimental version: new features to try before everyone gets them. They may still have problems. Turn this off to go back to the normal version.'
+      h('div', { class: 'hint' }, on && APP_CHANNEL !== 'beta' ? 'Chosen, but the normal version is open: it came with the new app file. Update to get the experimental one again, or turn this off to stay here.'
+        : on ? 'You are using the experimental version: new features to try before everyone gets them. They may still have problems. Turn this off to go back to the normal version.'
         : 'Try new features before everyone gets them. They may still have problems. Your galleries and accounts stay the same, and you can switch back any time.')), sw),
     prog);
+  return panel;
 }
 /* App updates on the unlock screen, so nobody has to unlock an account to update the app. */
 function lockUpdates() {
@@ -210,6 +216,7 @@ const AppFile = (() => {
   }
   /* Android: open Android's installer (the person taps Install). Windows: close, install quietly and start again. */
   async function install() {
+    stillBusy();
     if (ANDROID) {
       const T = Nat('Tankobon');
       if (!(await T.canInstall()).allowed) { await T.openInstallSettings(); throw new Error('Allow Tankōbon to install apps (the switch that just opened), then come back and tap Install again.'); }
@@ -256,6 +263,7 @@ function drawUpdateBanner() {
 }
 function openUpdates() {
   if (!NATIVE) return;
+  if (busy) return toast('Something is still being added or saved. Open App updates when it is done.', 4500); // (opening this menu would close the one it is in, and stop it)
   const box = h('div', { class: 'stack' });
   const draw = () => {
     const v = Upd.latest;
@@ -271,7 +279,7 @@ function openUpdates() {
       prog,
       v ? h('p', { class: 'hint' }, 'The app restarts after updating, so you will need your password again. Your library is not touched.') : null,
       h('p', { class: 'hint' }, `Automatic updates are ${UI.autoUpdate ? 'on' : 'off'}. You can switch them on the unlock screen, and update from there too without unlocking.`),
-      h('div', {}, h('button', { class: 'btn ghost small', onclick: async () => { await Upd.useBuiltIn(); } }, 'Go back to the version that came with the app')));
+      h('div', {}, h('button', { class: 'btn ghost small', onclick: async () => { try { await Upd.useBuiltIn(); } catch (x) { toast('Not now: ' + (x.message || x), 4500); } } }, 'Go back to the version that came with the app')));
   };
   draw(); openSheet('App updates', box);
 }

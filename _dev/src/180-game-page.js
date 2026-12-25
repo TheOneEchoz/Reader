@@ -92,7 +92,7 @@ async function renderGameDetail(v, g) {
       h('div', { class: 'row' }, h('button', { class: 'btn primary', id: 'game-play', style: 'flex:1', onclick: () => go('game', { id }) }, icon('play'), (G.mods || []).some(m => m.on) ? `Play with ${(G.mods || []).filter(m => m.on).map(m => m.name).join(', ')}` : 'Play'),
         nSaves ? (() => { const b = h('button', { class: 'btn', id: 'game-continue', onclick: () => go('game', { id, cont: 1 }) }, icon('play'), 'Continue'); rpySaveCards(saves).then(cs => { const c = cs[0]; if (c && c.shot && b.isConnected) { const im = h('img', { class: 'contshot', alt: 'Where you left off', src: URL.createObjectURL(c.shot) }); b.replaceChildren(im, h('span', {}, 'Continue')); b.title = `${saveLabel(c.name)} · ${new Date(c.t).toLocaleString()}`; } }); return b; })() : null),
       modsPanel(id, G),
-      EXP && hasApp('modder') ? h('button', { class: 'btn', id: 'game-mod', style: 'justify-self:start', onclick: () => openModderFor(id) }, icon('edit'), 'Mod this game') : null,
+      EXP && Parts.has('modder') && hasApp('modder') ? h('button', { class: 'btn', id: 'game-mod', style: 'justify-self:start', onclick: () => Parts.ask('openModder', id) }, icon('edit'), 'Mod this game') : null,
       h('div', { class: 'panel stack', style: 'gap:10px' }, h('div', { class: 'label' }, 'Ren\'Py'),
         h('p', { class: 'hint', style: 'margin:0' }, ready ? `Plays with Ren'Py ${G.rt}, which is downloaded.` : `Plays with Ren'Py ${G.rt}, which is not downloaded yet (about ${rpyRuntime(G.rt).mb} MB). You will be asked before it is downloaded.`),
         pick,

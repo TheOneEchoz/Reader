@@ -86,27 +86,6 @@ async function storeFiles(list, { made, names = pieceNames(), onBytes = () => { 
   if (cancelled()) throw new Error('Stopped.');
   return out;
 }
-/* What is being added is noted. If the app is closed in the middle (a phone does that by itself when it needs the memory), nothing
-   refers to the pieces it had already stored, and they would take space for ever: they are deleted the next time the library is opened. */
-const Adding = {
-  async list(slot = SLOT) { const r = await DB.get('meta', mkFor(slot, 'adding')).catch(() => null); return (r && r.v) || []; },
-  save: v => (v.length ? DB.put('meta', { id: mk('adding'), v }) : DB.del('meta', mk('adding'))).catch(() => { }),
-  lock: tag => 'tkb-adding-' + tag, // (held while it is being added: another tab must not tidy it up)
-  /* run fn while the pieces called tag… are being stored, for the new gallery gid (none: for one that is there, which lists them after) */
-  async during(tag, gid, fn) {
-    const run = async () => { await this.save([...(await this.list()), [tag, gid]]); try { return await fn(); } finally { await OWN.flush(); await this.save((await this.list()).filter(x => x[0] !== tag)); } }; // (from then on its pieces are among the account's own)
-    return navigator.locks ? navigator.locks.request(this.lock(tag), run) : run();
-  },
-  async drop(tag) { if (/^[a-z0-9]{12,}$/.test(tag)) for (const st of ['images', 'thumbs']) await ST.delMany(st, (await ST.keys(st)).filter(k => String(k).startsWith(tag))); },
-  async tidy() {
-    if (!navigator.locks) return;
-    for (const [tag, gid] of await this.list()) await navigator.locks.request(this.lock(tag), { ifAvailable: true }, async free => {
-      if (!free) return;
-      if (!gid || !(await ST.get('galleries', gid))) await this.drop(tag);
-      await this.save((await this.list()).filter(x => x[0] !== tag));
-    });
-  },
-};
 /* the screen stays on meanwhile: a phone that goes dark slows the app down, or stops it */
 async function screenOn(fn) {
   let wake = null;

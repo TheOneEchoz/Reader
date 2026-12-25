@@ -265,6 +265,7 @@ async function afterUnlock(fresh, needsName) {
   await Sync.load();
   await TagReg.init().catch(() => { });
   await LayLib.init().catch(() => { });
+  await Addons.start();
   if (!(await keyOpensLibrary())) toast('Your galleries could not be decrypted with this key. Nothing was deleted.', 8000);
   const st = history.state;
   if (st && st.view) render(st.view, await HIST.params(st));

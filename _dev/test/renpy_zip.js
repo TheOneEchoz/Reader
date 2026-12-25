@@ -11,7 +11,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1');
   await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'user1').catch(() => { });
-  await p.fill('#user1', 'zipper'); await p.fill('#pw1', 'zippass123'); await p.fill('#pw2', 'zippass123'); await p.click('#v-lock button[type=submit]');
+  await p.evaluate(() => typeof Addons !== 'undefined' && Addons.turnOn('games')); await p.fill('#user1', 'zipper'); await p.fill('#pw1', 'zippass123'); await p.fill('#pw2', 'zippass123'); await p.click('#v-lock button[type=submit]');
   await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForTimeout(1500);
   // the dropped file goes through the same code as a real drop
   await p.evaluate(() => { const i = document.createElement('input'); i.type = 'file'; i.id = 'zipdrop'; i.style.display = 'none'; document.body.append(i); });

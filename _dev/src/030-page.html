@@ -54,6 +54,20 @@
 <div id="toast" style="opacity:0" role="status"></div>
 <div id="shield" hidden aria-hidden="true"><div class="wordmark"><span class="hanko">本</span>TANKŌBON</div></div>
 
+<script>
+// Shown when the app itself cannot start: a browser too old for it reads none of it, and the screen stays empty. Written so that any browser can read it.
+window.addEventListener('load', function () {
+  if (window.TKB_STARTED) return;
+  var ua = navigator.userAgent, m = /Chrom(?:e|ium)\/(\d+)/.exec(ua), old = !!m && +m[1] < 100, view = /; wv\)/.test(ua), d = document.createElement('div'), t = document.createElement('h1');
+  d.id = 'cannot-start'; d.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;overflow:auto;background:#0F1013;color:#F2F0EA;padding:48px 24px;font:17px/1.5 sans-serif';
+  t.style.cssText = 'font-size:24px;line-height:1.25;margin:0 0 16px'; t.textContent = 'Tank\u014Dbon could not start'; d.appendChild(t);
+  var say = function (s) { var p = document.createElement('p'); p.style.cssText = 'margin:0 0 14px;max-width:560px'; p.textContent = s; d.appendChild(p); };
+  if (old && view) { say('This phone shows apps with a part called \u201CAndroid System WebView\u201D, and the one here is too old (version ' + m[1] + ').'); say('Open the Play Store, search for \u201CAndroid System WebView\u201D and tap Update. Do the same with Chrome. Then close Tank\u014Dbon and open it again.'); }
+  else if (old) say('This browser is too old for it (version ' + m[1] + '). Update the browser, then open this page again.');
+  else say('Close it and open it again. If this comes back, update ' + (view ? '\u201CAndroid System WebView\u201D and Chrome in the Play Store.' : 'your browser.'));
+  say('Your library is not touched by this.'); document.body.appendChild(d);
+});
+</script>
 <script src="capacitor.js"></script>
 <script src="jszip.min.js"></script>
 <script src="Sortable.min.js"></script>

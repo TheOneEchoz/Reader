@@ -19,7 +19,8 @@ const EXP = APP_CHANNEL === 'beta'; // features still being tested: only in the 
 const SITE_OF = ch => ch === 'beta' ? SITE + 'beta/' : SITE;
 const Channel = {
   cur: APP_CHANNEL,
-  async load() { try { const r = await DB.get('meta', 'channel'); this.cur = r && r.v === 'beta' ? 'beta' : 'stable'; } catch (e) { } return this.cur; },
+  /* (in the apps, with nothing chosen yet, the one that runs) */
+  async load() { try { const r = await DB.get('meta', 'channel'); this.cur = r ? (r.v === 'beta' ? 'beta' : 'stable') : NATIVE ? APP_CHANNEL : 'stable'; } catch (e) { } return this.cur; },
   async set(c) { this.cur = c; try { await DB.put('meta', { id: 'channel', v: c }); } catch (e) { } },
 };
 /* the change log shows experimental versions only to people using the experimental version */

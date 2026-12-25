@@ -12,7 +12,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   p.on('console', m => { if (/game:|error/i.test(m.text())) console.log('console:', m.text().slice(0, 200)); });
   await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1');
   await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'user1').catch(() => { });
-  await p.fill('#user1', 'rpgm'); await p.fill('#pw1', 'rpgmpass12'); await p.fill('#pw2', 'rpgmpass12'); await p.click('#v-lock button[type=submit]');
+  await p.evaluate(() => typeof Addons !== 'undefined' && Addons.turnOn('games')); await p.fill('#user1', 'rpgm'); await p.fill('#pw1', 'rpgmpass12'); await p.fill('#pw2', 'rpgmpass12'); await p.click('#v-lock button[type=submit]');
   await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForTimeout(1500);
   await p.click('#v-library button:has-text("Add")'); await p.waitForSelector('#add-game');
   const [ch] = await Promise.all([p.waitForEvent('filechooser'), p.click('#add-game')]); await ch.setFiles(GAMEDIR);

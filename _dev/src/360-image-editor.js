@@ -461,4 +461,3 @@ async function openImageEditor(g, pageId, opts = {}) {
   panel(); bar(); requestAnimationFrame(fit); splitPreview();
   window.__ie = { get tool() { return tool; }, setTool, get target() { return target; }, get pageId() { return pageId; }, wx, mx, W, H, pal, save, doSplit, fit, get dirty() { return dirty; } }; // for tests
 }
-let LAYDROP = null;

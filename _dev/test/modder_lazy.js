@@ -15,7 +15,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(SITE + '/beta/?stay'); await p.waitForSelector('#user1');
   await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'user1').catch(() => { });
-  await p.fill('#user1', 'modlazy'); await p.fill('#pw1', 'modlazypw1'); await p.fill('#pw2', 'modlazypw1'); await p.click('#v-lock button[type=submit]');
+  await p.evaluate(() => typeof Addons !== 'undefined' && Addons.turnOn('games')); await p.fill('#user1', 'modlazy'); await p.fill('#pw1', 'modlazypw1'); await p.fill('#pw2', 'modlazypw1'); await p.click('#v-lock button[type=submit]');
   await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForTimeout(1500);
   ok('(the app runs as the Windows app, its library as files)', await p.evaluate(() => DESK && NATIVE && ST.get !== DB.get));
   await p.click('#v-library button:has-text("Add")'); await p.waitForSelector('#add-game');

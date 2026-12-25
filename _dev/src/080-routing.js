@@ -38,11 +38,11 @@ window.addEventListener('popstate', e => {
   HIST.params(s).then(p => { if (n === HIST.n) render(s.view, p); });
 });
 async function render(view, params) {
-  if (view === 'game' && CUR.view === 'game' && GAME.box && CUR.params.id === params.id) return; // the game is already open: leave it running
+  if (view === 'game' && CUR.view === 'game' && Parts.ask('gameOpen') && CUR.params.id === params.id) return; // the game is already open: leave it running
   if (view === 'pages') { view = 'editor'; params = { id: params.id, folder: params.ch, view: 'folders' }; } // old address of a folder's page editor
   closeSheet();
   if (CUR.view === 'reader' && view !== 'reader') leaveReader();
-  if (CUR.view === 'game' && view !== 'game') closeGame();
+  if (CUR.view === 'game' && view !== 'game') Parts.ask('closeGame');
   CUR = { view, params };
   for (const v of ['library', 'detail', 'editor', 'pages']) $('#v-' + v).hidden = v !== view;
   $('#reader').hidden = view !== 'reader';
@@ -53,7 +53,7 @@ async function render(view, params) {
     else if (view === 'detail') await renderDetail(params.id, params.folder, tagQuery(params));
     else if (view === 'editor') await renderEditor(params.id, params.folder, params.view);
     else if (view === 'pages') await renderEditor(params.id, params.ch, 'folders');
-    else if (view === 'game') await openGame(params.id, params.cont);
+    else if (view === 'game') { if (!Parts.has('games')) return go('detail', { id: params.id }, true); await Parts.ask('openGame', params.id, params.cont); }
     else if (view === 'reader') await openReader(params.id, params.ch, params.page, params.start, params.scope, params.only, tagQuery(params));
   } catch (e) { console.error(e); toast('Something went wrong: ' + (e.message || e)); }
   if (view !== 'reader' && view !== 'game') window.scrollTo(0, params.scroll || 0);

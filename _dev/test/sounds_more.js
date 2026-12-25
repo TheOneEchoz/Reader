@@ -10,7 +10,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1');
   await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'user1').catch(() => { });
-  await p.fill('#user1', 'sndmore'); await p.fill('#pw1', 'sndmorepw1'); await p.fill('#pw2', 'sndmorepw1'); await p.click('#v-lock button[type=submit]');
+  await p.evaluate(() => Addons.turnOn('sounds')); await p.fill('#user1', 'sndmore'); await p.fill('#pw1', 'sndmorepw1'); await p.fill('#pw2', 'sndmorepw1'); await p.click('#v-lock button[type=submit]');
   await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForTimeout(1200);
   const b64 = f => fs.readFileSync('/tmp/claude-0/snd/' + f).toString('base64');
   // a gallery: 2 pages at the top, then a folder "Night" with 2 pages
@@ -19,8 +19,8 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
     const g = newGallery('Story'); Tree.ensureRoot(g); g.prefs = { mode: 'single' };
     await importInto(g, [{ title: 'Story', chId: g.chapters[0].id, items: [await mk('#a11'), await mk('#1a1')] }, { title: 'Night', path: ['Night'], items: [await mk('#11a'), await mk('#aa1')] }], () => { }, () => false);
     const cur = await S.gal(g.id);
-    const rain = await Snd.add(cur, 'rain.ogg', new Blob([Uint8Array.from(atob(ra), c => c.charCodeAt(0))], { type: 'audio/ogg' }));
-    const ding = await Snd.add(cur, 'ding.ogg', new Blob([Uint8Array.from(atob(di), c => c.charCodeAt(0))], { type: 'audio/ogg' }));
+    const rain = await keepSound(cur, 'rain.ogg', new Blob([Uint8Array.from(atob(ra), c => c.charCodeAt(0))], { type: 'audio/ogg' }));
+    const ding = await keepSound(cur, 'ding.ogg', new Blob([Uint8Array.from(atob(di), c => c.charCodeAt(0))], { type: 'audio/ogg' }));
     const p1 = cur.chapters[0].pages[0], p2 = cur.chapters[0].pages[1]; cur.audio = { [p1]: [ding], [p2]: [ding] }; await saveGallery(cur);
     return { id: cur.id, night: cur.chapters.find(c => c.title === 'Night').id, chapters: cur.chapters.map(c => c.title + ':' + c.pages.length) };
   }, [b64('rain.ogg'), b64('ding.ogg')]);

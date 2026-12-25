@@ -1206,7 +1206,7 @@ function gameErrors(list, title) {
   openSheet('Errors in the game', h('div', { class: 'stack', id: 'gameerrors' },
     h('p', { class: 'hint' }, `These are mistakes in “${title}” itself (they would show on a computer too). The app skips them, like the Ignore button on the game's error screen. If the game gets stuck afterwards, use Saves to go back to a save. You can send this to the game's maker.`),
     ...[...new Map((list || []).map(e => [errKey(e), e])).values()].slice(-6).map(e => h('pre', { class: 'errlog' }, e.short.trim())),
-    EXP && GAME.g && isRenpy(GAME.g) && hasApp('modder') && (list || []).length ? h('p', { class: 'hint' }, 'To fix them, use “Mod this game” on the game\'s page: the modder can change the game\'s scenes.') : null,
+    EXP && GAME.g && isRenpy(GAME.g) && Parts.has('modder') && hasApp('modder') && (list || []).length ? h('p', { class: 'hint' }, 'To fix them, use “Mod this game” on the game\'s page: the modder can change the game\'s scenes.') : null,
     (list || []).length ? null : h('p', { class: 'hint' }, 'No errors.'),
     h('div', { class: 'row' }, h('button', { class: 'btn small', onclick: async () => { try { await navigator.clipboard.writeText(text); toast('Copied.'); } catch (e) { toast('Could not copy.'); } } }, 'Copy the full details'))));
 }
@@ -1271,7 +1271,6 @@ async function newestSlot(idx) {
   return best ? best.replace(/-LT\d+\.save$/i, '').replace(/\.save$/i, '') : null;
 }
 let gameSaveChain = Promise.resolve();
-const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
 /* opts.had: the names of the saves the running game was given or has made. Only one of those can be missing because it was deleted in the
    game; any other (it came from another device meanwhile, or could not be read when the game started) is kept. */
 function persistSaves(gid, files, opts = {}) { gameSaveChain = gameSaveChain.then(() => doPersistSaves(gid, files, opts)).catch(e => { console.error('saves', e); toast('The saves could not be kept in the app: ' + (e.message || e), 5000); }); return gameSaveChain; }

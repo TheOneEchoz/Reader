@@ -19,7 +19,6 @@ async function rpycRaw(u8) {
   }
   return inflate(z);
 }
-const latin1 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return s; }; // bytes as text, a character each
 async function rpycText(u8) { return latin1(await rpycRaw(u8)); }
 /* the folder name Ren'Py uses for this game's saves (config.save_directory), from its options script */
 async function gameSaveDirName(list) {

@@ -11,6 +11,7 @@
     await Channel.set(APP_CHANNEL);
   }
   if (NATIVE) {
+    await Channel.load(); // (a new app file opens the normal version inside it: whoever chose the experimental one is offered it again)
     try { await NFS.init(); } catch (e) { console.error(e); }
     if (await Upd.boot().catch(e => { console.error(e); return false; })) return; // switching to a downloaded version
     if (ANDROID) {

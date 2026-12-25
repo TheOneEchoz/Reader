@@ -24,9 +24,13 @@ async function storageSizes(onProg = () => { }, cancelled = () => false) {
     memo.v[g.id] = { u: g.updatedAt || 0, n: pics + small + snd, parts }; out.push({ g, kind: 'gallery', size: pics + small + snd, parts });
   }
   await DB.put('meta', memo).catch(() => { });
-  const reg = await RPY.reg();
+  const reg = (await Parts.ask('engines')) || {};
   for (const [v, e] of Object.entries(reg)) if (e && e.done) out.push({ v, kind: 'renpy', size: e.size || 0 });
   for (const c of (await MODDER_OLD.clean().catch(() => ({ copies: [] }))).copies) out.push({ c, kind: 'copy', size: c.size }); // (left by an old version of the modder)
+  if (!cancelled() && !busy) { // (while something is being added, what it has stored so far is not left over)
+    const l = await Leftovers.find((k, n) => onProg(k - 1, n, 'pieces that nothing uses'), cancelled).catch(e => { console.warn('left over', e); return null; });
+    if (l && l.size) out.push({ l, kind: 'left', size: l.size });
+  }
   return out.sort((a, b) => b.size - a.size);
 }
 function storageOverview() {
@@ -36,16 +40,26 @@ function storageOverview() {
   const draw = items => {
     const total = items.reduce((n, x) => n + x.size, 0), max = Math.max(1, ...items.map(x => x.size));
     const by = k => items.filter(x => x.kind === k).reduce((n, x) => n + x.size, 0);
-    note.textContent = `${mb(total)} in all: galleries ${mb(by('gallery'))}, games ${mb(by('game'))}, Ren'Py ${mb(by('renpy'))}${by('copy') ? `, copies left by the Modder ${mb(by('copy'))}` : ''}.`;
+    note.textContent = `${mb(total)} in all: galleries ${mb(by('gallery'))}, games ${mb(by('game'))}, Ren'Py ${mb(by('renpy'))}${by('copy') ? `, copies left by the Modder ${mb(by('copy'))}` : ''}${by('left') ? `, left over ${mb(by('left'))}` : ''}.`;
     box.replaceChildren(...items.map(x => {
       if (x.kind === 'copy') return h('div', { class: 'storerow' },
         h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('span', { style: 'min-width:0;flex:1' }, h('b', {}, x.c.title), h('small', { class: 'hint', style: 'display:block' }, 'A copy in the Modder, not encrypted and not used any more')),
           h('b', { class: 'num', style: 'flex:none' }, mb(x.size)), h('button', { class: 'btn ghost small', onclick: () => openOldCopies(items.filter(y => y.kind === 'copy').map(y => y.c)) }, 'Delete…')),
         h('div', { class: 'bar' }, h('i', { style: `width:${Math.max(1, 100 * x.size / max)}%` })));
+      if (x.kind === 'left') return h('div', { class: 'storerow', id: 'storage-left' },
+        h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('span', { style: 'min-width:0;flex:1' }, h('b', {}, 'Left over'), h('small', { class: 'hint', style: 'display:block' }, `Pieces that no gallery or game uses, usually from a game whose adding was interrupted.${x.l.saves ? ` ${x.l.saves === 1 ? 'One more may be a lost save and stays' : `${x.l.saves} more may be lost saves and stay`}: a game's page can look for those.` : ''}`)),
+          h('b', { class: 'num', style: 'flex:none' }, mb(x.size)), h('button', { class: 'btn ghost small', onclick: async e => {
+            const b = e.currentTarget; if (!(await askYes('Delete what is left over?', `${mb(x.size)} that no gallery or game uses. Your galleries, games and their saves stay. This cannot be undone.`, 'Delete'))) return;
+            if (busy) return toast('Something is still being added or saved. Try again when it is done.', 4500);
+            b.disabled = true; b.textContent = 'Deleting…';
+            try { await withBusy(() => Leftovers.drop(x.l)); } catch (err) { console.error('left over', err); b.disabled = false; b.textContent = 'Delete…'; return toast('Nothing was deleted: ' + (err.message || err), 5000); }
+            items = items.filter(y => y !== x); draw(items); toast(`${mb(x.size)} freed.`);
+          } }, 'Delete…')),
+        h('div', { class: 'bar' }, h('i', { style: `width:${Math.max(1, 100 * x.size / max)}%` })));
       const title = x.kind === 'renpy' ? `Ren'Py ${x.v}` : x.g.title, what = x.kind === 'renpy' ? 'Downloaded to play games' : x.kind === 'game' ? gameKind(x.g) : 'Gallery';
       const detail = (x.parts || []).filter(([, n]) => n > 0).map(([l, n]) => `${l} ${mb(n)}`).join(' · ');
       const del = h('button', { class: 'btn ghost small', 'aria-label': `Delete ${title}`, onclick: async () => {
-        if (x.kind === 'renpy') { if (!(await askYes(`Delete the downloaded Ren'Py ${x.v}?`, 'Games that use it will ask to download it again when you play them.', 'Delete'))) return; await RPY.remove(x.v); }
+        if (x.kind === 'renpy') { if (!(await askYes(`Delete the downloaded Ren'Py ${x.v}?`, 'Games that use it will ask to download it again when you play them.', 'Delete'))) return; await Parts.ask('removeEngine', x.v); }
         else { if (!(await askYes(`Delete “${title}”?`, x.kind === 'game' ? 'The game, its saves and its mods are deleted from this device. This cannot be undone.' : 'The gallery and all its pages are deleted. This cannot be undone.', 'Delete'))) return;
           await withBusy(() => purgeGallery(x.g)); if (!x.g.sample) Sync.deleted(x.g.id); }
         items = items.filter(y => y !== x); draw(items); toast(`${title} deleted.`);

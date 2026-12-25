@@ -1,16 +1,6 @@
 /* ---------- mods: files added to a game's folder, each one switched on or off before playing ----------
    g.game.mods = [{ id, name, on, list (record of [{p, s, c}] like the game's), files, size }]. The game's own files stay in
    g.game.list; when it starts, the files of the mods that are on are added (a mod's file replaces the game's own). */
-async function gameFileList(g, which = 'on', need = false) { // need: to play or export it, so its own files must be there
-  const base = (await (need ? rpyNeedJSON : rpyGetJSON)(g.game.list)) || [];
-  if (need && !base.length) throw new Error('the list of its files could not be read.');
-  const at = new Map(base.map((f, i) => [f.p.toLowerCase(), i])), out = base.slice();
-  for (const m of g.game.mods || []) {
-    if (which === 'on' && !m.on) continue;
-    for (const f of (await rpyGetJSON(m.list)) || []) { const k = f.p.toLowerCase(); if (at.has(k)) out[at.get(k)] = f; else { at.set(k, out.length); out.push(f); } }
-  }
-  return out;
-}
 /* where a mod's files go: inside game/ as the mod had them if it has a game folder, otherwise straight into game/ */
 function modPaths(items) {
   const withGame = items.some(it => /(^|\/)game\//i.test(it.path));

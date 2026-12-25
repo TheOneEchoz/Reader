@@ -119,12 +119,6 @@ async function lostPieces(stopped) {
   }
   return out;
 }
-/* unpacks data that has something else after it (Ren'Py's settings have a signature at the end) */
-async function unpackLoose(u8) {
-  const r = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(), parts = []; let n = 0;
-  try { for (;;) { const { done, value } = await r.read(); if (done) break; parts.push(value); n += value.length; } } catch (e) { }
-  const out = new Uint8Array(n); let o = 0; for (const x of parts) { out.set(x, o); o += x.length; } return n ? out : null;
-}
 async function findLostSaves(gid) {
   const g = await S.gal(gid); if (!isGame(g)) return;
   let stop = false; busy++;

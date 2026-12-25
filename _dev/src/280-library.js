@@ -110,7 +110,7 @@ function card(g, tq) {
   return h('article', { class: 'card' }, h('div', { class: 'cwrap' },
     h('button', { class: 'cover', 'aria-label': tag ? `Pages tagged ${tag} in ${g.title}` : `Open ${g.title}`, onclick: () => go('detail', { id: g.id, ...tqParams(tq) }) }, thumbImg(coverId(g)),
       isGame(g) ? h('span', { class: 'chip' }, 'GAME') : g.sample ? h('span', { class: 'chip' }, g.sample === 'tutorial' ? 'TUTORIAL' : 'SAMPLE') : (chCount(g) > 0 ? h('span', { class: 'chip num' }, `${chCount(g)} CH`) : null)),
-    isGame(g) ? h('button', { class: 'play', 'aria-label': `Play ${g.title}`, onclick: () => go('game', { id: g.id }) }, icon('play')) :
+    isGame(g) ? !Parts.has('games') ? null : h('button', { class: 'play', 'aria-label': `Play ${g.title}`, onclick: () => go('game', { id: g.id }) }, icon('play')) :
     h('button', { class: 'play', 'aria-label': tag ? `Read pages tagged ${tag} in ${g.title}` : `${pi ? 'Continue' : 'Start'} reading ${g.title}`, onclick: () => go('reader', { id: g.id, ...tqParams(tq) }) }, icon('play'))),
     h('div', { style: 'display:grid;gap:4px' }, h('h3', {}, g.title), h('p', { class: 'meta num' }, meta),
       isGame(g) ? null : h('div', { class: 'bar' }, h('i', { style: `width:${pi ? (100 * pi.flat / tp).toFixed(1) : 0}%` }))));
@@ -164,10 +164,10 @@ function openGlobalSettings() {
       setItem('archive', 'Storage', h('span', {}, NATIVE ? (DESK ? 'Documents › Tankobon' : 'The app\'s own storage') : ST.folder ? 'A phone folder' : 'This browser', ' · ', usage), () => { closeSheet(); openStorage(); }),
       setItem('archive', 'Backup', 'Save your whole library, still encrypted, as a file; or bring one back', () => { closeSheet(); openBackup(); }),
       setItem('tag', 'Tags', 'Rename, delete or add this account\'s tags', () => { closeSheet(); openTagManager(); }),
-      setItem('layers', 'Layer library', 'Layer images to reuse on any layered image', () => { closeSheet(); openLayerLibrary(); }),
+      Parts.has('images') ? setItem('layers', 'Layer library', 'Layer images to reuse on any layered image', () => { closeSheet(); Parts.ask('layerLibrary'); }) : null,
       setItem('plus', 'Add the tutorial', 'A short gallery that shows how the app works', () => { closeSheet(); addTutorial(); })),
     setGroup('App',
-      EXP && (!NATIVE || DESK) ? setItem('plus', 'Add-ons', hasApp('modder') ? 'The Modder · on' : 'Things to add to Tankōbon, for those who want them', () => { closeSheet(); openAddons(); }) : null,
+      setItem('plus', 'Add-ons', Addons.here().filter(a => hasApp(a.id)).map(a => a.name).join(', ') || `Do more than read: ${Addons.here().map(a => a.name).join(', ')}`, () => { closeSheet(); openAddons(); }),
       NATIVE ? setItem('download', 'App updates', upd ? `Version ${APP_VNAME} · version ${VNAME(upd.version, upd)} is available` : AppFile.latest ? `Version ${APP_VNAME} · a new app file is available` : `Version ${APP_VNAME}`, go2(openUpdates), upd || AppFile.latest ? h('span', { class: 'chip' }, 'NEW') : null) : null,
       !NATIVE && !isStandalone() ? setItem('plus', 'Install the app', 'Open it from its own icon, full screen', go2(openInstallHelp)) : null,
       !NATIVE ? setItem('download', 'Version', `${APP_VNAME} · updates arrive by themselves`) : null)));

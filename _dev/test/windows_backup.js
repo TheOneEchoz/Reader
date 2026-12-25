@@ -28,7 +28,7 @@ const make = async () => {
     await ctx.route('**/fonts.g*/**', r => r.abort());
     await ctx.route('https://theoneechoz.github.io/Reader/renpy/**', r => { const f = path.join(RT, decodeURIComponent(new URL(r.request().url()).pathname.replace('/Reader/renpy/', ''))); fs.existsSync(f) ? r.fulfill({ status: 200, body: fs.readFileSync(f) }) : r.fulfill({ status: 404 }); });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1');
-    await p.fill('#user1', user); await p.fill('#pw1', pw); await p.fill('#pw2', pw); await p.click('#v-lock button[type=submit]'); await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForFunction(() => !tutBusy && !tutSoon, null, { timeout: 60000 }); await p.waitForTimeout(500); // (the tutorial is there)
+    await p.evaluate(() => typeof Addons !== 'undefined' && Addons.turnOn('games')); await p.fill('#user1', user); await p.fill('#pw1', pw); await p.fill('#pw2', pw); await p.click('#v-lock button[type=submit]'); await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForFunction(() => !tutBusy && !tutSoon, null, { timeout: 60000 }); await p.waitForTimeout(500); // (the tutorial is there)
     await p.evaluate(() => { window.showSaveFilePicker = undefined; }); return p;
   };
   const start = async p => {
@@ -45,7 +45,7 @@ const make = async () => {
   await W.evaluate(`(${make})().then(r => { window.__v = r; })`);
   await W.evaluate(() => handleDrop(window.__v.files)); await W.waitForSelector('#sheet button:has-text("Make the gallery")', { timeout: 30000 }); await W.click('#sheet button:has-text("Make the gallery")'); await W.waitForFunction(() => CUR.view === 'detail', null, { timeout: 60000 });
   const id = await W.evaluate(() => CUR.params.id); await W.evaluate(id => go('reader', { id, start: 0 }), id); await W.waitForTimeout(1200);
-  await W.evaluate(() => $('#rSound').click()); await W.waitForSelector('#snd-add'); const [fc] = await Promise.all([W.waitForEvent('filechooser'), W.click('#snd-add')]); await fc.setFiles('/tmp/claude-0/snd/rain.ogg'); await W.waitForTimeout(1800);
+  await W.evaluate(() => Addons.turnOn('sounds').then(() => $('#rSound').click())); await W.waitForSelector('#snd-add'); const [fc] = await Promise.all([W.waitForEvent('filechooser'), W.click('#snd-add')]); await fc.setFiles('/tmp/claude-0/snd/rain.ogg'); await W.waitForTimeout(1800);
   await W.evaluate(() => { closeSheet(); go('library'); }); await W.waitForTimeout(800);
   await W.click('#v-library button:has-text("Add")'); await W.waitForSelector('#add-game'); const [ch] = await Promise.all([W.waitForEvent('filechooser'), W.click('#add-game')]); await ch.setFiles(GAMEDIR);
   await W.waitForSelector('#game-add', { timeout: 60000 }); await W.click('#game-add'); await W.waitForSelector('.askyes', { timeout: 120000 }); await W.click('.askyes button:has-text("Download")');

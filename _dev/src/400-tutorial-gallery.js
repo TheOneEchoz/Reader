@@ -171,7 +171,7 @@ function tutorialPages({ rtl, down, touch }) {
     /* ---------- 10: make it yours ---------- */
     page(C, 900, () => {
       let s = head(3, 'MAKE IT YOURS');
-      [['edit', 'Edit', 'Rename, sort, move or hide pages, and choose the cover.'], ['tag', 'Tags', 'Give pages words like *#rain* or *#funny.* Search for them in your library.'], ['music', 'Sounds', 'Give a page its music or its noise. It plays while you read.']].forEach(([k, a, b], i) => {
+      [['edit', 'Edit', 'Rename, sort, move or hide pages, and choose the cover.'], ['tag', 'Tags', 'Give pages words like *#rain* or *#funny.* Search for them in your library.'], ['music', 'Sounds', 'Give a page its music: turn on *Page sounds* in Settings → Add-ons.']].forEach(([k, a, b], i) => {
         const y = 238 + i * 358, left = i % 2 === 0, X = left ? 50 : 570; s += panel(50, y, 800, 334, rect(X, y, 280, 334, i === 1 ? RED : INK) + dots(X, y, 280, 334, 16, (u, v) => v * 5, i === 1 ? '#8E2015' : '#4a4a4a') + pic(k, X + 60, y + 86, 160, '#fff', 1.7));
         const x = left ? 366 : 84; say(x, y + 92, 450, 56, a.toUpperCase(), { t: 1 }); say(x, y + 156, 450, 38, b); });
       return s;

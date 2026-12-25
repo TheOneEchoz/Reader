@@ -1,189 +1,9 @@
-/* ================= sounds on pages =================
-   A gallery's sounds are kept like its pictures (encrypted, in the same store, listed in g.meta as [0, 0, name, 'a', size]),
-   and g.audio says which page has which: { pageId: [soundId, …] }. While reading, the sounds of the page(s) on screen loop;
-   a sound the next page also has keeps playing without a break; others fade out while the new ones fade in. */
-const isSoundId = (g, id) => !!(g.meta && g.meta[id] && g.meta[id][3] === 'a');
-function pageSounds(g, pid, ci) {
-  const out = [...((g.audio || {})[pid] || [])], F = g.folderAudio || {};
-  for (let i = ci; i >= 0 && g.chapters[i]; i = Tree.parent(g.chapters, i)) out.push(...(F[g.chapters[i].id] || []));
-  return out;
-}
-const AUDIO_EXT = /\.(ogg|opus|mp3|wav|flac|m4a|aac|oga|weba|webm)$/i;
-const Snd = {
-  on: new Map(), tok: 0, t: 0,
-  get vol() { return UI.sndVol ?? 0.8; }, get muted() { return !!UI.sndMute; },
-  /* keep a sound in the gallery (the same file twice is kept once) */
-  adding: new WeakMap(),
-  add(g, name, blob) { // (one at a time per gallery, so the same file added by several pictures at once is kept once)
-    const prev = this.adding.get(g) || Promise.resolve(), next = prev.then(() => this.add1(g, name, blob), () => this.add1(g, name, blob));
-    this.adding.set(g, next.catch(() => { })); return next;
-  },
-  async add1(g, name, blob) {
-    const size = blob.size, same = Object.entries(g.meta || {}).find(([id, m]) => m[3] === 'a' && m[2] === name && m[4] === size);
-    if (same) return same[0];
-    const id = uid(); await ST.put('images', { id, t: blob.type || ({ ogg: 'audio/ogg', opus: 'audio/ogg', mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', aac: 'audio/aac', flac: 'audio/flac', webm: 'audio/webm' })[(name.split('.').pop() || '').toLowerCase()] || 'audio/mpeg', e: await Crypt.enc(await blob.arrayBuffer()) });
-    g.meta[id] = [0, 0, name, 'a', size]; return id;
-  },
-  playing() { return [...this.on.values()].filter(x => !x.leaving && !x.done).length; },
-  /* how loud a sound plays: the overall volume times that sound's own level in its gallery (the same on every page with it) */
-  level(g, aid) { const l = g && g.sndVol && g.sndVol[aid]; return l == null ? 1 : l; },
-  loops(g, aid) { const n = g && g.sndLoop && g.sndLoop[aid]; return n > 0 ? n : 0; }, // 0: for as long as you stay
-  setLoops(g, aid, n) { g.sndLoop = g.sndLoop || {}; if (!n) delete g.sndLoop[aid]; else g.sndLoop[aid] = n; const x = this.on.get(aid); if (x && R.g && R.g.id === g.id) { x.n = n; x.el.loop = !n; } },
-  target(aid) { return this.muted ? 0 : Math.min(1, this.vol * this.level(R.g, aid)); },
-  setLevel(g, aid, v) { g.sndVol = g.sndVol || {}; if (v === 1) delete g.sndVol[aid]; else g.sndVol[aid] = v; const x = this.on.get(aid); if (x && !x.leaving && R.g && R.g.id === g.id) { clearInterval(x.fi); x.el.volume = this.target(aid); } },
-  /* what should be playing now: the sounds of the page(s) on screen */
-  follow(now) {
-    clearTimeout(this.t);
-    this.t = setTimeout(() => {
-      if (CUR.view !== 'reader' || !R.g || document.hidden) return this.want([]);
-      const shown = currentIdx().map(i => R.pages[i]).filter(Boolean);
-      this.want([...new Set(shown.flatMap(pg => pageSounds(R.g, pg.id, pg.ch)))].filter(a => isSoundId(R.g, a)));
-    }, now ? 0 : paged(R.p.mode) ? 150 : 700); // (scrolling: the page in the middle of the screen must stay there a moment, so passing pages do not make the music flicker)
-  },
-  fade(x, to, ms, then) {
-    clearInterval(x.fi); const from = x.el.volume, t0 = performance.now();
-    x.fi = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); x.el.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k >= 1) { clearInterval(x.fi); if (then) then(); } }, 30);
-  },
-  async want(aids) {
-    const tok = ++this.tok, want = new Set(aids);
-    for (const [aid, x] of this.on) if (!want.has(aid) && !x.leaving) { x.leaving = true; this.fade(x, 0, 900, () => { x.el.pause(); URL.revokeObjectURL(x.url); if (this.on.get(aid) === x) this.on.delete(aid); }); }
-    for (const aid of want) {
-      const cur = this.on.get(aid);
-      if (cur) { if (cur.leaving) { cur.leaving = false; this.fade(cur, this.target(aid), 600); } continue; } // the same sound on the next page: it just goes on
-      let blob; try { blob = await S.blob('images', aid); } catch (e) { blob = null; }
-      if (tok !== this.tok || !blob || this.on.has(aid)) continue;
-      const url = URL.createObjectURL(blob), el = new Audio(url), n = this.loops(R.g, aid); el.loop = !n; el.volume = 0;
-      const x = { el, url, leaving: false, n, plays: 1, done: false }; this.on.set(aid, x);
-      // a set number of times: played again until then, then it stays quiet while you stay (it does not start over on the next page)
-      el.addEventListener('ended', () => { if (x.leaving || el.loop) return; if (!x.n || x.plays < x.n) { x.plays++; el.currentTime = 0; el.play().catch(() => { }); } else { x.done = true; if (CUR.view === 'reader') $('#rSound').classList.toggle('on', this.playing() > 0); } });
-      el.play().then(() => this.fade(x, this.target(aid), 900)).catch(() => { });
-    }
-    if (CUR.view === 'reader') $('#rSound').classList.toggle('on', this.playing() > 0);
-  },
-  setVol(v) { UI.sndVol = v; saveMeta(); for (const [a, x] of this.on) if (!x.leaving) { clearInterval(x.fi); x.el.volume = this.target(a); } },
-  setMute(m) { UI.sndMute = m; saveMeta(); for (const [a, x] of this.on) if (!x.leaving) { clearInterval(x.fi); x.el.volume = this.target(a); } },
-  stop() { this.tok++; clearTimeout(this.t); for (const x of this.on.values()) { clearInterval(x.fi); x.el.pause(); URL.revokeObjectURL(x.url); } this.on.clear(); },
-};
-document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const x of Snd.on.values()) x.el.pause(); } else if (CUR.view === 'reader') { for (const x of Snd.on.values()) if (!x.leaving) x.el.play().catch(() => { }); Snd.follow(); } });
-/* the sounds of some pages: add (files, or ones this gallery has), take off, listen, volume */
-function soundSheet(g, pageIds, onDone, inReader, folders) {
-  // the sounds are set on pages (g.audio) or on folders (g.folderAudio: every page inside plays them)
-  const forFolders = !!(folders && folders.length);
-  if (forFolders) pageIds = folders;
-  const A = () => forFolders ? (g.folderAudio = g.folderAudio || {}) : (g.audio = g.audio || {});
-  const draw = () => {
-    const all = Object.entries(g.meta || {}).filter(([, m]) => m[3] === 'a');
-    const on = new Map(); for (const pid of pageIds) for (const a of A()[pid] || []) on.set(a, (on.get(a) || 0) + 1);
-    const name = a => (g.meta[a] || [])[2] || 'Sound';
-    const save = async () => { await saveGallery(g); if (onDone) onDone(); draw(); };
-    const setOn = async (a, yes) => { for (const pid of pageIds) { const cur = A()[pid] || []; A()[pid] = yes ? [...new Set([...cur, a])] : cur.filter(x => x !== a); if (!A()[pid].length) delete A()[pid]; } await save(); };
-    let prev = null;
-    const listen = a => async e => {
-      if (prev) { prev.pause(); URL.revokeObjectURL(prev.src); const was = prev.__a; prev = null; if (was === a) return e.currentTarget.lastChild.textContent = 'Listen'; }
-      const b = await S.blob('images', a); if (!b) return; prev = new Audio(URL.createObjectURL(b)); prev.__a = a; prev.volume = Math.min(1, Snd.vol * Snd.level(g, a)); prev.play().catch(() => { }); e.currentTarget.lastChild.textContent = 'Stop';
-    };
-    let lvlT = 0;
-    const level = a => h('div', { class: 'row sndlevel', style: 'gap:8px;padding-left:24px' }, h('small', { class: 'hint', style: 'flex:none' }, 'Loudness'),
-      h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: String(Snd.level(g, a)), 'aria-label': `How loud ${name(a)} plays`, style: 'flex:1',
-        oninput: e => { const v = +e.target.value; Snd.setLevel(g, a, v); if (prev && prev.__a === a) prev.volume = Math.min(1, Snd.vol * v); e.target.nextSibling.textContent = Math.round(v * 100) + '%'; clearTimeout(lvlT); lvlT = setTimeout(() => saveGallery(g), 400); } }),
-      h('small', { class: 'num hint', style: 'flex:none;width:3.2em;text-align:right' }, Math.round(Snd.level(g, a) * 100) + '%'),
-      h('select', { class: 'text small sndloops', style: 'flex:none;width:auto;padding:4px 8px', 'aria-label': `How many times ${name(a)} plays`, onchange: async e => { Snd.setLoops(g, a, +e.target.value); await saveGallery(g); } },
-        [[0, 'Loops'], [1, 'Once'], [2, '2 times'], [3, '3 times'], [5, '5 times'], [10, '10 times']].map(([v, l]) => h('option', { value: String(v), selected: Snd.loops(g, a) === v }, l))));
-    const rows = [...on.keys()].flatMap(a => [h('div', { class: 'row sndrow', style: 'justify-content:space-between;gap:8px' },
-      h('span', { style: 'min-width:0;overflow:hidden;text-overflow:ellipsis' }, icon('music'), ' ', h('b', {}, name(a)), pageIds.length > 1 && on.get(a) < pageIds.length ? h('small', { class: 'hint' }, ` · on ${on.get(a)} of ${pageIds.length}`) : null),
-      h('div', { class: 'row', style: 'gap:6px;flex:none' },
-        h('button', { class: 'btn ghost small', onclick: listen(a) }, icon('play'), h('span', {}, 'Listen')),
-        pageIds.length > 1 && on.get(a) < pageIds.length ? h('button', { class: 'btn ghost small', onclick: () => setOn(a, true) }, 'On all') : null,
-        h('button', { class: 'btn ghost small', 'aria-label': `Take off ${name(a)}`, onclick: () => setOn(a, false) }, icon('x')))), level(a)]);
-    const others = all.filter(([a]) => !on.has(a));
-    const pick = others.length ? h('select', { class: 'text', id: 'snd-pick', 'aria-label': 'A sound this gallery has', onchange: e => { if (e.target.value) setOn(e.target.value, true); } },
-      h('option', { value: '' }, `Add a sound this gallery has (${others.length})…`), others.map(([a, m]) => h('option', { value: a }, m[2]))) : null;
-    const addB = h('button', { class: 'btn small primary', id: 'snd-add', onclick: async () => {
-      const files = (await pickFiles({ accept: 'audio/*,.ogg,.opus,.mp3,.wav,.flac,.m4a,.aac' })).filter(f => AUDIO_EXT.test(f.name) || /^audio\//.test(f.type));
-      if (!files.length) return;
-      for (const f of files) { const a = await Snd.add(g, f.name, f); for (const pid of pageIds) A()[pid] = [...new Set([...(A()[pid] || []), a])]; }
-      await save(); toast(`${plural(files.length, 'sound')} added.`);
-    } }, icon('plus'), 'Add sound files');
-    const searchB = h('button', { class: 'btn small', id: 'snd-search', onclick: () => soundSearch(g, async (name, blob) => {
-      const a = await Snd.add(g, name, blob); for (const pid of pageIds) A()[pid] = [...new Set([...(A()[pid] || []), a])];
-      await saveGallery(g); if (onDone) onDone(); toast(`“${name}” added.`); draw();
-    }) }, icon('search'), 'Search all sounds');
-    const vol = h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: String(Snd.vol), 'aria-label': 'Volume', style: 'flex:1', oninput: e => Snd.setVol(+e.target.value) });
-    const muteB = h('button', { class: 'iconbtn', 'aria-label': Snd.muted ? 'Sound on' : 'Mute', onclick: () => { Snd.setMute(!Snd.muted); draw(); } }, icon(Snd.muted ? 'mute' : 'volume'));
-    const chOf = id => g.chapters.find(c => c.id === id);
-    const title = forFolders ? (pageIds.length === 1 ? (chOf(pageIds[0]) && chOf(pageIds[0]).root ? 'Sounds for the whole gallery' : `Sounds for the folder “${(chOf(pageIds[0]) || {}).title || ''}”`) : `Sounds for ${plural(pageIds.length, 'folder')}`) : pageIds.length === 1 ? 'Sounds for this page' : `Sounds for ${plural(pageIds.length, 'page')}`;
-    // in the reader: this page, the folder it is in, or the whole gallery
-    let scopeSeg = null;
-    if (inReader && inReader.pg) {
-      const pg = inReader.pg, ch = g.chapters[pg.ch], root = g.chapters[0], cur = forFolders ? (pageIds[0] === root.id ? 'all' : 'folder') : 'page';
-      const opts2 = [['page', 'This page'], ...(ch && !ch.root ? [['folder', `Folder “${ch.title}”`]] : []), ['all', 'Whole gallery']];
-      scopeSeg = h('div', { class: 'seg', role: 'group', id: 'snd-scope', 'aria-label': 'Sounds for' }, opts2.map(([v, l]) => h('button', { 'aria-pressed': String(v === cur), onclick: () => {
-        if (v === cur) return; if (prev) { prev.pause(); prev = null; }
-        soundSheet(g, v === 'page' ? inReader.pages : [], onDone, inReader, v === 'page' ? null : [v === 'all' ? root.id : ch.id]);
-      } }, l)));
-    }
-    openSheet(title, h('div', { class: 'stack', id: 'snd-sheet' }, scopeSeg,
-      rows.length ? h('div', { class: 'stack', style: 'gap:6px' }, rows) : h('p', { class: 'hint' }, forFolders ? 'No sound here yet. A sound set here plays on every page inside, together with the page\'s own sounds.' : pageIds.length === 1 ? 'This page has no sound yet.' : 'These pages have no sound yet.'),
-      h('div', { class: 'row', style: 'flex-wrap:wrap' }, addB, searchB, pick),
-      inReader ? h('div', { class: 'row' }, muteB, h('small', { class: 'hint', style: 'flex:none' }, 'All sounds'), vol) : null,
-      rows.length ? h('p', { class: 'hint', style: 'margin:0' }, 'Each sound\'s loudness and how many times it plays are the same on every page that has it. “Loops” plays it for as long as you stay.') : null,
-      h('p', { class: 'hint' }, 'While reading, a page\'s sounds loop for as long as you are on it. If the next page has the same sound, it keeps playing; otherwise one fades into the other. To put a sound on many pages at once, select them in Edit and tap Sound.')),
-      () => { if (prev) { prev.pause(); prev = null; } });
-  };
-  draw();
-}
-/* every sound this account has: the ones on pages of any gallery, and the music and sounds inside its games */
-async function soundLibrary(onProg = () => { }) {
-  const out = [], gals = await S.gals();
-  for (const g of gals.filter(x => !isGame(x))) for (const [aid, m] of Object.entries(g.meta || {})) if (m[3] === 'a')
-    out.push({ name: m[2], size: m[4] || 0, from: g.title, kind: 'gallery', key: 'g:' + g.id + ':' + aid, read: async () => (await S.blob('images', aid)) });
-  const games = gals.filter(isGame);
-  for (const [k, g] of games.entries()) {
-    onProg(k, games.length, g.title);
-    const list = await gameFileList(g, 'on').catch(() => null); if (!list) continue;
-    for (const f of list) {
-      if (!/^game\//i.test(f.p)) continue;
-      if (RPY_AUDIO.test(f.p)) out.push({ name: f.p.slice(5), size: f.s, from: g.title, kind: 'game', key: 'f:' + g.id + ':' + f.p, read: async () => new Blob([await rpyRange(f, 0, f.s)]) });
-      else if (/\.rpa$/i.test(f.p)) { const idx = await rpaIndex(f).catch(() => null); if (idx) for (const [n, m] of idx) if (RPY_AUDIO.test(n)) out.push({ name: n, size: m.l, from: g.title, kind: 'game', key: 'a:' + g.id + ':' + n, read: async () => new Blob([await rpaRead(f, m)]) }); }
-    }
-  }
-  // the same file kept in several galleries is listed once
-  const seen = new Set();
-  return out.filter(x => { const k = x.name.split('/').pop().toLowerCase() + '|' + x.size + '|' + x.kind; if (x.kind === 'gallery' && seen.has(k)) return false; seen.add(k); return true; });
-}
-let SNDLIB = null; // (found once per session; new sounds added since are picked up when the sheet is opened again)
-function soundSearch(g, onPick) {
-  const find = h('input', { class: 'text', id: 'sndlib-find', type: 'search', placeholder: 'Search by name, game or gallery', autocomplete: 'off', 'aria-label': 'Search sounds' });
-  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Where from' }), note = h('p', { class: 'hint num' }, 'Looking through your galleries and games…'), box = h('div', { class: 'stack', id: 'sndlib-list', style: 'gap:6px' });
-  let all = [], where = 'all', prev = null;
-  const stopPrev = () => { if (prev) { prev.el.pause(); URL.revokeObjectURL(prev.el.src); prev.btn.replaceChildren(icon('play'), h('span', {}, 'Listen')); prev = null; } };
-  const listen = (x, btn) => async () => {
-    const again = prev && prev.x === x; stopPrev(); if (again) return;
-    try { const b = await x.read(); const el = new Audio(URL.createObjectURL(b)); el.volume = Snd.vol; el.loop = true; prev = { x, el, btn }; btn.replaceChildren(icon('x'), h('span', {}, 'Stop')); el.play().catch(() => { }); } catch (e) { toast('That sound could not be played.'); }
-  };
-  const draw = () => {
-    const q = find.value.trim().toLowerCase();
-    const hits = all.filter(x => (where === 'all' || x.kind === where) && (!q || (x.name + ' ' + x.from).toLowerCase().includes(q)));
-    note.textContent = all.length ? `${plural(hits.length, 'sound')}${hits.length > 150 ? ' (the first 150 are shown; search to narrow it down)' : ''}.` : 'No sounds yet: add sound files to a page, or add a game.';
-    box.replaceChildren(...hits.slice(0, 150).map(x => {
-      const lb = h('button', { class: 'btn ghost small', 'aria-label': `Listen to ${x.name}` }, icon('play'), h('span', {}, 'Listen')); lb.onclick = listen(x, lb);
-      return h('div', { class: 'row sndrow', style: 'justify-content:space-between;gap:8px' },
-        h('span', { style: 'min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, icon('music'), ' ', h('b', {}, x.name.split('/').pop()), h('small', { class: 'hint' }, ` · ${x.kind === 'game' ? 'game' : 'gallery'} “${x.from}”${x.name.includes('/') ? ' · ' + x.name.split('/').slice(0, -1).join('/') : ''}`)),
-        h('div', { class: 'row', style: 'gap:6px;flex:none' }, lb,
-          h('button', { class: 'btn small primary', 'aria-label': `Add ${x.name}`, onclick: async e => { e.currentTarget.disabled = true; stopPrev(); try { const b = await x.read(); closeSheet(); await onPick(x.name.split('/').pop(), b); } catch (err) { toast('That sound could not be added.'); e.currentTarget.disabled = false; } } }, icon('plus'), 'Add')));
-    }));
-  };
-  seg.append(...[['all', 'All'], ['gallery', 'From galleries'], ['game', 'From games']].map(([v, l]) => h('button', { 'aria-pressed': String(v === where), onclick: e => { where = v; $$('button', seg).forEach(b => b.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); draw(); } }, l)));
-  find.addEventListener('input', draw);
-  openSheet('All your sounds', h('div', { class: 'stack', id: 'sndlib' }, find, seg, note, box,
-    h('p', { class: 'hint' }, 'Sounds on pages of any of your galleries, and the music and sounds inside your games. The one you add is copied into this gallery.')), () => stopPrev());
-  setTimeout(() => find.focus(), 60);
-  (SNDLIB ? Promise.resolve(SNDLIB) : soundLibrary((k, n, t) => { note.textContent = `Looking through your games… ${k + 1} of ${n}: ${t}`; })).then(r => { SNDLIB = null; all = r; draw(); });
-}
+/* ================= the reader ================= */
 async function openReader(id, ch, page, start, scope, only, tq) {
   const g = await S.gal(id);
   if (!g) return go('library', {}, true);
   if (isGame(g)) return go('game', { id }, true);
+  await Addons.needed(g);
   R.g = g; R.p = effPrefs(g); R.nums = Tree.nums(g.chapters); PIN.clear();
   const sci = scope ? g.chapters.findIndex(c => c.id === scope) : -1;
   R.extra = sci >= 0 && !tq; R.within = tq && sci > 0 ? sci : 0; R.scope = sci; R.only = !!only; R.tq = tq || null;
@@ -205,10 +25,10 @@ async function openReader(id, ch, page, start, scope, only, tq) {
   R.nums = Tree.nums(g.chapters);
   if (R.tq) rToast(tagLabel(R.tq), `${plural(R.pages.length, 'page')} · not counted as reading progress`);
   else if (R.extra) rToast('Extras', 'Not counted as reading progress'); else chapToast(c.ch);
-  wakeOn();  showTapGuide(); Snd.follow();
+  wakeOn();  showTapGuide(); Parts.all('pagesShown');
 }
 function leaveReader() {
-  Snd.stop(); Vid.stop();
+  Parts.all('readerLeft'); Vid.stop();
   $('#warmN').replaceChildren(); $('#warmP').replaceChildren();
   PRE.clear(); READY.clear(); PIN.clear();
   for (const [k, u] of [...URLS]) if (k[0] === 'i') { URLS.delete(k); URL.revokeObjectURL(u); }
@@ -452,7 +272,7 @@ function posChanged() {
   if (!R.noProgress && (paged(R.p.mode) ? lastShown === lastOfCh : R.pos === lastOfCh)) {
     R.g.read = R.g.read || []; if (!R.g.read.includes(chp.id)) R.g.read.push(chp.id);
   }
-  updateUI(); saveProgress(); Snd.follow(); if (!paged(R.p.mode)) { nearVids(); Vid.follow(); }
+  updateUI(); saveProgress(); Parts.all('pagesShown'); if (!paged(R.p.mode)) { nearVids(); Vid.follow(); }
 }
 let saveT;
 function saveProgress(now) {
@@ -500,7 +320,8 @@ function readerRedraw(id) {
   else $$('.pg', strip).forEach(el => { if (R.pages[+el.dataset.i].id === id && el._want) { el.replaceChildren(); loadPg(el); } });
 }
 function updateUI() {
-  const g = R.g; $('#rLayers').hidden = !shownLayered(); $('#rSound').classList.toggle('on', Snd.playing() > 0); $('#rTitle').textContent = R.tq ? `${g.title} · ${tagLabel(R.tq)}` : R.extra ? `${g.title} · extras` : g.title;
+  const g = R.g; $('#rLayers').hidden = !shownLayered(); $('#rSound').hidden = !Parts.has('sounds') && !currentIdx().some(i => R.pages[i] && pageSounds(g, R.pages[i].id, R.pages[i].ch).length); // (with the add-on off, only where there is something to hear)
+  $('#rSound').classList.toggle('on', !!Parts.ask('soundsPlaying')); $('#rTitle').textContent = R.tq ? `${g.title} · ${tagLabel(R.tq)}` : R.extra ? `${g.title} · extras` : g.title;
   const c = R.pages[R.pos];
   if (!c) { $('#rChap').textContent = ''; $('#rLabel').textContent = ''; $('#pnum').hidden = true; return; }
   const list = R.chPages[c.ch], n = list.length, posIn = k => list.indexOf(k) + 1;
@@ -913,7 +734,7 @@ let shieldAt = 0, shieldNo = 0, shieldHold = 0; // when the cover was on the scr
 const frames = (n, f) => n ? requestAnimationFrame(() => frames(n - 1, f)) : f();
 const shieldOn = () => { if (!shield.hidden) return; const no = ++shieldNo; shield.hidden = false; frames(6, () => { if (no === shieldNo && !shield.hidden) shieldAt = Date.now(); }); }; // (what a page draws is on the screen a few frames later)
 const shieldOff = () => { if (locking) return; shieldNo++; shield.hidden = true; shieldAt = 0; }; // (while it locks, the cover stays until the unlock screen is there)
-const cover = () => { if (UI.shield !== false && !(((GAME.frame && document.activeElement === GAME.frame) || (document.activeElement && document.activeElement.id === 'modderframe')) && !document.hidden)) shieldOn(); }; // (a game being played, or the modder inside the window, has the focus: still this app)
+const cover = () => { if (UI.shield !== false && !((Parts.ask('gameFocused') || (document.activeElement && document.activeElement.id === 'modderframe')) && !document.hidden)) shieldOn(); }; // (a game being played, or the modder inside the window, has the focus: still this app)
 const uncover = () => { if (!document.hidden && document.hasFocus() && performance.now() > shieldHold) shieldOff(); };
 window.addEventListener('blur', cover);
 window.addEventListener('pagehide', cover);
@@ -954,7 +775,9 @@ $('#rZoomLbl').addEventListener('click', () => zoomCenter(1)); $('#rZoomOpts').a
 $('#rLayers').append(icon('layers'));
 stage.addEventListener('scroll', () => { if (CUR.view === 'reader' && paged(R.p.mode) && !R.noProgress) saveProgress(); }, { passive: true });
 $('#rLock').append(icon('lock')); $('#rLock').addEventListener('click', lockNow);
-$('#rSound').append(icon('music')); $('#rSound').addEventListener('click', () => { const ids = [...new Set(currentIdx().map(i => R.pages[i] && R.pages[i].id).filter(Boolean))]; if (ids.length) soundSheet(R.g, ids, () => { Snd.follow(true); updateUI(); }, { pg: R.pages[R.pos], pages: ids }); });
+$('#rSound').append(icon('music')); $('#rSound').addEventListener('click', async () => {
+  if (!Parts.has('sounds')) { if (!(await Addons.offer('sounds', 'This page has sound.'))) return; Parts.all('pagesShown', true); updateUI(); return; }
+  const ids = [...new Set(currentIdx().map(i => R.pages[i] && R.pages[i].id).filter(Boolean))]; if (ids.length) Parts.ask('soundSheet', R.g, ids, () => { Parts.all('pagesShown', true); updateUI(); }, { pg: R.pages[R.pos], pages: ids }); });
 $('#rLayers').addEventListener('click', () => {
   const pg = shownLayered(); if (!pg) return;
   const id = pg.id;

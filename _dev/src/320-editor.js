@@ -106,7 +106,7 @@ async function renderEditor(id, folderId, view) {
         h('p', { class: 'hint' }, own ? 'Your own image.' : page ? `A page from this ${atRoot ? 'gallery' : 'folder'}.` : 'The first page.'),
         h('div', { class: 'row' },
           h('button', { class: 'btn small picks', onclick: chooseCover }, icon('image'), 'Choose an image'),
-          gamesHere().length ? h('button', { class: 'btn small', id: 'folder-gamepic', onclick: fromGame }, icon('image'), 'From a game\'s pictures') : null,
+          gamesHere().length && Parts.has('games') ? h('button', { class: 'btn small', id: 'folder-gamepic', onclick: fromGame }, icon('image'), 'From a game\'s pictures') : null,
           cur ? h('button', { class: 'btn ghost small', onclick: async () => {
             if (atRoot) { await dropCustomCover(g); g.cover = null; } else { await dropFolderCover(g, F); F.cover = null; }
             await saveGallery(g); drawCover(); toast('Cover reset to the first page');
@@ -126,7 +126,7 @@ async function renderEditor(id, folderId, view) {
   const fromGame = async () => {
     const games = (await Promise.all(gamesHere().map(i => S.gal(i)))).filter(isGame);
     if (!games.length) return toast('There are no games in this folder.');
-    const open1 = x => openAssets(x.id, { setCover: setFolderPic, title: `Pictures of ${x.title}` });
+    const open1 = x => Parts.ask('gamePictures', x.id, { setCover: setFolderPic, title: `Pictures of ${x.title}` });
     if (games.length === 1) return open1(games[0]);
     openSheet('Which game?', h('div', { class: 'stack', id: 'folder-games' }, games.sort((a, b) => natural(a.title, b.title)).map(x =>
       h('button', { class: 'btn ghost', style: 'justify-content:flex-start', onclick: () => { closeSheet(); setTimeout(() => open1(x), 50); } }, h('span', { style: 'width:36px;height:48px;overflow:hidden;border-radius:4px;flex:none;display:grid;place-items:center' }, x.cover ? thumbImg(x.cover, '') : icon('image')), x.title))));

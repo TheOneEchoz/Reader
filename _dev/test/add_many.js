@@ -21,7 +21,7 @@ const G = 'My Game/', files = [
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   const unlock = async first => {
     const f = first ? 'user1' : 'user'; await p.waitForSelector('#' + f, { timeout: 30000 }); await p.waitForFunction(f => document.activeElement && document.activeElement.id === f, f).catch(() => { });
-    await p.fill('#' + f, 'manyfiles'); if (first) { await p.fill('#pw1', 'manypass12'); await p.fill('#pw2', 'manypass12'); } else await p.fill('#pw', 'manypass12');
+    if (first) await p.evaluate(() => Addons.turnOn('games')); await p.fill('#' + f, 'manyfiles'); if (first) { await p.fill('#pw1', 'manypass12'); await p.fill('#pw2', 'manypass12'); } else await p.fill('#pw', 'manypass12');
     await p.click('#v-lock button[type=submit]'); await p.waitForFunction(() => Crypt.ready && document.getElementById('v-lock').hidden && ['library', 'detail', 'editor', 'pages'].some(v => !document.getElementById('v-' + v).hidden), null, { timeout: 30000 }); await p.waitForTimeout(800); // (it opens where it was left)
   };
   await p.goto('http://localhost:8768/?stay'); await unlock(true);
@@ -69,7 +69,7 @@ const G = 'My Game/', files = [
   const slow = () => p.evaluate(() => { const put = window.__put; let k = 0; ST.put = async (s, r) => { await new Promise(r => setTimeout(r, k++ < 120 ? 5 : 4000)); return put(s, r); }; }); // (120 pieces are saved at once, the others take long)
   await slow(); await sheet(); await p.evaluate(() => { document.querySelector('#game-upd-0 button:last-child').click(); }); await p.click('#game-add');
   await p.waitForFunction(() => /MB of/.test(document.querySelector('#sheetBody .num') && document.querySelector('#sheetBody .num').textContent), null, { timeout: 20000 }); await p.waitForTimeout(700);
-  const mid = await count(); await p.evaluate(() => closeSheet()); await p.waitForFunction(async n => (await ST.keys('images')).length <= n && !(await Adding.list()).length, one[0], { timeout: 30000 }).catch(() => { }); await p.waitForTimeout(700); const stopped = await count();
+  const mid = await count(); await p.evaluate(() => closeSheet()); await p.waitForFunction(async n => (await ST.keys('images')).length <= n && !(await Adding.list()).length, one[0], { timeout: 90000 }).catch(() => { }); await p.waitForTimeout(700); const stopped = await count();
   ok('stopped in the middle: nothing is left of it', mid[0] > one[0] && mid[0] < one[0] + 200 && mid[3] === 1 && JSON.stringify(stopped) === JSON.stringify(one), `${JSON.stringify(one)} -> ${JSON.stringify(mid)} -> ${JSON.stringify(stopped)}`);
 
   // 3. a file that cannot be saved

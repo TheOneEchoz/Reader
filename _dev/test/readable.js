@@ -33,7 +33,7 @@ const shut = async ({ ctx, p }) => { await p.evaluate(() => lockNow()); await p.
 async function joins() {
   const D = path.join(TMP, 'joined'), b = await open(D), p = b.p; await p.waitForSelector('#user1'); await p.waitForTimeout(500);
   const key = await p.evaluate(() => { const r = crypto.getRandomValues(new Uint8Array(32)); showSetup(r); return u8ToB64(r); }); await p.waitForTimeout(800);
-  await p.fill('#user1', M.user); await p.fill('#pw1', M.pw); await p.fill('#pw2', M.pw); await p.click('#v-lock button[type=submit]'); await enter(p);
+  await p.evaluate(() => typeof Addons !== 'undefined' && Addons.turnOn('games')); await p.fill('#user1', M.user); await p.fill('#pw1', M.pw); await p.fill('#pw2', M.pw); await p.click('#v-lock button[type=submit]'); await enter(p);
   const same = await p.evaluate(() => u8ToB64(new Uint8Array(Crypt.raw))) === key; await p.waitForTimeout(3000); await shut(b);
   // the same, closed before the password is chosen
   const D2 = path.join(TMP, 'joined2'), c = await open(D2); await c.p.waitForSelector('#user1'); await c.p.waitForTimeout(500);
@@ -48,7 +48,7 @@ async function joins() {
 /* ---- the app ---- */
 async function main() {
   let b = await open(DIR), p = b.p; await p.waitForSelector('#user1');
-  await p.fill('#user1', M.user); await p.fill('#pw1', M.pw); await p.fill('#pw2', M.pw); await p.fill('#pw-hint', M.clue); await p.click('#v-lock button[type=submit]'); await enter(p);
+  await p.evaluate(() => typeof Addons !== 'undefined' && Addons.turnOn('games')); await p.fill('#user1', M.user); await p.fill('#pw1', M.pw); await p.fill('#pw2', M.pw); await p.fill('#pw-hint', M.clue); await p.click('#v-lock button[type=submit]'); await enter(p);
   keys['the library\'s key'] = await p.evaluate(() => u8ToB64(new Uint8Array(Crypt.raw)));
   const png = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 500; c.height = 750; const x = c.getContext('2d'); for (let i = 0; i < 900; i++) { x.fillStyle = `hsl(${Math.random() * 360} 70% 60%)`; x.fillRect(Math.random() * 500, Math.random() * 750, 60, 60); } return c.toDataURL('image/png').split(',')[1]; });
   const pics = [1, 2, 3].map(i => { const f = path.join(TMP, `${M.file}-${i}.png`); fs.writeFileSync(f, Buffer.concat([Buffer.from(png, 'base64'), Buffer.from(M.pic.repeat(3))])); return f; });
@@ -59,7 +59,7 @@ async function main() {
   const id = await p.evaluate(async M => {
     const g = (await S.gals()).find(x => x.title === M.gal), ch = g.chapters[0]; ch.title = M.folder; g.tags = { ...(g.tags || {}), [ch.pages[0]]: [M.tag] };
     const n = 8000, u = new Uint8Array(44 + n), v = new DataView(u.buffer), w = (o, s) => [...s].forEach((c, i) => { u[o + i] = c.charCodeAt(0); }); w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); u.fill(128, 44); w(100, M.wav);
-    const a = await Snd.add(g, M.snd + '.wav', new Blob([u], { type: 'audio/wav' })); g.audio = { ...(g.audio || {}), [ch.pages[0]]: [a] }; await saveGallery(g); return g.id;
+    const a = await keepSound(g, M.snd + '.wav', new Blob([u], { type: 'audio/wav' })); g.audio = { ...(g.audio || {}), [ch.pages[0]]: [a] }; await saveGallery(g); return g.id;
   }, M);
   await p.evaluate(() => go('library')); await p.waitForTimeout(500); await p.fill('#v-library input[type=search]', M.find); await p.waitForTimeout(500); await p.fill('#v-library input[type=search]', '#' + M.tag); await p.waitForTimeout(700); await p.fill('#v-library input[type=search]', '');
   // a tag search is still there after going back, and after the app was locked

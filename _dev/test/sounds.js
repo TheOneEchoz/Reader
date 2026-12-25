@@ -9,7 +9,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1');
   await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'user1').catch(() => { });
-  await p.fill('#user1', 'sounds'); await p.fill('#pw1', 'soundpass1'); await p.fill('#pw2', 'soundpass1'); await p.click('#v-lock button[type=submit]');
+  await p.evaluate(() => Addons.turnOn('sounds')); await p.fill('#user1', 'sounds'); await p.fill('#pw1', 'soundpass1'); await p.fill('#pw2', 'soundpass1'); await p.click('#v-lock button[type=submit]');
   await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForTimeout(1200);
   const gid = await p.evaluate(async () => {
     const mk = col => new Promise(r => { const c = document.createElement('canvas'); c.width = 300; c.height = 450; const x = c.getContext('2d'); x.fillStyle = col; x.fillRect(0, 0, 300, 450); c.toBlob(bl => r({ name: col + '.png', get: async () => new File([bl], 'a.png', { type: 'image/png' }) }), 'image/png'); });
