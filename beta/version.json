@@ -1,6 +1,6 @@
 {
- "version": 165,
- "name": "1.24.0-beta.11",
+ "version": 166,
+ "name": "1.24.0-beta.12",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
@@ -25,6 +25,7 @@
   "qrcode.js"
  ],
  "notes": [
-  "Fixed: in the Windows app, the switch for the experimental version turned itself off again. The app took the experimental version for an older one than the normal version it came with."
+  "Fixed: the update window kept saying “Downloading…” after the new app file had arrived. It shows how far the download is, and then the button to install it.",
+  "Windows app, once its next app file is installed: an app file that was already downloaded is not downloaded again, a damaged one is refused, and a download that stops can be tried again."
  ]
 }

@@ -35,7 +35,7 @@ contextBridge.exposeInMainWorld('TkbDesktop', {
   focus: () => ipcRenderer.invoke('win:focus'),
   onCover: cb => { onCover = cb; },
   appInfo: () => ipcRenderer.invoke('app:info'),
-  async downloadAppUpdate(url, onProgress) { appProg = onProgress || null; try { return await ipcRenderer.invoke('app:download', url); } finally { appProg = null; } },
+  async downloadAppUpdate(url, onProgress, want) { appProg = onProgress || null; try { return await ipcRenderer.invoke('app:download', url, want); } finally { appProg = null; } },
   installAppUpdate: now => ipcRenderer.invoke('app:install', now),
   lanServe: token => ipcRenderer.invoke('lan:serve', token),
   lanStop: () => ipcRenderer.invoke('lan:stop'),

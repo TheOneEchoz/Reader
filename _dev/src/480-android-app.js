@@ -180,36 +180,40 @@ function drawLockUpdates(box = $('#lockupd')) {
 /* ---------- updating the app file itself (Android app file, Windows installer) from GitHub ---------- */
 const AppFile = (() => {
   const kind = ANDROID ? 'android' : DESK ? 'windows' : null, asset = ANDROID ? 'Tankobon.apk' : 'Tankobon-Setup.exe';
-  let info = null, latest = null, state = 'idle', busyDl = null; // state: idle | downloading | ready
+  let info = null, latest = null, state = 'idle', busyDl = null, pct = null, note = ''; // state: idle | downloading | ready; note: what went wrong, or what happens now
   const supported = () => ANDROID ? nativeHas('downloadApk') : DESK ? nativeHas('downloadAppUpdate') : false;
   const me = async () => info || (info = ANDROID ? await Nat('Tankobon').appInfo() : await TkbDesktop.appInfo());
   async function check() {
     if (!supported()) return null;
     const rels = await UPB.getJSON('https://api.github.com/repos/TheOneEchoz/Reader/releases?per_page=30');
     const best = (rels || []).filter(r => r && !r.draft && String(r.tag_name || '').startsWith(kind + '-'))
-      .map(r => ({ build: parseInt(String(r.tag_name).split('-')[1], 10) || 0, url: ((r.assets || []).find(a => a.name === asset) || {}).browser_download_url }))
+      .map(r => ({ build: parseInt(String(r.tag_name).split('-')[1], 10) || 0, ...(a => ({ url: a.browser_download_url, want: { size: a.size, sha256: String(a.digest || '').replace(/^sha256:/, '') } }))((r.assets || []).find(a => a.name === asset) || {}) }))
       .filter(r => r.url && r.build).sort((a, b) => b.build - a.build)[0];
     const mine = (await me()).build || 0;
     latest = best && best.build > mine ? best : null;
     if (latest && UI.autoUpdate && state === 'idle') download().catch(e => console.warn('app file', e));
     return latest;
   }
-  async function download(onProg) {
+  async function download() {
     if (!latest) return;
     if (busyDl) return busyDl;
-    state = 'downloading'; redraw();
+    state = 'downloading'; pct = null; note = ''; redraw();
+    const onProg = (d, t) => { const p = t > 0 ? Math.min(100, Math.round(100 * d / t)) : null; if (p !== pct) { pct = p; $$('.appfile-pct').forEach(x => { x.textContent = pctText(); }); } };
     busyDl = (async () => {
       try {
         if (ANDROID) {
           const T = Nat('Tankobon'); let sub = null;
-          try { sub = await T.addListener('apkProgress', e => { onProg && onProg(e.done, e.total); }); } catch (x) { }
+          try { sub = await T.addListener('apkProgress', e => onProg(e.done, e.total)); } catch (x) { }
           try { await T.downloadApk({ url: latest.url }); } finally { try { sub && sub.remove(); } catch (x) { } }
         } else {
-          await TkbDesktop.downloadAppUpdate(latest.url, onProg);
+          await TkbDesktop.downloadAppUpdate(latest.url, onProg, latest.want);
           if (UI.autoUpdate) await TkbDesktop.installAppUpdate(false); // installs quietly when the app is closed
         }
         state = 'ready';
-      } catch (e) { state = 'idle'; throw e; }
+      } catch (e) {
+        const m = String(e.message || e).replace(/^Error invoking remote method '[^']*': (Error: )?/, '');
+        state = 'idle'; note = 'The app file could not be downloaded: ' + m; throw new Error(m);
+      }
       finally { busyDl = null; redraw(); }
     })();
     return busyDl;
@@ -227,9 +231,20 @@ const AppFile = (() => {
       await TkbDesktop.installAppUpdate(true);
     }
   }
-  const redraw = () => { try { drawUpdateBanner(); } catch (e) { } };
+  const pctText = () => 'Downloading the app file' + (pct == null ? '…' : `: ${pct}%`);
+  // everywhere it is shown: the unlock screen, the banner and the update window
+  const redraw = () => { try { drawUpdateBanner(); $$('.appfilerow').forEach(x => x.replaceWith(appFileRow() || '')); } catch (e) { console.warn(e); } };
+  /* The button: download if needed, then install */
+  async function go() {
+    try {
+      if (state !== 'ready') await download();
+      note = ANDROID ? 'Opening Android\'s installer… tap Install.' : 'Closing to install. The app opens again by itself.'; redraw();
+      await install();
+    } catch (e) { if (state === 'ready') note = e.message || String(e); redraw(); }
+  }
   return {
-    supported, check, download, install, me,
+    supported, check, download, install, me, go, pctText,
+    get note() { return note; },
     get latest() { return latest; }, get state() { return state; },
   };
 })();
@@ -240,18 +255,12 @@ function appFileRow() {
     h('span', {}, 'A newer app file is available. It adds opening ZIP and CBZ files from other apps, fast direct Wi‑Fi transfer, and updating the app file from inside the app from then on. Install it over this one; your library and accounts are kept.'),
     h('div', {}, h('button', { class: 'btn small primary', type: 'button', onclick: () => window.open(ANDROID ? 'https://github.com/TheOneEchoz/Reader/releases/latest' : 'https://github.com/TheOneEchoz/Reader/releases', '_blank') }, icon('download'), 'Get the new app file')));
   const L = AppFile.latest; if (!L) return null;
-  const prog = h('p', { class: 'hint num', style: 'margin:0' });
   const busy = AppFile.state === 'downloading', ready = AppFile.state === 'ready';
-  const btn = h('button', { class: 'btn small primary', type: 'button', disabled: busy, onclick: async () => {
-    btn.disabled = true;
-    try {
-      if (AppFile.state !== 'ready') { prog.textContent = 'Downloading the app file…'; await AppFile.download((d, t) => prog.textContent = t ? `Downloading the app file: ${Math.round(100 * d / t)}%` : `Downloading the app file: ${mb(d)}`); }
-      prog.textContent = ANDROID ? 'Opening Android\'s installer… tap Install.' : 'Closing to install. The app opens again by itself.';
-      await AppFile.install();
-    } catch (e) { prog.textContent = e.message || String(e); btn.disabled = false; }
-  } }, icon('download'), ready ? (ANDROID ? 'Install the new app file' : 'Restart and update') : busy ? 'Downloading…' : 'Update the app file');
-  return h('div', { class: 'stack', style: 'gap:6px' },
-    h('div', { class: 'row', style: 'justify-content:space-between;align-items:center' }, h('span', { class: 'hint' }, `A new app file is available (build ${L.build}).`), btn), prog,
+  const btn = h('button', { class: 'btn small primary', type: 'button', disabled: busy, onclick: () => { btn.disabled = true; AppFile.go(); } },
+    icon('download'), ready ? (ANDROID ? 'Install the new app file' : 'Restart and update') : busy ? 'Downloading…' : 'Update the app file');
+  return h('div', { class: 'stack appfilerow', style: 'gap:6px' },
+    h('div', { class: 'row', style: 'justify-content:space-between;align-items:center' }, h('span', { class: 'hint' }, `A new app file is available (build ${L.build}).`), btn),
+    busy ? h('p', { class: 'hint num appfile-pct', style: 'margin:0' }, AppFile.pctText()) : AppFile.note ? h('p', { class: 'hint num', style: 'margin:0' }, AppFile.note) : null,
     h('p', { class: 'hint', style: 'margin:0' }, ANDROID ? 'Android asks you to confirm with Install. Your library and accounts are kept.' : ready && UI.autoUpdate ? 'Downloaded. It installs by itself when you close the app, or now with Restart and update.' : 'Your library and accounts are kept.'));
 }
 function drawUpdateBanner() {

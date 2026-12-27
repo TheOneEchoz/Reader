@@ -1,5 +1,15 @@
 [
  {
+  "v": 166,
+  "name": "1.24.0-beta.12",
+  "date": "2026-12-27",
+  "beta": true,
+  "items": [
+   "Fixed: the update window kept saying “Downloading…” after the new app file had arrived. It shows how far the download is, and then the button to install it.",
+   "Windows app, once its next app file is installed: an app file that was already downloaded is not downloaded again, a damaged one is refused, and a download that stops can be tried again."
+  ]
+ },
+ {
   "v": 165,
   "name": "1.24.0-beta.11",
   "date": "2026-12-27",

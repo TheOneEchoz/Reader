@@ -2,6 +2,7 @@
 // The library lives in Documents\Tankobon as encrypted files; screen updates are downloaded only when asked.
 const { app, BrowserWindow, protocol, ipcMain, dialog, Notification, net, shell, session, Menu } = require('electron');
 const { spawn } = require('child_process');
+const crypto = require('crypto');
 const path = require('path'), fs = require('fs'), fsp = fs.promises, http = require('http'), os = require('os');
 
 app.setAppUserModelId('io.github.theoneechoz.tankobon');
@@ -313,29 +314,53 @@ let PKG = {}; try { PKG = require('./package.json'); } catch (e) { }
 const UPDATE_EXE = path.join(app.getPath('temp'), 'Tankobon-Update.exe');
 let installOnQuit = false;
 ipcMain.handle('app:info', async () => ({ build: Number(PKG.buildNumber || 0), name: app.getVersion(), platform: process.platform }));
-ipcMain.handle('app:download', async (e, url) => {
+/* want: { size, sha256 } from GitHub. A file that is already here is used again, and a page that was opened again joins the download that is running. */
+const sameFile = async (f, want) => {
+  if (!want || !want.sha256) return false;
+  const st = await fsp.stat(f).catch(() => null); if (!st || (want.size && st.size !== want.size)) return false;
+  const h = crypto.createHash('sha256'); for await (const b of fs.createReadStream(f)) h.update(b);
+  return h.digest('hex') === want.sha256;
+};
+let fetching = null; // { url, done }
+ipcMain.handle('app:download', async (e, url, want) => {
   if (!/^https:\/\//.test(url)) throw new Error('bad address');
-  const r = await net.fetch(url);
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  const total = Number(r.headers.get('content-length') || 0);
-  const tmp = UPDATE_EXE + '.part', ws = fs.createWriteStream(tmp);
-  let got = 0, last = 0;
-  const reader = r.body.getReader();
-  for (;;) {
-    const { done, value } = await reader.read(); if (done) break;
-    got += value.length;
-    if (!ws.write(Buffer.from(value))) await new Promise(ok => ws.once('drain', ok));
-    if (got - last > 512 * 1024) { last = got; e.sender.send('app:progress', got, total); }
-  }
-  await new Promise((ok, bad) => ws.end(err => err ? bad(err) : ok()));
-  if (got < 1000000) throw new Error('the download was incomplete');
-  await fsp.rename(tmp, UPDATE_EXE);
-  return { ready: true };
+  while (fetching && fetching.url !== url) await fetching.done.catch(() => { });
+  if (!fetching) { const f = fetching = { url }; f.done = getUpdate(url, want, (d, t) => { if (!e.sender.isDestroyed()) e.sender.send('app:progress', d, t); }).finally(() => { fetching = null; }); }
+  return fetching.done;
 });
+async function getUpdate(url, want, tell) {
+  if (await sameFile(UPDATE_EXE, want)) return { ready: true };
+  const tmp = UPDATE_EXE + '.part', stop = new AbortController(); let timer = 0, silent = false, ws = null;
+  const alive = () => { clearTimeout(timer); timer = setTimeout(() => { silent = true; stop.abort(); }, 30000); };
+  try {
+    alive();
+    const r = await net.fetch(url, { signal: stop.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const total = Number(r.headers.get('content-length') || 0) || (want && want.size) || 0;
+    ws = fs.createWriteStream(tmp); let got = 0, last = 0, broken = null; ws.on('error', x => { broken = x; stop.abort(); });
+    const reader = r.body.getReader(), cut = new Promise((ok, bad) => stop.signal.addEventListener('abort', () => bad(broken || new Error('stopped')))); cut.catch(() => { });
+    for (;;) {
+      const { done, value } = await Promise.race([reader.read(), cut]); if (done) break;
+      alive(); got += value.length;
+      if (!ws.write(Buffer.from(value))) await Promise.race([new Promise(ok => ws.once('drain', ok)), cut]);
+      if (got - last > 512 * 1024) { last = got; tell(got, total); }
+    }
+    await new Promise((ok, bad) => ws.end(err => err ? bad(err) : ok()));
+    if (got < 1000000 || (total && got < total)) throw new Error('the download was incomplete');
+    if (want && want.sha256 && !await sameFile(tmp, want)) throw new Error('the download was damaged');
+    await fsp.rename(tmp, UPDATE_EXE);
+    return { ready: true };
+  } catch (x) {
+    if (ws && !ws.closed) await new Promise(ok => { ws.once('close', ok); ws.destroy(); });
+    await fsp.unlink(tmp).catch(() => { });
+    throw silent ? new Error('the download stopped') : x;
+  } finally { clearTimeout(timer); }
+}
 /* now: close and install silently, then start again. Otherwise it installs quietly when the app is closed. */
 ipcMain.handle('app:install', async (e, now) => {
   if (!fs.existsSync(UPDATE_EXE)) throw new Error('No downloaded update');
   if (!now) { installOnQuit = true; return { later: true }; }
+  installOnQuit = false; // (once is enough)
   spawn(UPDATE_EXE, ['/S', '--force-run'], { detached: true, stdio: 'ignore' }).unref();
   setTimeout(() => app.quit(), 300);
   return { now: true };
