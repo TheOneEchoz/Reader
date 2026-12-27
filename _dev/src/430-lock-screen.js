@@ -62,6 +62,8 @@ function lockShell(...kids) {
   const v = $('#v-lock'); v.hidden = false;
   v.replaceChildren(h('div', { class: 'lockbox' }, h('div', { class: 'wordmark' }, h('span', { class: 'hanko' }, '本'), 'TANKŌBON', APP_CHANNEL === 'beta' ? h('span', { class: 'betachip' }, 'EXPERIMENTAL') : null), ...kids));
 }
+/* the cursor starts in the username, unless someone is typing already: moving it then would put the password in the username */
+const lockCursor = id => setTimeout(() => { const f = $('#' + id), a = document.activeElement; if (f && !(a && a !== f && a.tagName === 'INPUT' && a.form === f.form)) f.focus(); }, 50);
 function hintField(value) {
   return h('div', { class: 'field' }, h('label', { class: 'label', for: 'pw-hint' }, 'Password clue (optional)'),
     h('input', { class: 'text', id: 'pw-hint', maxlength: 120, autocomplete: 'off', value: value || '', placeholder: 'Something only you would understand' }),
@@ -190,7 +192,7 @@ async function showSetup(joinRaw) {
     joinRaw ? null : h('div', { class: 'stack', style: 'margin-top:8px' }, h('div', { class: 'label' }, 'Already use Tankōbon on another device?'),
       h('button', { class: 'btn ghost', type: 'button', onclick: () => scanPairCode(raw => showSetup(raw)) }, icon('devices'), 'Join my library from another device'),
 ), lockUpdates(), channelPanel(), changeLogPanel());
-  setTimeout(() => { const f = $('#user1'); if (f) f.focus(); }, 50);
+  lockCursor('user1');
 }
 /* A lock made with fewer rounds is made again once its password is known, and so is a quick fingerprint of the username; the old ones are not left behind. */
 let LOCK_LATER = null; // (a library in a folder: an older one is known by its lock, so the folder is opened first: prepareStorage)
@@ -254,7 +256,7 @@ function showUnlock(locks) {
     clueBox,
     h('button', { class: 'btn ghost small', type: 'button', onclick: () => openNewAccount(true) }, icon('plus'), 'New account on this device'),
     h('button', { class: 'btn ghost small', type: 'button', onclick: () => { forgot.hidden = !forgot.hidden; } }, 'Forgot your password?'), forgot, lockUpdates(), channelPanel(), changeLogPanel());
-  setTimeout(() => { const f = $('#user'); if (f) f.focus(); $('#user') && $('#user').addEventListener('change', showClue); }, 50);
+  lockCursor('user'); $('#user').addEventListener('change', showClue);
 }
 /* Delete one account by its username (for a forgotten password). */
 function forgetAccountBox() {
@@ -441,7 +443,7 @@ function openNewAccount(fromLock) {
     h('p', { class: 'hint' }, 'Every account has its own username, password, galleries, settings and sync. Accounts cannot see or change each other.'),
     userField('na-user'), pwField('na-pw1', 'Password for the new account', 'new-password', false, () => $('#na-user').value), pwField('na-pw2', 'Type it again', 'new-password'), hintField(''), readAsField(v => { readAs = v; if (fromLock) tutPrepare(v); }), err, btn, prog);
   openSheet('New account', form);
-  setTimeout(() => { const f = $('#na-user'); if (f) f.focus(); }, 60);
+  lockCursor('na-user');
 }
 function openAccounts() {
   let armed = false;

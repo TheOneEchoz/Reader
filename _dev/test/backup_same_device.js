@@ -8,7 +8,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   const open = () => p.waitForSelector('#v-library:not([hidden])', { timeout: 60000 });
   const look = () => p.evaluate(async () => { const out = []; for (const g of await S.gals()) { if (g.sample) continue; let n = 0; for (const c of g.chapters) for (const id of c.pages) { const bl = await S.blob('images', id).catch(() => null), th = await S.blob('thumbs', id).catch(() => null); if (bl && bl.size > 100 && th) n++; } if (g.game) { const td = async c => new TextDecoder().decode(await Crypt.dec((await ST.get('images', c)).e)); try { n = await td((await rpyGetJSON(g.game.list))[0].c[0]) + await td((await rpyGetJSON(g.game.sv))['1.save'].c[0]); } catch (e) { n = 'broken'; } } out.push(g.title + ':' + n); } return out.sort().join(' '); });
-  const lock = async () => { await p.evaluate(() => lockNow()); await p.waitForSelector('#user', { timeout: 60000 }); };
+  const lock = async () => { await p.evaluate(() => lockNow()); await p.waitForSelector('#user', { timeout: 60000 }); await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'user').catch(() => { }); }; // (what is typed before that can be lost)
   const unlock = async (u, pw) => { await p.fill('#user', u); await p.fill('#pw', pw); await p.click('#v-lock .btn.primary'); await open(); };
   await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1');
   await p.fill('#user1', 'first'); await p.fill('#pw1', 'firstpass1'); await p.fill('#pw2', 'firstpass1'); await p.click('#v-lock button[type=submit]'); await open();

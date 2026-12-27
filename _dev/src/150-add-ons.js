@@ -16,6 +16,10 @@ const ADDONS = [
     about: 'Keep and play games made with Ren\'Py or RPG Maker MV and MZ. The games and their saves are encrypted like the rest of your library.',
     adds: 'An “Add a game” button where you add things, and each game\'s own page.',
     uses: g => isGame(g), reading: true },
+  { id: 'site', name: 'Images from a site', file: 'addon-site.js', icon: 'image', beta: true, desk: true, // (desk: only the Windows app can open other websites)
+    about: 'Paste the address of a web page and choose which of its images and videos to add. They are encrypted like the rest of your library.',
+    adds: 'A “From a web page” button where you add things.',
+    uses: () => false },
   { id: 'modder', name: 'Modder', needs: ['games'], path: 'modder/', beta: true, icon: 'edit',
     about: 'Mod Ren\'Py games: see a game\'s story as a flowchart, change scenes, choices and lines, and send the changes back to Tankōbon as a mod on that game.',
     adds: 'A “Mod this game” button on each Ren\'Py game\'s page.' },
@@ -24,7 +28,7 @@ const hasApp = id => !!(UI.apps && UI.apps[id]);
 const appUrl = (a, q = '') => new URL((location.pathname.includes('/beta/') ? '../' : './') + a.path + q, location.href).href;
 const Addons = {
   /* the ones that can be used here */
-  here: () => ADDONS.filter(a => a.file || (EXP && Parts.has(a.id) && (!NATIVE || DESK))),
+  here: () => ADDONS.filter(a => a.file ? !a.desk || DESK : (EXP && Parts.has(a.id) && (!NATIVE || DESK))),
   get: id => ADDONS.find(a => a.id === id),
   loading: new Map(),
   load(a) {
@@ -53,7 +57,7 @@ const Addons = {
   /* after unlocking: read the ones that are on. One that nobody decided about is turned on if the library already uses it. */
   async start() {
     let gals = null;
-    for (const a of ADDONS.filter(a => a.file)) {
+    for (const a of ADDONS.filter(a => a.file && (!a.desk || DESK))) {
       try {
         const said = UI.apps && UI.apps[a.id];
         if (said == null) { gals = gals || await S.gals(); if (!gals.some(g => a.uses(g)) && !(a.also && await a.also()) && !this.needing(a.id).length) continue; await this.turnOn(a.id); } else if (said) await this.load(a);

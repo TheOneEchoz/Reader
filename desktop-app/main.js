@@ -233,6 +233,8 @@ ipcMain.handle('upd:cleanup', async (e, keep) => {
   const base = path.join(USER, 'web');
   for (const n of await fsp.readdir(base).catch(() => [])) if (!keep.includes(n) && n !== 'v' + cfg.web) await fsp.rm(path.join(base, n), { recursive: true, force: true }).catch(() => { });
 });
+/* the add-on that takes pictures and videos from a web page */
+require('./site.js')({ BrowserWindow, session, ipcMain });
 ipcMain.handle('notify', async (e, title, body) => {
   if (!Notification.isSupported()) return;
   const n = new Notification({ title, body, icon: path.join(__dirname, 'icon.png') });

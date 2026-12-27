@@ -1,5 +1,23 @@
 [
  {
+  "v": 170,
+  "name": "1.24.0-beta.16",
+  "date": "2026-12-27",
+  "beta": true,
+  "items": [
+   "New add-on for the Windows app: Images from a site. Paste the address of a web page and choose which of its images and videos to add. Turn it on in Settings → Add-ons."
+  ]
+ },
+ {
+  "v": 169,
+  "name": "1.24.0-beta.15",
+  "date": "2026-12-27",
+  "beta": true,
+  "items": [
+   "Typing your password right as the unlock screen appears can no longer put it in the username box."
+  ]
+ },
+ {
   "v": 168,
   "name": "1.24.0-beta.14",
   "date": "2026-12-27",
