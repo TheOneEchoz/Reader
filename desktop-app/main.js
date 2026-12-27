@@ -17,9 +17,10 @@ try { BUILT_VERSION = JSON.parse(fs.readFileSync(path.join(BUILT, 'version.json'
 let cfg = {};
 try { cfg = JSON.parse(fs.readFileSync(CFG, 'utf8')); } catch (e) { }
 const saveCfg = () => fsp.writeFile(CFG, JSON.stringify(cfg, null, 1)).catch(() => { });
-/* The screens come from a downloaded version only if it is newer than the one inside the app. */
+/* The screens come from a downloaded version if it is newer than the one inside the app, or was chosen while this app file was installed
+   (the experimental version can have a smaller number than the normal one that came with the app). */
 function webDir() {
-  if (cfg.web && cfg.web > BUILT_VERSION) {
+  if (cfg.web && (cfg.web > BUILT_VERSION || cfg.chosenOver === BUILT_VERSION)) {
     const d = path.join(USER, 'web', 'v' + cfg.web);
     if (fs.existsSync(path.join(d, 'index.html'))) return d;
   }
@@ -225,7 +226,7 @@ ipcMain.handle('upd:download', async (e, ver, files, site) => {
   const st = await fsp.stat(path.join(dir, 'index.html'));
   if (st.size < 1000) throw new Error('the download was incomplete');
 });
-ipcMain.handle('upd:use', async (e, ver) => { cfg.web = Number(ver); await saveCfg(); setTimeout(() => win && win.loadURL('app://tkb/index.html'), 50); });
+ipcMain.handle('upd:use', async (e, ver) => { cfg.web = Number(ver); cfg.chosenOver = BUILT_VERSION; await saveCfg(); setTimeout(() => win && win.loadURL('app://tkb/index.html'), 50); });
 ipcMain.handle('upd:builtin', async () => { cfg.web = 0; await saveCfg(); setTimeout(() => win && win.loadURL('app://tkb/index.html'), 50); });
 ipcMain.handle('upd:cleanup', async (e, keep) => {
   const base = path.join(USER, 'web');

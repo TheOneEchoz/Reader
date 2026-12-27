@@ -41,7 +41,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
     // the same old folder, opened on a device that has nothing yet
     await p.evaluate(async o => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('Tankobon'), w = await (await d.getFileHandle('tankobon.json', { create: true })).createWritable(); await w.write(JSON.stringify({ app: 'Tankōbon Reader', v: 1, lock: o })); await w.close(); await DB.del('meta', 'storage'); await DB.del('meta', 'lock'); }, old);
     await p.reload(); await ready('user1'); await p.evaluate(async () => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('Tankobon'); pickLibraryFolder = async () => d; await openLibraryFolder(); });
-    await p.fill('#of-user', 'kaito'); await p.fill('#of-pw', 'dragon12'); await p.click('#v-lock button[type=submit]'); await inside(); const c = await info(); ok('opened on another device: the same', JSON.stringify(c) === JSON.stringify(a), c);
+    await ready('of-user'); await p.fill('#of-user', 'kaito'); await p.fill('#of-pw', 'dragon12'); await p.click('#v-lock button[type=submit]'); await inside(); const c = await info(); ok('opened on another device: the same', JSON.stringify(c) === JSON.stringify(a), c);
   }
   await p.evaluate(() => openChangePassword()); await p.waitForSelector('#cp-new'); await p.fill('#cp-new', 'dragon13'); ok('changing the password warns too', (await p.evaluate(() => { const e = document.querySelector('#sheet .pwsays'); return e.hidden ? null : +e.dataset.s; })) === 0);
   ok('no page errors', !errs.length, errs.join(' | ')); await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);

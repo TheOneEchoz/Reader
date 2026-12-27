@@ -1,5 +1,23 @@
 [
  {
+  "v": 165,
+  "name": "1.24.0-beta.11",
+  "date": "2026-12-27",
+  "beta": true,
+  "items": [
+   "Fixed: in the Windows app, the switch for the experimental version turned itself off again. The app took the experimental version for an older one than the normal version it came with."
+  ]
+ },
+ {
+  "v": 164,
+  "name": "1.23.2",
+  "date": "2026-12-25",
+  "items": [
+   "Fixed: restoring a backup of one account into another account on the same device could take galleries away from the first. Both now keep everything.",
+   "Switching between this version and the experimental one no longer asks for your username again."
+  ]
+ },
+ {
   "v": 163,
   "name": "1.24.0-beta.10",
   "date": "2026-12-25",
