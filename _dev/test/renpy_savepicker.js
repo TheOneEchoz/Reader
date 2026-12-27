@@ -33,13 +33,13 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const adv = async n => { for (let k = 0; k < n; k++) { await p.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6); await p.waitForTimeout(1200); } };
   await adv(2);
   const at1 = await fr.evaluate(() => window.renpy_exec('result = str(renpy.game.context().current)'));
-  await p.click('#gamebox .gamesaves'); await p.waitForSelector('#savepick-save');
+  await p.click('#gamebox .gamemore'); await p.click('#gm-saves'); await p.waitForSelector('#savepick-save');
   await p.click('#savepick-save'); await p.waitForTimeout(3000);
   const sv = await p.evaluate(async gid => Object.keys((await rpyGetJSON((await S.gal(gid)).game.sv)) || {}).filter(k => /\.save$/.test(k)).map(k => k.split('/').pop()), gid);
   ok('Save here saves in the first free slot (also seen in the game\'s own menus)', sv.includes('1-1-LT1.save'), JSON.stringify(sv));
   await adv(4);
   const at2 = await fr.evaluate(() => window.renpy_exec('result = str(renpy.game.context().current)'));
-  await p.click('#gamebox .gamesaves'); await p.waitForSelector('#savepick-list .savecard');
+  await p.click('#gamebox .gamemore'); await p.click('#gm-saves'); await p.waitForSelector('#savepick-list .savecard');
   const cards = await p.$$eval('#savepick-list .savecard', a => a.map(e => [e.innerText.replace(/\s+/g, ' '), !!(e.querySelector('img') && e.querySelector('img').src)]));
   ok('the list shows each save with its picture', cards.length >= 2 && cards.every(c => c[1]), JSON.stringify(cards));
   await p.click('#savepick-list .savecard:has-text("Page 1, slot 1")'); await p.waitForSelector('.askyes'); await p.click('.askyes button:has-text("Go")');

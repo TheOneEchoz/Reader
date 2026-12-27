@@ -34,7 +34,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   });
   // Update the game, from its page
   await p.evaluate(id => go('detail', { id }), before.id); await p.waitForTimeout(1000);
-  const [ch2] = await Promise.all([p.waitForEvent('filechooser'), p.click('#game-update')]); await ch2.setFiles(V2);
+  await p.click('#v-detail [data-act=more]'); const [ch2] = await Promise.all([p.waitForEvent('filechooser'), p.click('#game-update')]); await ch2.setFiles(V2);
   await p.waitForSelector('#game-add', { timeout: 60000 });
   const sheet = await p.$eval('#sheetBody', e => e.innerText.replace(/\s+/g, ' '));
   ok('the update sheet says what stays', /Update “My Question”/.test(sheet) && /saves, mods, cover, name and folder stay/.test(sheet), sheet.slice(0, 260));

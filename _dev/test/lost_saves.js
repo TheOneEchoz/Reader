@@ -54,7 +54,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
     await rpyPut(await z.generateAsync({ type: 'arraybuffer' })); await rpyPut(new TextEncoder().encode('just some text').buffer);
     go('detail', { id });
   }, [gid, empty]);
-  await p.waitForSelector('#game-lost-saves'); await p.waitForTimeout(600);
+  await p.waitForSelector('#gp-saves'); await p.evaluate(() => { const b = document.querySelector('#gp-saves'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); await p.waitForTimeout(600);
   ok('the game lists no saves', !(await names()).some(n => /\.save$/.test(n)), (await names()).join(', '));
   await p.click('#game-lost-saves'); await p.waitForSelector('#lost-list', { timeout: 60000 }); await p.waitForTimeout(800);
   const rows = await p.evaluate(() => [...document.querySelectorAll('#lost-list .saverow')].map(r => ({ on: r.querySelector('input').checked, t: r.querySelector('b').textContent, pic: r.querySelector('img').naturalWidth > 0 })));
@@ -72,7 +72,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   ok('its settings and unlocked extras are back too', Array.isArray(st) && st[2] === 7, JSON.stringify(st));
   await leave();
   // nothing is lost any more: looking again finds only the other game's
-  await p.evaluate(id => go('detail', { id }), gid); await p.waitForSelector('#game-lost-saves'); await p.click('#game-lost-saves'); await p.waitForSelector('#lost-list', { timeout: 60000 }); await p.waitForTimeout(500);
+  await p.evaluate(id => go('detail', { id }), gid); await p.waitForSelector('#gp-saves'); await p.evaluate(() => { const b = document.querySelector('#gp-saves'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); await p.click('#game-lost-saves'); await p.waitForSelector('#lost-list', { timeout: 60000 }); await p.waitForTimeout(500);
   const again = await p.evaluate(() => [...document.querySelectorAll('#lost-list .saverow')].map(r => r.querySelector('input').checked + ' ' + r.querySelector('b').textContent));
   ok('looking again finds only the other game\'s', again.join() === 'false Another game', again.join(', '));
   errs.splice(0, errs.length, ...errs.filter(e => !/serviceWorker/.test(e)));

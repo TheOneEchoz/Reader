@@ -1,5 +1,27 @@
 [
  {
+  "v": 168,
+  "name": "1.24.0-beta.14",
+  "date": "2026-12-27",
+  "beta": true,
+  "items": [
+   "A game's page has the same bar as the galleries, with Continue and Play first. Saves, mods, pictures and how it runs are folded below, each with a line that sums it up.",
+   "Renaming, moving, the cover, updating, copies and deleting a game are in its “…” menu.",
+   "While playing there are three buttons: leave, lock, and a “…” menu with Saves, Pictures on screen, Mods, and Errors in the game."
+  ]
+ },
+ {
+  "v": 167,
+  "name": "1.24.0-beta.13",
+  "date": "2026-12-27",
+  "beta": true,
+  "items": [
+   "The Add-ons menu is a list: the name on the left, a switch on the right, and what it does when you tap the name.",
+   "Page sounds: one line for each sound. Tap it for how loud it is, how many times it plays, and to take it off. “From my library” has the sounds of this gallery first, then those of your other galleries and games.",
+   "Editing tools shows only the tools that work with what you selected."
+  ]
+ },
+ {
   "v": 166,
   "name": "1.24.0-beta.12",
   "date": "2026-12-27",

@@ -76,7 +76,7 @@ async function modFromGameFiles(gid) {
 }
 function modsPanel(id, G) {
   const mods = G.mods || [];
-  return h('div', { class: 'panel stack', style: 'gap:10px', id: 'game-mods' }, h('div', { class: 'label' }, 'Mods'),
+  return h('div', { class: 'stack', style: 'gap:10px', id: 'game-mods' },
     mods.length ? h('div', { class: 'chlist' }, mods.map(m => {
       const sw = h('button', { class: 'switch', role: 'switch', 'aria-checked': String(!!m.on), 'aria-label': `${m.name} on`, onclick: async () => { const on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', String(on)); await setModOn(id, m.id, on); render(CUR.view, CUR.params); } });
       return h('div', { class: 'chrow modrow' }, sw, h('span', { class: 't' }, m.name), h('span', { class: 's' }, `${plural(m.files, 'file')} · ${mb(m.size)}`),
@@ -84,8 +84,8 @@ function modsPanel(id, G) {
     })) : h('p', { class: 'hint', style: 'margin:0' }, 'No mods. A mod is files you would put in the game\'s “game” folder.'),
     h('div', { class: 'row', style: 'flex-wrap:wrap' },
       h('button', { class: 'btn small', id: 'mod-add-folder', onclick: async () => addModFrom(id, await pickFiles({ folder: true })) }, icon('folder'), 'Add a mod folder'),
-      h('button', { class: 'btn small ghost', id: 'mod-add-files', onclick: async () => addModFrom(id, await pickFiles({})) }, icon('plus'), 'Add mod files or a ZIP'),
-      h('button', { class: 'btn small ghost', id: 'mod-from-game', onclick: () => modFromGameFiles(id) }, icon('tools'), 'Turn files into a mod')),
+      h('button', { class: 'btn small', id: 'mod-add-files', onclick: async () => addModFrom(id, await pickFiles({})) }, icon('plus'), 'Add mod files or a ZIP'),
+      h('button', { class: 'btn small', id: 'mod-from-game', onclick: () => modFromGameFiles(id) }, icon('tools'), 'Turn files into a mod')),
     mods.length ? h('p', { class: 'hint', style: 'margin:0' }, 'Switches take effect the next time the game starts. Saves made with a mod on may not load with it off.') : null);
 }
 /* .rpa files in the game folder that look like mods: named like one, or dated apart from the game's own files

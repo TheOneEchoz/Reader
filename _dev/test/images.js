@@ -38,10 +38,10 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const tools = async name => { // everything here, then Editing tools › name
     if (await p.isVisible('#v-detail .selbar')) await p.click('#v-detail [aria-label="Stop selecting"]');
     await p.click('#v-detail [data-act=select]'); await p.click('.selbar:not([hidden]) button:has-text("Select all")'); await p.waitForTimeout(300);
-    await p.click('#sel-more'); await p.click('#sheetBody button:has-text("Editing tools")'); await p.waitForSelector('#sheetBody .bigopt');
-    const dis = await p.$$eval('#sheetBody .bigopt', (a, name) => { const e = a.find(x => x.querySelector('b').innerText.trim() === name); return e ? e.disabled : 'missing'; }, name);
+    await p.click('#sel-more'); await p.click('#sheetBody button:has-text("Editing tools")'); await p.waitForSelector('#sheetBody .setitem');
+    const dis = await p.$$eval('#sheetBody .setitem', (a, name) => { const e = a.find(x => x.querySelector('b').innerText.trim() === name); return e ? e.disabled : 'missing'; }, name);
     if (dis) throw new Error(`${name}: ${dis}`);
-    await p.evaluate(name => [...document.querySelectorAll('#sheetBody .bigopt')].find(x => x.querySelector('b').innerText.trim() === name).click(), name);
+    await p.evaluate(name => [...document.querySelectorAll('#sheetBody .setitem')].find(x => x.querySelector('b').innerText.trim() === name).click(), name);
   };
   const versions = ['plain', 'hat', 'blush', 'hat smile'];
   /* every version, rebuilt from the base and its layers, against the picture it came from */

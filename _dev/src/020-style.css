@@ -53,7 +53,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 /* ---------- library ---------- */
 .lib-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-block:6px 16px}
 .search{flex:1 1 180px;min-width:0;height:42px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);padding:0 16px}
-.seg{display:inline-flex;background:var(--surface2);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--surface2);border-radius:21px;padding:3px;gap:2px;flex-wrap:wrap}
 .seg button{min-height:36px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:500;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:22px 14px}
@@ -568,18 +568,34 @@ body:has(#imged) .undobar{z-index:170;top:calc(64px + env(safe-area-inset-top,0p
 #gamebox .gameexit{position:absolute;top:8px;left:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;opacity:.35;cursor:pointer;z-index:2}
 #gamebox .gameexit:hover,#gamebox .gameexit:focus-visible{opacity:1}
 #gamebox .gamelock{left:48px}
-#gamebox .gamesaves{left:88px}
-#gamebox .gamepics{left:128px}
-#gamebox .gamequick{left:168px}
-#gamebox .gamemods{left:208px}
-#gamebox .gamequick[hidden]+.gamemods{left:168px}
+#gamebox .gamemore{left:88px}
+#gamebox .gamequick{left:128px}
 #gamebox .gameexit[hidden]{display:none}
 #modderlayer{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bg,#111)}
 #modderlayer .modderbar{display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line,#333)}
 #modderlayer .modderbar .grow{flex:1}
 #modderlayer iframe{flex:1;width:100%;border:0;background:#1b1a17}
+.gamehead{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:14px;align-items:center;margin-block:4px 16px}.gamehead>.iconbtn{align-self:start}
+.gamehead h1{font-family:var(--display);font-weight:400;font-size:22px;line-height:1.15;margin:0 0 6px;text-wrap:balance;overflow-wrap:anywhere}
+.playrow{display:flex;flex-wrap:wrap;gap:8px}.playrow .btn{flex:1 1 130px;min-width:0;min-height:56px}.playrow #game-continue{flex:3 1 220px;justify-content:flex-start;text-align:left}
+#game-continue span:last-child{min-width:0}#game-continue b,#game-continue small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#game-continue small{font-weight:400;font-size:12.5px;opacity:.85}
+.foldbody>.readset .btn.small{background:var(--surface)}.foldbody>.readset select{background-color:var(--surface)}
+.foldbody .saverow{background:var(--surface)}.foldbody .chlist{background:var(--surface);border-radius:12px;overflow:hidden}
+.addonrow{display:flex;align-items:center;gap:8px;padding-right:14px;min-height:58px}
+.addon,.sndone{min-width:0}.addon+.addon,.sndone+.sndone{border-top:1px solid var(--line)}
+.addonname{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:58px;padding:8px 0 8px 14px;text-align:left;color:var(--ink);font:inherit}
+.addonname>.ic{width:22px;height:22px;flex:none;color:var(--muted)}.addonname>.ic:last-child{width:16px;height:16px;transition:transform .15s}
+.addonname b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.open>.addonrow .addonname>.ic:last-child{transform:rotate(90deg)}
+.addonname:focus-visible{outline-offset:-3px}
+.addonabout{display:grid;gap:8px;padding:0 14px 16px 48px}.addonabout[hidden]{display:none}.addonabout .btn{justify-self:start;background:var(--surface)}
+.setlist .addonrow .switch{background:var(--surface)}.setlist .addonrow .switch[aria-checked="true"]{background:var(--accent)}
+.sndname>span{flex:1;min-width:0}.sndname b{display:block;white-space:nowrap}.sndname small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.sndone .addonrow{padding-right:6px}.sndplay.on{background:var(--accent);color:var(--accent-ink)}
+.sndset{display:grid;grid-template-columns:76px 1fr 3.2em;gap:10px;align-items:center;font-size:14px}.sndset select{grid-column:2/-1;justify-self:start;width:auto;min-height:40px;padding:4px 10px;background-color:var(--surface)}.sndset small{text-align:right}
+.twobtn{display:grid;grid-template-columns:repeat(auto-fit,minmax(144px,1fr));gap:8px}.twobtn .btn{padding-inline:10px}
+.sndrow span{min-width:0}.sndrow :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sndrow .btn{background:var(--surface)}
 .appbeta{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff}
-#gamebox .gameerr{left:auto;right:8px;color:#ffb648;opacity:.9}
 #modder{position:fixed;inset:0;z-index:150;background:var(--bg);color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 body:has(#modder) #toast{z-index:170;top:calc(64px + env(safe-area-inset-top,0px));bottom:auto}
 #modder .mtop{display:flex;gap:8px;align-items:center;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--surface)}
@@ -620,7 +636,8 @@ body:has(#modder) #toast{z-index:170;top:calc(64px + env(safe-area-inset-top,0px
 #modmodal .box{background:var(--surface);border-radius:16px;padding:16px;max-width:520px;width:100%;max-height:88vh;overflow:auto}
 #modder .mload{position:absolute;inset:0;z-index:6;background:color-mix(in srgb,var(--bg) 75%,transparent);display:grid;place-items:center;font-weight:700}
 .layerrow.off{opacity:.55}
-#gamebox .gameerr::after{content:attr(data-n);position:absolute;top:2px;right:2px;font-size:10px;font-weight:700;background:#c0392b;color:#fff;border-radius:8px;padding:0 4px;line-height:14px}
+#gamebox .gamemore[data-n]{opacity:.9}
+#gamebox .gamemore[data-n]::after{content:attr(data-n);position:absolute;top:2px;right:2px;font-size:10px;font-weight:700;background:#c0392b;color:#fff;border-radius:8px;padding:0 4px;line-height:14px}
 .pcell.game .gamebadge{position:absolute;left:6px;top:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center}
 .pcell.game .gamebadge svg{width:13px;height:13px}
 .storerow{display:grid;gap:6px;padding:8px 10px;border-radius:12px;background:var(--surface2)}
@@ -657,7 +674,7 @@ body:has(#modder) #toast{z-index:170;top:calc(64px + env(safe-area-inset-top,0px
 .savecard .saveshot{display:block;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000}
 .savecard .saveshot img{width:100%;height:100%;object-fit:cover;display:block}
 .savecard small{opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.contshot{width:64px;height:36px;border-radius:6px;object-fit:cover;margin-right:4px;background:#000}
+.contshot{width:64px;height:36px;flex:none;border-radius:6px;object-fit:cover;margin-right:4px;background:#000}
 .sndmark{position:absolute;right:4px;bottom:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center}
 .sndmark svg{width:13px;height:13px}
 #rSound.on{color:var(--accent)}

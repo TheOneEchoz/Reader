@@ -48,7 +48,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await p.screenshot({ path: SHOT('2-ask') });
   ok('still nothing downloaded while asking', net.length === 0);
   if (process.env.RT) { // play it with another Ren'Py: say no, pick the version on the game's page, then Play asks again
-    await p.click('.askyes button:has-text("Cancel")'); await p.waitForSelector('#game-rt', { timeout: 30000 });
+    await p.click('.askyes button:has-text("Cancel")'); await p.waitForSelector('#gp-how', { timeout: 30000 }); await p.evaluate(() => { const b = document.querySelector('#gp-how'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); });
     await p.selectOption('#game-rt', process.env.RT); await p.waitForTimeout(1500);
     await p.click('#game-play'); await p.waitForSelector('.askyes', { timeout: 30000 });
     ok('Play asks before downloading too', /Download Ren'Py/.test(await p.$eval('.askyes', e => e.innerText)));

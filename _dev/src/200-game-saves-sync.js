@@ -85,8 +85,7 @@ async function openGame(id, cont) {
   const artOf = ents => [...new Set(ents.filter(e => !['screens', 'overlay', 'transient'].includes(e[0])).flatMap(e => e[2]).filter(f => !/^gui\//i.test(f)))];
   // the music and sounds playing now ("<loop 2.0>music.ogg" -> music.ogg), to go with the pictures
   const soundsOf = playing => [...new Map(playing.map(([ch, f]) => [String(f).replace(/^<[^>]*>/, ''), ch])).entries()].map(([name, ch]) => ({ name, ch }));
-  const picsB = h('button', { class: 'gameexit gamepics', 'aria-label': 'Pictures on screen', title: 'Pictures on screen', onclick: async () => {
-    if (!GAME.loaded) return;
+  const showPics = async () => {
     const os = await onScreen(); if (!os) return toast('The game could not say what is on screen.');
     const { ents } = os;
     // the scene first (backgrounds and characters), then the rest (the interface)
@@ -94,7 +93,7 @@ async function openGame(id, cont) {
     const names = [...new Set(order.flatMap(e => e[2]))];
     if (!names.length) return toast('No pictures are on screen right now.');
     openAssets(id, { only: names, inGame: true, title: 'Pictures on screen', compose: composer(ents), sounds: soundsOf(os.playing), art: artOf(ents), onAdded: drawQuick });
-  } }, icon('image'));
+  };
   /* one tap: the art on screen, as one picture, with the music playing, into the gallery you added to last */
   const quickB = h('button', { class: 'gameexit gamequick', hidden: true, onclick: async () => {
     if (!GAME.loaded || quickB.disabled) return; const to = await lastAddTarget(); if (!to) return drawQuick();
@@ -111,10 +110,16 @@ async function openGame(id, cont) {
   } }, icon('plus'));
   const drawQuick = async () => { const to = await lastAddTarget(); quickB.hidden = !to; if (to) { quickB.title = `Add the scene to “${to.label}”`; quickB.setAttribute('aria-label', `Add the scene (art only, with its music) to “${to.label}”`); } };
   drawQuick();
-  const modsB = (g.game.mods || []).length ? h('button', { class: 'gameexit gamemods', 'aria-label': 'Mods', title: 'Mods', onclick: () => GAME.loaded && liveMods(id) }, icon('layers')) : null;
-  const errB = h('button', { class: 'gameexit gameerr', hidden: true, 'aria-label': 'Errors in the game', title: 'Errors in the game', onclick: () => gameErrors(GAME.errors, g.title) }, icon('tools'));
-  const savesB = h('button', { class: 'gameexit gamesaves', 'aria-label': 'Saves', title: 'Saves', onclick: async () => { if (!GAME.loaded) return; await gameAutosave(); savePicker(id); } }, icon('list'));
-  const box = h('div', { id: 'gamebox' }, load, exit, lockB, savesB, picsB, quickB, modsB, errB);
+  const moreB = h('button', { class: 'gameexit gamemore', 'aria-label': 'Menu', title: 'Menu', onclick: () => {
+    if (!GAME.loaded) return toast('The game is still opening.', 2000);
+    const n = new Set((GAME.errors || []).map(errKey)).size, mods = g.game.mods || [];
+    menuSheet(g.title, [
+      ['list', 'Saves', 'Go to a save, or save here', async () => { await gameAutosave(); savePicker(id); }, 'gm-saves'],
+      ['image', 'Pictures on screen', 'Add them to a gallery', showPics, 'gm-pics'],
+      mods.length ? ['layers', 'Mods', `${mods.filter(m => m.on).length} of ${mods.length} on`, () => liveMods(id), 'gm-mods'] : null,
+      n ? ['tools', 'Errors in the game', plural(n, 'error') + (g.game.errors === 'show' ? '' : ', skipped'), () => gameErrors(GAME.errors, g.title), 'gm-errors'] : null]);
+  } }, icon('more'));
+  const box = h('div', { id: 'gamebox' }, load, exit, lockB, moreB, quickB);
   Object.assign(GAME, { box, frame, g, loaded: false, loads: 0 });
   clearInterval(GAME.focusT); GAME.focusT = setInterval(() => { if (!GAME.box) return clearInterval(GAME.focusT); if (UI.shield === false) return; const away = !document.hasFocus() || document.hidden; if (away) shieldOn(); else if (!shield.hidden && document.activeElement === GAME.frame) shieldOff(); }, 400);
   document.body.classList.add('gaming'); document.body.append(box);
@@ -202,7 +207,7 @@ async function openGame(id, cont) {
       } else if (m.t === 'gameerror') {
         // an error in the game itself (skipped, unless set to show Ren'Py's screen)
         GAME.errors = GAME.errors || []; GAME.errors.push({ short: String(m.short || ''), full: String(m.full || ''), t: Date.now(), broken: Array.isArray(m.broken) ? m.broken : [] }); if (GAME.errors.length > 30) GAME.errors.shift();
-        errB.hidden = false; errB.dataset.n = String(new Set(GAME.errors.map(errKey)).size);
+        moreB.dataset.n = String(new Set(GAME.errors.map(errKey)).size);
         if (g.game.errors !== 'show' && Date.now() - (GAME.errToastAt || 0) > 6000) { GAME.errToastAt = Date.now(); undoToast('The game had an error and it was skipped.', () => gameErrors(GAME.errors, g.title), null, 6000, 'Details'); }
       } else if (m.t === 'autosaved') {
         if (GAME.onAutosaved) GAME.onAutosaved(m.ok);

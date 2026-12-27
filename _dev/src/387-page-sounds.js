@@ -48,44 +48,51 @@ function soundSheet(g, pageIds, onDone, inReader, folders) {
   // the sounds are set on pages (g.audio) or on folders (g.folderAudio: every page inside plays them)
   const forFolders = !!(folders && folders.length);
   if (forFolders) pageIds = folders;
+  const open = new Set(); let prev = null, lvlT = 0; // (the sounds shown with their settings; the one being listened to)
+  const quiet = () => { if (prev) { prev.pause(); URL.revokeObjectURL(prev.src); prev = null; } };
   const A = () => forFolders ? (g.folderAudio = g.folderAudio || {}) : (g.audio = g.audio || {});
   const draw = () => {
+    const had = document.activeElement && document.activeElement.dataset.f; quiet();
     const all = Object.entries(g.meta || {}).filter(([, m]) => m[3] === 'a');
     const on = new Map(); for (const pid of pageIds) for (const a of A()[pid] || []) on.set(a, (on.get(a) || 0) + 1);
     const name = a => (g.meta[a] || [])[2] || 'Sound';
     const save = async () => { await saveGallery(g); if (onDone) onDone(); draw(); };
     const setOn = async (a, yes) => { for (const pid of pageIds) { const cur = A()[pid] || []; A()[pid] = yes ? [...new Set([...cur, a])] : cur.filter(x => x !== a); if (!A()[pid].length) delete A()[pid]; } await save(); };
-    let prev = null;
     const listen = a => async e => {
-      if (prev) { prev.pause(); URL.revokeObjectURL(prev.src); const was = prev.__a; prev = null; if (was === a) return e.currentTarget.lastChild.textContent = 'Listen'; }
-      const b = await S.blob('images', a); if (!b) return; prev = new Audio(URL.createObjectURL(b)); prev.__a = a; prev.volume = Math.min(1, Snd.vol * Snd.level(g, a)); prev.play().catch(() => { }); e.currentTarget.lastChild.textContent = 'Stop';
+      const btn = e.currentTarget, was = prev && prev.__a; quiet(); $$('.sndplay', $('#snd-sheet')).forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); if (was === a) return;
+      const b = await S.blob('images', a); if (!b || !btn.isConnected) return;
+      prev = new Audio(URL.createObjectURL(b)); prev.__a = a; prev.volume = Math.min(1, Snd.vol * Snd.level(g, a)); prev.play().catch(() => { }); prev.onended = () => { btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); };
+      btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true');
     };
-    let lvlT = 0;
-    const level = a => h('div', { class: 'row sndlevel', style: 'gap:8px;padding-left:24px' }, h('small', { class: 'hint', style: 'flex:none' }, 'Loudness'),
-      h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: String(Snd.level(g, a)), 'aria-label': `How loud ${name(a)} plays`, style: 'flex:1',
-        oninput: e => { const v = +e.target.value; Snd.setLevel(g, a, v); if (prev && prev.__a === a) prev.volume = Math.min(1, Snd.vol * v); e.target.nextSibling.textContent = Math.round(v * 100) + '%'; clearTimeout(lvlT); lvlT = setTimeout(() => saveGallery(g), 400); } }),
-      h('small', { class: 'num hint', style: 'flex:none;width:3.2em;text-align:right' }, Math.round(Snd.level(g, a) * 100) + '%'),
-      h('select', { class: 'text small sndloops', style: 'flex:none;width:auto;padding:4px 8px', 'aria-label': `How many times ${name(a)} plays`, onchange: async e => { Snd.setLoops(g, a, +e.target.value); await saveGallery(g); } },
-        [[0, 'Loops'], [1, 'Once'], [2, '2 times'], [3, '3 times'], [5, '5 times'], [10, '10 times']].map(([v, l]) => h('option', { value: String(v), selected: Snd.loops(g, a) === v }, l))));
-    const rows = [...on.keys()].flatMap(a => [h('div', { class: 'row sndrow', style: 'justify-content:space-between;gap:8px' },
-      h('span', { style: 'min-width:0;overflow:hidden;text-overflow:ellipsis' }, icon('music'), ' ', h('b', {}, name(a)), pageIds.length > 1 && on.get(a) < pageIds.length ? h('small', { class: 'hint' }, ` · on ${on.get(a)} of ${pageIds.length}`) : null),
-      h('div', { class: 'row', style: 'gap:6px;flex:none' },
-        h('button', { class: 'btn ghost small', onclick: listen(a) }, icon('play'), h('span', {}, 'Listen')),
-        pageIds.length > 1 && on.get(a) < pageIds.length ? h('button', { class: 'btn ghost small', onclick: () => setOn(a, true) }, 'On all') : null,
-        h('button', { class: 'btn ghost small', 'aria-label': `Take off ${name(a)}`, onclick: () => setOn(a, false) }, icon('x')))), level(a)]);
-    const others = all.filter(([a]) => !on.has(a));
-    const pick = others.length ? h('select', { class: 'text', id: 'snd-pick', 'aria-label': 'A sound this gallery has', onchange: e => { if (e.target.value) setOn(e.target.value, true); } },
-      h('option', { value: '' }, `Add a sound this gallery has (${others.length})…`), others.map(([a, m]) => h('option', { value: a }, m[2]))) : null;
-    const addB = h('button', { class: 'btn small primary', id: 'snd-add', onclick: async () => {
+    const times = [[0, 'Loops'], [1, 'Once'], [2, '2 times'], [3, '3 times'], [5, '5 times'], [10, '10 times']], many = pageIds.length > 1, unit = forFolders ? 'folders' : 'pages';
+    const sum = a => [many ? (on.get(a) === pageIds.length ? pageIds.length === 2 ? `On both ${unit}` : `On all ${pageIds.length} ${unit}` : `On ${on.get(a)} of ${pageIds.length} ${unit}`) : null, `${Math.round(Snd.level(g, a) * 100)}%`, (times.find(t => t[0] === Snd.loops(g, a)) || [0, `${Snd.loops(g, a)} times`])[1].toLowerCase()].filter(Boolean).join(' · ');
+    /* a line for each sound; tapping it shows how loud it is, how often it plays, and taking it off */
+    const rows = [...on.keys()].map(a => {
+      const shown = open.has(a), line = h('small', { class: 'num' }, sum(a)), pct = h('small', { class: 'num hint' }, Math.round(Snd.level(g, a) * 100) + '%');
+      return h('section', { class: 'sndone' + (shown ? ' open' : ''), 'data-snd': name(a) },
+        h('div', { class: 'addonrow' },
+          h('button', { class: 'addonname sndname', type: 'button', 'data-f': 'n:' + a, 'aria-expanded': String(shown), onclick: () => { shown ? open.delete(a) : open.add(a); draw(); } }, icon('music'), h('span', {}, h('b', {}, name(a)), line), icon('chevr')),
+          h('button', { class: 'iconbtn sndplay', type: 'button', 'data-f': 'p:' + a, 'aria-label': `Listen to ${name(a)}`, 'aria-pressed': 'false', onclick: listen(a) }, icon('play'))),
+        h('div', { class: 'addonabout', hidden: !shown },
+          h('label', { class: 'sndset' }, h('span', {}, 'Loudness'), h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: String(Snd.level(g, a)), 'aria-label': `How loud ${name(a)} plays`,
+            oninput: e => { const v = +e.target.value; Snd.setLevel(g, a, v); if (prev && prev.__a === a) prev.volume = Math.min(1, Snd.vol * v); pct.textContent = Math.round(v * 100) + '%'; line.textContent = sum(a); clearTimeout(lvlT); lvlT = setTimeout(() => saveGallery(g), 400); } }), pct),
+          h('label', { class: 'sndset' }, h('span', {}, 'Plays'), h('select', { class: 'text sndloops', 'aria-label': `How many times ${name(a)} plays`, onchange: async e => { Snd.setLoops(g, a, +e.target.value); line.textContent = sum(a); await saveGallery(g); } },
+            times.map(([v, l]) => h('option', { value: String(v), selected: Snd.loops(g, a) === v }, l)))),
+          h('div', { class: 'row', style: 'flex-wrap:wrap' },
+            many && on.get(a) < pageIds.length ? h('button', { class: 'btn small', onclick: () => setOn(a, true) }, `Put on all ${pageIds.length} ${unit}`) : null,
+            h('button', { class: 'btn small', 'aria-label': `Take off ${name(a)}`, onclick: () => { open.delete(a); setOn(a, false); } }, 'Take off'))));
+    });
+    const others = all.filter(([a]) => !on.has(a)).map(([a, m]) => ({ name: m[2], size: m[4] || 0, from: g.title, kind: 'here', read: () => S.blob('images', a), use: () => setOn(a, true) }));
+    const addB = h('button', { class: 'btn primary', id: 'snd-add', onclick: async () => {
       const files = (await pickFiles({ accept: 'audio/*,.ogg,.opus,.mp3,.wav,.flac,.m4a,.aac' })).filter(f => AUDIO_EXT.test(f.name) || /^audio\//.test(f.type));
       if (!files.length) return;
       for (const f of files) { const a = await keepSound(g, f.name, f); for (const pid of pageIds) A()[pid] = [...new Set([...(A()[pid] || []), a])]; }
       await save(); toast(`${plural(files.length, 'sound')} added.`);
     } }, icon('plus'), 'Add sound files');
-    const searchB = h('button', { class: 'btn small', id: 'snd-search', onclick: () => soundSearch(g, async (name, blob) => {
+    const searchB = h('button', { class: 'btn', id: 'snd-search', onclick: () => soundSearch(g, others, async (name, blob) => {
       const a = await keepSound(g, name, blob); for (const pid of pageIds) A()[pid] = [...new Set([...(A()[pid] || []), a])];
       await saveGallery(g); if (onDone) onDone(); toast(`“${name}” added.`); draw();
-    }) }, icon('search'), 'Search all sounds');
+    }, draw) }, icon('search'), 'From my library');
     const vol = h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: String(Snd.vol), 'aria-label': 'Volume', style: 'flex:1', oninput: e => Snd.setVol(+e.target.value) });
     const muteB = h('button', { class: 'iconbtn', 'aria-label': Snd.muted ? 'Sound on' : 'Mute', onclick: () => { Snd.setMute(!Snd.muted); draw(); } }, icon(Snd.muted ? 'mute' : 'volume'));
     const chOf = id => g.chapters.find(c => c.id === id);
@@ -96,17 +103,17 @@ function soundSheet(g, pageIds, onDone, inReader, folders) {
       const pg = inReader.pg, ch = g.chapters[pg.ch], root = g.chapters[0], cur = forFolders ? (pageIds[0] === root.id ? 'all' : 'folder') : 'page';
       const opts2 = [['page', 'This page'], ...(ch && !ch.root ? [['folder', `Folder “${ch.title}”`]] : []), ['all', 'Whole gallery']];
       scopeSeg = h('div', { class: 'seg', role: 'group', id: 'snd-scope', 'aria-label': 'Sounds for' }, opts2.map(([v, l]) => h('button', { 'aria-pressed': String(v === cur), onclick: () => {
-        if (v === cur) return; if (prev) { prev.pause(); prev = null; }
+        if (v === cur) return; quiet();
         soundSheet(g, v === 'page' ? inReader.pages : [], onDone, inReader, v === 'page' ? null : [v === 'all' ? root.id : ch.id]);
       } }, l)));
     }
     openSheet(title, h('div', { class: 'stack', id: 'snd-sheet' }, scopeSeg,
-      rows.length ? h('div', { class: 'stack', style: 'gap:6px' }, rows) : h('p', { class: 'hint' }, forFolders ? 'No sound here yet. A sound set here plays on every page inside, together with the page\'s own sounds.' : pageIds.length === 1 ? 'This page has no sound yet.' : 'These pages have no sound yet.'),
-      h('div', { class: 'row', style: 'flex-wrap:wrap' }, addB, searchB, pick),
+      rows.length ? h('div', { class: 'setlist' }, rows) : h('p', { class: 'hint' }, forFolders ? 'No sound here yet. A sound set here plays on every page inside, together with the page\'s own sounds.' : pageIds.length === 1 ? 'This page has no sound yet.' : 'These pages have no sound yet.'),
+      h('div', { class: 'twobtn' }, addB, searchB),
       inReader ? h('div', { class: 'row' }, muteB, h('small', { class: 'hint', style: 'flex:none' }, 'All sounds'), vol) : null,
-      rows.length ? h('p', { class: 'hint', style: 'margin:0' }, 'Each sound\'s loudness and how many times it plays are the same on every page that has it. “Loops” plays it for as long as you stay.') : null,
-      h('p', { class: 'hint' }, 'While reading, a page\'s sounds loop for as long as you are on it. If the next page has the same sound, it keeps playing; otherwise one fades into the other. To put a sound on many pages at once, select them, then tap More and Sound.')),
-      () => { if (prev) { prev.pause(); prev = null; } });
+      rows.length ? h('p', { class: 'hint' }, 'A sound is as loud, and plays as often, on every page that has it. If the next page has it too, it goes on without a break.') : null),
+      () => { quiet(); });
+    const f = had && $('#snd-sheet').querySelector(`[data-f="${had}"]`); if (f) f.focus();
   };
   draw();
 }
@@ -121,33 +128,40 @@ async function soundLibrary(onProg = () => { }) {
   return out.filter(x => { const k = x.name.split('/').pop().toLowerCase() + '|' + x.size + '|' + x.kind; if (x.kind === 'gallery' && seen.has(k)) return false; seen.add(k); return true; });
 }
 let SNDLIB = null; // (found once per session; new sounds added since are picked up when the sheet is opened again)
-function soundSearch(g, onPick) {
+/* here: the sounds of this gallery that can be put on without a copy; back: draw the sheet this came from */
+function soundSearch(g, here, onPick, back) {
   const find = h('input', { class: 'text', id: 'sndlib-find', type: 'search', placeholder: 'Search by name, game or gallery', autocomplete: 'off', 'aria-label': 'Search sounds' });
-  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Where from' }), note = h('p', { class: 'hint num' }, 'Looking through your galleries and games…'), box = h('div', { class: 'stack', id: 'sndlib-list', style: 'gap:6px' });
-  let all = [], where = 'all', prev = null;
-  const stopPrev = () => { if (prev) { prev.el.pause(); URL.revokeObjectURL(prev.el.src); prev.btn.replaceChildren(icon('play'), h('span', {}, 'Listen')); prev = null; } };
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Where from' }), note = h('p', { class: 'hint num' }, 'Looking through your galleries and games…'), box = h('div', { class: 'setlist', id: 'sndlib-list' });
+  let all = here, where = 'all', prev = null, looking = true;
+  const stopPrev = () => { if (prev) { prev.el.pause(); URL.revokeObjectURL(prev.el.src); prev.btn.classList.remove('on'); prev.btn.setAttribute('aria-pressed', 'false'); prev = null; } };
   const listen = (x, btn) => async () => {
     const again = prev && prev.x === x; stopPrev(); if (again) return;
-    try { const b = await x.read(); const el = new Audio(URL.createObjectURL(b)); el.volume = Snd.vol; el.loop = true; prev = { x, el, btn }; btn.replaceChildren(icon('x'), h('span', {}, 'Stop')); el.play().catch(() => { }); } catch (e) { toast('That sound could not be played.'); }
+    try { const b = await x.read(); const el = new Audio(URL.createObjectURL(b)); el.volume = Snd.vol; el.loop = true; prev = { x, el, btn }; btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); el.play().catch(() => { }); } catch (e) { toast('That sound could not be played.'); }
   };
   const draw = () => {
     const q = find.value.trim().toLowerCase();
-    const hits = all.filter(x => (where === 'all' || x.kind === where) && (!q || (x.name + ' ' + x.from).toLowerCase().includes(q)));
-    note.textContent = all.length ? `${plural(hits.length, 'sound')}${hits.length > 150 ? ' (the first 150 are shown; search to narrow it down)' : ''}.` : 'No sounds yet: add sound files to a page, or add a game.';
+    const hits = all.filter(x => (where === 'all' || x.kind === where || where === 'gallery' && x.kind === 'here') && (!q || (x.name + ' ' + x.from).toLowerCase().includes(q)));
+    if (!looking) note.textContent = all.length ? `${plural(hits.length, 'sound')}${hits.length > 150 ? ' (the first 150 are shown; search to narrow it down)' : ''}.` : 'No sounds yet: add sound files to a page, or add a game.';
+    box.hidden = !hits.length;
     box.replaceChildren(...hits.slice(0, 150).map(x => {
-      const lb = h('button', { class: 'btn ghost small', 'aria-label': `Listen to ${x.name}` }, icon('play'), h('span', {}, 'Listen')); lb.onclick = listen(x, lb);
-      return h('div', { class: 'row sndrow', style: 'justify-content:space-between;gap:8px' },
-        h('span', { style: 'min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, icon('music'), ' ', h('b', {}, x.name.split('/').pop()), h('small', { class: 'hint' }, ` · ${x.kind === 'game' ? 'game' : 'gallery'} “${x.from}”${x.name.includes('/') ? ' · ' + x.name.split('/').slice(0, -1).join('/') : ''}`)),
-        h('div', { class: 'row', style: 'gap:6px;flex:none' }, lb,
-          h('button', { class: 'btn small primary', 'aria-label': `Add ${x.name}`, onclick: async e => { e.currentTarget.disabled = true; stopPrev(); try { const b = await x.read(); closeSheet(); await onPick(x.name.split('/').pop(), b); } catch (err) { toast('That sound could not be added.'); e.currentTarget.disabled = false; } } }, icon('plus'), 'Add')));
+      const lb = h('button', { class: 'iconbtn sndplay', 'aria-label': `Listen to ${x.name}`, 'aria-pressed': 'false' }, icon('play')); lb.onclick = listen(x, lb);
+      const file = x.name.split('/').pop(), dir = x.name.split('/').slice(0, -1).join('/');
+      return h('div', { class: 'setitem sndrow' }, icon('music'),
+        h('span', {}, h('b', {}, file), h('small', {}, x.kind === 'here' ? 'In this gallery' : `From the ${x.kind === 'game' ? 'game' : 'gallery'} “${x.from}”${dir ? ' · ' + dir : ''}`)),
+        h('div', { class: 'row', style: 'gap:4px;flex-wrap:nowrap' }, lb,
+          h('button', { class: 'btn small', 'aria-label': `Add ${x.name}`, onclick: async e => {
+            const b1 = e.currentTarget; b1.disabled = true; stopPrev();
+            try { if (x.use) { closeSheet(); await x.use(); } else { const b = await x.read(); closeSheet(); await onPick(file, b); } } catch (err) { toast('That sound could not be added.'); b1.disabled = false; }
+          } }, 'Add')));
     }));
   };
   seg.append(...[['all', 'All'], ['gallery', 'From galleries'], ['game', 'From games']].map(([v, l]) => h('button', { 'aria-pressed': String(v === where), onclick: e => { where = v; $$('button', seg).forEach(b => b.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); draw(); } }, l)));
   find.addEventListener('input', draw);
-  openSheet('All your sounds', h('div', { class: 'stack', id: 'sndlib' }, find, seg, note, box,
-    h('p', { class: 'hint' }, 'Sounds on pages of any of your galleries, and the music and sounds inside your games. The one you add is copied into this gallery.')), () => stopPrev());
+  openSheet('From my library', h('div', { class: 'stack', id: 'sndlib' }, h('button', { class: 'btn small ghost', id: 'sndlib-back', style: 'justify-self:start', onclick: () => { closeSheet(); back(); } }, icon('back'), 'Back'), find, seg, note, box), () => stopPrev());
+  draw();
   setTimeout(() => find.focus(), 60);
-  (SNDLIB ? Promise.resolve(SNDLIB) : soundLibrary((k, n, t) => { note.textContent = `Looking through your games… ${k + 1} of ${n}: ${t}`; })).then(r => { SNDLIB = null; all = r; draw(); });
+  (SNDLIB ? Promise.resolve(SNDLIB) : soundLibrary((k, n, t) => { note.textContent = `Looking through your games… ${k + 1} of ${n}: ${t}`; })).then(r => { SNDLIB = null; looking = false; const mine = new Set(Object.values(g.meta || {}).filter(m => m[3] === 'a').map(m => m[2] + '|' + (m[4] || 0))); // (what this gallery has is not offered again from elsewhere)
+    all = [...here, ...r.filter(x => !mine.has(x.name.split('/').pop() + '|' + x.size))]; if (box.isConnected) draw(); });
 }
 Parts.add('sounds', {
   pagesShown: now => Snd.follow(now),

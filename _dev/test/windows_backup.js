@@ -65,7 +65,8 @@ const make = async () => {
     await B.evaluate(id => go('reader', { id }), id); await B.waitForTimeout(900); await B.evaluate(() => goToIdx(0)); // (it opens where it was left)
     await B.waitForFunction(() => { const i = document.querySelector('#spread img'); return i && i.naturalWidth === 300 && [...Snd.on.values()].some(x => !x.el.paused && x.el.currentTime > 0); }, null, { timeout: 20000 }).catch(() => { }); await B.waitForTimeout(600);
     const snd = await B.evaluate(() => [...Snd.on.values()].map(x => !x.el.paused && x.el.currentTime > 0)), pic = await B.evaluate(() => { const i = document.querySelector('#spread img'); return i ? i.naturalWidth : 0; });
-    await B.evaluate(() => goToIdx(1)); await B.waitForFunction(() => Vid.el && Vid.el.videoWidth && Vid.el.currentTime > 0 && !Vid.el.paused, null, { timeout: 20000 }).catch(() => { }); const vid = await B.evaluate(() => { const v = Vid.el; return v ? [v.videoWidth, v.currentTime > 0 && !v.paused] : null; });
+    await B.evaluate(() => goToIdx(1)); await B.waitForFunction(() => Vid.el && Vid.el.videoWidth && Vid.el.currentTime > 0 && !Vid.el.paused, null, { timeout: 20000 }).catch(() => { }); // (watched for a while: a short video that repeats reads 0 for an instant each time it starts over)
+    const vid = await B.evaluate(async () => { const v = Vid.el; if (!v) return null; const at = new Set(); let paused = 0; for (let k = 0; k < 25; k++) { at.add(v.currentTime); if (v.paused) paused++; await new Promise(r => setTimeout(r, 50)); } return [v.videoWidth, at.size > 3 && !paused, at.size, paused]; });
     await B.evaluate(id => back('detail', { id }), id); await B.waitForTimeout(700); return { types, snd, pic, vid };
   };
   const good = l => l.types.join() === 'image/png,video/webm,image/png,image/gif,image/png' && l.snd.length === 1 && l.snd[0] && l.pic === 300 && l.vid && l.vid[0] === 320 && l.vid[1];

@@ -28,7 +28,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await p.evaluate(async id => { const g = await S.gal(id); g.game.lazy = true; await saveGallery(g); }, gid); // "As needed"
 
   await p.evaluate(id => { window.TKB_MODDER_SITE = location.origin + '/modder/'; UI.apps = { ...(UI.apps || {}), modder: true }; saveMeta(); go('detail', { id }); }, gid);
-  await p.waitForSelector('#game-mod'); await p.click('#game-mod'); await p.waitForSelector('#modderlayer iframe');
+  await p.waitForSelector('#gp-mods'); await p.evaluate(() => { const b = document.querySelector('#gp-mods'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); await p.click('#game-mod'); await p.waitForSelector('#modderlayer iframe');
   let m = null; for (let k = 0; k < 60 && !m; k++) { await p.waitForTimeout(500); m = p.frames().find(f => f.url() === 'about:srcdoc' && f.name() === 'modderframe'); }
   // the flowchart, or the panel that says the game did not start
   let end = null; for (let k = 0; k < 160 && !end; k++) { await p.waitForTimeout(500); end = await m.evaluate(() => document.querySelector('#modder #modcanvas') ? 'flowchart' : document.querySelector('.tkb-startup-stall:not([hidden])') ? 'stuck' : null).catch(() => null); }

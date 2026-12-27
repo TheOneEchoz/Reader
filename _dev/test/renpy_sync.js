@@ -43,14 +43,14 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const up = await py(['import io, zipfile, base64', 'loc = renpy.loadsave.location', 'path = loc.path("2-1-LT1.save")[1]', 'bio = io.BytesIO()', 'with zipfile.ZipFile(bio, "w") as zf:', '    zf.writestr("save_directory", config.save_directory)', '    zf.write(path, "7-1-LT1.save")', 'key, hashed = _sync.key_and_hash("ABCDE-12345")', 'result = [hashed, base64.b64encode(renpy.encryption.secretbox_encrypt(bio.getvalue(), key)).decode()]'].join('\n'));
   ok('(a sync made as the phone would)', Array.isArray(up) && up[0].length === 64, JSON.stringify(up).slice(0, 120));
   STORE.set('/api/sync/v1/' + up[0], Buffer.from(up[1], 'base64'));
-  await p.click('#gamebox .gamesaves'); await p.waitForSelector('#savepick');
+  await p.click('#gamebox .gamemore'); await p.click('#gm-saves'); await p.waitForSelector('#savepick');
   await p.click('#sync-box summary'); await p.fill('#sync-code', 'abcde12345'); await p.click('#sync-get');
   await p.waitForTimeout(5000);
   const got = await py('import os\nresult = [renpy.can_load("7-1"), os.path.exists(config.savedir + "/sync/7-1-LT1.save")]');
   ok('Get the saves: the save from the other device is in the game', Array.isArray(got) && got[0] === true && got[1] === true, JSON.stringify([got, seen]));
   ok('asked only Ren\'Py\'s sync server, through the app', seen.length === 1 && seen[0] === 'GET /api/sync/v1/' + up[0], JSON.stringify(seen));
   await p.waitForTimeout(1500);
-  await p.click('#gamebox .gamesaves'); await p.waitForSelector('#savepick');
+  await p.click('#gamebox .gamemore'); await p.click('#gm-saves'); await p.waitForSelector('#savepick');
   const cards = await p.$$eval('#savepick-list .savecard b', a => a.map(e => e.textContent));
   ok('it is in the app\'s Saves too (kept with the game), each save once', cards.some(c => /7/.test(c)) && new Set(cards).size === cards.length, JSON.stringify(cards));
   // sending: the game's own Upload Sync, through the app

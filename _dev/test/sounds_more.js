@@ -28,7 +28,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const st = () => p.evaluate(() => [...Snd.on.entries()].map(([a, x]) => [R.g.meta[a][2], x.leaving, x.done, x.plays, x.el.loop]));
   await p.evaluate(id => go('reader', { id, start: 1 }), ids.id); await p.waitForTimeout(1200);
   // the ding loops by default; set it to play 2 times
-  await p.evaluate(() => $('#rSound').click()); await p.waitForSelector('#snd-sheet .sndloops');
+  await p.evaluate(() => $('#rSound').click()); await p.waitForSelector('#snd-sheet .sndone'); ok('a sound is one line until it is tapped', !(await p.isVisible('#snd-sheet .sndloops'))); await p.click('#snd-sheet .sndname'); await p.waitForSelector('#snd-sheet .sndloops');
   ok('each sound has a choice of how many times it plays (Loops by default)', await p.$eval('#snd-sheet .sndloops', e => e.selectedOptions[0].textContent) === 'Loops');
   await p.selectOption('#snd-sheet .sndloops', '2'); await p.waitForTimeout(300);
   await p.evaluate(() => closeSheet());
@@ -41,8 +41,8 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   // the whole gallery: rain on every page (with the pages' own sounds)
   await p.evaluate(() => $('#rSound').click()); await p.waitForSelector('#snd-scope');
   const scopes = await p.$$eval('#snd-scope button', a => a.map(e => e.innerText));
-  await p.click('#snd-scope button:has-text("Whole gallery")'); await p.waitForSelector('#snd-pick');
-  await p.selectOption('#snd-pick', { label: 'rain.ogg' }); await p.waitForTimeout(1500);
+  await p.click('#snd-scope button:has-text("Whole gallery")'); await p.waitForSelector('#snd-search');
+  await p.click('#snd-search'); await p.waitForSelector('#sndlib-list .sndrow'); await p.click('#sndlib-list button[aria-label="Add rain.ogg"]'); await p.waitForSelector('#snd-sheet .sndone[data-snd="rain.ogg"]'); await p.waitForTimeout(1500);
   const g1 = await st();
   ok('a sound for the whole gallery plays with the page\'s own', g1.some(x => x[0] === 'rain.ogg' && !x[1]) && g1.some(x => x[0] === 'ding.ogg' && !x[1]), JSON.stringify([scopes, g1]));
   await p.evaluate(() => closeSheet());
@@ -51,9 +51,9 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const n1 = await st(), same = await p.evaluate(() => { const e = [...Snd.on.entries()].find(([a, x]) => R.g.meta[a][2] === 'rain.ogg' && !x.leaving); return !!e && e[1].el === window.__rain; });
   ok('moving into a folder, the gallery\'s sound goes on without a break', same && n1.filter(x => !x[1]).map(x => x[0]).join() === 'rain.ogg', JSON.stringify(n1));
   await p.evaluate(() => $('#rSound').click()); await p.waitForSelector('#snd-scope');
-  await p.click('#snd-scope button:has-text("Folder")'); await p.waitForSelector('#snd-pick');
+  await p.click('#snd-scope button:has-text("Folder")'); await p.waitForSelector('#snd-search');
   const ft = await p.$eval('#sheetTitle', e => e.innerText);
-  await p.selectOption('#snd-pick', { label: 'ding.ogg' }); await p.waitForTimeout(1200);
+  await p.click('#snd-search'); await p.waitForSelector('#sndlib-list .sndrow'); await p.click('#sndlib-list button[aria-label="Add ding.ogg"]'); await p.waitForSelector('#snd-sheet .sndone[data-snd="ding.ogg"]'); await p.waitForTimeout(1200);
   await p.evaluate(() => closeSheet());
   await p.evaluate(() => goToIdx(3)); await p.waitForTimeout(1200);
   const fa = await p.evaluate(async id => { const g = await S.gal(id); return g.folderAudio; }, ids.id);

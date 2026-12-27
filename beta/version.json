@@ -1,6 +1,6 @@
 {
- "version": 166,
- "name": "1.24.0-beta.12",
+ "version": 168,
+ "name": "1.24.0-beta.14",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
@@ -25,7 +25,8 @@
   "qrcode.js"
  ],
  "notes": [
-  "Fixed: the update window kept saying “Downloading…” after the new app file had arrived. It shows how far the download is, and then the button to install it.",
-  "Windows app, once its next app file is installed: an app file that was already downloaded is not downloaded again, a damaged one is refused, and a download that stops can be tried again."
+  "A game's page has the same bar as the galleries, with Continue and Play first. Saves, mods, pictures and how it runs are folded below, each with a line that sums it up.",
+  "Renaming, moving, the cover, updating, copies and deleting a game are in its “…” menu.",
+  "While playing there are three buttons: leave, lock, and a “…” menu with Saves, Pictures on screen, Mods, and Errors in the game."
  ]
 }

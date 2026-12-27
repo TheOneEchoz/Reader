@@ -103,11 +103,11 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await p.click('#crop-use'); await p.waitForTimeout(2000);
   const c2 = await p.evaluate(async id => { const g = await S.gal(id); const m = Object.values(g.meta)[0]; return { by: g.game.coverBy, name: m[2], n: Object.keys(g.meta).length, ratio: +(m[0] / m[1]).toFixed(3), whole: !!g.game.coverOrig && g.game.coverOrig !== g.cover }; }, gid);
   ok('a picture from the archive can be the cover, showing the part chosen', c2.by === 'user' && /bg uni/.test(c2.name) && c2.n === 1 && Math.abs(c2.ratio - 0.667) < 0.01 && c2.whole, JSON.stringify(c2));
-  await p.click('#game-adjust'); await p.waitForSelector('#crop-use', { timeout: 30000 }); await p.click('#sheetBody button:has-text("Whole picture")'); await p.waitForTimeout(2000);
+  await p.click('#v-detail [data-act=more]'); await p.click('#game-adjust'); await p.waitForSelector('#crop-use', { timeout: 30000 }); await p.click('#sheetBody button:has-text("Whole picture")'); await p.waitForTimeout(2000);
   const c3 = await p.evaluate(async id => { const g = await S.gal(id); const m = Object.values(g.meta)[0]; return +(m[0] / m[1]).toFixed(3); }, gid);
   ok('Adjust the cover starts again from the whole picture', c3 > 1.5, c3);
   // saves from the computer: the whole RenPy folder, with another game's saves and the signing keys
-  const [ch2] = await Promise.all([p.waitForEvent('filechooser'), p.click('#game-import-saves')]);
+  await p.evaluate(() => { const b = document.querySelector('#gp-saves'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); const [ch2] = await Promise.all([p.waitForEvent('filechooser'), p.click('#game-import-saves')]);
   await ch2.setFiles('/tmp/claude-0/RenPy');
   await p.waitForSelector('.askyes', { timeout: 30000 });
   const askTxt = await p.$eval('.askyes', e => e.innerText.replace(/\s+/g, ' '));
@@ -130,7 +130,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   ok('the selected pictures became a gallery', made && made.title === 'Question art' && made.pages === nImg && !made.game, JSON.stringify(made) + ' of ' + nImg);
   await p.evaluate(id => go('detail', { id }), gid); await p.waitForTimeout(800);
   // into a gallery's folder with Move
-  await p.click('#game-move'); await p.waitForSelector('#sheetBody .chrow');
+  await p.click('#v-detail [data-act=more]'); await p.click('#game-move'); await p.waitForSelector('#sheetBody .chrow');
   await p.click('#sheetBody .chrow:has-text("How to use")'); await p.waitForTimeout(400);
   const folderName = await p.$$eval('#sheetBody .chrow .t', a => a.map(e => e.textContent)[1]);
   await p.click('#sheetBody .chrow >> nth=1'); await p.waitForTimeout(1500);
@@ -161,7 +161,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   ok('the dropped game went into the folder', n === 2, n);
   // Move back to the library
   await p.evaluate(id => go('detail', { id }), gid); await p.waitForTimeout(800);
-  await p.click('#game-move'); await p.waitForSelector('#sheetBody .chrow'); await p.click('#sheetBody .chrow:has-text("In the library")'); await p.waitForTimeout(1200);
+  await p.click('#v-detail [data-act=more]'); await p.click('#game-move'); await p.waitForSelector('#sheetBody .chrow'); await p.click('#sheetBody .chrow:has-text("In the library")'); await p.waitForTimeout(1200);
   await p.evaluate(() => go('library')); await p.waitForTimeout(800);
   ok('moved back, it is in the library again', (await p.$$eval('#v-library .btile .bcap b', a => a.map(e => e.textContent))).includes('the question'));
   errs.splice(0, errs.length, ...errs.filter(e => !/serviceWorker/.test(e))); ok('no errors in the app', errs.length === 0, errs.slice(0, 3).join(' | '));

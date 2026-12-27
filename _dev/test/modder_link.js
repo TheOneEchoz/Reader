@@ -34,11 +34,11 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
 
   // Extra apps: get the modder
   await p.evaluate(() => openGlobalSettings()); await p.click('.foldhead:has-text("App")'); await p.click('.setitem:has-text("Add-ons")'); await p.waitForSelector('#apps-list');
-  const appTxt = await p.$eval('#apps-list', e => e.innerText);
+  await p.click('[data-app=modder] .addonname'); const appTxt = await p.$eval('#apps-list', e => e.innerText);
   ok('Settings › Add-ons lists the modder, marked beta and not completely stable', /Modder/.test(appTxt) && /Beta/i.test(appTxt) && /not completely stable/.test(appTxt), appTxt.slice(0, 300));
   await p.click('#app-get-modder'); await p.waitForSelector('#app-open-modder');
   await p.evaluate(() => closeSheet());
-  await p.evaluate(id => go('detail', { id }), gid); await p.waitForSelector('#game-mod', { timeout: 15000 });
+  await p.evaluate(id => go('detail', { id }), gid); await p.waitForSelector('#gp-mods', { timeout: 15000 }); await p.evaluate(() => { const b = document.querySelector('#gp-mods'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); });
   ok('with the modder got, the game page has “Mod this game”', true);
   // straight into the flowchart
   const [mp] = await Promise.all([ctx.waitForEvent('page'), p.click('#game-mod')]);
@@ -82,7 +82,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await mq.close();
   // the desktop app's way: inside Tankōbon's window
   await p.evaluate(() => { window.TKB_MODDER_INSIDE = true; window.TKB_MODDER_SITE = location.origin + '/modder/'; });
-  await p.evaluate(id => go('detail', { id }), gid); await p.waitForSelector('#game-mod');
+  await p.evaluate(id => go('detail', { id }), gid); await p.waitForSelector('#gp-mods'); await p.evaluate(() => { const b = document.querySelector('#gp-mods'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); });
   await p.click('#game-mod'); await p.waitForSelector('#modderlayer iframe');
   let fi = null; for (let k = 0; k < 60 && !fi; k++) { await p.waitForTimeout(500); fi = p.frames().find(f => f.url() === 'about:srcdoc' && f.name() === 'modderframe'); }
   await fi.waitForSelector('#modder #modcanvas', { state: 'attached', timeout: 180000 }).catch(() => { });

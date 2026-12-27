@@ -52,9 +52,9 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   ok('page 3 has another sound: the old one fades out while the new one fades in', !!mid && s3.on.length === 1 && s3.on[0][0] === 'theme.mp3' && s3.on[0][2] > 0.5, JSON.stringify([mid, s3]));
   await p.evaluate(() => closeSheet());
   await p.evaluate(() => goToIdx(3)); await p.waitForTimeout(300);
-  await p.evaluate(() => $('#rSound').click()); await p.waitForSelector('#snd-pick');
-  await p.selectOption('#snd-pick', { label: 'rain.ogg' }); await p.waitForTimeout(500);
-  await p.selectOption('#snd-pick', { label: 'theme.mp3' }); await p.waitForTimeout(1500);
+  await p.evaluate(() => $('#rSound').click()); await p.waitForSelector('#snd-search');
+  await p.click('#snd-search'); await p.waitForSelector('#sndlib-list .sndrow'); await p.click('#sndlib-list button[aria-label="Add rain.ogg"]'); await p.waitForSelector('#snd-sheet .sndone[data-snd="rain.ogg"]'); await p.waitForTimeout(500);
+  await p.click('#snd-search'); await p.waitForSelector('#sndlib-list .sndrow'); await p.click('#sndlib-list button[aria-label="Add theme.mp3"]'); await p.waitForSelector('#snd-sheet .sndone[data-snd="theme.mp3"]'); await p.waitForTimeout(1500);
   const s4 = await snap();
   ok('one page can have several sounds', s4.on.filter(x => !x[1]).map(x => x[0]).sort().join() === 'rain.ogg,theme.mp3', JSON.stringify(s4));
   // each sound's own loudness: set once, it holds on every page with that sound

@@ -40,7 +40,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const v1 = await modValue();
   ok('with the mod on, the game sees it', /"on"/.test(v1), v1);
   // switch it off
-  await p.click('#game-mods .modrow .switch'); await p.waitForTimeout(1200);
+  await p.evaluate(() => { const b = document.querySelector('#gp-mods'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); await p.click('#game-mods .modrow .switch'); await p.waitForTimeout(1200);
   ok('switched off, Play says just Play', (await p.$eval('#game-play', e => e.innerText)).trim() === 'Play');
   const v2 = await modValue();
   ok('with the mod off, the game does not see it', /"off"/.test(v2), v2);
@@ -55,7 +55,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await p.screenshot({ path: '/tmp/claude-0/shots/mods.png', fullPage: true });
   // delete a mod: its pieces go
   const before = await p.evaluate(async () => (await ST.keys('images')).length);
-  await p.click('#game-mods button[aria-label="Delete the mod SecondMod"]'); await p.waitForSelector('.askyes'); await p.click('.askyes button:has-text("Delete")'); await p.waitForTimeout(1500);
+  await p.evaluate(() => { const b = document.querySelector('#gp-mods'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); await p.click('#game-mods button[aria-label="Delete the mod SecondMod"]'); await p.waitForSelector('.askyes'); await p.click('.askyes button:has-text("Delete")'); await p.waitForTimeout(1500);
   const after = await p.evaluate(async id => ({ n: (await ST.keys('images')).length, mods: (await S.gal(id)).game.mods.length }), st.id);
   ok('deleting a mod removes it and its files', after.mods === 1 && before - after.n >= 2, `${before} -> ${after.n}`);
   errs.splice(0, errs.length, ...errs.filter(e => !/serviceWorker/.test(e)));

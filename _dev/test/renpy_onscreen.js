@@ -32,7 +32,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await p.mouse.click(box.x + box.width * 0.057, box.y + box.height * 0.40); await p.waitForTimeout(3000); // Start
   for (let k = 0; k < 2; k++) { await p.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6); await p.waitForTimeout(1200); }
   const showing = await fr.evaluate(() => window.renpy_exec('result = [" ".join(t) for t in renpy.get_showing_tags("master", True)] if hasattr(renpy, "get_showing_tags") else []')).catch(e => String(e));
-  await p.click('#gamebox .gamepics');
+  await p.click('#gamebox .gamemore'); await p.click('#gm-pics');
   await p.waitForSelector('#sheetBody .btile.asset', { timeout: 30000 });
   const names = await p.$$eval('#sheetBody .btile.asset', a => a.map(e => e.title));
   console.log('SHOWING', JSON.stringify(showing), 'PICKED', JSON.stringify(names));
@@ -68,7 +68,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
     await p.waitForTimeout(800);
   };
   const scenes = () => p.evaluate(async () => { const g = (await S.gals()).find(x => x.title === 'Scenes'); const pages = g.chapters.flatMap(c => c.pages); const last = pages[pages.length - 1]; const bm = await createImageBitmap(await S.blob('images', last)); return { n: pages.length, w: bm.width, h: bm.height, view: CUR.view, loaded: GAME.loaded }; });
-  await p.click('#gamebox .gamepics'); await p.waitForSelector('#sheetBody .btile.asset', { timeout: 30000 });
+  await p.click('#gamebox .gamemore'); await p.click('#gm-pics'); await p.waitForSelector('#sheetBody .btile.asset', { timeout: 30000 });
   const playingNow = await p.$eval('#asset-sounds', e => e.innerText.replace(/\s+/g, ' ')).catch(() => '');
   ok('the sheet lists the music playing now', /Playing now/i.test(playingNow) && /\.(ogg|opus|mp3)/.test(playingNow), playingNow);
   // listen to one sound alone: the game's sound pauses meanwhile, and comes back after
@@ -88,14 +88,14 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   ok('the music playing in the game goes with the picture', snd.length >= 1, JSON.stringify(snd));
   ok('the selected pictures become one picture, the size of the screen', one.n === 2 && one.w === 1280 && one.h === 720 && one.view === 'game' && one.loaded, JSON.stringify(one));
   // Each on its own: one picture per file again
-  await p.click('#gamebox .gamepics'); await p.waitForSelector('#sheetBody .btile.asset', { timeout: 30000 });
+  await p.click('#gamebox .gamemore'); await p.click('#gm-pics'); await p.waitForSelector('#sheetBody .btile.asset', { timeout: 30000 });
   await p.click('#asset-together button:has-text("Each on its own")');
   await p.click('#sheetBody button:has-text("Select all")');
   await pickAdd();
   const each = await scenes();
   ok('Each on its own adds them separately', each.n === 2 + names.length, JSON.stringify(each));
   // Art only: the scene without menus and buttons; and one tap to the gallery used last
-  await p.click('#gamebox .gamepics'); await p.waitForSelector('#sheetBody .btile.asset', { timeout: 30000 });
+  await p.click('#gamebox .gamemore'); await p.click('#gm-pics'); await p.waitForSelector('#sheetBody .btile.asset', { timeout: 30000 });
   await p.click('#asset-art'); await p.waitForTimeout(300);
   const artSel = await p.$$eval('#sheetBody .btile.asset[aria-pressed="true"]', a => a.map(e => e.title));
   ok('Art only selects the scene\'s pictures, not the interface', artSel.length >= 1 && artSel.every(n => !/^gui\//.test(n)) && artSel.some(n => /bg /.test(n)), JSON.stringify(artSel));

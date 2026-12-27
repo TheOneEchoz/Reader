@@ -84,7 +84,7 @@ async function main() {
   if (process.env.APPDIR) return;
   /* ---- the modder ---- */
   b = await open(DIR); p = b.p; await unlock(p); await enter(p);
-  await p.evaluate(id => { UI.apps = { ...(UI.apps || {}), modder: true }; saveMeta(); go('detail', { id }); }, gid); await p.waitForSelector('#game-mod');
+  await p.evaluate(id => { UI.apps = { ...(UI.apps || {}), modder: true }; saveMeta(); go('detail', { id }); }, gid); await p.waitForSelector('#gp-mods'); await p.evaluate(() => { const b = document.querySelector('#gp-mods'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); });
   const [mp] = await Promise.all([b.ctx.waitForEvent('page'), p.click('#game-mod')]); await mp.waitForSelector('#modder #modcanvas', { state: 'attached', timeout: 90000 }).catch(() => { }); await mp.waitForTimeout(1500);
   const flow = !!(await mp.$('#modder #modcanvas')), kept = await mp.evaluate(async ([id, t]) => { await flowSave(id, [{ id: 1, op: 'say', key: 'script.rpyc:20:say', text: t, was: { t: 'x', w: '' } }]); return (await flowPatches(id)).map(x => x.text).join(); }, [gid, M.edit]);
   ok('(the game opened in the modder, and an edit was made there)', flow && kept === M.edit, JSON.stringify([flow, kept]));

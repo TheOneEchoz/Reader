@@ -33,7 +33,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   for (let k = 0; k < 3; k++) { await p.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6); await p.waitForTimeout(1200); }
   const v1 = await fr.evaluate(() => window.renpy_exec('result = [getattr(store, "tkb_mod", "off"), str(renpy.game.context().current)]')).catch(e => String(e));
   // switch the mod off while playing
-  await p.click('#gamebox .gamemods'); await p.waitForSelector('#livemods');
+  await p.click('#gamebox .gamemore'); await p.click('#gm-mods'); await p.waitForSelector('#livemods');
   ok('Restart is off until something changes', await p.$eval('#livemods-go', b => b.disabled));
   await p.click('#livemods .modrow .switch'); await p.click('#livemods-go');
   await p.waitForTimeout(3000);

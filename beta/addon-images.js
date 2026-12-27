@@ -1,4 +1,4 @@
-/* add-on images for version 166 */
+/* add-on images for version 168 */
 /* ================= find variants =================
    Several versions of the same picture (a hat added, another expression…) become one layered image:
    a base with what they all share, plus one layer per version with only what is different about it.
@@ -1654,24 +1654,18 @@ function openImageTools(c) {
     sel.clear(); if (c.ch.pages.includes(nid)) sel.add('p:' + nid); draw();
     undoToast(`Made a new layered image from ${plural(ord.length, 'image')} (the first one tapped is the base). The originals are kept, hidden from reading.${odd ? ` ${odd} had a different shape and ${odd === 1 ? 'is' : 'are'} stretched to fit.` : ''}`, async () => { await restoreGallery(g, snap); sel.clear(); draw(); }, null, 9000);
   };
-  {
-    const pages = selImages(), n = pages.length, onlyImgs = true, hasF = [...sel].some(k => k[0] === 'c');
-    const tool0 = (ic, title, what, need, fn) => h('button', { class: 'bigopt', disabled: !!need, onclick: () => { closeSheet(); fn(); } },
-      icon(ic), h('div', {}, h('b', {}, title), h('span', {}, need ? need : what)));
-    const vid = pages.some(p => isVideo(g, p)), tool = (ic, title, what, need, fn) => tool0(ic, title, what, vid ? 'Only for images; a video is selected' : need, fn);
-    const one = n === 1 && onlyImgs, L1 = one && Lay.of(g, pages[0]);
-    openSheet(n === 1 ? 'Editing tools · 1 image' : `Editing tools · ${plural(n, 'image')}`, h('div', { class: 'stack' },
-      hasF ? h('p', { class: 'hint', style: 'margin:0' }, 'Selected folders count as every image inside them.') : null,
-      tool('layers', L1 ? 'Layers' : 'Add layers', L1 ? 'Show, hide, group and reorder the layers of this image, and its saved combinations' : 'Put full-size images on top of this one that you can show or hide',
-        one ? null : 'Select exactly one image to use this', () => openLayerSheet(g, pages[0], { edit: true, save: () => saveGallery(g), changed: draw })),
-      tool('layers', 'Combine as layers', 'The first selected image becomes the base; the others become layers on top of it',
-        n >= 2 ? null : 'Select 2 or more images, or a folder with them, to use this', combineSel),
-      tool('edit', 'Edit image', 'Brush, eraser, colour picker, exposure, contrast, saturation, hue and warmth, and splitting into layers or merging layers. Works on the image or any of its layers',
-        one ? null : 'Select exactly one image to use this', () => openImageEditor(g, pages[0], { done: async nid => { sel.clear(); const cur = await S.gal(g.id).catch(() => null); if (nid && (cur ? cur.chapters.some(c => c.pages.includes(nid)) : c.ch.pages.includes(nid))) sel.add('p:' + nid); draw(); } })),
-      tool('variants', 'Find variants', 'For versions of the same picture: finds what they share and makes a layer with only what is different in each',
-        n >= 2 && n <= 20 ? null : n > 20 ? `Works with up to 20 images; ${n} are selected` : 'Select 2 to 20 images, or a folder with them, to use this',
-        () => openVariantSheet(g, pages, id => { sel.clear(); if (c.ch.pages.includes(id)) sel.add('p:' + id); draw(); }))));
-  }
+  const pages = selImages(), n = pages.length, vid = pages.some(p => isVideo(g, p)), one = n === 1, L1 = one && !vid && Lay.of(g, pages[0]);
+  const tool = (ic, title, what, fn) => setItem(ic, title, what, () => { closeSheet(); fn(); });
+  const tools = vid ? [] : [
+    one ? tool('edit', 'Edit image', 'Paint, change colours, split it or merge its layers', () => openImageEditor(g, pages[0], { done: async nid => { sel.clear(); const cur = await S.gal(g.id).catch(() => null); if (nid && (cur ? cur.chapters.some(c => c.pages.includes(nid)) : c.ch.pages.includes(nid))) sel.add('p:' + nid); draw(); } })) : null,
+    one ? tool('layers', L1 ? 'Layers' : 'Add layers', L1 ? 'Show, hide, group and reorder them, and its saved combinations' : 'Pictures on top of this one that you can show or hide', () => openLayerSheet(g, pages[0], { edit: true, save: () => saveGallery(g), changed: draw })) : null,
+    n >= 2 ? tool('layers', 'Combine as layers', 'The first image selected is the base; the others become layers on top', combineSel) : null,
+    n >= 2 && n <= 20 ? tool('variants', 'Find variants', 'For versions of the same picture: makes a layer of what is different in each', () => openVariantSheet(g, pages, id => { sel.clear(); if (c.ch.pages.includes(id)) sel.add('p:' + id); draw(); })) : null,
+  ].filter(Boolean);
+  const more = vid ? 'A video is selected. These tools are only for images.' : !n ? 'Select an image to edit it.' : one ? 'Select 2 or more images to combine them or find variants.'
+    : (n > 20 ? `Find variants works with up to 20 images; ${n} are selected. ` : '') + 'Select one image to edit it or give it layers.';
+  openSheet(n === 1 ? 'Editing tools · 1 image' : `Editing tools · ${plural(n, 'image')}`, h('div', { class: 'stack' }, tools.length ? h('div', { class: 'setlist' }, tools) : null,
+    h('p', { class: 'hint' }, ([...sel].some(k => k[0] === 'c') ? 'A selected folder counts as every image inside it. ' : '') + more)));
 }
 Parts.add('images', {
   pageTools: openImageTools,

@@ -11,6 +11,8 @@ const shelfKeys = (g, ch) => [...(ch.games || []).map(x => 'g:' + x), ...Tree.it
 function menuSheet(title, items) {
   openSheet(title, h('div', { class: 'setlist' }, items.filter(Boolean).map(([ic, t, s, fn, id]) => { const b = setItem(ic, t, s, async () => { closeSheet(); await fn(); }); if (id) b.id = id; return b; })));
 }
+/* a long path starts at its end: the nearest folder is the one to go to */
+const crumbsEnd = v => requestAnimationFrame(() => { const c = $('.appbar .crumbs', v); if (c) c.scrollLeft = c.scrollWidth; });
 function shelfPage(v, P) {
   if (SH.at !== P.at) { shelfForget(); SH.at = P.at; }
   if (SH.off) SH.off.abort(); SH.off = new AbortController(); const signal = SH.off.signal;
@@ -83,6 +85,7 @@ function shelfPage(v, P) {
       findBox, hero ? h('div', { class: 'hero' }, h('div', { class: 'cover' }, pic(P.hero.cover)), h('div', {}, h('h1', {}, P.hero.title), h('div', { class: 'sub num' }, P.hero.sub), read)) : read,
       P.note || null, info, grid, none]),
     P.empty ? '' : h('button', { class: 'btn primary fab', onclick: P.add }, icon('plus'), 'Add'), selbar);
+  crumbsEnd(v);
   if (P.empty) return; drawGrid();
   document.addEventListener('keydown', e => {
     if (!grid.isConnected || v.hidden || !$('#sheet').hidden || /INPUT|TEXTAREA/.test(e.target.tagName)) return;

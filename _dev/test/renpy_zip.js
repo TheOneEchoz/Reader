@@ -29,7 +29,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   ok('the game was added, and no picture gallery was made from it', st.games.length === 1 && st.n === 2, JSON.stringify(st));
   ok('saying no downloads nothing', net.length === 0 && st.reg.length === 0, net.join(','));
   ok('it lands on the game page', st.view === 'detail');
-  const txt = await p.$eval('#v-detail', e => e.innerText.replace(/\s+/g, ' '));
+  await p.evaluate(() => { const b = document.querySelector('#gp-how'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); const txt = await p.$eval('#v-detail', e => e.innerText.replace(/\s+/g, ' '));
   ok('the page says Ren\'Py is not downloaded yet and that it will ask', /not downloaded yet .*asked before/.test(txt), txt.slice(0, 300));
   // library card
   await p.evaluate(() => go('library')); await p.waitForTimeout(800);
@@ -38,7 +38,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   // delete it: everything it stored goes
   const before = await p.evaluate(async () => (await ST.keys('images')).length);
   await p.evaluate(async () => { const g = (await S.gals()).find(x => x.game); go('detail', { id: g.id }); }); await p.waitForTimeout(800);
-  await p.click('#v-detail button:has-text("Delete the game")'); await p.click('#v-detail button:has-text("Tap again")'); await p.waitForTimeout(2000);
+  await p.click('#v-detail [data-act=more]'); await p.click('#game-delete'); await p.click('.askyes button:has-text("Delete the game")'); await p.waitForTimeout(2000);
   const after = await p.evaluate(async () => ({ images: (await ST.keys('images')).length, games: (await S.gals()).filter(g => g.game).length }));
   ok('deleting the game removes all its pieces', after.games === 0 && before - after.images >= 170, `${before} -> ${after.images} records`);
   errs.splice(0, errs.length, ...errs.filter(e => !/serviceWorker/.test(e))); ok('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));

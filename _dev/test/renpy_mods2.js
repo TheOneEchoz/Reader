@@ -18,7 +18,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await p.click('#game-add'); await p.waitForSelector('.askyes', { timeout: 120000 }); await p.click('.askyes button:has-text("Cancel")'); await p.waitForTimeout(1500);
   const before = await p.evaluate(async () => { const g = (await S.gals()).find(x => x.game); return { mods: (g.game.mods || []).length, files: g.game.files }; });
   ok('switched off when adding: the archive stays part of the game', before.mods === 0, JSON.stringify(before));
-  await p.click('#mod-from-game'); await p.waitForSelector('#mod-make');
+  await p.evaluate(() => { const b = document.querySelector('#gp-mods'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); await p.click('#mod-from-game'); await p.waitForSelector('#mod-make');
   const ticked = await p.$$eval('#sheetBody .chrow', a => a.filter(r => r.querySelector('input').checked).map(r => r.querySelector('.t').innerText.replace(/\s+/g, ' ')));
   ok('the archive that looks like a mod is ticked already', ticked.length === 1 && /zz_cheatmod\.rpa Looks like a mod/.test(ticked[0]), ticked.join(' | '));
   await p.click('#mod-make'); await p.waitForTimeout(1500);

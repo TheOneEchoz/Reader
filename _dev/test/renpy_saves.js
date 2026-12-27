@@ -31,19 +31,19 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await p.waitForTimeout(4000);
   await p.click('#gamebox .gameexit'); await p.waitForFunction(() => !document.getElementById('gamebox'), null, { timeout: 15000 }).catch(() => { }); await p.waitForTimeout(1500);
   // the list
-  await p.click('#game-show-saves'); await p.waitForSelector('#game-saves-list .saverow', { timeout: 10000 }); await p.waitForTimeout(1500);
+  await p.evaluate(() => { const b = document.querySelector('#gp-saves'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); await p.waitForSelector('#game-saves-list .saverow', { timeout: 10000 }); await p.waitForTimeout(1500);
   const row = await p.evaluate(() => { const r = document.querySelector('#game-saves-list .saverow'); return { text: r.innerText.replace(/\s+/g, ' '), pic: !!r.querySelector('img').src && r.querySelector('img').naturalWidth > 0, n: document.querySelectorAll('#game-saves-list .saverow').length }; });
   ok('the saves list shows the save with its name and picture', row.n === 1 && /Page 1, slot 1/.test(row.text) && /Chapter one/.test(row.text) && row.pic, JSON.stringify(row));
   await p.screenshot({ path: '/tmp/claude-0/shots/saves-list.png' });
   // export
-  await p.click('#game-export-saves'); await p.waitForSelector('.askyes');
+  await p.evaluate(() => { const b = document.querySelector('#gp-saves'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); await p.click('#game-export-saves'); await p.waitForSelector('.askyes');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('.askyes button:has-text("Export")')]);
   const zbuf = fs.readFileSync(await dl.path()); const z = await JSZip.loadAsync(zbuf); const names = Object.keys(z.files);
   ok('Export gives a ZIP laid out like Ren\'Py\'s save folder', names.includes('the_question-7/1-1-LT1.save') && names.includes('the_question-7/persistent') && !names.some(n => /sync\/|tokens/.test(n)), names.join(', '));
   // import, then undo it
   const idxOf = () => p.evaluate(async id => Object.keys((await rpyGetJSON((await S.gal(id)).game.sv)) || {}).sort(), gid);
   const before = await idxOf();
-  const [ch2] = await Promise.all([p.waitForEvent('filechooser'), p.click('#game-import-saves')]); await ch2.setFiles('/tmp/claude-0/RenPy');
+  await p.evaluate(() => { const b = document.querySelector('#gp-saves'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); const [ch2] = await Promise.all([p.waitForEvent('filechooser'), p.click('#game-import-saves')]); await ch2.setFiles('/tmp/claude-0/RenPy');
   await p.waitForSelector('.askyes', { timeout: 30000 }); await p.click('.askyes button:has-text("Import")');
   await p.waitForSelector('.undobar button:has-text("Undo")', { timeout: 15000 });
   const mid = await idxOf();
@@ -52,7 +52,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const after = await idxOf();
   ok('Undo puts the saves back as they were before the import', JSON.stringify(after) === JSON.stringify(before), after.join(', '));
   // delete one save, undo
-  await p.click('#game-show-saves'); await p.waitForSelector('#game-saves-list .saverow');
+  await p.evaluate(() => { const b = document.querySelector('#gp-saves'); if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); await p.waitForSelector('#game-saves-list .saverow');
   await p.click('#game-saves-list .saverow button[aria-label^="Delete"]'); await p.waitForTimeout(1500);
   const del = await idxOf();
   ok('deleting a save removes it (and its sync copy)', !del.some(f => /1-1-LT1\.save$/.test(f)) && del.some(f => /persistent$/.test(f)), del.join(', '));
