@@ -71,7 +71,7 @@ const Links = (() => {
   /* the locked device: what a linked device needs to open its slot, and a key for this one time, for the answer */
   async function ask(lk) {
     const r = await DB.get('meta', mkFor(slotOf(lk.id), 'links')).catch(() => null), s = (r && Object.entries(r.s || {})) || [];
-    if (!s.length || lk.old) return null; // (a change of key that is not finished needs the old password)
+    if (!s.length || (lk.old && !lk.ring)) return null; // (a change of key that is not finished needs the old password)
     const pair = await once(), pub = await pubOf(pair);
     return { lk, rec: r, pair, pub, code: 'TKR1:' + [r.me, pub, ...s.map(([id, x]) => id + '~' + x)].join('.') };
   }
@@ -99,7 +99,15 @@ const Links = (() => {
     if (!l || !l.ok || !sameBytes(await mac(unb64u(l.k), 'reset', a.dev, q.rec.me, q.pub), body.slice(32))) throw new Error('not linked');
     return { raw, name };
   }
-  return { load, save, drop, clear, newNonce, met, onLink, trust, has: id => !!good(id), ask, readAsk, canHelp, answer, readAnswer, open };
+  /* ---- handing over a new library key (466) ---- */
+  const secret = id => to[id].k, without = async ids => { for (const id of ids) delete to[id]; await save(); };
+  const proveTo = async (p, send) => { if (good(p.dev)) await prove(p, to[p.dev].k, send); };
+  const proven = async (p, x) => !!good(p.dev) && x === b64u(await mac(unb64u(to[p.dev].k), 'sync', p.dev, me, p.n));
+  const sealKey = async (p, v) => b64u(new Uint8Array(await Crypt.enc(te.encode(JSON.stringify(v)), await keyFor(unb64u(to[p.dev].k), 'newkey', me, p.dev, p.theirN))));
+  const openKey = async (p, e) => { if (!good(p.dev) || typeof e !== 'string') return null; try { return await Crypt.decJSON(unb64u(e), await keyFor(unb64u(to[p.dev].k), 'newkey', p.dev, me, p.n)); } catch (x) { return null; } };
+  const removedMac = async (k, from, dev, n) => b64u(await mac(unb64u(k), 'removed', from, dev, n));
+  const isRemoved = async (p, x) => !!good(p.dev) && x === await removedMac(to[p.dev].k, p.dev, me, p.n);
+  return { all: () => Object.keys(to).filter(good), secret, without, proveTo, proven, sealKey, openKey, removedMac, isRemoved, isNonce: isR, load, save, drop, clear, newNonce, met, onLink, trust, has: id => !!good(id), ask, readAsk, canHelp, answer, readAnswer, open };
 })();
 
 /* a code to scan or copy */
@@ -152,15 +160,16 @@ function resetChoose(q, got) {
     if (badHint(hint, a)) { err.textContent = 'The clue must not contain the password.'; return; }
     btn.disabled = true; let before = null;
     try {
-      before = await DB.get('meta', q.lk.id); if (!before || before.data !== q.lk.data || before.old) throw new Error('changed');
+      before = await DB.get('meta', q.lk.id); if (!before || before.data !== q.lk.data) throw new Error('changed');
       const lk = { ...before, ...(await Crypt.wrapRaw(got.raw, a)), id: before.id }; if (hint) lk.hint = hint; else delete lk.hint; // (the old clue was for the old password)
+      delete lk.old; const ring = await Ring.read(lk, await Crypt.importKey(got.raw)); if (before.old && !ring) throw new Error('an earlier change is not finished'); if (ring && ring.r.moving && ring.olds.length) lk.old = await Crypt.wrapRaw(ring.olds[0], a);
       if (!sameBytes(await Crypt.unwrapRaw(lk, a), got.raw)) throw new Error('mismatch');
       await DB.put('meta', lk);
       let ok = false; try { ok = sameBytes(await Crypt.unwrapRaw(await DB.get('meta', lk.id), a), got.raw); } catch (x) { }
       if (!ok) { await DB.put('meta', before); throw new Error('not saved'); }
     } catch (x) { console.error(x); err.textContent = 'The new password could not be saved, so nothing was changed. Try again.'; btn.disabled = false; return; }
     await saveLockToFolder(); await DB.sweep([q.lk.id]).catch(() => { });
-    closeSheet(); SLOT = slotOf(q.lk.id); await Crypt.setRaw(got.raw); await loadAccountSettings(); USERNAME = got.name;
+    closeSheet(); SLOT = slotOf(q.lk.id); await Crypt.setRaw(got.raw); await Ring.open(await DB.get('meta', q.lk.id)); await loadAccountSettings(); USERNAME = got.name;
     LOCK_LATER = () => FS.writeInfo().catch(x => console.warn('folder lock', x));
     await afterUnlock(false); toast('Your new password is saved. The old one no longer opens this account on this device.', 5000);
   } }, h('p', { class: 'hint' }, 'Your other device is linked with this account. Choose a new password for this device; the others keep theirs. Backups you made before still open with the password they had.'),

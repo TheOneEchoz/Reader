@@ -115,14 +115,28 @@ const ST = {
   get folder() { return !NATIVE && STORE.mode === 'folder' && !!FS.root; },
   get: (s, id) => NATIVE ? NFS.get(s, id) : ST.folder ? FS.get(s, id) : DB.get(s, id),
   writing: new Set(), // (what is being stored right now)
+  /* What is stored or deleted takes its turn with the move to a new key (Move, 466), for the same record: "now" is what is on its way, "times" how often a
+     record was touched since the move began. The move writes only what nobody touched since it read it. */
+  now: new Map(), swaps: new Map(), times: null,
+  turn(s, ids, fn) {
+    const ks = ids.map(id => s + '/' + id), wait = ST.swaps.size ? ks.map(k => ST.swaps.get(k)).filter(Boolean) : []; if (ST.times) for (const k of ks) ST.times.set(k, (ST.times.get(k) || 0) + 1);
+    const w = wait.length ? Promise.allSettled(wait).then(fn) : Promise.resolve(fn()), end = () => { for (const k of ks) if (ST.now.get(k) === w) ST.now.delete(k); };
+    for (const k of ks) ST.now.set(k, w); w.then(end, end); return w;
+  },
+  watch(on) { ST.times = on ? new Map() : null; },
+  async settled(s, id) { const k = s + '/' + id; while (ST.now.has(k)) await ST.now.get(k).catch(() => { }); return (ST.times && ST.times.get(k)) || 0; },
+  async swap(s, r, at) {
+    const k = s + '/' + r.id; if (GONE || !ST.times || (ST.times.get(k) || 0) !== at || ST.now.has(k)) return false;
+    const w = Promise.resolve(NATIVE ? NFS.put(s, r) : ST.folder ? FS.put(s, r) : DB.put(s, r)); ST.swaps.set(k, w); ST.writing.add(w); try { await w; } finally { ST.swaps.delete(k); ST.writing.delete(w); } return true;
+  },
   put: (s, r) => {
     if (GONE) return Promise.reject(new Error('This account is being deleted.'));
-    OWN.note(r && r.id); const w = Promise.resolve(NATIVE ? NFS.put(s, r) : ST.folder ? FS.put(s, r) : DB.put(s, r)), end = () => { ST.writing.delete(w); }; ST.writing.add(w); w.then(end, end); return w;
+    OWN.note(r && r.id); const w = ST.turn(s, [r.id], () => NATIVE ? NFS.put(s, r) : ST.folder ? FS.put(s, r) : DB.put(s, r)), end = () => { ST.writing.delete(w); }; ST.writing.add(w); w.then(end, end); return w;
   },
   /* the ids as they are in the files themselves, not as remembered */
   relist: s => NATIVE ? NFS.relist(s) : ST.keys(s),
-  del: (s, id) => NATIVE ? NFS.del(s, id) : ST.folder ? FS.del(s, id) : DB.del(s, id),
-  delMany: (s, ids) => NATIVE ? NFS.delMany(s, ids) : ST.folder ? FS.delMany(s, ids) : DB.delMany(s, ids),
+  del: (s, id) => ST.turn(s, [id], () => NATIVE ? NFS.del(s, id) : ST.folder ? FS.del(s, id) : DB.del(s, id)),
+  delMany: (s, ids) => ST.turn(s, [...ids], () => NATIVE ? NFS.delMany(s, ids) : ST.folder ? FS.delMany(s, ids) : DB.delMany(s, ids)),
   keys: s => NATIVE ? NFS.keys(s) : ST.folder ? FS.keys(s) : DB.keys(s),
 };
 const canPickFolder = () => 'showDirectoryPicker' in window;
@@ -148,7 +162,7 @@ async function folderAccess(handle, ask) {
 async function folderIsOurs(info) {
   if (!info) return false;
   const mine = SLOT !== '' ? info.fp2 : info.fp;
-  if (mine) return mine === await Crypt.hash('fingerprint');
+  if (mine) { for (const k of [Crypt.raw, ...Crypt.olds]) if (mine === await Crypt.hash('fingerprint', k)) return true; return false; } // (the app may have been closed right after a change of key)
   const lk = await DB.get('meta', lockKey()), theirs = info[lockKey()];
   return !!(lk && theirs && theirs.salt === lk.salt && theirs.data === lk.data);
 }
@@ -163,7 +177,7 @@ async function prepareStorage() {
     if (!h || !(await folderAccess(h, ask))) return false;
     const info = await FS.readInfo(h);
     if (!(await folderIsOurs(info))) return 'missing';
-    FS.root = h; if (!(SLOT !== '' ? info.fp2 : info.fp)) await FS.writeInfo().catch(() => { });
+    FS.root = h; if ((SLOT !== '' ? info.fp2 : info.fp) !== await Crypt.hash('fingerprint')) await FS.writeInfo().catch(() => { });
     if (later) await later();
     return true;
   };

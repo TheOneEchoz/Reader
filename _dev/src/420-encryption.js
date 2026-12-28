@@ -4,7 +4,8 @@
 const KDF_ROUNDS = 600000;
 const Crypt = (() => {
   const te = new TextEncoder(), td = new TextDecoder();
-  let key = null, raw = null;
+  let key = null, raw = null, olds = [], oldKeys = []; // (olds: the library's keys from before, newest first; for reading only: 466)
+  const pwKeys = new Map(); // what the password makes of a lock's salt, while the account is open: a new library key can be locked with it, without asking for the password
   const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); };
   const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const b64u = u8 => b64(u8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -19,24 +20,32 @@ const Crypt = (() => {
     const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, buf);
     const out = new Uint8Array(12 + ct.byteLength); out.set(iv); out.set(new Uint8Array(ct), 12); return out.buffer;
   }
-  async function dec(buf, k = key) {
+  const open = (u, k) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, k, u.subarray(12));
+  /* with a key: only with that one. Without: with the library's, or one it had before. */
+  async function dec(buf, k) {
     const u = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
-    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, k, u.subarray(12));
+    if (k || !oldKeys.length) return open(u, k || key);
+    try { return await open(u, key); } catch (e) { return decOld(u); }
   }
+  async function decOld(buf) { const u = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let err = new Error('no such key'); for (const k of oldKeys) try { return await open(u, k); } catch (e) { err = e; } throw err; }
   return {
-    get ready() { return !!key; }, get raw() { return raw; }, get key() { return key; },
-    b64u, unb64u, importKey, enc, dec, te,
-    async setRaw(u8) { raw = new Uint8Array(u8); key = await importKey(raw); },
+    get ready() { return !!key; }, get raw() { return raw; }, get key() { return key; }, get olds() { return olds; },
+    b64u, unb64u, importKey, enc, dec, decOld, te,
+    async setRaw(u8) { const k = await importKey(u8); raw = new Uint8Array(u8); key = k; },
+    async setOlds(l) { const k = await Promise.all(l.map(importKey)); olds = l; oldKeys = k; },
+    pwKeyOf: lk => pwKeys.get(lk.salt + lk.iter) || null,
+    /* a record as it is sent to another device: under the newest key */
+    async current(e, k = key) { if (!oldKeys.length) return e; try { await dec(e, k); return e; } catch (x) { return enc(await dec(e), k); } },
     fresh() { return this.setRaw(crypto.getRandomValues(new Uint8Array(32))); },
     encJSON: o => enc(te.encode(JSON.stringify(o))),
-    decJSON: async (b, k) => JSON.parse(td.decode(await dec(b, k || key))),
+    decJSON: async (b, k) => JSON.parse(td.decode(await dec(b, k))),
     async wrapRaw(u8, pw) {
-      const salt = crypto.getRandomValues(new Uint8Array(16)), iter = KDF_ROUNDS;
-      return { id: 'lock', v: 1, salt: b64(salt), iter, data: b64(new Uint8Array(await enc(u8, await kdf(pw, salt, iter)))) };
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iter = KDF_ROUNDS, k = await kdf(pw, salt, iter); pwKeys.set(b64(salt) + iter, k);
+      return { id: 'lock', v: 1, salt: b64(salt), iter, data: b64(new Uint8Array(await enc(u8, k))) };
     },
-    async unwrapRaw(rec, pw) { return new Uint8Array(await dec(unb64(rec.data), await kdf(pw, unb64(rec.salt), rec.iter))); },
-    async hash(label) {
-      const d = await crypto.subtle.digest('SHA-256', new Uint8Array([...raw, ...te.encode(label)]));
+    async unwrapRaw(rec, pw) { const k = await kdf(pw, unb64(rec.salt), rec.iter), u8 = new Uint8Array(await dec(unb64(rec.data), k)); pwKeys.set(rec.salt + rec.iter, k); return u8; },
+    async hash(label, of = raw) {
+      const d = await crypto.subtle.digest('SHA-256', new Uint8Array([...of, ...te.encode(label)]));
       return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('');
     },
   };
@@ -81,27 +90,32 @@ async function reencrypt(oldK, newK, resume, onProg) {
   }
 }
 /* Records in 'meta' encrypted with the library key: the list of downloaded Ren'Py versions. Already moved ones are left alone. */
+/* (without keys: from any older one to the newest) */
 async function moveKeyedMeta(oldK, newK) {
   const id = mk('renpy'), r = await DB.get('meta', id).catch(() => null); if (!r || !r.e) return;
-  let plain; try { plain = await Crypt.dec(r.e, oldK); } catch (e) { return; }
+  let plain; try { plain = await (oldK ? Crypt.dec(r.e, oldK) : Crypt.decOld(r.e)); } catch (e) { return; }
   await DB.put('meta', { ...r, e: await Crypt.enc(plain, newK) });
 }
 /* Move this account to another library key (joining a library, or a new key after losing a device).
    Until every record is moved, the lock also keeps the old key, so an interrupted change is finished at the next unlock. */
 async function switchLibraryKey(raw, pw, onProg) {
+  await Move.stop(); if (Ring.moving) { await Move.start(); if (Ring.moving) throw new Error('This library is still moving to a new key. Wait until that has finished, then try again.'); }
   const cur = await DB.get('meta', lockKey()), oldRaw = Crypt.raw, oldK = Crypt.key, newK = await Crypt.importKey(raw);
   if (!cur || cur.old) throw new Error('An earlier change is not finished. Lock the app, unlock it and try again.');
   if (!sameBytes(await Crypt.unwrapRaw(cur, pw), oldRaw) || !(await keyOpensLibrary())) throw new Error('The key in memory does not match this library. Lock the app, unlock it and try again.');
   const name = USERNAME || await readName(cur);
   const lk = { ...cur, ...(await Crypt.wrapRaw(raw, pw)), id: lockKey(), old: await Crypt.wrapRaw(oldRaw, pw) };
   if (name && (cur.uh || cur.uk)) await nameFields(lk, name, newK);
+  lk.ring = await Ring.seal({ n: 1, moving: false, moves: [], marks: {} }, [oldRaw, ...Crypt.olds].slice(0, 40), newK);
   if (!sameBytes(await Crypt.unwrapRaw(lk, pw), raw) || !sameBytes(await Crypt.unwrapRaw(lk.old, pw), oldRaw)) throw new Error('The new key could not be checked, so nothing was changed.');
-  Sync.stop(); // nothing may arrive under the old key while records move
+  Sync.stop(); Hand.stop(); // nothing may arrive under the old key while records move
   await DB.put('meta', lk);
   await Crypt.setRaw(raw);
+  await Ring.open(lk); delete Sync.st.out; Sync.st.blocked = []; Sync.st.devices = {}; await Sync.saveSt();
   await Links.clear(); // (the other devices of the library before cannot open this one; those of the new one are linked when they meet)
   await moveKeyedMeta(oldK, newK);
   await reencrypt(oldK, newK, false, onProg);
+  await regsHome();
   const { old, ...clean } = lk; await DB.put('meta', clean);
   if (ST.folder) await FS.writeInfo().catch(() => { });
   await saveLockToFolder(); await DB.sweep([lockKey()]); // (the old key, locked with the password, is not left behind)

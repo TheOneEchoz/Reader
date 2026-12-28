@@ -201,7 +201,7 @@ async function upgradeLock(lk, pw, raw, folder) {
   LOCK_LATER = null; const slower = lk.iter < KDF_ROUNDS, name = lk.uh ? USERNAME : ''; if (lk.old || !(slower || name)) return; // (with a change of key still to finish: the next time)
   if (!NATIVE && !ST.folder) { const m = await DB.get('meta', 'storage').catch(() => null); if (folder || (m && m.v && m.v.mode === 'folder')) { LOCK_LATER = () => upgradeLock(lk, pw, raw); return; } }
   try {
-    const up = { ...lk }; if (slower) { const { salt, iter, data } = await Crypt.wrapRaw(raw, pw); Object.assign(up, { salt, iter, data }); }
+    const up = { ...((await DB.get('meta', lk.id)) || lk) }; if (slower) { const { salt, iter, data } = await Crypt.wrapRaw(raw, pw); Object.assign(up, { salt, iter, data }); }
     if (name) { await nameFields(up, name); if (await readName(up) !== name.trim()) throw new Error('name'); }
     if (!sameBytes(await Crypt.unwrapRaw(up, pw), raw)) throw new Error('mismatch');
     await DB.put('meta', up); await saveLockToFolder(); if (ST.folder) await FS.writeInfo().catch(e => console.warn('folder lock', e));
@@ -213,7 +213,7 @@ async function unlockUser(user, pw, folder) {
   const lk = await lockOfUser(user);
   if (lk) {
     let raw; try { raw = await Crypt.unwrapRaw(lk, pw); } catch (e) { throw new Error('wrong password'); }
-    SLOT = slotOf(lk.id); await Crypt.setRaw(raw); await loadAccountSettings(); USERNAME = (await readName(lk)) || user.trim();
+    SLOT = slotOf(lk.id); await Crypt.setRaw(raw); await Ring.open(lk); await loadAccountSettings(); USERNAME = (await readName(lk)) || user.trim();
     await upgradeLock(lk, pw, raw, folder); return lk;
   }
   const legacy = (await allLocks()).filter(l => !hasName(l));
@@ -221,7 +221,7 @@ async function unlockUser(user, pw, folder) {
   const res = await Promise.allSettled(legacy.map(l => Crypt.unwrapRaw(l, pw)));
   const k = res.findIndex(r => r.status === 'fulfilled');
   if (k < 0) throw new Error(normUser(user) ? 'no such user' : 'wrong password');
-  SLOT = slotOf(legacy[k].id); await Crypt.setRaw(res[k].value); await loadAccountSettings(); USERNAME = '';
+  SLOT = slotOf(legacy[k].id); await Crypt.setRaw(res[k].value); await Ring.open(legacy[k]); await loadAccountSettings(); USERNAME = '';
   await upgradeLock(legacy[k], pw, res[k].value, folder); return { ...legacy[k], needsName: normUser(user) ? user.trim() : ' ' };
 }
 function showUnlock(locks) {
@@ -246,7 +246,7 @@ function showUnlock(locks) {
         err.textContent = x.message === 'no such user' ? 'There is no account with that username on this device.' : x.message === 'no user' ? 'Type your username.' : 'That password is not right for this username. Try again.';
         btn.disabled = false; btn.textContent = 'Unlock'; showClue(); (x.message === 'wrong password' ? $('#pw') : $('#user')).select(); return;
       }
-      if (used.old) {
+      if (used.old && !Ring.moving) { // (a change that has to be finished before anything can be read; one that goes on in the background: Move, 466)
         btn.textContent = 'Finishing an earlier change…';
         let oldRaw = null; try { oldRaw = await Crypt.unwrapRaw(used.old, $('#pw').value); } catch (x) { console.warn('earlier change cannot be finished with this password'); }
         if (oldRaw) {
@@ -287,7 +287,7 @@ function eraseBox() {
     h('p', { class: 'hint', style: 'margin:0' }, 'Deletes every account on this device and all their galleries. To do it, type “erase everything”.'), inp, h('div', {}, b));
 }
 /* An account's password lock and all the notes kept beside it. (The first account's 'defaults' are the app's own, so they stay.) */
-const ACC_NOTES = ['sync', 'tombs', 'renpy', 'sampleGone', 'own', 'acc', 'sizes', 'adding', 'links'];
+const ACC_NOTES = ['sync', 'tombs', 'renpy', 'sampleGone', 'own', 'acc', 'sizes', 'adding', 'links', 'moving'];
 const notesOf = slot => [lockIdOf(slot), ...ACC_NOTES.concat(slot === '' ? [] : 'defaults').map(n => mkFor(slot, n))];
 async function dropNotes(slot) { for (const k of notesOf(slot)) await DB.del('meta', k).catch(() => { }); }
 /* the records the other accounts have on their lists */
@@ -319,7 +319,7 @@ function askUsername(suggest) {
   openSheet('Choose a username', h('form', { class: 'stack', onsubmit: async e => {
     e.preventDefault(); const name = $('#un-new').value, ue = checkUser(name); if (ue) { err.textContent = ue; return; }
     const other = await lockOfUser(name); if (other && other.id !== lockKey()) { err.textContent = 'Another account on this device already has that username.'; return; }
-    btn.disabled = true; const lk = await DB.get('meta', lockKey()); await nameFields(lk, name); await DB.put('meta', lk); await saveLockToFolder();
+    btn.disabled = true; await keyTurn(async () => { const lk = await DB.get('meta', lockKey()); await nameFields(lk, name); await DB.put('meta', lk); }); await saveLockToFolder();
     USERNAME = name.trim(); closeSheet(); toast(`Your username is “${USERNAME}”. From now on, unlock with it and your password.`, 4500);
   } }, h('p', { class: 'hint' }, 'Accounts now have a username. You will type it with your password to unlock, and if you ever forget the password, the username lets you delete this account from the device.'),
     userField('un-new', (suggest || '').trim()), err, btn));
@@ -332,8 +332,7 @@ async function afterUnlock(fresh, needsName) {
   if (fresh || SLOT !== '') { try { needSample = tutSoon = !(await S.gals()).length && !(await DB.get('meta', mk('sampleGone'))); } catch (e) { } }
   if (!needSample) opened();
   await Sync.load();
-  await TagReg.init().catch(() => { });
-  await LayLib.init().catch(() => { });
+  await regsHome();
   await Addons.start();
   if (!(await keyOpensLibrary())) toast('Your galleries could not be decrypted with this key. Nothing was deleted.', 8000);
   // a new account opens with its tutorial on the shelf: the pages are drawn already, they only have to be put away. (When that takes long, it follows in the background.)
@@ -344,7 +343,8 @@ async function afterUnlock(fresh, needsName) {
   const st = history.state;
   if (st && st.view) go(st.view, await HIST.params(st));
   else go('library');
-  Sync.start(); saveLockToFolder(); OWN.rebuild(); setTimeout(() => Adding.tidy().catch(e => console.warn('tidy', e)), 4000);
+  await Ring.settle().catch(e => console.warn('removed devices', e));
+  Sync.start(); Hand.start(); setTimeout(() => Move.start(), 1500); saveLockToFolder(); OWN.rebuild(); setTimeout(() => Adding.tidy().catch(e => console.warn('tidy', e)), 4000);
   if (needsName) setTimeout(() => askUsername(needsName), 400);
   if (RECEIVED.length) { const f = RECEIVED; RECEIVED = []; receiveFiles(f); } else takeIncoming();
   if (NATIVE && UI.openUpdates) { UI.openUpdates = false; openUpdates(); }
@@ -364,7 +364,7 @@ function askPassword(title, text, onOk) {
     try { const lock = await DB.get('meta', lockKey()); await Crypt.unwrapRaw(lock, pw); }
     catch (x) { err.textContent = 'That password is not right.'; btn.disabled = false; return; }
     onOk(pw);
-  } }, h('p', { class: 'hint' }, text), pwField('ask-pw', 'Your password', 'current-password'), err, btn));
+  } }, typeof text === 'string' ? h('p', { class: 'hint' }, text) : text, pwField('ask-pw', 'Your password', 'current-password'), err, btn));
   setTimeout(() => { const f = $('#ask-pw'); if (f) f.focus(); }, 50);
 }
 const sameBytes = (a, b) => !!a && !!b && a.length === b.length && a.every((x, i) => x === b[i]);
@@ -375,12 +375,13 @@ async function keyOpensLibrary() {
   return (await allLocks()).length > 1; // other accounts' galleries are expected to be unreadable
 }
 async function openChangePassword() {
-  const cur0 = await DB.get('meta', lockKey());
+  let cur0 = await DB.get('meta', lockKey());
   if (cur0 && !hasName(cur0)) return askUsername(''); // (made before usernames: it opens by its password alone, so it gets a username before the password can change)
   const err = h('p', { class: 'err', role: 'alert' });
   const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Save');
-  openSheet('Change password or clue', h('form', { class: 'stack', onsubmit: async e => {
-    e.preventDefault(); err.textContent = '';
+  openSheet('Change password or clue', h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); return keyTurn(async () => {
+    err.textContent = '';
+    cur0 = await DB.get('meta', lockKey()); // (as it is now: another device can have brought a new library key while this was open)
     const cur = $('#cp-old').value, a = $('#cp-new').value, b = $('#cp-new2').value, keep = !a && !b;
     if (!keep && a.length < 6) { err.textContent = 'Use at least 6 characters.'; return; }
     if (!keep && a !== b) { err.textContent = 'The new passwords are different.'; return; }
@@ -391,8 +392,8 @@ async function openChangePassword() {
     /* The pages are encrypted with the library key, never with the password. The password only locks that key,
        so changing it re-locks the same key. Check everything before and after saving so the library can never be locked out. */
     if (!(await keyOpensLibrary())) { err.textContent = 'Something is wrong with the key in memory, so nothing was changed. Lock the app, unlock it again and retry.'; btn.disabled = false; btn.textContent = 'Save'; return; }
-    const { old: _o, ...base } = cur0 || {};
-    const lk = keep ? { ...base } : { ...base, ...(await Crypt.wrapRaw(Crypt.raw, a)) }; lk.id = lockKey(); const hint = ($('#pw-hint').value || '').trim();
+    const { old: _o, ...base } = cur0 || {}; if (keep && _o) base.old = _o;
+    const lk = keep ? { ...base } : { ...base, ...(await Crypt.wrapRaw(Crypt.raw, a)) }; lk.id = lockKey(); if (!keep && Ring.moving && Crypt.olds.length) lk.old = await Crypt.wrapRaw(Crypt.olds[0], a); const hint = ($('#pw-hint').value || '').trim();
     if (hint) lk.hint = hint; else delete lk.hint;
     try { if (!sameBytes(await Crypt.unwrapRaw(lk, keep ? cur : a), Crypt.raw)) throw new Error('mismatch'); }
     catch (x) { err.textContent = 'The new password could not be checked, so nothing was changed. Try again.'; btn.disabled = false; btn.textContent = 'Save'; return; }
@@ -403,7 +404,7 @@ async function openChangePassword() {
     await saveLockToFolder(); await DB.sweep([lockKey()]); // (what the old password opened is not left behind)
     if (ST.folder) { try { await FS.writeInfo(); } catch (x) { toast('Password changed, but the library folder could not be updated. Open Settings once more with the folder available.', 5000); closeSheet(); return; } }
     closeSheet(); toast(keep ? 'Clue saved.' : 'Password changed. From now on only the new password opens this account on this device.', 4500);
-  } }, pwField('cp-old', 'Current password', 'current-password'), pwField('cp-new', 'New password (leave empty to keep it)', 'new-password', true, () => USERNAME), pwField('cp-new2', 'New password again', 'new-password', true), hintField(cur0 && cur0.hint), err, btn,
+  }); } }, pwField('cp-old', 'Current password', 'current-password'), pwField('cp-new', 'New password (leave empty to keep it)', 'new-password', true, () => USERNAME), pwField('cp-new2', 'New password again', 'new-password', true), hintField(cur0 && cur0.hint), err, btn,
     h('p', { class: 'hint' }, 'This changes the password on this device only. Your other devices keep their own passwords.')));
 }
 
@@ -476,7 +477,7 @@ function openAccounts() {
    opened for that; only what is on nobody's list is (left by an old version, or stored in the last seconds). */
 async function deleteAccount(onProg) {
   const mine = async (st, id) => { try { const r = await ST.get(st, id); await Crypt.dec(r.e); return true; } catch (e) { return false; } };
-  await OWN.flush(); await OWN.rebuild(); await OWN.flush(); GONE = new Set(notesOf(SLOT)); clearTimeout(OWN.t);
+  await Move.stop(); Hand.stop(); await OWN.flush(); await OWN.rebuild(); await OWN.flush(); GONE = new Set(notesOf(SLOT)); clearTimeout(OWN.t);
   try {
     await Promise.race([Promise.allSettled([...ST.writing]), new Promise(r => setTimeout(r, 10000))]); await OWN.last;
     const others = await ownOfOthers(SLOT), own = await DB.get('meta', mk('own')), ids = new Set([...((own && own.ids) || []), ...OWN.add].filter(id => !others.has(id))), listed = new Set((own && own.ids) || []), gals = new Set();

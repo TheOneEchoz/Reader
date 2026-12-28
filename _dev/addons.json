@@ -1,9 +1,9 @@
 {
- "main": 175,
+ "main": 176,
  "addons": {
   "games": {
    "v": 3,
-   "base": 2,
+   "base": 3,
    "app": 175,
    "sha": "7f620b5be4aee5adbeab04f9ed5ac1aebeb947897dcc4c9418416b1a3a4a274a",
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf). The games and their saves are encrypted like the rest of your library.",

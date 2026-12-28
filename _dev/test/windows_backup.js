@@ -76,8 +76,8 @@ const make = async () => {
   for (let k = 0; k < 40 && !(await B.$('#gamebox')); k++) { await B.waitForTimeout(500); if (k === 20 && await B.$('#game-continue')) await B.click('#game-continue'); }
   fr = await start(B); await B.waitForTimeout(1200); const s1 = await at(fr); ok('and its game goes on where it was', s1[0] === true && s1[1] === s0[1], JSON.stringify([s0, s1])); await leave(B);
   // a new library key writes every record again
-  await B.evaluate(() => newLibraryKey()); await B.fill('#ask-pw', 'browpass12'); await B.click('#sheet button[type=submit]'); await B.waitForFunction(() => /was changed|not finished/.test($('#sheet').innerText), null, { timeout: 60000 });
-  ok('(the library key was changed)', await B.evaluate(() => /was changed/.test($('#sheet').innerText))); await B.evaluate(() => closeSheet()); await B.waitForTimeout(500);
+  await B.evaluate(() => newLibraryKey()); await B.fill('#ask-pw', 'browpass12'); await B.click('#sheet button[type=submit]'); await B.waitForFunction(() => /not finished/.test($('#sheet').innerText) || Crypt.olds.length && !Ring.moving && !Move.running, null, { timeout: 60000 });
+  ok('(the library key was changed)', await B.evaluate(() => !/not finished/.test($('#sheet').innerText))); await B.evaluate(() => closeSheet()); await B.waitForTimeout(500);
   const l2 = await look(); ok('all of it still works with a new library key, each file the kind it was', good(l2), JSON.stringify(l2));
   const real = errs.filter(e => !/serviceWorker/.test(e)); ok('no errors', !real.length, real.slice(0, 3).join(' | '));
   fs.rmSync(DIR, { recursive: true, force: true }); console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); await b.close(); process.exit(fails ? 1 : 0);

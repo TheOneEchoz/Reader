@@ -19,9 +19,10 @@ async function backupList(withGames, only) {
 }
 async function makeBackup(withGames, onProg = () => { }, cancelled = () => false, only = null, label = null) {
   const { list, games, gals } = await backupList(withGames, only);
-  const lock = await DB.get('meta', lockKey()), bid = uid(), created = Date.now();
+  const under = Crypt.key, lock = await DB.get('meta', lockKey()), bid = uid(), created = Date.now();
   const header = part => Crypt.te.encode(JSON.stringify({ kind: 'tankobon-backup', v: 1, id: bid, part, created, fp: FP, lock: { id: 'lock', v: lock.v, salt: lock.salt, iter: lock.iter, data: lock.data }, gals, games, records: list.length }));
   const FP = await Crypt.hash('fingerprint');
+  if (Crypt.key !== under) throw new Error('The library key was changed just now. Try again.');
   const stamp = new Date(created).toISOString().slice(0, 10), base = label ? `${label.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').trim().slice(0, 80) || 'Item'} (Tankobon) ${stamp}` : `Tankobon backup ${stamp}`;
   // where it goes: one file written as it is made (computers), or parts of at most PART bytes
   let writable = null;
@@ -49,7 +50,7 @@ async function makeBackup(withGames, onProg = () => { }, cancelled = () => false
     if (cancelled()) { if (writable) await writable.abort().catch(() => { }); throw new Error('Stopped.'); }
     const r = await ST.get(store, id); i++; onProg(i, list.length, written);
     if (!r || !r.e) continue;
-    const e = new Uint8Array(r.e), idB = Crypt.te.encode(id), tB = Crypt.te.encode(r.t || '');
+    const e = new Uint8Array(await Crypt.current(r.e, under).catch(() => r.e)), idB = Crypt.te.encode(id), tB = Crypt.te.encode(r.t || '');
     const rec = new Uint8Array(1 + 2 + idB.length + 1 + tB.length + 4 + e.byteLength), dv = new DataView(rec.buffer); let o = 0;
     rec[o++] = BK_STORES.indexOf(store); dv.setUint16(o, idB.length); o += 2; rec.set(idB, o); o += idB.length;
     rec[o++] = tB.length; rec.set(tB, o); o += tB.length; dv.setUint32(o, e.byteLength); o += 4; rec.set(e, o);
@@ -88,10 +89,12 @@ async function backupHeader(file) {
 }
 /* put a backup back into this account. Records already here are kept (a gallery is replaced only by a newer copy of it).
    A backup made by another account (another password) is re-encrypted for this one; pw is that backup's password. */
+/* a backup this library made with a key it had before opens without a password */
+async function oldKeyOf(h0) { for (const k of Crypt.olds) if (h0.fp === await Crypt.hash('fingerprint', k)) return Crypt.importKey(k); return null; }
 async function restoreBackup(heads, pw, onProg = () => { }, cancelled = () => false) {
   const h0 = heads[0].h, same = h0.fp === await Crypt.hash('fingerprint');
-  let key2 = null;
-  if (!same) { if (!pw) throw new Error('password'); try { key2 = await Crypt.importKey(await Crypt.unwrapRaw(h0.lock, pw)); } catch (e) { throw new Error('password'); } }
+  let key2 = await oldKeyOf(h0);
+  if (!same && !key2) { if (!pw) throw new Error('password'); try { key2 = await Crypt.importKey(await Crypt.unwrapRaw(h0.lock, pw)); } catch (e) { throw new Error('password'); } }
   const have = Object.fromEntries(await Promise.all(BK_STORES.map(async st0 => [st0, new Set(await ST.keys(st0))])));
   /* Another account of this device can have records with the same names (it made this backup, or restored it too): those stay as they are, and what comes in
      gets names of this account's own, everywhere they are mentioned. The same ones each time, so that restoring twice adds nothing. */
@@ -126,7 +129,7 @@ async function restoreBackup(heads, pw, onProg = () => { }, cancelled = () => fa
         continue;
       }
       if (have[r.store].has(r.id)) continue;
-      if (!same) e = await Crypt.enc(await Crypt.dec(e, key2));
+      if (!same) e = await Crypt.enc(await Crypt.dec(e, key2)); else e = await Crypt.current(e).catch(() => e); // (the key can change meanwhile)
       await ST.put(r.store, { id: r.id, t: okMime(r.t), e }); added++;
     }
   }
@@ -170,7 +173,7 @@ function openBackup() {
     if (!heads.length) return toast('That is not a Tankōbon backup file.', 4000);
     if (new Set(heads.map(x => x.h.id)).size > 1) return toast('Those files are from different backups. Pick the files of one backup.', 4500);
     heads.sort((a, b) => a.h.part - b.h.part);
-    const h0 = heads[0].h, same = h0.fp === await Crypt.hash('fingerprint');
+    const h0 = heads[0].h, same = h0.fp === await Crypt.hash('fingerprint') || !!(await oldKeyOf(h0));
     let pw = null;
     const what = `${new Date(h0.created).toLocaleString()} · ${plural(h0.gals, 'gallery').replace('gallerys', 'galleries')}${h0.games ? `, ${plural(h0.games, 'game')}` : ''}`;
     if (!same) {

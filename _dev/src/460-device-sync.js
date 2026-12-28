@@ -37,13 +37,12 @@ const Sync = (() => {
     return gs.filter(g => !g.sample && !g.game).map(g => ({ id: g.id, u: g.updatedAt || 0, p: g.progressAt || 0 }));
   }
   async function send(m, target) { if (!act) return; const b = new Uint8Array(await Crypt.encJSON(m)); return act.send(b, target ? { target } : {}); }
+  const cfgOf = async raw => { const c = { appId: 'tankobon-reader-sync-1', password: await Crypt.hash('signal', raw), relayConfig: { redundancy: 10 } }; if (st.lanOnly) c.rtcConfig = { iceServers: [] }; if (window.P2P_URLS) c.relayConfig = { urls: window.P2P_URLS }; return c; };
   async function start() {
     if (!st.enabled || room || !Crypt.ready) return;
     if (typeof P2P === 'undefined') { status = 'unavailable'; return emit(); }
-    const cfg = { appId: 'tankobon-reader-sync-1', password: await Crypt.hash('signal'), relayConfig: { redundancy: 10 } };
+    const cfg = await cfgOf(Crypt.raw);
     libId = (await Crypt.hash('room')).slice(0, 8).toUpperCase().replace(/(.{4})/, '$1-');
-    if (st.lanOnly) cfg.rtcConfig = { iceServers: [] };
-    if (window.P2P_URLS) cfg.relayConfig = { urls: window.P2P_URLS };
     try {
       room = P2P.joinRoom(cfg, (await Crypt.hash('room')).slice(0, 40), { onJoinError: d => { const m = String((d && d.error) || 'unknown'); console.warn('sync join', m); log('Could not connect to a device: ' + m.replace(/^Trystero: /, '')); } });
       act = room.makeAction('m'); fact = room.makeAction('f');
@@ -55,7 +54,7 @@ const Sync = (() => {
     };
     // messages from one device are handled one after another, so saving galleries never overlaps
     act.onMessage = (data, { peerId }) => serial(peerId, async () => {
-      let m; try { m = await Crypt.decJSON(data); } catch (e) { return; }
+      let m; try { m = await Crypt.decJSON(data, Crypt.key); } catch (e) { return; }
       try { await handle(m, peerId); } catch (e) { console.error('sync', e); failed(peerId, 'message ' + m.t); }
     });
     fact.onMessage = (data, { peerId, metadata }) => onFile(data, metadata, peerId).catch(e => { console.error(e); failed(peerId, 'page'); });
@@ -74,7 +73,7 @@ const Sync = (() => {
   let rejoinT = 0;
   function stop() { if (serving.on) { serving.on = false; serving.token = ''; LAN.stop(); } try { room && room.leave(); } catch (e) { } room = act = fact = null; peers.clear(); pend.clear(); queued.clear(); wanting.clear(); recv.got = recv.want = 0; sent.n = 0; status = 'off'; emit(); }
   function dropPeer(pid) { retries.delete(pid); chains.delete(pid); if (serving.on && peers.size === 0) { serving.on = false; serving.token = ''; LAN.stop(); } const q = pend.get(pid); if (q) { q.queue.forEach(id => queued.delete(id)); (q.batch || []).forEach(id => queued.delete(id)); (q.nb || []).flat().forEach(id => queued.delete(id)); } pend.delete(pid); if (!pend.size) recv.got = recv.want = 0; }
-  const who = pid => { const p = peers.get(pid); return send({ t: 'who', dev: device, n: p.n || Links.newNonce(p) }, pid); };
+  const who = pid => { const p = peers.get(pid); return send({ t: 'who', dev: device, n: p.n || Links.newNonce(p), g: Ring.n }, pid); };
   /* Is this one of the devices that were removed? Nothing is shared with it. */
   function known(m, pid) {
     if (!m.dev || !okId(m.dev.id)) return null; const p = peers.get(pid) || {}; if (p.dev && p.dev !== m.dev.id) return null; /* (nobody becomes another device on the way) */ p.name = String(m.dev.name || 'Another device').slice(0, 60); p.dev = m.dev.id; peers.set(pid, p);
@@ -125,11 +124,14 @@ const Sync = (() => {
   async function handle(m, pid) {
     { const pp = peers.get(pid); if (pp && pp.blocked) return; } // a device you removed gets nothing and sends nothing
     if (m.t === 'who') {
-      const p = known(m, pid); if (!p) return; const back = !!p.theirN; // (it connected again before we noticed that it had left)
-      if (back) await who(pid);
-      await Links.met(p, m.n, x => send(x, pid)); return hello(pid);
+      const p = known(m, pid); if (!p) return; if (p.theirN && p.theirN === m.n) return; // (said twice)
+      if (p.theirN || !p.n) await who(pid); // who we are comes before any answer, or the answer means nothing there (it can be heard before we noticed that it came, or that it left and came back)
+      await Links.met(p, m.n, x => send(x, pid));
+      if (Number.isSafeInteger(m.g) && m.g > Ring.n && m.g <= 2 ** 50) await Ring.note(r => { r.n = m.g; }); // (a device that was paired does not know how many keys there were)
+      Ring.here(p.dev).catch(console.error); return hello(pid);
     }
     if (m.t === 'link') { const p = peers.get(pid); if (p && p.dev) await Links.onLink(m, p, x => send(x, pid)); return emit(); }
+    if (m.t === 'newkey' || m.t === 'removed') { const p = peers.get(pid); if (!p || !p.dev) return; if (m.t === 'newkey') return takeKey(m, p); if (await Links.isRemoved(p, m.p)) setTimeout(() => wasRemoved(p), 0); return; }
     if (m.t !== 'hello' && !(peers.get(pid) || {}).dev) return; // (whoever does not say who it is gets nothing)
     if (/^gsv/.test(m.t)) return onGsv(m, pid);
     if (m.t === 'hello') {
@@ -162,7 +164,7 @@ const Sync = (() => {
     } else if (m.t === 'need') {
       for (const id of m.ids) for (const [store, s] of [['thumbs', 't'], ['images', 'i']]) {
         const r = await ST.get(store, id);
-        if (r && r.e) await fact.send(new Uint8Array(r.e), { target: pid, metadata: { id, s, t: r.t } });
+        if (r && r.e) await fact.send(new Uint8Array(await Crypt.current(r.e)), { target: pid, metadata: { id, s, t: r.t } });
         if (s === 'i') { sent.n++; sent.to = peerName(pid); sent.t = Date.now(); emit(); }
       }
       setTimeout(emit, 4200);
@@ -170,6 +172,7 @@ const Sync = (() => {
     } else if (m.t === 'lanreq') {
       // the other app wants to download pages directly: serve them on the home network with a fresh code
       try {
+        if (Ring.moving) throw new Error('not all pages are under the new key yet'); // (they go as they are stored)
         if (!serving.token) serving.token = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
         const info = await LAN.serve(serving.token); serving.on = true;
         await send({ t: 'lan', token: serving.token, bases: (info.ips || []).map(ip => `http://${ip}:${info.port}`) }, pid);
@@ -202,11 +205,12 @@ const Sync = (() => {
     }
     const ids = q.queue.splice(0, 400); q.batch = ids;
     const rels = ids.flatMap(id => [NFS.rel('thumbs', id), NFS.rel('images', id)]);
-    const base = recv.got; lanActive = true;
+    const base = recv.got, under = Crypt.raw; lanActive = true;
     try {
       const r = await LAN.fetch(p.lanInfo.bases, p.lanInfo.token, rels, (d) => { if (recv.want) recv.got = Math.min(recv.want, base + Math.floor(d / 2)); emit(); });
       const bad = new Set((r.failed || []).map(x => x.split('/').pop().replace(/\.tkb$/, '')));
       for (const id of ids) if (!bad.has(id)) { NFS.added('images', id); NFS.added('thumbs', id); }
+      if (under !== Crypt.raw) for (const s of ['images', 'thumbs']) Move.also(s, ids); // (the key changed meanwhile)
       recv.got = Math.min(recv.want, base + ids.length - bad.size);
       if (bad.size) { q.retry = (q.retry || []).concat(ids.filter(id => bad.has(id))); }
       if (r.base) p.lanInfo.bases = [r.base]; // the address that answered: use it straight away next time
@@ -238,7 +242,7 @@ const Sync = (() => {
   async function onFile(data, md, pid) {
     const p = peers.get(pid), store = md && md.s === 't' ? 'thumbs' : 'images';
     if (!p || !p.dev || p.blocked || !md || !okId(md.id) || !data || !data.byteLength) return; // (a device that was removed sends nothing)
-    try { await Crypt.dec(data); } catch (e) { return failed(pid, 'a page that was not encrypted for this library'); } // like every message: only what was made with the library's key
+    try { await Crypt.dec(data, Crypt.key); } catch (e) { return failed(pid, 'a page that was not encrypted for this library'); } // like every message: only what was made with the library's key
     if (await notOurs(store, md.id)) return;
     await ST.put(store, { id: md.id, t: okMime(md.t), e: data });
     if (md.s === 'i') { if (recv.want) recv.got = Math.min(recv.want, recv.got + 1); emit(); refreshSoon(); }
@@ -308,16 +312,14 @@ const Sync = (() => {
   }
   async function deleted(id) { tombs[id] = Date.now(); await saveTombs(); if (!act || !peers.size) return; clearTimeout(changedT); const ids = [...changed]; changed.clear(); send({ t: 'changed', list: await listing(ids), tomb: tombs }).catch(console.error); }
   return {
-    load, start, stop, touched, deleted, saveSt, st, subs, recv, savesChanged, gameClosed,
+    load, start, stop, touched, deleted, saveSt, st, subs, recv, savesChanged, gameClosed, log, cfg: cfgOf,
     get status() { return status; }, logs, get libId() { return libId; },
     relays() { try { const r = Object.values((P2P.getRelaySockets && P2P.getRelaySockets()) || {}); return [r.filter(w => w && w.readyState === 1).length, r.length]; } catch (e) { return [0, 0]; } }, get peers() { return peers; }, get device() { return device; }, get lastSync() { return lastSync; },
     async rename(n) { device.name = n || device.name; await DB.put('meta', { id: 'device', v: device }); if (act) peers.forEach((_, pid) => hello(pid)); },
-    async setEnabled(v) { st.enabled = v; await saveSt(); if (v) start(); else stop(); },
-    async setLan(v) { st.lanOnly = v; await saveSt(); if (room) { stop(); start(); } },
+    async setEnabled(v) { st.enabled = v; await saveSt(); if (v) { start(); Hand.start(); } else { stop(); Hand.stop(); } },
+    async setLan(v) { st.lanOnly = v; await saveSt(); if (room) { stop(); start(); Hand.start(); } },
     async restart() { stop(); await start(); },
-    leave() { clearTimeout(rejoinT); stop(); },
-    /* stop sharing with a device */
-    async removeDevice(id) { st.blocked = [...new Set([...(st.blocked || []), id])]; delete st.devices[id]; await saveSt(); peers.forEach(p => { if (p.dev === id) p.blocked = true; }); await Links.drop(id); emit(); },
+    leave() { clearTimeout(rejoinT); stop(); Hand.stop(); },
     /* a device that lost its key (its account was made again): the reader says that it is theirs */
     async trust(id) { for (const [pid, p] of peers) if (p.dev === id && p.again) await Links.trust(p, x => send(x, pid)); emit(); },
     /* ask every connected device to list its galleries again */
@@ -422,7 +424,7 @@ function showPairCode() {
   });
 }
 function joinLibrary(raw) {
-  if (Crypt.raw && raw.every((b, i) => b === Crypt.raw[i])) { toast('This device is already in that library.'); return Sync.setEnabled(true); }
+  if (Crypt.raw && raw.every((b, i) => b === Crypt.raw[i])) { toast('This device is already in that library.'); delete Sync.st.out; return Sync.setEnabled(true); }
   askPassword('Join that library', 'Your galleries on this device will be moved into the other library and shared with your paired devices. Enter this device\'s password to continue.', async pw => {
     const lbl = h('p', { class: 'hint num' }, 'Moving your galleries…');
     openSheet('Joining your library', h('div', { class: 'stack' }, lbl, h('p', { class: 'hint' }, 'Keep the app open until this finishes.')));
@@ -441,23 +443,6 @@ function keyChangeFailed(e) {
   openSheet('This is not finished', h('div', { class: 'stack' }, h('p', {}, String(e && e.message || e)),
     h('p', { class: 'hint' }, 'Nothing is lost. Lock the app and unlock it with your password: if some records were already moved, the app finishes the rest then.'),
     h('div', {}, h('button', { class: 'btn primary', onclick: lockNow }, icon('lock'), 'Lock now'))));
-}
-/* A new key for this library: a device that only knows the old one (lost, sold, removed) can no longer connect or read anything new. */
-function newLibraryKey(name) {
-  askPassword('Change the library key', `${name ? `“${name}” was removed. It still knows this library's key, though. ` : ''}A new key locks out every device that has the old one, for example a lost phone. All your other devices must be paired again with a new code. Everything here is encrypted again, which can take a while with a big library. Pages a device already received stay on it. Backups you already made still open with the password they had.`, async pw => {
-    const lbl = h('p', { class: 'hint num' }, 'Starting…');
-    openSheet('Changing the library key', h('div', { class: 'stack' }, lbl, h('p', { class: 'hint' }, 'Keep the app open until this finishes.')));
-    try {
-      await withBusy(async () => {
-        await switchLibraryKey(crypto.getRandomValues(new Uint8Array(32)), pw, (i, n) => lbl.textContent = `Encrypting again: ${i.toLocaleString()} of ${n.toLocaleString()}`);
-        Sync.st.devices = {}; Sync.st.blocked = []; await Sync.saveSt(); await Sync.restart(); // (only a device given the new code can come back)
-      });
-    } catch (e) { return keyChangeFailed(e); }
-    render(CUR.view, CUR.params);
-    openSheet('The library key was changed', h('div', { class: 'stack' },
-      h('p', { class: 'hint' }, 'Devices with the old key can no longer connect. Pair the ones you still use again: show the code here, and on each of them choose Settings → Devices & sync → Scan a pairing code.'),
-      h('div', { class: 'row' }, h('button', { class: 'btn primary', onclick: showPairCode }, 'Show pairing code'), h('button', { class: 'btn ghost', onclick: closeSheet }, 'Later'))));
-  });
 }
 const SYNC_TEXT = { off: 'Sync is off', waiting: 'Looking for your devices', connected: 'Connected', unavailable: 'Sync unavailable' };
 function syncLine() {
@@ -478,6 +463,7 @@ function openDevices() {
         h('div', { class: 'row' }, h('span', { class: 'sdot ' + Sync.status }), h('b', {}, SYNC_TEXT[Sync.status])),
         h('p', { class: 'hint' }, syncLine()),
         Sync.st.enabled ? h('div', {}, h('button', { class: 'btn small', onclick: async () => { await Sync.resync(); toast(Sync.peers.size ? 'Checking again for anything missing…' : 'No device connected. Open the app on your other device too.', 3500); } }, 'Sync now')) : null),
+      Sync.st.out ? h('div', { class: 'banner', id: 'was-out' }, `This device was removed on “${Sync.st.out}”. To share the library with it again, scan the pairing code of the other device.`) : null,
       h('div', { class: 'field' }, h('label', { class: 'label', for: 'dev-name' }, 'This device\'s name'), nameIn),
       h('div', { class: 'row' },
         h('button', { class: 'btn primary', onclick: showPairCode }, 'Show pairing code'),
@@ -493,9 +479,9 @@ function openDevices() {
         h('button', { class: 'switch', id: 'sw-gamesaves', role: 'switch', 'aria-checked': String(!Sync.st.noGameSaves), onclick: async () => { Sync.st.noGameSaves = !Sync.st.noGameSaves; await Sync.saveSt(); draw(); } })),
       NATIVE && !LAN.canFetch() ? h('p', { class: 'hint' }, 'Direct Wi‑Fi transfer needs the newest app file. Settings → App updates → Get the new app file.') : null,
       known.length ? h('div', { class: 'stack' }, h('div', { class: 'label' }, 'Your devices'),
-        h('div', { class: 'chlist' }, known.map(([id, d]) => h('div', { class: 'chrow' }, h('span', { class: 'sdot ' + (online.has(id) ? 'connected' : 'off') }), h('span', { class: 't' }, d.name), h('span', { class: 's' }, online.has(id) ? 'Connected' : ago(d.seen).replace('Read ', 'Seen ')),
-          (() => { let armed = false; const b = h('button', { class: 'btn ghost small', onclick: async () => { if (!armed) { armed = true; b.textContent = 'Tap again to remove'; return; } await Sync.removeDevice(id); draw(); if (await askYes(`${d.name} was removed`, 'Nothing more is shared with it. If you lost it or gave it away, change the library key too, so it is really locked out. Your other devices must then be paired again.', 'Change the key')) newLibraryKey(d.name); } }, 'Remove'); return b; })()))),
-        h('p', { class: 'hint', style: 'margin:0' }, 'Removing a device stops sharing with it. It keeps what it already received and still knows the library key, unless you change the key.'),
+        h('div', { class: 'chlist' }, known.map(([id, d]) => h('div', { class: 'chrow' }, h('span', { class: 'sdot ' + (online.has(id) ? 'connected' : 'off') }), h('span', { class: 't' }, d.name), h('span', { class: 's' }, Ring.waits(id) ? 'Waits for the new key' : online.has(id) ? 'Connected' : ago(d.seen).replace('Read ', 'Seen ')),
+          h('button', { class: 'btn ghost small', onclick: () => newLibraryKey(id) }, 'Remove')))),
+        h('p', { class: 'hint', style: 'margin:0' }, 'Remove a device you lost, sold or no longer use: its key stops working, and the others get a new one by themselves.'),
         ...[...Sync.peers.values()].filter(p => p.again && !p.blocked).map(p => h('div', { class: 'banner' }, h('p', { style: 'margin:0 0 8px' }, `“${p.name}” was set up again since it was linked. Is it still yours? Until you say so, it cannot help you reset a password.`), h('button', { class: 'btn small', onclick: async () => { await Sync.trust(p.dev); draw(); } }, 'Yes, link it again'))),
         h('p', { class: 'hint', id: 'can-help', style: 'margin:0' }, (l => l.length ? `Forgot a password? These devices can help each other choose a new one: this one and ${l.join(', ')}.` : 'None of them can help you reset a forgotten password yet. That works once both devices have this version of Tankōbon, or a newer one, and are open and connected at the same time.')(known.filter(([id]) => Links.has(id)).map(x => x[1].name)))) : null,
       h('div', {}, h('button', { class: 'btn ghost small', id: 'new-key', onclick: () => newLibraryKey() }, icon('lock'), 'Change the library key')),

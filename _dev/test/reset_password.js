@@ -97,10 +97,11 @@ const URL0 = 'http://localhost:8768/?stay', SH = process.env.SHOTS;
   for (let i = 0; i < 25; i++) { await pass(A, B); await pass(B, A); await sleep(80); } ok('but when its owner says so', await has(B, ia) && await has(A, ib)); await A.evaluate(() => closeSheet());
 
   /* ---- removed ---- */
-  await A.evaluate(i => Sync.removeDevice(i), ib); ok('a removed device loses its slot', !(await slots(A)).includes(ib)); await meet(A, B);
+  const keep = p => p.evaluate(async i => { Sync.st.blocked = [i]; delete Sync.st.devices[i]; await Sync.saveSt(); await Links.drop(i); }, p === A ? ib : ia); // (removed in a version before 1.24.0-beta.22: only not talked to any more; the new way is in remove_device)
+  await keep(A); ok('a removed device loses its slot', !(await slots(A)).includes(ib)); await meet(A, B);
   ok('and is told nothing, and not linked again', !(await has(A, ib)) && !(await slots(A)).length);
   await A.evaluate(() => { Sync.st.blocked = []; return Sync.saveSt(); }); await B.evaluate(() => Links.clear()); await meet(A, B); await meet(A, C); ok('(linked again, and with a third)', (await slots(A)).length === 2, await slots(A));
-  await B.evaluate(i => Sync.removeDevice(i), ia); await lock(A); q = await question(A, 'me A'); await helper(B, q); await seeSheet(B, 'cannot help'); ok('a device that removed the locked one does not help it', true);
+  await keep(B); await lock(A); q = await question(A, 'me A'); await helper(B, q); await seeSheet(B, 'cannot help'); ok('a device that removed the locked one does not help it', true);
   const c1 = await answerOf(C, q, 'pass of C'); await give(A, c1); await A.waitForSelector('#rs-pw1'); ok('the third one can', true); await A.evaluate(() => closeSheet());
   await unlock(A, 'me A', 'brand new pass'); await inside(A); await wire(A);
   // a new library key: the links were for the old one

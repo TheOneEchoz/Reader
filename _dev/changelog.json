@@ -1,5 +1,18 @@
 [
  {
+  "v": 176,
+  "name": "1.24.0-beta.22",
+  "date": "2026-12-28",
+  "beta": true,
+  "items": [
+   "Removing a device now really locks it out. Your library gets a new key straight away, and the removed device cannot get anything new, connect with your other devices or help with a forgotten password. What it already received stays on it.",
+   "The devices you keep get the new key by themselves, without pairing them again. One that is switched off gets it the next time it connects. For this they must be linked: that happens by itself when both have version 1.24.0-beta.21 or newer and are open and connected at the same time.",
+   "All your devices learn that a device was removed, not only the one where you did it, and the removed device is told so.",
+   "Changing the library key no longer keeps you waiting: you can go on reading while your pages are moved to the new key, and if the app is closed halfway it goes on the next time.",
+   "A device you removed can be paired again if you change your mind."
+  ]
+ },
+ {
   "v": 175,
   "name": "1.24.0-beta.21",
   "date": "2026-12-28",
