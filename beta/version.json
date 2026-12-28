@@ -70,11 +70,14 @@
    "sha256": "4546409f648c4a4e15665c1483b953cb7f198142f9ce2b8d2a9e2da9e2fa4ef8"
   },
   "site": {
-   "v": 1,
+   "v": 2,
    "app": 174,
+   "name": "From a web page",
+   "about": "Paste the address of a web page and choose which of its images, videos and files to add, or paste the address of a file itself. Files are those that you or your add-ons can open, like ZIP, PDF or games. All of it is encrypted like the rest of your library.",
+   "new": "Gets files too: ZIP, CBZ, PDF, and what your other add-ons open, like games. The address of a file itself works as well.",
    "file": "addon-site.js",
-   "size": 14668,
-   "sha256": "c4e93c8b19c0e0c208e0f1a787cf1afb4c00301dd25bea6bc7a40726a122532f"
+   "size": 20896,
+   "sha256": "337772d147ec9d209e182e7d57e6b1e01ab0100432696cd5f96b956cfa378b6a"
   }
  },
  "notes": [

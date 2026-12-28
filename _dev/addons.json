@@ -42,10 +42,13 @@
    "sha": "74b612af9696d2f6dc3bdff287f1423de757bff3543b50755e5fcb9fecbd5627"
   },
   "site": {
-   "v": 1,
+   "v": 2,
    "base": 1,
    "app": 174,
-   "sha": "bad820066f01a4c5eb078cd08dc8091f2213b5cff856a7cc34ad73dc9654d5b8"
+   "sha": "e957624355690ae8efe50dbf9fa9b860dfaa0706964a3a3eea4c36a269e7389f",
+   "name": "From a web page",
+   "about": "Paste the address of a web page and choose which of its images, videos and files to add, or paste the address of a file itself. Files are those that you or your add-ons can open, like ZIP, PDF or games. All of it is encrypted like the rest of your library.",
+   "new": "Gets files too: ZIP, CBZ, PDF, and what your other add-ons open, like games. The address of a file itself works as well."
   }
  }
 }

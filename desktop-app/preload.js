@@ -1,9 +1,10 @@
 // The small set of computer features the web app may use.
 const { contextBridge, ipcRenderer } = require('electron');
-let siteProg = null, progress = null, lanProg = null, appProg = null, onCover = null;
+let siteProg = null, siteGot = null, progress = null, lanProg = null, appProg = null, onCover = null;
 // the window is about to be minimized: the page covers itself and says since when the cover is on the screen (pages made before this say nothing)
 ipcRenderer.on('win:cover', async (e, n) => { let since = null; try { if (onCover) since = await onCover(); } catch (x) { } ipcRenderer.send('win:covered', n, since); });
 ipcRenderer.on('site:progress', (e, n) => { if (siteProg) siteProg(n); });
+ipcRenderer.on('site:got', (e, n, of) => { if (siteGot) siteGot(n, of); });
 ipcRenderer.on('app:progress', (e, d, t) => { if (appProg) appProg(d, t); });
 ipcRenderer.on('lan:progress', (e, d, t) => { if (lanProg) lanProg(d, t); });
 ipcRenderer.on('upd:progress', (e, i, n) => { if (progress) progress(i, n); });
@@ -38,9 +39,11 @@ contextBridge.exposeInMainWorld('TkbDesktop', {
   appInfo: () => ipcRenderer.invoke('app:info'),
   async downloadAppUpdate(url, onProgress, want) { appProg = onProgress || null; try { return await ipcRenderer.invoke('app:download', url, want); } finally { appProg = null; } },
   installAppUpdate: now => ipcRenderer.invoke('app:install', now),
-  // pictures and videos of a web page (site.js)
-  async siteLook(url, onProgress) { siteProg = onProgress || null; try { return await ipcRenderer.invoke('site:look', url); } finally { siteProg = null; } },
+  // pictures, videos and files of a web page (site.js). files: the endings of the files that are wanted
+  async siteLook(url, onProgress, files) { siteProg = onProgress || null; try { return await ipcRenderer.invoke('site:look', url, files); } finally { siteProg = null; } },
   siteGet: (i, poster) => ipcRenderer.invoke('site:get', i, !!poster),
+  siteSize: i => ipcRenderer.invoke('site:size', i),
+  async siteFile(i, onProgress) { siteGot = onProgress || null; try { return await ipcRenderer.invoke('site:file', i); } finally { siteGot = null; } },
   siteClose: () => ipcRenderer.invoke('site:close'),
   lanServe: token => ipcRenderer.invoke('lan:serve', token),
   lanStop: () => ipcRenderer.invoke('lan:stop'),

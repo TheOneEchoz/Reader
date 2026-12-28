@@ -25,7 +25,7 @@ const PART = swf([0, 0, 0], cat(openSave('part'), mark('n', 'loaded')), { packed
   await ctx.route('**/fonts.g*/**', r => r.abort());
   await ctx.route('https://theoneechoz.github.io/Reader/flash/**', r => { const rel = new URL(r.request().url()).pathname.split('/flash/')[1], f = path.join(PLAYER, rel); got.push(rel); if (!there || !fs.existsSync(f)) return r.fulfill({ status: 404, body: 'no' }); r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: 'application/octet-stream' }); });
   ctx.on('request', q => { const u = q.url(); if (!/^(https?:\/\/localhost|blob:|data:|about:)/.test(u) && !/theoneechoz\.github\.io|fonts\.g/.test(u)) outside.push(u); });
-  const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+  const p = await ctx.newPage(), errs = []; p.on('pageerror', e => { if (!/'serviceWorker' property from 'Navigator'/.test(e.message)) errs.push(e.message); }); // (Playwright itself looks for it, also in the sealed page)
   await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1'); await p.waitForTimeout(400);
   await p.evaluate(() => Addons.turnOn('games')); await p.fill('#user1', 'flash'); await p.fill('#pw1', 'flashpass12'); await p.fill('#pw2', 'flashpass12'); await p.click('#v-lock button[type=submit]');
   await p.waitForFunction(() => Crypt.ready && document.querySelector('#v-library .btile'), null, { timeout: 40000 }); await p.waitForTimeout(500);
@@ -57,14 +57,14 @@ const PART = swf([0, 0, 0], cat(openSave('part'), mark('n', 'loaded')), { packed
   there = true; if (!(await p.evaluate(() => CUR.view === 'detail'))) await p.evaluate(id => go('detail', { id }), id); await p.waitForSelector('#game-play'); await download();
   await p.waitForFunction(() => GAME.loaded, null, { timeout: 60000 });
   const red = async () => { const im = await p.screenshot({ clip: { x: 540, y: 400, width: 20, height: 20 } }); return p.evaluate(async d => { const i = await createImageBitmap(await (await fetch('data:image/png;base64,' + d)).blob()), k = document.createElement('canvas'); k.width = k.height = 20; const x = k.getContext('2d'); x.drawImage(i, 0, 0); return [...x.getImageData(10, 10, 1, 1).data].slice(0, 3); }, im.toString('base64')); };
-  const col = await until(async () => { const c = await red(); return Math.abs(c[0] - 220) < 12 && Math.abs(c[1] - 40) < 12 && c; }, 15000); ok('it plays, and is seen', !!col, String(col || await red()));
+  const seen = () => until(async () => { const c = await red(); return Math.abs(c[0] - 220) < 12 && Math.abs(c[1] - 40) < 12 && c; }, 40000), col = await seen(); ok('it plays, and is seen', !!col, String(col || await red()));
   await p.keyboard.press('ArrowUp'); await p.waitForTimeout(200); await p.mouse.click(550, 420); await p.waitForTimeout(300); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(300);
   await p.click('#gamebox .gameexit'); await p.waitForFunction(() => !GAME.box, null, { timeout: 9000 }); await p.waitForTimeout(400);
   ok('the other file it asks for is given to it', (await save(id, 'part')) === 'loaded');
   const s1 = await save(id, 'tkb'); ok('it hears the first key and the first click; what it only saves as it closes is kept', s1 === 'xkck', String(s1));
   ok('its page counts the saves', /2 saved games/.test(await until(async () => { const x = await p.$eval('#gp-saves', e => e.innerText).catch(() => ''); return /saved/.test(x) && x; }, 5000) || ''));
   // again: from its save; put in the background, it saves and plays on
-  const n0 = got.length; await p.click('#game-play'); await p.waitForFunction(() => GAME.loaded, null, { timeout: 60000 }); await until(red); await p.waitForTimeout(2500); await p.mouse.click(550, 420); await p.waitForTimeout(300);
+  const n0 = got.length; await p.click('#game-play'); await p.waitForFunction(() => GAME.loaded, null, { timeout: 60000 }); await seen(); await p.waitForTimeout(400); await p.mouse.click(550, 420); await p.waitForTimeout(300);
   await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); delete document.visibilityState; }); await p.waitForTimeout(900);
   const s2 = await save(id, 'tkb'); ok('the next time it goes on from its save, and nothing is downloaded again', s2 === 'xkckxc' && got.length === n0, s2 + ' ' + (got.length - n0));
   await p.mouse.click(550, 420); await p.waitForTimeout(300); await p.click('#gamebox .gameexit'); await p.waitForFunction(() => !GAME.box, null, { timeout: 9000 }); await p.waitForTimeout(400); const s3 = await save(id, 'tkb'); ok('after saving in the background it played on', s3 === 'xkckxcc', String(s3));

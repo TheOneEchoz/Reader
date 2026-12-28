@@ -1,8 +1,9 @@
-// The add-on "Images from a site": opens one page in a window nobody sees, scrolls through it, and says which pictures and videos are on it.
+// The add-on "Images from a site": opens one page in a window nobody sees, scrolls through it, and says which pictures and videos are on it,
+// and which files with the endings the app asked for (those its add-ons can open). A file is only handed over: it is never saved or started here.
 // The page is kept apart from the app: a browser of its own that lives in memory only (no cookies or files are left behind), without
 // permissions, downloads, pop-ups or a way to reach the app. Only what was found on that page can be asked for afterwards.
 // Nothing here signs in, answers "are you human" checks, or takes protected or streamed video.
-const LOOK_MS = 60000, OPEN_MS = 30000, MOST = 3000, IMG_MAX = 80e6, VID_MAX = 600e6;
+const LOOK_MS = 60000, OPEN_MS = 30000, MOST = 3000, IMG_MAX = 80e6, VID_MAX = 600e6, FILE_MAX = 600e6;
 const web = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) && !x.username && !x.password ? x.href : ''; } catch (e) { return ''; } };
 /* what a file is, from its first bytes; anything else is not taken, whatever the site calls it */
 function kindOf(b) {
@@ -17,8 +18,12 @@ function kindOf(b) {
   if (b.readUInt32BE(0) === 0x1A45DFA3) return 'video/webm';
   return '';
 }
-/* runs inside the page, in a world of its own that the page's scripts cannot see. go: scroll on by one step */
-const STEP = `(go => {
+const endOf = n => (/\.([a-z0-9]{1,8})$/i.exec(String(n)) || ['', ''])[1].toLowerCase();
+const lastOf = u => { try { return decodeURIComponent(new URL(u).pathname.split('/').pop()); } catch (e) { return ''; } };
+/* a program of Windows, Linux or a Mac, whatever it is called */
+const program = b => b.length > 3 && ((b[0] === 0x4D && b[1] === 0x5A) || b.readUInt32BE(0) === 0x7F454C46 || [0xFEEDFACE, 0xFEEDFACF, 0xCEFAEDFE, 0xCFFAEDFE].includes(b.readUInt32BE(0)));
+/* runs inside the page, in a world of its own that the page's scripts cannot see. go: scroll on by one step. files: the endings that are wanted */
+const STEP = `((go, files) => {
   const W = globalThis, seen = W.__seen || (W.__seen = new Map()), D = document, big = D.scrollingElement || D.documentElement;
   if (!W.__box || !W.__box.isConnected) { W.__box = big; if (big.scrollHeight <= innerHeight + 50) { let best = 0; for (const e of D.querySelectorAll('div,main,section,article')) if (e.scrollHeight > e.clientHeight + 200 && e.clientHeight > 200 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > best) { best = e.scrollHeight; W.__box = e; } } }
   const box = W.__box, inBox = box === big ? 0 : 1, abs = u => { try { return u ? new URL(u, D.baseURI).href : ''; } catch (e) { return ''; } }, file = u => /\\.(jpe?g|png|webp|gif|avif|bmp)$/i.test((abs(u).split(/[?#]/)[0]));
@@ -31,6 +36,13 @@ const STEP = `(go => {
     put(i, 'image', [link, set, real ? '' : later[0], real, ...later, ...pic, i.src], { w: link || set || !real ? 0 : i.naturalWidth, h: link || set || !real ? 0 : i.naturalHeight, big: !!link, alt: (i.alt || '').slice(0, 120) });
   }
   for (const v of D.querySelectorAll('video')) put(v, 'video', [v.currentSrc, v.src, ...[...v.querySelectorAll('source')].map(s => s.src)], { w: v.videoWidth, h: v.videoHeight, dur: isFinite(v.duration) ? v.duration : 0, poster: abs(v.getAttribute('poster')), alt: v.title || '' });
+  // links to files, and what is put into the page itself (as Flash games were)
+  if (files.length) {
+    const end = n => (/\\.([a-z0-9]{1,8})$/i.exec(n) || ['', ''])[1].toLowerCase(), named = u => { try { const x = new URL(u); return [x.pathname.split('/').pop(), ...x.searchParams.values()].map(n => { try { return decodeURIComponent(n).split('/').pop(); } catch (e) { return n; } }).find(n => files.includes(end(n))) || ''; } catch (e) { return ''; } };
+    const add = (el, u, called) => { u = abs(u); if (!/^https?:/.test(u) || seen.size >= ${MOST}) return; const n = files.includes(end(called || '')) ? called : named(u); if (n) put(el, 'file', [u.split('#')[0]], { name: n.slice(0, 160), alt: (el.textContent || el.title || '').replace(/\\s+/g, ' ').trim().slice(0, 120) }); };
+    for (const a of D.links) add(a, a.href, a.getAttribute('download'));
+    for (const e of D.querySelectorAll('embed[src],object[data],param[name=movie],param[name=src]')) add(e.closest('object') || e, e.getAttribute('src') || e.getAttribute('data') || e.getAttribute('value'));
+  }
   const h = box.scrollHeight, see = inBox ? box.clientHeight : innerHeight, at = box.scrollTop, end = at + see >= h - 4;
   if (go === 1) box.scrollTo({ top: at + see * .8, behavior: 'instant' }); // (a page that glides would never arrive)
   return { n: seen.size, h, at, end, wait: [...D.images].some(i => { if (i.complete || !i.getClientRects().length) return false; const r = i.getBoundingClientRect(); return r.bottom > -innerHeight && r.top < innerHeight * 2; }) };
@@ -57,7 +69,8 @@ module.exports = ({ BrowserWindow, session, ipcMain }) => {
     const ses = session.fromPartition('site-pictures', { cache: false }); // (no "persist:" in the name: in memory only)
     ses.setPermissionRequestHandler((wc, p, cb) => cb(false)); ses.setPermissionCheckHandler(() => false); ses.setDevicePermissionHandler(() => false);
     ses.setUserAgent(ses.getUserAgent().replace(/ (tankobon[^ ]*|electron)\/[^ ]+/gi, '')); // (a site need not know which app this is)
-    ses.removeAllListeners('will-download'); ses.on('will-download', e => e.preventDefault());
+    ses.removeAllListeners('will-download'); // (nothing is ever saved; that the address is a file and not a page is known by this)
+    ses.on('will-download', (e, item) => { e.preventDefault(); if (cur && cur.ses === ses && !cur.status && !cur.direct) cur.direct = { url: item.getURL(), name: item.getFilename() || lastOf(item.getURL()), size: item.getTotalBytes() || 0 }; });
     ses.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !/^(https?|wss?|data|blob|about):/.test(d.url) })); // (no files of this computer, nothing of the app)
     const w = new BrowserWindow({ show: false, width: 1280, height: 1600, skipTaskbar: true, focusable: false, webPreferences: { offscreen: true, session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false, webviewTag: false, disableDialogs: true, backgroundThrottling: false, spellcheck: false } });
     const s = cur = { w, ses, wc: w.webContents, stop: new AbortController(), closed: false, status: 0, reading: false, list: [] };
@@ -70,9 +83,11 @@ module.exports = ({ BrowserWindow, session, ipcMain }) => {
     const gone = () => close(s); sender.once('destroyed', gone); sender.once('did-navigate', gone); // (the app was closed, locked or read again)
     return s;
   }
+  const shut = s => { if (s.w.isDestroyed()) return; s.wc.setAudioMuted(true); s.wc.stop(); s.w.removeAllListeners('closed'); s.wc.removeAllListeners('render-process-gone'); s.w.destroy(); };
   const inPage = (s, code) => Promise.race([s.wc.executeJavaScriptInIsolatedWorld(999, [{ code }]), sleep(s, 15000).then(() => { throw new Error(s.closed ? 'stopped' : 'the page does not answer'); })]);
 
-  ipcMain.handle('site:look', async (e, address) => {
+  ipcMain.handle('site:look', async (e, address, wanted) => {
+    const files = (Array.isArray(wanted) ? wanted : []).filter(x => /^[a-z0-9]{1,8}$/.test(x)).slice(0, 100);
     const url = web(address); if (!url) throw new Error('bad address');
     const s = open(e.sender), tell = n => { if (!e.sender.isDestroyed()) e.sender.send('site:progress', n); };
     try {
@@ -80,11 +95,19 @@ module.exports = ({ BrowserWindow, session, ipcMain }) => {
       const loaded = s.w.loadURL(url).catch(x => { if (x.code !== 'ERR_ABORTED') failed = x; });
       await Promise.race([loaded, shown.then(() => sleep(s, 5000)), sleep(s, OPEN_MS)]);
       if (s.closed) return { stopped: true };
+      for (let k = 0; k < 20 && failed && !s.direct && !s.closed; k++) await sleep(s, 50); // (that the address is a file is told just after the page "failed")
+      if (!s.direct && !failed && files.includes(endOf(lastOf(s.wc.getURL())))) { const t = await inPage(s, 'document.contentType').catch(() => ''); if (t && !/html|^image\/|^video\//.test(t)) s.direct = { url: s.wc.getURL(), name: lastOf(s.wc.getURL()), size: 0 }; } // (one that is shown as text)
+      if (s.direct) { // the address is a file
+        const d = s.direct, end = endOf(d.name) || endOf(lastOf(d.url)); s.page = url; shut(s);
+        if (!web(d.url) || !files.includes(end)) return { title: '', url, status: 200, list: [], other: end || '?' };
+        s.list = [{ kind: 'file', urls: [d.url], name: d.name }];
+        return { title: '', url, status: 200, direct: true, list: [{ i: 0, kind: 'file', name: d.name, size: d.size, host: new URL(d.url).hostname, w: 0, h: 0, shown: '0x0', alt: '' }] };
+      }
       if (failed) return { failed: String(failed.code || failed.message) };
       await sleep(s, 700); s.reading = true;
       const t0 = Date.now(); let still = 0, last = null, more = false, moved = t0;
       for (; ;) {
-        const r = await inPage(s, STEP + '(1)'); tell(r.n);
+        const r = await inPage(s, STEP + `(1,${JSON.stringify(files)})`); tell(r.n);
         if (s.closed) return { stopped: true };
         const same = r.end && last && last.h === r.h && last.n === r.n; if (!same) moved = Date.now(); still = same && !r.wait ? still + 1 : 0; last = r;
         if (still >= 4 || Date.now() - moved > 8000) break; // (a picture that never comes is not waited for)
@@ -93,9 +116,9 @@ module.exports = ({ BrowserWindow, session, ipcMain }) => {
       }
       const r = await inPage(s, LAST); if (s.closed) return { stopped: true };
       s.page = r.url; s.list = r.list;
-      const out = r.list.map((x, i) => ({ i, kind: x.kind, w: x.w || 0, h: x.h || 0, big: !!x.big, shown: x.shown, aside: x.aside, back: !!x.back, alt: x.alt || '', dur: x.dur || 0, poster: !!x.poster, host: (web(x.urls[0]) && new URL(x.urls[0]).hostname) || '', name: web(x.urls[0]) ? new URL(x.urls[0]).pathname.split('/').pop().slice(0, 120) : '', streamed: !x.urls.some(u => web(u) || /^data:/.test(u)) }));
+      const out = r.list.map((x, i) => ({ i, kind: x.kind, w: x.w || 0, h: x.h || 0, big: !!x.big, shown: x.shown, aside: x.aside, back: !!x.back, alt: x.alt || '', dur: x.dur || 0, poster: !!x.poster, host: (web(x.urls[0]) && new URL(x.urls[0]).hostname) || '', name: x.name || (web(x.urls[0]) ? new URL(x.urls[0]).pathname.split('/').pop().slice(0, 120) : ''), streamed: !x.urls.some(u => web(u) || /^data:/.test(u)) }));
       // the page itself is not needed any more: only its session, to ask for the files as the page would
-      s.wc.setAudioMuted(true); s.wc.stop(); if (!s.w.isDestroyed()) { s.w.removeAllListeners('closed'); s.wc.removeAllListeners('render-process-gone'); s.w.destroy(); }
+      shut(s);
       return { title: r.title, url: r.url, status: s.status, more, list: out };
     } catch (x) { const stopped = s.closed; close(s); if (stopped) return { stopped: true }; throw x; }
   });
@@ -125,6 +148,32 @@ module.exports = ({ BrowserWindow, session, ipcMain }) => {
       } catch (x2) { why = String(x2.message || x2); }
     }
     throw new Error(why);
+  });
+  /* a file that was found: asked for as the page would */
+  const ask = async (s, u, signal) => {
+    const from = new URL(s.page), same = new URL(u).origin === from.origin, down = from.protocol === 'https:' && /^http:/.test(u);
+    return s.ses.fetch(u, { signal, credentials: 'include', headers: down ? {} : { Referer: same ? s.page.split('#')[0] : from.origin + '/' } });
+  };
+  const fileAt = i => { const s = cur, x = s && s.list[Number(i)]; if (!x || x.kind !== 'file' || !web(x.urls[0])) throw new Error('stopped'); return [s, x]; };
+  const calledBy = (r, x) => { const d = r.headers.get('content-disposition') || '', m = /filename\*=(?:utf-8|iso-8859-1)''([^;]+)/i.exec(d) || /filename="([^"]+)"/i.exec(d) || /filename=([^;]+)/i.exec(d); let n = m ? m[1].trim() : ''; try { n = decodeURIComponent(n); } catch (e) { } return endOf(n) ? n : x.name; };
+  /* what it is called and how big it is, without taking it */
+  ipcMain.handle('site:size', async (e, i) => {
+    const [s, x] = fileAt(i), stop = new AbortController(), t = setTimeout(() => stop.abort(), 15000);
+    try { const r = await ask(s, x.urls[0], stop.signal), n = Number(r.headers.get('content-length')) || 0, page = /text\/html/.test(r.headers.get('content-type') || ''); return { ok: r.ok && !page, status: r.status, size: page ? 0 : n, name: calledBy(r, x) }; } finally { clearTimeout(t); stop.abort(); }
+  });
+  /* the file: { name, data, program }. What it really is, the app looks at */
+  ipcMain.handle('site:file', async (e, i) => {
+    const [s, x] = fileAt(i), quiet = new AbortController(), again = () => { clearTimeout(t); t = setTimeout(() => quiet.abort(), 30000); }; let t = 0, told = 0; again();
+    s.stop.signal.addEventListener('abort', () => quiet.abort(), { once: true });
+    try {
+      const r = await ask(s, x.urls[0], quiet.signal); if (!r.ok) throw new Error('HTTP ' + r.status);
+      const of = r.headers.get('content-encoding') ? 0 : Number(r.headers.get('content-length')) || 0; if (of > FILE_MAX) throw new Error('too big');
+      if (/text\/html/.test(r.headers.get('content-type') || '')) throw new Error('a page, not a file');
+      const parts = []; let n = 0;
+      for await (const c of r.body) { again(); parts.push(Buffer.from(c)); n += c.length; if (n > FILE_MAX) throw new Error('too big'); if (Date.now() - told > 200 && !e.sender.isDestroyed()) { told = Date.now(); e.sender.send('site:got', n, of); } }
+      if (!n) throw new Error('it is empty'); if (of && n < of) throw new Error('it came incomplete');
+      const data = Buffer.concat(parts); return { name: calledBy(r, x), data, program: program(data) };
+    } catch (x2) { quiet.abort(); throw new Error(s.closed ? 'stopped' : String(x2.message || x2)); } finally { clearTimeout(t); }
   });
   ipcMain.handle('site:close', async () => close(cur));
 };
