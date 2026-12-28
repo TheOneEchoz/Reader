@@ -10,6 +10,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // Ren'Py for the game player is downloaded by the app itself and kept encrypted: never cached here
   if (url.pathname.includes('/renpy/')) return;
+  if (/\/addon-[a-z]+\.js$/.test(url.pathname) && !SHELL.includes('.' + url.pathname.slice(url.pathname.lastIndexOf('/')))) return; // (the app keeps the add-ons it has by itself; one comes with it)
   if (url.pathname.includes('/modder/')) return; // (the modder is another app, with its own updates)
   if (url.pathname.includes('/about/')) return; // (the page for new people: never kept, and never answered with the app)
   if (url.origin === location.origin) {

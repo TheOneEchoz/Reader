@@ -1,4 +1,4 @@
-/* add-on site for version 171 */
+/* add-on site for version 173 */
 /* ================= images from a site =================
    Paste a page's address: the Windows app opens it in a window of its own that nobody sees, apart from the library (desktop-app/site.js),
    and says which pictures and videos are on it. Here they are looked over, and the ones left ticked are added like any others. */
@@ -122,4 +122,8 @@ function openSite(existing, folder, called) {
   ask();
   openSheet(existing ? `Add to “${!folder || folder.root ? existing.title : folder.title}”` : 'Gallery from a web page', box, () => { gone = cancel = true; made.forEach(u => URL.revokeObjectURL(u)); if (!busy) D.siteClose(); });
 }
-Parts.add('site', { fromSite: openSite });
+Parts.add('site', { fromSite: openSite, addonTutorial: K => ({ title: 'How to use Images from a site', assets: { start: K.board(480, 170, 'START', { s: 84, bg: K.INK }) }, pages: [
+  K.title('first', 'Images from a site', 'image', 'IMAGES FROM A SITE', 'From a web page into your library', 'start'),
+  K.steps('how', 'Images from a site', 1, 'FROM A WEB PAGE', 'image', [['Copy the address', 'Of the page with the images, from your browser.', 'pick'], ['Add, From a web page', 'In your library, or inside a gallery. Paste the address and press Find images.', 'plus'], ['Look them over', 'The ones that will be added are ticked. Icons and ads are left out, but you can still show them.', 'check'], ['Press Add', 'They are encrypted like the rest of your library.', 'lock']]),
+  K.steps('not', 'Images from a site', 2, 'WHAT DOES NOT WORK', 'x', [['Pages behind a sign-in', 'The page is opened without being signed in anywhere.', 'lock'], ['Are you human?', 'A page that asks this does not show its images here.', 'eyeoff'], ['Streamed videos', 'Only ordinary video files can be taken.', 'play']]),
+] }) });

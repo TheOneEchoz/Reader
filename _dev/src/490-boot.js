@@ -27,6 +27,7 @@
     }
     if (DESK) await restoreLockFromFolder();
   }
+  AddonFiles.boot().catch(e => console.warn('add-ons', e));
   await Sync.load();
   listenIncoming();
   let locks = []; try { locks = await allLocks(); } catch (e) { }

@@ -1,5 +1,29 @@
 [
  {
+  "v": 173,
+  "name": "1.24.0-beta.19",
+  "date": "2026-12-28",
+  "beta": true,
+  "items": [
+   "New add-on that comes with the app: Page buttons. Put any picture (a character, a sign), a box with words or a hidden place to tap on a page, and say where it leads. Stories can have choices now.",
+   "New add-on: Video tools. Speed, subtitles (SRT and VTT), going on where you stopped, cutting off the start or the end without changing the video, and keeping a still picture as a page.",
+   "The tutorial is new. It asks how you read, by tapping, and changes its pages to match. It is only about reading.",
+   "Each add-on brings a short tutorial of its own. Page buttons brings a small story where you choose: Settings → Add-ons → Page buttons → How to use it.",
+   "The position slider works for videos recorded in a browser, which do not say how long they are.",
+   "A gallery that is deleted while it is open in the reader, here or from another device, no longer comes back empty.",
+   "All add-ons are marked Beta: they are still being developed, and may not work well everywhere yet."
+  ]
+ },
+ {
+  "v": 172,
+  "name": "1.24.0-beta.18",
+  "date": "2026-12-28",
+  "beta": true,
+  "items": [
+   "Settings → Add-ons is now a small store. Each add-on is downloaded only when you get it, works offline after that, and can be removed again without losing what you made with it. The ones you already use stay."
+  ]
+ },
+ {
   "v": 171,
   "name": "1.24.0-beta.17",
   "date": "2026-12-27",

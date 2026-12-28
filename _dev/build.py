@@ -7,7 +7,7 @@
    python3 build.py join FILE -> only joins src/ into one file, nothing filled in (what modder/tools/parts.py reads)
 The version is the newest changelog entry the channel shows. Other files (scripts, icons, wasm) are copied from
 the existing site folder unless they already exist in OUT."""
-import json, os, re, shutil, sys
+import hashlib, json, os, re, shutil, sys
 skip = set()
 if '--without' in sys.argv: i = sys.argv.index('--without'); skip = set(sys.argv[i + 1].split(',')); del sys.argv[i:i + 2]
 ch = sys.argv[1]; assert ch in ('beta', 'stable', 'join')
@@ -36,13 +36,18 @@ rep(r"const APP_VERSION = 0; //", f"const APP_VERSION = {v}; //")
 rep(r"const CHANGELOG = \[\]; // replaced", "const CHANGELOG = " + json.dumps(log, ensure_ascii=False) + "; // replaced")
 rep(r"const APP_CHANNEL = 'stable'; //", f"const APP_CHANNEL = '{ch}'; //")
 os.makedirs(out, exist_ok=True)
-open(os.path.join(out, 'index.html'), 'w', encoding='utf-8', newline='\n').write(src)
-# add-ons in files of their own: read by the app when they are on (150-add-ons.js)
-addons = []
+# add-ons in files of their own: downloaded by the app when somebody gets them (150-add-ons.js), which only takes the very file named here
+addons = {}
 for p, x in parts.items():
     if 'file' not in x: continue
-    addons.append(x['file']); body = '' if p in skip else f'/* add-on {p} for version {v} */\n' + ''.join(read(f) for f in names() if f[:3] in x['files'])
+    if p in skip: open(os.path.join(out, x['file']), 'w').close(); continue
+    body = f'/* add-on {p} for version {v} */\n' + ''.join(read(f) for f in names() if f[:3] in x['files'])
     open(os.path.join(out, x['file']), 'w', encoding='utf-8', newline='\n').write(body)
+    raw = body.encode('utf-8'); addons[p] = {'file': x['file'], 'size': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+rep(r"const ADDON_FILES = \{\}; // replaced[^\n]*", "const ADDON_FILES = " + json.dumps(addons) + ';')
+open(os.path.join(out, 'index.html'), 'w', encoding='utf-8', newline='\n').write(src)
+pics = os.path.join(here, 'addon-pictures')  # what the store shows of each
+if os.path.isdir(pics): shutil.copytree(pics, os.path.join(out, 'addon-pictures'), dirs_exist_ok=True)
 # shared files: take them from the site folder of the same channel if missing
 base = os.path.join(site, 'beta') if ch == 'beta' else site
 shell = ['Sortable.min.js', 'apple-touch-icon.png', 'capacitor.js', 'icon-192.png', 'icon-512.png', 'jbig2.wasm', 'jsQR.js', 'jszip.min.js',
@@ -52,13 +57,13 @@ for f in shell + (os.listdir(extra) if os.path.isdir(extra) else []):
     dst = os.path.join(out, f)
     if os.path.isdir(extra) and os.path.exists(os.path.join(extra, f)): shutil.copy(os.path.join(extra, f), dst)
     elif not os.path.exists(dst) and os.path.abspath(base) != os.path.abspath(out): shutil.copy(os.path.join(base, f), dst)
-files = sorted(set(shell + addons + (os.listdir(extra) if os.path.isdir(extra) else []) + ['index.html']))
+files = sorted(set(shell + [x['file'] for p, x in parts.items() if x.get('comes')] + (os.listdir(extra) if os.path.isdir(extra) else []) + ['index.html']))
 pre = 'tankobon-beta-' if ch == 'beta' else 'tankobon-v'
 sw = open(os.path.join(here, 'sw.js'), encoding='utf-8').read()
 sw = sw.replace('__CACHE__', f"{'tankobon-beta-v' if ch == 'beta' else 'tankobon-v'}{v}").replace('__PREFIX__', pre)
 sw = sw.replace('__SHELL__', ', '.join("'./" + f + "'" for f in ['', 'index.html'] + [f for f in files if f != 'index.html']).replace("'./'", "'./'"))
 open(os.path.join(out, 'sw.js'), 'w', encoding='utf-8', newline='\n').write(sw)
-json.dump({'version': v, 'name': top['name'], 'channel': ch, 'files': files, 'notes': top['items']}, open(os.path.join(out, 'version.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
+json.dump({'version': v, 'name': top['name'], 'channel': ch, 'files': files, 'addons': addons, 'notes': top['items']}, open(os.path.join(out, 'version.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
 if ch == 'stable' and os.path.abspath(out) == os.path.abspath(site):
     shutil.copy(os.path.join(here, 'changelog.json'), os.path.join(site, 'changelog.json'))
 print(f'{ch} {top["name"]} (v{v}) -> {out}')

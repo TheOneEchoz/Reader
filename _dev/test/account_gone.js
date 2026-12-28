@@ -25,7 +25,7 @@ const files = [{ name: 'Small/Small.exe', data: crypto.randomBytes(3000) }, { na
     await p.evaluate(what => { const f = document.getElementById('zz').files[0]; if (what === 'mod') { (async () => addModFrom((await S.gals()).find(g => g.game).id, [f]))(); return; } (async () => rpyImport(rpyFind(await zipItemsLazy(f)), 'Half', {}, '8.3.7'))(); }, what);
     await p.waitForFunction(async n => (await ST.keys('images')).length > n + 20, n, { timeout: 20000 }); return (await all()).images.length - n; };
 
-  await p.goto('http://localhost:8768/?stay'); await fresh('keeper', true); await add(); await p.waitForTimeout(2300); const keeper = await all(), slotKeys = m => m.filter(k => /:/.test(k) || /^lock2$/.test(k));
+  await p.goto('http://localhost:8768/?stay'); await fresh('keeper', true); await add(); await p.waitForTimeout(2300); const keeper = await all(), slotKeys = m => m.filter(k => !k.startsWith('addon:') && (/:/.test(k) || /^lock2$/.test(k))); // (the add-ons this device has are parts of the app: every account here uses them)
   const intact = async () => { const n = await all(), miss = ['galleries', 'images', 'thumbs'].flatMap(s => keeper[s].filter(k => !n[s].includes(k))); return { miss: miss.length, more: ['galleries', 'images', 'thumbs'].flatMap(s => n[s].filter(k => !keeper[s].includes(k))).length, notes: slotKeys(n.meta) }; };
 
   // 1. a second account: one game added right before the app is closed, one only half added; deleted from the lock screen, without its password
@@ -53,6 +53,10 @@ const files = [{ name: 'Small/Small.exe', data: crypto.randomBytes(3000) }, { na
   await pick(MOD); await p.evaluate(async () => { const g = (await S.gals()).find(g => g.game); await addModFrom(g.id, [document.getElementById('zz').files[0]]); });
   const g = await p.evaluate(async () => { const g = (await S.gals()).find(g => g.game), l = await rpyGetJSON(g.game.list), md = await rpyGetJSON(g.game.mods[0].list); let bad = 0; for (const f of [...l, ...md]) if ((await rpyRead(f.c, f.s)).byteLength !== f.s) bad++; return [g.game.mods.length, md.length, l.length, bad, (await Adding.list()).length]; });
   ok('added whole, it is there and can be read, like the game', g[0] === 1 && g[1] === 60 && g[2] === 91 && g[3] === 0 && g[4] === 0, JSON.stringify(g));
+  // 4. the last account goes: the app is as new, the add-ons this device had are gone too
+  const had = (await all()).meta.some(k => k.startsWith('addon:')); await p.evaluate(() => OWN.flush()); // (what was stored in the last two seconds is not on its list yet)
+  await p.evaluate(async () => { await deleteAccountOf(''); }); await p.reload(); await p.waitForSelector('#user1'); const left = await all(), ap = await p.evaluate(() => UI.apps || null);
+  ok('the last account deleted: no add-on is left either, nor which ones there were', had && !left.meta.some(k => k.startsWith('addon:')) && !left.images.length && !ap, JSON.stringify([had, left.meta, ap, left.images.length, left.images.filter(k => keeper.images.includes(k)).length, left.images.slice(0, 3), left.galleries.length, left.thumbs.length]));
   errs.splice(0, errs.length, ...errs.filter(e => !/serviceWorker/.test(e))); ok('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); await b.close(); try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { } process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

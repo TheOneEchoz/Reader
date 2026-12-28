@@ -22,7 +22,7 @@ const make = async () => {
   await ctx.route('**/fonts.g*/**', r => r.abort());
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1');
-  await p.fill('#user1', 'video'); await p.fill('#pw1', 'videopass1'); await p.fill('#pw2', 'videopass1'); await p.click('#read-as button:has-text("Comics")'); await p.click('#v-lock button[type=submit]');
+  await p.fill('#user1', 'video'); await p.fill('#pw1', 'videopass1'); await p.fill('#pw2', 'videopass1'); await p.click('#v-lock button[type=submit]');
   await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForTimeout(1500);
   await p.evaluate(`(${make})().then(r => { window.__v = r; })`);
   const add = async what => { await p.evaluate(w => handleDrop(w === 'zip' ? [window.__v.zip] : window.__v.files), what); await p.waitForSelector('#sheet button:has-text("Make the gallery")', { timeout: 30000 }); await p.click('#sheet button:has-text("Make the gallery")'); await p.waitForFunction(() => CUR.view === 'detail', null, { timeout: 60000 }); return p.evaluate(async () => { const g = await S.gal(CUR.params.id); return { id: g.id, metas: g.chapters.flatMap(c => c.pages).map(x => g.meta[x]) }; }); };

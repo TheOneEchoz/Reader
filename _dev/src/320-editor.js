@@ -207,7 +207,7 @@ async function deleteFolder(g, c) {
 }
 /* Choosing one of the pictures that are in the app, by going through the folders (it opens in the one it is for) or by searching everywhere
    (the ones of the open place come first). file: what the button for the device's own files does; pick({ g, pid }) uses the one tapped. */
-function pictureSearch({ title, g, folder, file, pick }) {
+function pictureSearch({ title, g, folder, file, pick, back }) { // (back: a button to what it was opened from)
   const find = h('input', { class: 'text', id: 'pic-find', type: 'search', placeholder: 'Search by name, folder, gallery or tag', autocomplete: 'off', 'aria-label': 'Search all images in the app' });
   const crumbs = h('nav', { class: 'crumbs', id: 'pic-path', 'aria-label': 'Where you are' }), note = h('p', { class: 'hint num', role: 'status' }, 'Looking through your library…'), grid = h('div', { class: 'picgrid', id: 'pic-list' });
   const more = h('button', { class: 'btn ghost small', id: 'pic-more', hidden: true, onclick: () => { shown += 60; draw(); } }, 'Show more');
@@ -252,7 +252,7 @@ function pictureSearch({ title, g, folder, file, pick }) {
     } }, h('span', { class: 'sitepic' }, thumbImg(x.pid, '')), h('b', {}, x.label), q.length ? h('small', {}, x.from) : null)));
   };
   find.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { shown = 60; draw(); }, 120); });
-  openSheet(title, h('div', { class: 'stack' }, h('div', { class: 'picsearch' }, find, h('button', { class: 'btn picks', id: 'pic-file', onclick: file }, icon('folder'), PHONE || ANDROID ? 'From this device' : 'From this computer')), crumbs, note, grid, more), () => clearTimeout(timer));
+  openSheet(title, h('div', { class: 'stack' }, back ? h('div', {}, h('button', { class: 'btn ghost small', id: 'pic-back', onclick: back }, icon('back'), 'Back')) : null, h('div', { class: 'picsearch' }, find, h('button', { class: 'btn picks', id: 'pic-file', onclick: file }, icon('folder'), PHONE || ANDROID ? 'From this device' : 'From this computer')), crumbs, note, grid, more), () => clearTimeout(timer));
   if (!PHONE) setTimeout(() => find.focus(), 60);
   collect().then(draw).catch(e => { console.error(e); note.textContent = 'Your library could not be read.'; });
 }
@@ -281,7 +281,7 @@ async function moveToGallery(src, keys, dst, chId) {
     if (src.tags && src.tags['p:' + id]) { dst.tags = dst.tags || {}; dst.tags['p:' + id] = src.tags['p:' + id]; delete src.tags['p:' + id]; }
     if (src.cover === id) src.cover = null;
   };
-  moved.forEach(carry);
+  await Btn.move(src, dst, moved); await Vrec.move(src, dst, moved); moved.forEach(carry);
   blocks.forEach(b => b.forEach(c => { const x = c.customCover; if (x && src.meta[x]) { dst.meta[x] = src.meta[x]; delete src.meta[x]; } })); // (a folder's own cover picture)
   const gamesIn = blocks.flatMap(b => b.flatMap(c => (c.games || []).map(id => [id, c.id])));
   if (src.audio) {
@@ -326,7 +326,7 @@ async function moveGamesTo(g, gids, dstGal, dstCh) {
 }
 async function removePages(g, ids) {
   const set = new Set(ids);
-  const under = Lay.under(g, ids); ids.forEach(i => { if (g.layers) delete g.layers[i]; }); ids = [...ids, ...under];
+  const under = Lay.under(g, ids); ids.forEach(i => { if (g.layers) delete g.layers[i]; }); ids = [...ids, ...under, ...Btn.drop(g, ids), ...Vrec.drop(g, ids)];
   Tree.fixAt(g.chapters, set);
   g.chapters.forEach(c => c.pages = c.pages.filter(p => !set.has(p)));
   ids.forEach(i => { delete g.meta[i]; forgetURL(i); });

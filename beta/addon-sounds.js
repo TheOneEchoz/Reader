@@ -1,4 +1,4 @@
-/* add-on sounds for version 171 */
+/* add-on sounds for version 173 */
 /* ================= page sounds: playing them, and choosing them ================= */
 const Snd = {
   on: new Map(), tok: 0, t: 0,
@@ -168,5 +168,23 @@ Parts.add('sounds', {
   pagesShown: now => Snd.follow(now),
   readerLeft: () => Snd.stop(), turnedOff: () => Snd.stop(),
   soundsPlaying: () => Snd.playing() > 0,
-  soundSheet: (...a) => soundSheet(...a),
+  soundSheet: (...a) => soundSheet(...a), addonTutorial: K => soundTutorial(K),
 });
+/* its tutorial: a page that plays a small tune, made here, and how to do the same */
+function musicBox() {
+  const rate = 11025, beat = .3, notes = [76, 72, 67, 72, 74, 71, 67, 71, 72, 69, 64, 69, 71, 67, 62, 67], low = [48, 43, 45, 43], n = Math.round(rate * beat * notes.length), out = new Float32Array(n);
+  const play = (m, at, len, vol) => { const f = 440 * 2 ** ((m - 69) / 12), s = Math.round(at * rate); for (let i = 0; i < len * rate; i++) { const t = i / rate; out[(s + i) % n] += vol * Math.exp(-t * 3.2) * Math.min(1, t * 200) * (Math.sin(6.2832 * f * t) + .35 * Math.sin(6.2832 * f * 2 * t) * Math.exp(-t * 5)); } }; // (what rings on past the end is heard at the start: it loops without a seam)
+  notes.forEach((m, i) => play(m, i * beat, 1.5, .26)); low.forEach((m, i) => play(m, i * 4 * beat, 2.4, .3));
+  const w = new DataView(new ArrayBuffer(44 + n * 2)), str = (s, o) => [...s].forEach((c, i) => w.setUint8(o + i, c.charCodeAt(0)));
+  str('RIFF', 0); w.setUint32(4, 36 + n * 2, true); str('WAVEfmt ', 8); w.setUint32(16, 16, true); w.setUint16(20, 1, true); w.setUint16(22, 1, true); w.setUint32(24, rate, true); w.setUint32(28, rate * 2, true); w.setUint16(32, 2, true); w.setUint16(34, 16, true); str('data', 36); w.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) w.setInt16(44 + i * 2, Math.max(-1, Math.min(1, out[i])) * 32000, true); return new Blob([w.buffer], { type: 'audio/wav' });
+}
+function soundTutorial(K) {
+  const { INK, RED, H, tap, times, say, rect, line, disc, dots, panel, rays, cat, bubble, pic, page, title, steps } = K, ch = 'Page sounds';
+  return { title: 'How to use Page sounds', assets: { start: K.board(480, 170, 'START', { s: 84, bg: INK }) }, pages: [
+    title('first', ch, 'music', 'PAGE SOUNDS', 'Music and sounds while you read', 'start'),
+    page('hear', ch, 900, () => { const s = rect(0, 0, 900, H, '#fff') + rays(450, 640, 80, 330, 1100, '#ddd') + panel(50, 50, 800, 164, '', INK) + cat(450, 1080, 520, { happy: 1 }) + [[190, 420, 110], [660, 380, 130], [150, 700, 80], [710, 690, 96]].map(([x, y, q], i) => pic('music', x, y, q, i % 2 ? INK : RED, 2.4)).join('') + panel(50, 1100, 800, 200, ''); say(450, 156, 760, 66, 'DO YOU HEAR IT?', { c: 1, t: 1, col: '#fff' }); say(450, 1166, 740, 36, `This page has a tune of its own. Quiet? Check the volume of your device, or ${tap === 'Tap' ? 'tap' : 'click'} the middle and then the *music* button.`, { c: 1 }); return s; }),
+    steps('add', ch, 1, 'GIVE A PAGE A SOUND', 'music', [['Hold a page', 'Open a gallery and hold a page. You can select more pages, or whole folders.', 'select'], ['Press Sound', 'It is in the menu with three dots, below the page.', 'more'], ['Add sound files', 'From your computer or phone, or one that is already in your library.', 'plus'], [`${tap} its name`, 'There you set how loud it is, and whether it loops or plays only once.', 'tune']]),
+    steps('good', ch, 2, 'GOOD TO KNOW', 'music', [['It goes on without a break', 'When the next page has the same sound, the music simply continues.', 'loop'], ['A whole folder', 'A sound on a folder plays on every page in it, with the pages’ own sounds.', 'folder'], ['Quiet, please', 'The music button in the reading menu mutes everything, or makes it softer.', 'mute']]),
+  ], after: async (g, ids) => { const a = await keepSound(g, 'Music box.wav', musicBox()); g.audio = { [ids.first]: [a], [ids.hear]: [a] }; } };
+}

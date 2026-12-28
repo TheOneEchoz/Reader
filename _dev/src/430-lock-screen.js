@@ -142,7 +142,7 @@ function pwField(id, label, auto, optional, user) {
   return h('div', { class: 'field' }, h('label', { class: 'label', for: id }, label),
     h('input', { class: 'text', id, type: 'password', autocomplete: auto, required: !optional, oninput: () => { if (says) says.look(); } }), says);
 }
-/* A new account says how it mostly reads; this becomes its default (each gallery can still have its own). */
+/* How somebody mostly reads becomes the default of the account (each gallery can still have its own). A new account is asked by its tutorial (400); here only one that joins a library, which gets none. */
 const READ_AS = { manga: { mode: 'single', dir: 'rtl' }, comic: { mode: 'single', dir: 'ltr' }, webtoon: { mode: 'vertical', dir: 'ltr' } };
 const READ_SAYS = { manga: 'One page at a time, from right to left.', comic: 'One page at a time, from left to right.', webtoon: 'Scrolling down.' };
 function readAsField(onPick) {
@@ -179,7 +179,8 @@ async function showSetup(joinRaw) {
       if (joinRaw) { Sync.st.enabled = true; await Sync.saveSt(); }
     });
     afterUnlock(!joinRaw);
-  } }, userField('user1'), pwField('pw1', 'Password', 'new-password', false, () => $('#user1').value), pwField('pw2', 'Type the password again', 'new-password'), hintField(''), legacy ? null : readAsField(v => { readAs = v; if (!joinRaw) tutPrepare(v); }), err, btn, prog);
+  } }, userField('user1'), pwField('pw1', 'Password', 'new-password', false, () => $('#user1').value), pwField('pw2', 'Type the password again', 'new-password'), hintField(''), legacy ? null : joinRaw ? readAsField(v => { readAs = v; }) : null, err, btn, prog);
+  if (!legacy && !joinRaw) tutPrepare(readAs = READ_AS.manga); // (the tutorial asks how they read)
   lockShell(
     h('h1', {}, joinRaw ? 'Set a password for this device' : 'Protect your library'),
     h('p', { class: 'hint' }, joinRaw
@@ -441,7 +442,8 @@ function openNewAccount(fromLock) {
     }
   } },
     h('p', { class: 'hint' }, 'Every account has its own username, password, galleries, settings and sync. Accounts cannot see or change each other.'),
-    userField('na-user'), pwField('na-pw1', 'Password for the new account', 'new-password', false, () => $('#na-user').value), pwField('na-pw2', 'Type it again', 'new-password'), hintField(''), readAsField(v => { readAs = v; if (fromLock) tutPrepare(v); }), err, btn, prog);
+    userField('na-user'), pwField('na-pw1', 'Password for the new account', 'new-password', false, () => $('#na-user').value), pwField('na-pw2', 'Type it again', 'new-password'), hintField(''), err, btn, prog);
+  readAs = READ_AS.manga; if (fromLock) tutPrepare(readAs); // (the tutorial asks how they read)
   openSheet('New account', form);
   lockCursor('na-user');
 }

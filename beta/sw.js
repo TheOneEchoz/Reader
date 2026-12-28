@@ -1,6 +1,6 @@
 // Tankōbon Reader service worker: keeps the app working offline.
-const CACHE = 'tankobon-beta-v171';
-const SHELL = ['./', './index.html', './Sortable.min.js', './addon-games.js', './addon-images.js', './addon-site.js', './addon-sounds.js', './apple-touch-icon.png', './capacitor.js', './icon-192.png', './icon-512.png', './jbig2.wasm', './jsQR.js', './jszip.min.js', './manifest.webmanifest', './maskable-512.png', './openjpeg.wasm', './p2p.js', './pdf.min.js', './pdf.worker.min.js', './qcms_bg.wasm', './qrcode.js'];
+const CACHE = 'tankobon-beta-v173';
+const SHELL = ['./', './index.html', './Sortable.min.js', './addon-buttons.js', './apple-touch-icon.png', './capacitor.js', './icon-192.png', './icon-512.png', './jbig2.wasm', './jsQR.js', './jszip.min.js', './manifest.webmanifest', './maskable-512.png', './openjpeg.wasm', './p2p.js', './pdf.min.js', './pdf.worker.min.js', './qcms_bg.wasm', './qrcode.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k.startsWith('tankobon-beta-')).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -10,6 +10,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // Ren'Py for the game player is downloaded by the app itself and kept encrypted: never cached here
   if (url.pathname.includes('/renpy/')) return;
+  if (/\/addon-[a-z]+\.js$/.test(url.pathname) && !SHELL.includes('.' + url.pathname.slice(url.pathname.lastIndexOf('/')))) return; // (the app keeps the add-ons it has by itself; one comes with it)
   if (url.pathname.includes('/modder/')) return; // (the modder is another app, with its own updates)
   if (url.pathname.includes('/about/')) return; // (the page for new people: never kept, and never answered with the app)
   if (url.origin === location.origin) {

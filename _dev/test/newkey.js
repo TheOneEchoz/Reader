@@ -23,8 +23,8 @@ const page = {
   await ctx.route('**/fonts.g*/**', r => r.abort());
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1');
-  await p.fill('#user1', 'first'); await p.fill('#pw1', 'firstpass1'); await p.fill('#pw2', 'firstpass1'); await p.click('#read-as button:has-text("Webtoons")'); await p.click('#v-lock button[type=submit]');
-  await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForTimeout(4000);
+  await p.fill('#user1', 'first'); await p.fill('#pw1', 'firstpass1'); await p.fill('#pw2', 'firstpass1'); await p.click('#v-lock button[type=submit]');
+  await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForTimeout(4000); await p.evaluate(() => { Object.assign(GLOBAL, READ_AS.webtoon); return saveMeta(); }); // (as the tutorial does)
   const g1 = await p.evaluate(page.fill), a = await p.evaluate(page.count);
   ok('the reading choice is kept', a.mode === 'vertical', a.mode); ok('all records open', a.n === a.all && a.n > 8, `${a.n} of ${a.all}`);
   // a second account

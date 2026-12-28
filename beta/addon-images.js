@@ -1,4 +1,4 @@
-/* add-on images for version 171 */
+/* add-on images for version 173 */
 /* ================= find variants =================
    Several versions of the same picture (a hat added, another expression…) become one layered image:
    a base with what they all share, plus one layer per version with only what is different about it.
@@ -1667,7 +1667,12 @@ function openImageTools(c) {
   openSheet(n === 1 ? 'Editing tools · 1 image' : `Editing tools · ${plural(n, 'image')}`, h('div', { class: 'stack' }, tools.length ? h('div', { class: 'setlist' }, tools) : null,
     h('p', { class: 'hint' }, ([...sel].some(k => k[0] === 'c') ? 'A selected folder counts as every image inside it. ' : '') + more)));
 }
-Parts.add('images', {
+const imagesTutorial = K => ({ title: 'How to use Image editing', assets: { start: K.board(480, 170, 'START', { s: 84, bg: K.INK }) }, pages: [
+  K.title('first', 'Image editing', 'brush', 'IMAGE EDITING', 'Paint, layers and variants', 'start'),
+  K.steps('open', 'Image editing', 1, 'EDIT A PICTURE', 'brush', [['Hold a picture', 'Open a gallery and hold one of its pages, so that it is selected.', 'select'], ['Press Editing tools', 'It is in the menu with three dots, below the page.', 'more'], ['Edit image', 'Brush, eraser, fill and changing colours. You can undo every step.', 'brush']]),
+  K.steps('layers', 'Image editing', 2, 'LAYERS', 'layers', [['Add layers', 'Pictures on top of another one, which you can show or hide.', 'layers'], ['Combine as layers', 'Select two or more pictures: the first one is the base, the others go on top.', 'merge'], ['Find variants', 'For versions of the same picture: it makes a layer of what is different in each.', 'variants'], ['Layer library', 'In Settings: layers you want to use on many pictures.', 'folder']]),
+] });
+Parts.add('images', { addonTutorial: imagesTutorial,
   pageTools: openImageTools,
   editImage: (...a) => openImageEditor(...a),
   pickLayers: (...a) => openLayLibPicker(...a),

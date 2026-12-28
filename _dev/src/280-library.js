@@ -99,7 +99,7 @@ const insideText = (chs, i, n) => { const f = kidsIn(chs, i); return `${f ? plur
 function galleryItem(g, tq) {
   const pi = progressInfo(g), tp = totalPages(g), done = pi && pi.flat >= tp, own = tagsOf(g, 'c:' + ((g.chapters[0] || {}).id));
   return { k: 'G:' + g.id, kind: 'folder', name: g.title, sub: g.chapters[0] && g.chapters[0].root ? insideText(g.chapters, 0, tp) : plural(tp, 'page'), more: ago(g.lastReadAt), thumb: coverId(g), off: g.hide, bar: pi ? 100 * pi.flat / tp : 0,
-    marks: [tagMark(own), g.hide ? h('span', { class: 'offmark' }, icon('eyeoff')) : null], chip: g.sample ? (g.sample === 'tutorial' ? 'TUTORIAL' : 'SAMPLE') : done ? 'READ' : null, dim: done && !g.sample,
+    marks: [tagMark(own), g.hide ? h('span', { class: 'offmark' }, icon('eyeoff')) : null], chip: g.sample ? (String(g.sample).startsWith('tut') ? 'TUTORIAL' : 'SAMPLE') : done ? 'READ' : null, dim: done && !g.sample,
     label: tq ? `Pages tagged ${tagLabel(tq)} in ${g.title}` : `Folder ${g.title}, ${plural(tp, 'page')}${g.hide ? ', hidden' : ''}`, open: () => go('detail', { id: g.id, ...tqParams(tq) }) };
 }
 const gameItem = g => ({ k: 'g:' + g.id, kind: 'game', name: g.title, sub: `${gameKind(g)} · ${mb(g.game.size)}`, thumb: coverId(g), chip: 'GAME', marks: null, off: g.hide, label: `Game ${g.title}`, open: () => go('detail', { id: g.id }) });

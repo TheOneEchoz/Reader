@@ -1,13 +1,10 @@
 {
- "version": 171,
- "name": "1.24.0-beta.17",
+ "version": 173,
+ "name": "1.24.0-beta.19",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
-  "addon-games.js",
-  "addon-images.js",
-  "addon-site.js",
-  "addon-sounds.js",
+  "addon-buttons.js",
   "apple-touch-icon.png",
   "capacitor.js",
   "icon-192.png",
@@ -25,7 +22,45 @@
   "qcms_bg.wasm",
   "qrcode.js"
  ],
+ "addons": {
+  "games": {
+   "file": "addon-games.js",
+   "size": 271096,
+   "sha256": "779f16616a755a8332168aca8ba684100a80302b42fd3a4bfcc33b696b1a93b8"
+  },
+  "images": {
+   "file": "addon-images.js",
+   "size": 150518,
+   "sha256": "444dbe85f5e470a472bd97a5d3fb255f661db47fcc84374fb31285c680400563"
+  },
+  "sounds": {
+   "file": "addon-sounds.js",
+   "size": 21276,
+   "sha256": "26df6617786cea42fda60c609d6dce95411bc8ea5928cdd02e5e0876d6da403c"
+  },
+  "video": {
+   "file": "addon-video.js",
+   "size": 14970,
+   "sha256": "966a79b49eccb83b10308bfdaf40e363a3f254dc706019b44f8c86c0ec43d1c5"
+  },
+  "buttons": {
+   "file": "addon-buttons.js",
+   "size": 31074,
+   "sha256": "3da5872b9479e73eca647b5fa7087e23bf1add2a2265b0f8a775dee9df65fc35"
+  },
+  "site": {
+   "file": "addon-site.js",
+   "size": 14378,
+   "sha256": "bd9b88058c89e2e06e4198464a057b4406d82108fa221bb5eb86e170bd13be2b"
+  }
+ },
  "notes": [
-  "Choosing a cover for a folder or gallery now starts with the images already in the app: go through your folders, or search all of them. A separate button opens the files on your computer or phone."
+  "New add-on that comes with the app: Page buttons. Put any picture (a character, a sign), a box with words or a hidden place to tap on a page, and say where it leads. Stories can have choices now.",
+  "New add-on: Video tools. Speed, subtitles (SRT and VTT), going on where you stopped, cutting off the start or the end without changing the video, and keeping a still picture as a page.",
+  "The tutorial is new. It asks how you read, by tapping, and changes its pages to match. It is only about reading.",
+  "Each add-on brings a short tutorial of its own. Page buttons brings a small story where you choose: Settings → Add-ons → Page buttons → How to use it.",
+  "The position slider works for videos recorded in a browser, which do not say how long they are.",
+  "A gallery that is deleted while it is open in the reader, here or from another device, no longer comes back empty.",
+  "All add-ons are marked Beta: they are still being developed, and may not work well everywhere yet."
  ]
 }

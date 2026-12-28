@@ -1,9 +1,11 @@
 /* ================= the reader ================= */
+const BTN_ASKED = new Set(); // (galleries with buttons that were opened without the add-on for them)
 async function openReader(id, ch, page, start, scope, only, tq) {
   const g = await S.gal(id);
   if (!g) return go('library', {}, true);
   if (isGame(g)) return go('game', { id }, true);
   await Addons.needed(g);
+  if (Btn.any(g) && !Parts.has('buttons') && !BTN_ASKED.has(g.id)) { BTN_ASKED.add(g.id); await Addons.offer('buttons', 'Some pages here have buttons.'); }
   R.g = g; R.p = effPrefs(g); R.nums = Tree.nums(g.chapters); PIN.clear();
   const sci = scope ? g.chapters.findIndex(c => c.id === scope) : -1;
   R.extra = sci >= 0 && !tq; R.within = tq && sci > 0 ? sci : 0; R.scope = sci; R.only = !!only; R.tq = tq || null;
@@ -62,7 +64,7 @@ function buildSpreads() {
     // the first page of a chapter alone (or not, when that chapter is shifted by one)
     if (pg.i === 0 && (!!R.p.coverAlone !== (R.p.shift || []).includes(R.g.chapters[pg.ch].id))) { flush(); cur = [i]; flush(); return; }
     if (wide) { flush(); cur = [i]; flush(); return; }
-    cur.push(i); if (cur.length === 2) flush();
+    cur.push(i); if (cur.length === 2 || Parts.ask('pageStops', pg.id)) flush();
   });
   flush();
 }
@@ -74,13 +76,20 @@ const Vid = {
   async make(u) {
     const v = document.createElement('video'); v.playsInline = true; v.preload = 'auto'; v.draggable = false; v.disablePictureInPicture = true; v.loop = UI.vidLoop !== false; v.muted = !!UI.vidMute;
     const ready = new Promise(r => { v.addEventListener('loadeddata', r, { once: true }); v.addEventListener('error', r, { once: true }); setTimeout(r, 4000); });
-    v.src = u; await ready; return v;
+    v.src = u; await ready;
+    if (v.duration === Infinity) { // (recorded in a browser: its length is not written in it, and is only known once its end was looked for)
+      const once = (ev, ms) => new Promise(r => { v.addEventListener(ev, r, { once: true }); setTimeout(r, ms); });
+      let p = once('seeked', 3000); v.currentTime = 1e9; await p; p = once('seeked', 1500); v.currentTime = 0; await p;
+    }
+    return v;
   },
+  /* the part of it that plays, in seconds: all of it, or what an add-on left of it */
+  span: el => el._span || [0, isFinite(el.duration) ? el.duration : 0],
   /* play the video of the page on screen, stop any other */
   follow() {
     let el = null;
     if (CUR.view === 'reader' && R.g && R.pages.length) el = paged(R.p.mode) ? spread.querySelector('video') : strip.querySelector(`.pg[data-i="${R.pos}"] video`);
-    if (el !== this.el) { if (this.el) this.el.pause(); this.el = el; if (el) { el._stopped = false; this.watch(el); } }
+    if (el !== this.el) { if (this.el) this.el.pause(); this.el = el; Parts.all('videoShown', el); this.fill = true; if (el) { el._stopped = false; this.watch(el); } }
     if (el && !el._stopped && el.paused && !document.hidden) this.play(el);
     this.draw();
   },
@@ -100,12 +109,12 @@ const Vid = {
     const b = (label, fn) => h('button', { class: 'iconbtn', type: 'button', 'aria-label': label, title: label, onclick: () => { fn(); this.wake(); } });
     const pp = b('Play or pause', () => this.toggle()), snd = b('Sound', () => { const el = this.el; if (!el) return; UI.vidMute = !el.muted; el.muted = UI.vidMute; saveMeta(); });
     const loop = b('Repeat', () => { UI.vidLoop = UI.vidLoop === false; if (this.el) this.el.loop = UI.vidLoop; saveMeta(); this.draw(); });
-    const pos = h('input', { type: 'range', min: 0, max: 1000, value: 0, 'aria-label': 'Place in the video', oninput: () => { const el = this.el; if (el && isFinite(el.duration)) el.currentTime = pos.value / 1000 * el.duration; this.wake(); } });
+    const pos = h('input', { type: 'range', min: 0, max: 1000, value: 0, 'aria-label': 'Place in the video', oninput: () => { const el = this.el; if (el) { const [a, z] = this.span(el); if (z > a) el.currentTime = a + pos.value / 1000 * (z - a); } this.wake(); } });
     const time = h('span', { class: 'num' });
-    this.bar = h('div', { id: 'vidbar', hidden: true, role: 'group', 'aria-label': 'Video' }, pp, pos, time, snd, loop);
+    this.bar = h('div', { id: 'vidbar', hidden: true, role: 'group', 'aria-label': 'Video' }, pp, pos, time, snd, loop, this.more = h('span', { class: 'vidmore' }));
     for (const ev of ['pointerdown', 'click', 'wheel']) this.bar.addEventListener(ev, e => e.stopPropagation());
     this.set = el => {
-      const d = isFinite(el.duration) ? el.duration : 0; if (document.activeElement !== pos || !pos.matches(':active')) pos.value = d ? el.currentTime / d * 1000 : 0; time.textContent = `${t(el.currentTime)} / ${t(d)}`;
+      const [a, z] = this.span(el), d = Math.max(0, z - a), at = clamp(el.currentTime - a, 0, d || 1e9); if (document.activeElement !== pos || !pos.matches(':active')) pos.value = d ? at / d * 1000 : 0; time.textContent = `${t(at)} / ${t(d)}`;
       const st = `${el.paused}${el.muted}${el.loop}`; if (st === this.st) return; this.st = st;
       pp.replaceChildren(icon(el.paused ? 'play' : 'pause')); pp.setAttribute('aria-label', el.paused ? 'Play' : 'Pause'); pp.title = el.paused ? 'Play' : 'Pause';
       snd.replaceChildren(icon(el.muted ? 'mute' : 'volume')); snd.setAttribute('aria-pressed', String(!el.muted)); loop.replaceChildren(icon('loop')); loop.setAttribute('aria-pressed', String(el.loop));
@@ -115,6 +124,7 @@ const Vid = {
   draw() {
     const el = this.el; if (!el && !this.bar) return; if (!this.bar) this.build();
     if (this.bar.hidden !== !el) { this.bar.hidden = !el; if (el) this.wake(); }
+    if (el && this.fill) { this.fill = false; this.more.replaceChildren(...Parts.all('videoButtons').flat()); }
     if (el) { this.set(el); this.bar.classList.toggle('playing', !el.paused); }
   },
 };
@@ -143,7 +153,7 @@ function preloadAround() {
   for (let d = 1; d <= behind; d++) want.push(R.pos - d);
   const keys = new Set(currentIdx().map(i => R.pages[i].k));
   want.forEach(j => { if (j >= 0 && j < R.pages.length && (Math.abs(j - R.pos) <= 2 || !isVideo(R.g, R.pages[j].id))) keys.add(R.pages[j].k); }); // (videos are big: only the nearest ones)
-  const ids = new Set([...keys].map(k => k.split('#')[0]));
+  const ids = new Set([...keys].map(k => k.split('#')[0])); Btn.pics(R.g, ids).forEach(x => { ids.add(x); imgURL(x); }); // (the pictures of their buttons too)
   for (const k of [...PRE.keys()]) if (!keys.has(k)) { PRE.delete(k); READY.delete(k); }
   // only the pages being prepared stay decrypted; everything else is released
   PIN.clear(); ids.forEach(id => PIN.add(id));
@@ -194,7 +204,7 @@ async function renderPaged() {
   showSpread(nodes, !shown);
   requestAnimationFrame(() => setTimeout(preloadAround, 0));
 }
-function label(img, idx) { const t = `Page ${R.pages[idx].i + 1}`; if (img.tagName === 'VIDEO') img.setAttribute('aria-label', t); else img.alt = t; return img; }
+function label(img, idx) { img.dataset.pg = idx; const t = `Page ${R.pages[idx].i + 1}`; if (img.tagName === 'VIDEO') img.setAttribute('aria-label', t); else img.alt = t; return img; }
 function showSpread(nodes, newPage) {
   if (isRTL()) nodes = [...nodes].reverse();
   const prev = { ...R.zoom }, keep = !newPage || (R.p.keepZoomPos && Math.abs(prev.s - 1) > .01 && spread.childElementCount > 0);
@@ -202,7 +212,7 @@ function showSpread(nodes, newPage) {
   const ci = currentIdx(), one = ci.length === 1 && R.pages[ci[0]], tall = !!one && R.p.fit === 'screen' && (() => { const [w, hh] = dims(one.id); return hh > w * 2.2; })();
   spread.className = `spread fit-${R.p.fit} n${nodes.length}` + (tall ? ' tallfit' : '');
   if (R.p.fit === 'screen') stage.classList.toggle('t-y', tall);
-  spread.replaceChildren(...nodes); Vid.follow();
+  spread.replaceChildren(...nodes); Parts.all('spreadShown'); Vid.follow();
   if (!keep) { stage.scrollTop = 0; stage.scrollLeft = isRTL() ? stage.scrollWidth : 0; }
   // coming back to a tall page: to where you were on it
   if (R.startFrac != null) { const f = R.startFrac; R.startFrac = null; const put = () => { if (stage.scrollHeight > stage.clientHeight + 2) stage.scrollTop = f * (stage.scrollHeight - stage.clientHeight); }; requestAnimationFrame(put); setTimeout(put, 250); }
@@ -224,7 +234,7 @@ async function preview(id, n) {
   return img;
 }
 function step(d) {
-  if (!R.pages.length) return; R.turnDir = d;
+  if (!R.pages.length) return; if (Parts.ask('turning', d)) return; R.turnDir = d;
   if (R.p.mode === 'double') {
     const k = R.spreadOf[R.pos] + d;
     if (k < 0) return rToast('', 'This is the first page');
@@ -253,7 +263,7 @@ async function endCard() {
 function goToIdx(idx, frac) {
   idx = clamp(idx, 0, R.pages.length - 1);
   if (paged(R.p.mode)) { R.pos = R.p.mode === 'double' ? R.spreads[R.spreadOf[idx]][0] : idx; renderPaged(); posChanged(); }
-  else { R.pos = idx; scrollToIdx(idx, frac || 0); posChanged(); }
+  else { R.pos = idx; Parts.all('stripAt', idx); scrollToIdx(idx, frac || 0); posChanged(); }
 }
 const runOf = pos => { let r = 0; for (let k = 0; k < R.runs.length; k++) if (R.runs[k] <= pos) r = k; return r; };
 function jumpChapter(dir) {
@@ -289,10 +299,11 @@ function saveProgress(now) {
     if (R.p.mode === 'vertical' && R.anchor) { const a = R.pages[R.anchor.idx]; if (a && a.ch === c.ch) g.progress.anchor = { page: a.i, frac: R.anchor.frac }; }
     g.lastReadAt = g.progressAt = Date.now();
     try {
-      const cur = (await S.gal(g.id)) || g;
+      const cur = await S.gal(g.id); if (!cur) return; // (deleted while it was open, here or on another device: it must not come back)
       const prefsChanged = JSON.stringify(cur.prefs || {}) !== JSON.stringify(g.prefs || {});
       Object.assign(cur, { progress: g.progress, lastReadAt: g.lastReadAt, progressAt: g.progressAt, prefs: g.prefs, read: [...new Set([...(cur.read || []), ...(g.read || [])])] });
-      if (prefsChanged) cur.updatedAt = Date.now();
+      const vidsChanged = Vrec.sum(cur) !== Vrec.sum(g); if (g.vids) cur.vids = g.vids; else delete cur.vids;
+      if (prefsChanged || vidsChanged) cur.updatedAt = Date.now();
       await S.putGal(cur); Sync.touched(cur.id);
     } catch (e) { console.error(e); }
   };
@@ -377,6 +388,7 @@ let rToastT;
 /* “Chapter 3” once, not “CHAPTER 3 / Chapter 3” */
 function chapToast(ci) {
   const n = R.nums[ci], crumb = Tree.crumb(R.g.chapters, ci), same = n && new RegExp('^(ch(apter|\\.)?\\s*)?0*' + n + '$', 'i').test(R.g.chapters[ci].title.trim());
+  if (Btn.any(R.g)) return; // (in a story with choices the folders are its paths: their names would give them away, and lie over the buttons)
   rToast(n && !same ? `Chapter ${n}` : '', same ? crumb.replace(/[^›]*$/, `Chapter ${n}`) : crumb);
 }
 function rToast(small, big) {
@@ -400,7 +412,7 @@ function buildStrip() {
     const [w, hh] = dims(pg.id);
     frag.append(h('div', { class: 'pg', 'data-i': idx, style: `aspect-ratio:${w}/${hh}` + (v ? '' : `;height:calc(min(100%,calc(100vw * ${(hh / w).toFixed(4)})) * var(--z,1))`) }));
   });
-  strip.append(frag);
+  strip.append(frag); Parts.all('stripAt', R.pos);
   R.io = new IntersectionObserver(ents => ents.forEach(e => e.isIntersecting ? loadPg(e.target) : unloadPg(e.target)), { root: strip, rootMargin: v ? '300% 0px' : '0px 300%' });
   $$('.pg', strip).forEach(e => R.io.observe(e));
   const a = R.anchor && R.pages[R.anchor.idx] && R.pages[R.anchor.idx].ch === R.pages[R.pos].ch ? R.anchor : { idx: R.pos, frac: 0 };
@@ -417,10 +429,10 @@ function loadPg(el) {
     } }
   const img = new Image(); img.decoding = 'async'; img.draggable = false; img.alt = `Page ${+el.dataset.i + 1}`;
   el.append(img);
-  const pg = R.pages[+el.dataset.i];
+  const pg = R.pages[+el.dataset.i]; Parts.all('stripPage', el, pg);
   Lay.url(R.g, pg.id, pg.v).then(u => { if (u && el._want && img.isConnected) img.src = u; });
 }
-function loadVid(el, pg, i) { el._later = false; imgURL(pg.id).then(async u => { if (!u || !el._want) return; const v = label(await Vid.make(u), i); if (!el._want) return; el.replaceChildren(v); Vid.follow(); }); }
+function loadVid(el, pg, i) { el._later = false; imgURL(pg.id).then(async u => { if (!u || !el._want) return; const v = label(await Vid.make(u), i); if (!el._want) return; el.replaceChildren(v); Parts.all('stripPage', el, pg); Vid.follow(); }); }
 /* videos passed over for being far away are read once they are near */
 function nearVids() { for (let i = R.pos - 3; i <= R.pos + 3; i++) { const el = strip.querySelector(`.pg[data-i="${i}"]`); if (el && el._want && el._later) loadVid(el, R.pages[i], i); } }
 function unloadPg(el) { el._want = false; el._later = false; const v = el.querySelector('video'); if (v) v.pause(); el.replaceChildren(); }
@@ -464,7 +476,7 @@ function stripSingleTap(cx, cy) {
   if (reader.classList.contains('ui')) return toggleUI(false);
   const r = strip.getBoundingClientRect(), v = R.p.mode === 'vertical';
   const z = tapZone((cx - r.left) / r.width, (cy - r.top) / r.height); if (!z) return toggleUI();
-  const d = z === 'next' ? 1 : -1;
+  const d = z === 'next' ? 1 : -1; if (Parts.ask('turning', d)) return;
   if (v) strip.scrollBy({ top: d * r.height * .8, behavior: 'smooth' });
   else strip.scrollBy({ left: d * (isRTL() ? -1 : 1) * r.width * .8, behavior: 'smooth' });
 }
@@ -484,6 +496,7 @@ let tapGuideT = 0;
 function showTapGuide(force) {
   const el = $('#tapguide'); clearTimeout(tapGuideT);
   if (!R.p.tapZones || (!R.p.tapGuide && !force)) { el.hidden = true; return; }
+  if (!force && (R.g.sample || Btn.any(R.g))) { el.hidden = true; return; } // (it would lie over the buttons, and the tutorial tells it)
   if (!force) { if ((UI.tapGuideSeen || 0) >= 3) { el.hidden = true; return; } UI.tapGuideSeen = (UI.tapGuideSeen || 0) + 1; saveMeta(); }
   const lay = R.p.tapLayout || 'sides', v = R.p.mode === 'vertical';
   const box = (cls, css, label) => h('div', { class: 'tg ' + cls, style: css }, h('span', {}, label));
@@ -701,6 +714,7 @@ document.addEventListener('keydown', e => {
   if (k === 'Escape') { if (reader.classList.contains('ui')) toggleUI(false); else back(); return; }
   if (k === 'm' || k === 'Enter') return toggleUI();
   if (k === 'p' && Vid.el) return Vid.toggle();
+  if (Vid.el && Parts.ask('videoKey', k)) { e.preventDefault(); return; }
   if (k === '+' || k === '=') { e.preventDefault(); return zoomStep(1); }
   if (k === '-' || k === '_') { e.preventDefault(); return zoomStep(-1); }
   if (k === '0') return zoomCenter(1);
@@ -711,7 +725,7 @@ document.addEventListener('keydown', e => {
   if (!paged(R.p.mode)) {
     // scrolling modes: the same moves as the tap zones
     const v = R.p.mode === 'vertical', r = strip.getBoundingClientRect(), fwd = ['ArrowDown', ' ', 'PageDown'].includes(k) || (k === 'ArrowRight' && !isRTL()) || (k === 'ArrowLeft' && isRTL()), bwd = ['ArrowUp', 'PageUp'].includes(k) || (k === 'ArrowLeft' && !isRTL()) || (k === 'ArrowRight' && isRTL());
-    if (!fwd && !bwd) return; e.preventDefault(); const d = fwd ? 1 : -1;
+    if (!fwd && !bwd) return; e.preventDefault(); const d = fwd ? 1 : -1; if (Parts.ask('turning', d)) return;
     if (v) strip.scrollBy({ top: d * r.height * .8, behavior: 'smooth' }); else strip.scrollBy({ left: d * (isRTL() ? -1 : 1) * r.width * .8, behavior: 'smooth' });
     return;
   }

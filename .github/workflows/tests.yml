@@ -32,7 +32,7 @@ jobs:
           python3 _dev/build.py beta /tmp/bt
           # the installed apps open a version only if its number is higher than that of the normal one they came with
           python3 -c "import json; n, b = (json.load(open(p + 'version.json'))['version'] for p in ('', 'beta/')); assert b > n, f'the experimental version ({b}) needs a higher number than the normal one ({n})'" || { echo "::error::the experimental version needs a higher number than the normal one"; exit 1; }
-          for f in index.html sw.js version.json; do cmp /tmp/bt/$f beta/$f || { echo "::error::beta/$f is not what _dev builds. Run python3 _dev/build.py beta"; exit 1; }; done
+          for f in index.html sw.js version.json $(cd beta; ls addon-*.js addon-pictures/*); do cmp /tmp/bt/$f beta/$f || { echo "::error::beta/$f is not what _dev builds. Run python3 _dev/build.py beta"; exit 1; }; done
           cp -r about /tmp/bt/about
           (python3 -m http.server 8768 -d /tmp/bt >/dev/null 2>&1 &)
           sleep 1
@@ -41,7 +41,7 @@ jobs:
           set +e # (every test runs, and each one that fails is named)
           bad=0
           export SITE=http://localhost:8768 APPDIR=/
-          for t in parts addons shelf folder_cover back two_devices settings same_password password_rounds backup_same_device zip_bombs guards smoke bugs newkey video readable modder_left cover tutorial about; do
+          for t in parts addons buttons video_tools shelf folder_cover back two_devices settings same_password password_rounds backup_same_device zip_bombs guards smoke bugs newkey video readable modder_left cover tutorial about; do
             echo "== $t"; timeout 240 node _dev/test/$t.js 2>&1 | tee /tmp/$t.log; [ "${PIPESTATUS[0]}" = 0 ] || { bad=1; echo "::error title=$t::$(grep -E 'FAIL|Error' /tmp/$t.log | head -6 | cut -c1-300 | tr '\n' ' ')"; }
           done
           exit $bad

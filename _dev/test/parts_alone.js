@@ -31,7 +31,7 @@ const ADD = ['sounds', 'images', 'games'], ALL = ['games', 'images', 'sounds', '
     const on = ALL.filter(x => !w.includes(x)), n = 'with ' + (on.length === 4 ? 'all again' : on.length ? on.join(' and ') + ' only' : 'nothing but the reader'); await open(k < runs.length ? k + 1 : 0);
     const r = await p.evaluate(async ([m, on]) => {
       const out = {}, wait = ms => new Promise(r => setTimeout(r, ms)), see = q => { const e = document.querySelector(q); return !!e && e.getBoundingClientRect().width > 0; }, has = x => on.includes(x);
-      out.parts = [...Parts.list.keys()].filter(x => Parts.has(x)).sort().join() === [...on].sort().join();
+      out.parts = [...Parts.list.keys()].filter(x => Parts.has(x)).sort().join() === [...on, 'buttons'].sort().join(); // (page buttons come with the app)
       openGlobalSettings(); SET.open.add('Library'); openGlobalSettings(true); await wait(150); out.settings = /Layer library/.test(document.querySelector('#sheetBody').innerText) === has('images'); closeSheet();
       openAddSheet(); await wait(100); out.add = !!document.querySelector('#add-game') === has('games'); closeSheet();
       go('detail', { id: m.game }); await wait(700); out.game = see('#needs-part') === !has('games') && /question/i.test(document.querySelector('#v-detail').innerText);
