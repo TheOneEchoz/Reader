@@ -24,6 +24,9 @@ async function storageSizes(onProg = () => { }, cancelled = () => false) {
     memo.v[g.id] = { u: g.updatedAt || 0, n: pics + small + snd, parts }; out.push({ g, kind: 'gallery', size: pics + small + snd, parts });
   }
   await DB.put('meta', memo).catch(() => { });
+  { let size = 0; const bin = await Bin.list().catch(() => []); // (what is in the bin, together)
+    for (const b of bin) { if (cancelled()) break; if (isGame(b)) { size += b.game.size || 0; continue; } for (const id of await onlyIn(Object.keys(b.meta || {}), b.id)) for (const st of ['images', 'thumbs']) { const r = await ST.get(st, id).catch(() => null); size += r && r.e ? r.e.byteLength : 0; } }
+    if (bin.length) out.push({ b: bin, kind: 'bin', size }); }
   for (const l of await Promise.all(Parts.all('stores'))) for (const s of l) out.push({ s, kind: 'store', size: s.size });
   for (const c of (await MODDER_OLD.clean().catch(() => ({ copies: [] }))).copies) out.push({ c, kind: 'copy', size: c.size }); // (left by an old version of the modder)
   if (!cancelled() && !busy) { // (while something is being added, what it has stored so far is not left over)
@@ -39,11 +42,15 @@ function storageOverview() {
   const draw = items => {
     const total = items.reduce((n, x) => n + x.size, 0), max = Math.max(1, ...items.map(x => x.size));
     const by = k => items.filter(x => x.kind === k).reduce((n, x) => n + x.size, 0);
-    note.textContent = `${mb(total)} in all: galleries ${mb(by('gallery'))}, games ${mb(by('game'))}, add-ons’ downloads ${mb(by('store'))}${by('copy') ? `, copies left by the Modder ${mb(by('copy'))}` : ''}${by('left') ? `, left over ${mb(by('left'))}` : ''}.`;
+    note.textContent = `${mb(total)} in all: galleries ${mb(by('gallery'))}, games ${mb(by('game'))}, add-ons’ downloads ${mb(by('store'))}${by('copy') ? `, copies left by the Modder ${mb(by('copy'))}` : ''}${by('bin') ? `, the bin ${mb(by('bin'))}` : ''}${by('left') ? `, left over ${mb(by('left'))}` : ''}.`;
     box.replaceChildren(...items.map(x => {
       if (x.kind === 'copy') return h('div', { class: 'storerow' },
         h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('span', { style: 'min-width:0;flex:1' }, h('b', {}, x.c.title), h('small', { class: 'hint', style: 'display:block' }, 'A copy in the Modder, not encrypted and not used any more')),
           h('b', { class: 'num', style: 'flex:none' }, mb(x.size)), h('button', { class: 'btn ghost small', onclick: () => openOldCopies(items.filter(y => y.kind === 'copy').map(y => y.c)) }, 'Delete…')),
+        h('div', { class: 'bar' }, h('i', { style: `width:${Math.max(1, 100 * x.size / max)}%` })));
+      if (x.kind === 'bin') return h('div', { class: 'storerow', id: 'storage-bin' },
+        h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('span', { style: 'min-width:0;flex:1' }, h('b', {}, 'The bin'), h('small', { class: 'hint', style: 'display:block' }, `${plural(x.b.length, 'thing')} you deleted in the last ${Bin.DAYS} days`)),
+          h('b', { class: 'num', style: 'flex:none' }, mb(x.size)), h('button', { class: 'btn ghost small', onclick: () => { closeSheet(); openBin(); } }, 'Open')),
         h('div', { class: 'bar' }, h('i', { style: `width:${Math.max(1, 100 * x.size / max)}%` })));
       if (x.kind === 'left') return h('div', { class: 'storerow', id: 'storage-left' },
         h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('span', { style: 'min-width:0;flex:1' }, h('b', {}, 'Left over'), h('small', { class: 'hint', style: 'display:block' }, `Pieces that no gallery or game uses, usually from a game whose adding was interrupted.${x.l.saves ? ` ${x.l.saves === 1 ? 'One more may be a lost save and stays' : `${x.l.saves} more may be lost saves and stay`}: a game's page can look for those.` : ''}`)),
@@ -59,7 +66,7 @@ function storageOverview() {
       const detail = (x.parts || []).filter(([, n]) => n > 0).map(([l, n]) => `${l} ${mb(n)}`).join(' · ');
       const del = h('button', { class: 'btn ghost small', 'aria-label': `Delete ${title}`, onclick: async () => {
         if (x.s) { if (!(await askYes(`Delete the downloaded ${title}?`, x.s.note, 'Delete'))) return; await x.s.remove(); }
-        else { if (!(await askYes(`Delete “${title}”?`, x.kind === 'game' ? 'The game, its saves and its mods are deleted from this device. This cannot be undone.' : 'The gallery and all its pages are deleted. This cannot be undone.', 'Delete'))) return;
+        else { if (!(await askYes(`Delete “${title}”?`, x.kind === 'game' ? 'To free the space at once, the game, its saves and its mods are deleted for good, and not put into the bin. This cannot be undone.' : 'To free the space at once, the gallery and all its pages are deleted for good, and not put into the bin. This cannot be undone.', 'Delete'))) return;
           await withBusy(() => purgeGallery(x.g)); if (!x.g.sample) Sync.deleted(x.g.id); }
         items = items.filter(y => y !== x); draw(items); toast(`${title} deleted.`);
       } }, icon('trash'));

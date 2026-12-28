@@ -281,7 +281,7 @@ async function moveToGallery(src, keys, dst, chId) {
     if (src.tags && src.tags['p:' + id]) { dst.tags = dst.tags || {}; dst.tags['p:' + id] = src.tags['p:' + id]; delete src.tags['p:' + id]; }
     if (src.cover === id) src.cover = null;
   };
-  await Btn.move(src, dst, moved); await Vrec.move(src, dst, moved); moved.forEach(carry);
+  await Btn.move(src, dst, moved); await Vrec.move(src, dst, moved); Marks.carry(src, dst, moved); Places.carry(src, dst, blocks.flatMap(b => b.map(c => c.id))); moved.forEach(carry);
   blocks.forEach(b => b.forEach(c => { const x = c.customCover; if (x && src.meta[x]) { dst.meta[x] = src.meta[x]; delete src.meta[x]; } })); // (a folder's own cover picture)
   const gamesIn = blocks.flatMap(b => b.flatMap(c => (c.games || []).map(id => [id, c.id])));
   if (src.audio) {

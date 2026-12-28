@@ -56,7 +56,7 @@ const Hide = {
     if (!Object.keys(g.hid).length) delete g.hid;
   },
 };
-const saveGallery = async g => { pruneTags(g); Hide.sync(g); g.updatedAt = Date.now(); await S.putGal(g); Sync.touched(g.id); };
+const saveGallery = async g => { pruneTags(g); Places.prune(g); Hide.sync(g); g.updatedAt = Date.now(); await S.putGal(g); if (g.kind !== 'bin') Sync.touched(g.id); };
 
 /* ---------- tags ----------
    g.tags = { 'p:<page id>' | 'c:<folder id>': ['tag', ...] }. Tags are matched without caring about upper/lower case. */

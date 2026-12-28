@@ -1,6 +1,6 @@
 /* ================= the reader ================= */
 const BTN_ASKED = new Set(); // (galleries with buttons that were opened without the add-on for them)
-async function openReader(id, ch, page, start, scope, only, tq) {
+async function openReader(id, ch, page, start, scope, only, tq, place) {
   const g = await S.gal(id);
   if (!g) return go('library', {}, true);
   if (isGame(g)) return go('game', { id }, true);
@@ -14,7 +14,10 @@ async function openReader(id, ch, page, start, scope, only, tq) {
   const at = (ci, i) => R.idx.has(ci + ':' + i) ? R.idx.get(ci + ':' + i) : (R.chStart[ci] >= 0 ? R.chStart[ci] : -1);
   R.anchor = null;
   if (start) R.pos = 0;
-  else if (ch != null && at(ch, page || 0) >= 0) R.pos = at(ch, page || 0);
+  else if (ch != null && at(ch, page || 0) >= 0) {
+    R.pos = at(ch, page || 0); const q = place && Places.of(g, ch); // (where you stopped in a folder: also how far down the page)
+    if (q && q.ci === ch && q.page === page) { if (paged(R.p.mode)) R.startFrac = q.frac == null ? null : q.frac; else if (q.anchor && at(ch, q.anchor.page) >= 0) R.anchor = { idx: at(ch, q.anchor.page), frac: q.anchor.frac }; }
+  }
   else if (R.noProgress) R.pos = 0;
   else { const pi = progressInfo(g); R.pos = pi && at(pi.ci, pi.page) >= 0 ? at(pi.ci, pi.page) : 0; R.startFrac = pi && g.progress && g.progress.frac != null && paged(R.p.mode) ? g.progress.frac : null; if (pi && g.progress.anchor != null && at(pi.ci, g.progress.anchor.page) >= 0) R.anchor = { idx: at(pi.ci, g.progress.anchor.page), frac: g.progress.anchor.frac }; }
   R.pos = clamp(R.pos, 0, Math.max(0, R.pages.length - 1));
@@ -141,6 +144,7 @@ function getPage(key) {
     if (isVideo(R.g, pid)) { const v = await Vid.make(u); READY.add(id); return v; }
     const img = new Image(); img.decoding = 'async'; img.draggable = false; img.src = u;
     try { await img.decode(); } catch (e) { }
+    if (Trim.on(pid)) img._trim = Trim.look(img, key);
     READY.add(id);
     return img;
   });
@@ -180,7 +184,7 @@ async function warmUp() {
     const imgs = (await Promise.all(idxs.map(i => getPage(R.pages[i].k)))).filter(Boolean);
     if (R.pos !== pos || !paged(R.p.mode)) return;
     if (isRTL()) imgs.reverse();
-    const free = imgs.filter(im => im.parentElement !== spread);
+    const free = imgs.filter(im => im.parentElement !== spread); if (free.length === imgs.length) Trim.dress(imgs);
     box.className = `spread fit-${R.p.fit} n${imgs.length}`;
     box.style.width = stage.clientWidth + 'px'; box.style.minHeight = stage.clientHeight + 'px';
     box.replaceChildren(...free);
@@ -192,7 +196,7 @@ async function renderPaged() {
   let shown = false;
   // Full page not ready yet (turning very fast)? Show the small preview right away, then sharpen.
   if (!idxs.every(i => READY.has(R.pages[i].k))) {
-    const quick = await Promise.all(idxs.map(i => READY.has(R.pages[i].k) ? getPage(R.pages[i].k) : preview(R.pages[i].id, n)));
+    const quick = await Promise.all(idxs.map(i => READY.has(R.pages[i].k) ? getPage(R.pages[i].k) : preview(R.pages[i], n)));
     if (tok !== R.tok) return;
     if (quick.every(Boolean)) { showSpread(quick.map((im, k) => label(im, idxs[k])), true); shown = true; }
   }
@@ -212,18 +216,18 @@ function showSpread(nodes, newPage) {
   const ci = currentIdx(), one = ci.length === 1 && R.pages[ci[0]], tall = !!one && R.p.fit === 'screen' && (() => { const [w, hh] = dims(one.id); return hh > w * 2.2; })();
   spread.className = `spread fit-${R.p.fit} n${nodes.length}` + (tall ? ' tallfit' : '');
   if (R.p.fit === 'screen') stage.classList.toggle('t-y', tall);
-  spread.replaceChildren(...nodes); Parts.all('spreadShown'); Vid.follow();
+  Trim.dress(nodes); spread.replaceChildren(...nodes); Parts.all('spreadShown'); Vid.follow();
   if (!keep) { stage.scrollTop = 0; stage.scrollLeft = isRTL() ? stage.scrollWidth : 0; }
   // coming back to a tall page: to where you were on it
   if (R.startFrac != null) { const f = R.startFrac; R.startFrac = null; const put = () => { if (stage.scrollHeight > stage.clientHeight + 2) stage.scrollTop = f * (stage.scrollHeight - stage.clientHeight); }; requestAnimationFrame(put); setTimeout(put, 250); }
   if (newPage) applyStartZoom(keep ? prev : null);
 }
 /* The small copy made at import (240 px wide), stretched to exactly the size the full page will have. */
-async function preview(id, n) {
-  const m = R.g.meta[id]; if (!m) return null;
-  const [w, hh] = m; if (hh > w * 2) return null; // very tall pages have a cropped small copy
+async function preview(pg, n) {
+  const id = pg.id, m = R.g.meta[id]; if (!m || (Trim.on(id) && !Trim.boxes.has(pg.k))) return null; // (its margins are not known yet: it would jump)
+  const [w, hh] = Trim.dims(pg), [w0, h0] = m; if (h0 > w0 * 2) return null; // very tall pages have a cropped small copy
   const u = await imgURL(id, 'thumbs'); if (!u) return null;
-  const img = new Image(); img.src = u; img.draggable = false; img.className = 'ph';
+  const img = new Image(); img.src = u; img.draggable = false; img.className = 'ph'; if (Trim.on(id)) img._trim = Trim.boxes.get(pg.k);
   const r = (w / hh).toFixed(5), fit = R.p.fit;
   img.style.cssText = `aspect-ratio:${w}/${hh};` + (
     fit === 'width' ? `width:${100 / n}vw;height:auto` :
@@ -297,11 +301,11 @@ function saveProgress(now) {
     g.progress = { chapterId: g.chapters[c.ch].id, page: c.i };
     if (paged(R.p.mode) && stage.scrollHeight > stage.clientHeight + 2) g.progress.frac = +(stage.scrollTop / (stage.scrollHeight - stage.clientHeight)).toFixed(4);
     if (R.p.mode === 'vertical' && R.anchor) { const a = R.pages[R.anchor.idx]; if (a && a.ch === c.ch) g.progress.anchor = { page: a.i, frac: R.anchor.frac }; }
-    g.lastReadAt = g.progressAt = Date.now();
+    g.lastReadAt = g.progressAt = Date.now(); { const { chapterId, ...p } = g.progress; Places.note(g, chapterId, p); }
     try {
       const cur = await S.gal(g.id); if (!cur) return; // (deleted while it was open, here or on another device: it must not come back)
       const prefsChanged = JSON.stringify(cur.prefs || {}) !== JSON.stringify(g.prefs || {});
-      Object.assign(cur, { progress: g.progress, lastReadAt: g.lastReadAt, progressAt: g.progressAt, prefs: g.prefs, read: [...new Set([...(cur.read || []), ...(g.read || [])])] });
+      Object.assign(cur, { progress: g.progress, lastReadAt: g.lastReadAt, progressAt: g.progressAt, prefs: g.prefs, read: [...new Set([...(cur.read || []), ...(g.read || [])])], places: Places.merge(cur.places, g.places) }); if (g.marks) { cur.marks = Marks.merge(cur.marks, g.marks); cur.marksAt = Math.max(cur.marksAt || 0, g.marksAt || 0); }
       const vidsChanged = Vrec.sum(cur) !== Vrec.sum(g); if (g.vids) cur.vids = g.vids; else delete cur.vids;
       if (prefsChanged || vidsChanged) cur.updatedAt = Date.now();
       await S.putGal(cur); Sync.touched(cur.id);
@@ -332,7 +336,7 @@ function readerRedraw(id) {
 function updateUI() {
   const g = R.g; $('#rLayers').hidden = !shownLayered(); $('#rSound').hidden = !Parts.has('sounds') && !currentIdx().some(i => R.pages[i] && pageSounds(g, R.pages[i].id, R.pages[i].ch).length); // (with the add-on off, only where there is something to hear)
   $('#rSound').classList.toggle('on', !!Parts.ask('soundsPlaying')); $('#rTitle').textContent = R.tq ? `${g.title} · ${tagLabel(R.tq)}` : R.extra ? `${g.title} · extras` : g.title;
-  const c = R.pages[R.pos];
+  const c = R.pages[R.pos], bm = !!c && shownMarks().some(x => Marks.on(g, x)); $('#rMark').hidden = !c; $('#rMark').setAttribute('aria-pressed', String(bm)); $('#rMark').setAttribute('aria-label', bm ? 'Remove the bookmark' : 'Bookmark this page');
   if (!c) { $('#rChap').textContent = ''; $('#rLabel').textContent = ''; $('#pnum').hidden = true; return; }
   const list = R.chPages[c.ch], n = list.length, posIn = k => list.indexOf(k) + 1;
   const L0 = c.v != null && Lay.of(g, c.id), comb = L0 && L0.presets[c.v] ? ` · ${L0.presets[c.v].name}` : '';
@@ -382,6 +386,7 @@ function setReaderPref(k, v, all) {
   if (k === 'mode' && wasPaged && !paged(v)) R.anchor = { idx: R.pos, frac: 0 };
   if (k === 'mode' && !wasPaged && paged(v)) R.anchor = null;
   if (k === 'stripWidth' && R.p.mode === 'vertical') { strip.style.setProperty('--sw', v + '%'); updateZoomUI(); return; }
+  if (k === 'trim') { PRE.clear(); READY.clear(); if (!paged(R.p.mode)) R.anchor = R.anchor || { idx: R.pos, frac: 0 }; }
   layout();
 }
 let rToastT;
@@ -402,14 +407,14 @@ function teardownStrip() { if (R.io) { R.io.disconnect(); R.io = null; } strip.r
 function buildStrip() {
   teardownStrip();
   const v = R.p.mode === 'vertical';
-  strip.className = v ? 'sv' : 'sh';
+  strip.className = v ? 'sv' : 'sh'; strip.style.overflowAnchor = R.p.trim && Trim.can ? 'none' : ''; // (stripSize does it then)
   strip.style.setProperty('--gap', R.p.gap + 'px'); strip.style.setProperty('--sw', R.p.stripWidth + '%');
   strip.dir = !v && isRTL() ? 'rtl' : 'ltr';
   applyStripZoom();
   const frag = document.createDocumentFragment(); const multi = R.g.chapters.length > 1;
   R.pages.forEach((pg, idx) => {
     if ((idx ? R.pages[idx - 1].ch !== pg.ch : !R.g.chapters[pg.ch].root) && multi && R.p.chapterBreaks) frag.append(h('div', { class: 'sep' }, h('span', {}, R.nums[pg.ch] ? `Chapter ${R.nums[pg.ch]}` : 'Main level'), h('b', {}, Tree.crumb(R.g.chapters, pg.ch))));
-    const [w, hh] = dims(pg.id);
+    const [w, hh] = Trim.dims(pg);
     frag.append(h('div', { class: 'pg', 'data-i': idx, style: `aspect-ratio:${w}/${hh}` + (v ? '' : `;height:calc(min(100%,calc(100vw * ${(hh / w).toFixed(4)})) * var(--z,1))`) }));
   });
   strip.append(frag); Parts.all('stripAt', R.pos);
@@ -430,7 +435,14 @@ function loadPg(el) {
   const img = new Image(); img.decoding = 'async'; img.draggable = false; img.alt = `Page ${+el.dataset.i + 1}`;
   el.append(img);
   const pg = R.pages[+el.dataset.i]; Parts.all('stripPage', el, pg);
+  if (Trim.on(pg.id)) { if (Trim.boxes.has(pg.k)) Trim.show(img, Trim.boxes.get(pg.k)); else img.addEventListener('load', () => { const b = Trim.look(img, pg.k); if (!b || !img.isConnected) return; Trim.show(img, b); stripSize(el, pg); }, { once: true }); }
   Lay.url(R.g, pg.id, pg.v).then(u => { if (u && el._want && img.isConnected) img.src = u; });
+}
+/* a page takes its real place once its margins are known; what is on the screen stays where it is */
+function stripSize(el, pg) {
+  const v = R.p.mode === 'vertical', [w, hh] = Trim.dims(pg), at = v ? pgAt(strip.getBoundingClientRect().left + strip.clientWidth / 2, strip.getBoundingClientRect().top + 2, false) : null, y = at ? at.getBoundingClientRect().top : 0, was = at ? at.offsetHeight : 0;
+  el.style.aspectRatio = `${w}/${hh}`; if (!v) el.style.height = `calc(min(100%,calc(100vw * ${(hh / w).toFixed(4)})) * var(--z,1))`;
+  if (at) { const top = strip.getBoundingClientRect().top, r = at.getBoundingClientRect(), want = at === el && was ? top - (top - y) / was * at.offsetHeight : y; if (Math.abs(r.top - want) > .5) strip.scrollTop += r.top - want; }
 }
 function loadVid(el, pg, i) { el._later = false; imgURL(pg.id).then(async u => { if (!u || !el._want) return; const v = label(await Vid.make(u), i); if (!el._want) return; el.replaceChildren(v); Parts.all('stripPage', el, pg); Vid.follow(); }); }
 /* videos passed over for being far away are read once they are near */
@@ -475,6 +487,7 @@ strip.addEventListener('click', e => {
 function stripSingleTap(cx, cy) {
   if (reader.classList.contains('ui')) return toggleUI(false);
   const r = strip.getBoundingClientRect(), v = R.p.mode === 'vertical';
+  if (Vid.el && !reader.classList.contains('ui') && Parts.ask('screenTapped')) return;
   const z = tapZone((cx - r.left) / r.width, (cy - r.top) / r.height); if (!z) return toggleUI();
   const d = z === 'next' ? 1 : -1; if (Parts.ask('turning', d)) return;
   if (v) strip.scrollBy({ top: d * r.height * .8, behavior: 'smooth' });
@@ -669,6 +682,7 @@ stage.addEventListener('pointerup', e => endPtr(e, false));
 stage.addEventListener('pointercancel', e => endPtr(e, true));
 stage.addEventListener('contextmenu', e => e.preventDefault());
 function onTap(x, y) {
+  if (Vid.el && !reader.classList.contains('ui') && Parts.ask('screenTapped')) return;
   if (!R.p.dblTapScale) return singleTap(x, y);
   // taps on the page-turn edges act right away; double-tap zoom lives in the middle of the screen
   { const r = stage.getBoundingClientRect(), fx = (x - r.left) / r.width;
@@ -719,7 +733,8 @@ document.addEventListener('keydown', e => {
   if (k === '-' || k === '_') { e.preventDefault(); return zoomStep(-1); }
   if (k === '0') return zoomCenter(1);
   if (k === 'l' || k === 'L') return lockNow();
-  if (k === '?' || k === 'h') return openSheet('Keyboard shortcuts', h('ul', { class: 'hint' }, ['→ ← next / previous page (follows the reading direction)', 'Space, Page Down, ↓ next · Page Up, ↑ previous', 'Home / End: first / last page', 'Mouse wheel: turn pages (hold Ctrl to zoom)', '+ / − zoom · 0 fit', 'M or Enter: menu · L: lock · Esc: close'].map(t => h('li', {}, t))));
+  if (k === 'b' || k === 'B') return markPage();
+  if (k === '?' || k === 'h') return openSheet('Keyboard shortcuts', h('ul', { class: 'hint' }, ['→ ← next / previous page (follows the reading direction)', 'Space, Page Down, ↓ next · Page Up, ↑ previous', 'Home / End: first / last page', 'Mouse wheel: turn pages (hold Ctrl to zoom)', '+ / − zoom · 0 fit', 'M or Enter: menu · B: bookmark · L: lock · Esc: close'].map(t => h('li', {}, t))));
   if (k === 'Home') { e.preventDefault(); return goToIdx(0); }
   if (k === 'End') { e.preventDefault(); return goToIdx(R.pages.length - 1); }
   if (!paged(R.p.mode)) {
@@ -785,6 +800,13 @@ $('#rZoomOut').append(icon('zoomout')); $('#rZoomIn').append(icon('zoomin'));
 $('#rZoomOut').addEventListener('click', () => zoomStep(-1)); $('#rZoomIn').addEventListener('click', () => zoomStep(1));
 $('#rZoomLbl').addEventListener('click', () => zoomCenter(1)); $('#rZoomOpts').addEventListener('click', openZoomSheet);
 $('#rLayers').append(icon('layers'));
+/* the page on screen (of two, the first one) is marked; tapped again, it is not */
+const shownMarks = () => R.pages.length ? [...new Set(currentIdx().map(i => R.pages[i] && R.pages[i].id).filter(Boolean))] : [];
+async function markPage() {
+  const ids = shownMarks(), on = !ids.some(x => Marks.on(R.g, x)); if (!ids.length) return;
+  await Marks.set(R.g, on ? ids.slice(0, 1) : ids, on); if (CUR.view !== 'reader') return; updateUI(); rToast('', on ? 'Bookmarked' : 'Bookmark removed');
+}
+$('#rMark').append(icon('bookmark')); $('#rMark').addEventListener('click', () => markPage());
 stage.addEventListener('scroll', () => { if (CUR.view === 'reader' && paged(R.p.mode) && !R.noProgress) saveProgress(); }, { passive: true });
 $('#rLock').append(icon('lock')); $('#rLock').addEventListener('click', lockNow);
 $('#rSound').append(icon('music')); $('#rSound').addEventListener('click', async () => {
@@ -817,7 +839,7 @@ $('#rChapters').addEventListener('click', () => {
   const list = h('div', { class: 'chlist' }, chapterRows(R.g, { cur: c ? { ci: c.ch, page: c.i } : null, read,
     show: i => R.tq ? firstIn(i) >= 0 : R.extra ? (i >= R.scope && i < Tree.end(chs, R.scope)) : (R.p.showHidden || !Tree.hiddenIn(chs, i)),
     has: i => firstIn(i) >= 0, onPick: (f, i) => { closeSheet(); toggleUI(false); const k = firstIn(i); if (k >= 0) goToIdx(k); } }));
-  openSheet('Chapters', list);
+  const bm = Marks.list(R.g).length; openSheet('Chapters', h('div', { class: 'stack' }, h('button', { class: 'btn small', id: 'rMarks', style: 'justify-self:start', onclick: () => openMarks(R.g, 0) }, icon('bookmark'), bm ? `Bookmarks (${bm})` : 'Bookmarks'), list));
   const cur = $('.chrow.current', list); if (cur) setTimeout(() => cur.scrollIntoView({ block: 'center' }), 30);
 });
 $('#rSettings').addEventListener('click', () => openGlobalSettings());

@@ -4,6 +4,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const GAMEDIR = '/tmp/claude-0/games/g8.3.7/the_question-7.0-pc', RT = '/home/claude/reader/renpy/';
+const SITE = process.env.SITE || 'http://localhost:8769';
 let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x ? ' :: ' + x : '')); };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
@@ -11,7 +12,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await ctx.route('**/fonts.g*/**', r => r.abort());
   await ctx.route('https://theoneechoz.github.io/Reader/renpy/**', r => { const f = path.join(RT, decodeURIComponent(new URL(r.request().url()).pathname.replace('/Reader/renpy/', ''))); fs.existsSync(f) ? r.fulfill({ status: 200, body: fs.readFileSync(f) }) : r.fulfill({ status: 404 }); });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));  
-  await p.goto('http://localhost:8769/beta/?stay'); await p.waitForSelector('#user1');
+  await p.goto(SITE + '/beta/?stay'); await p.waitForSelector('#user1');
   await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'user1').catch(() => { });
   await p.evaluate(() => typeof Addons !== 'undefined' && Addons.turnOn('games')); await p.fill('#user1', 'modlink'); await p.fill('#pw1', 'modlinkpw12'); await p.fill('#pw2', 'modlinkpw12'); await p.click('#v-lock button[type=submit]');
   await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForTimeout(1500);
@@ -68,7 +69,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   ok('the game plays in Tankōbon with the modder\'s edits', mark === 42, JSON.stringify(mark));
   await p.click('#gamebox .gameexit'); await p.waitForFunction(() => !document.getElementById('gamebox'), null, { timeout: 20000 }).catch(() => { });
   // locked Tankōbon: the modder waits, and goes on once it is unlocked
-  const mq = await ctx.newPage(); await mq.goto('http://localhost:8769/modder/?tkb=' + gid + '&probe=1');
+  const mq = await ctx.newPage(); await mq.goto(SITE + '/modder/?tkb=' + gid + '&probe=1');
   await mq.waitForTimeout(1500);
   await p.evaluate(() => lockNow()); await p.waitForSelector('#user', { timeout: 20000 });
   const pending = mq.evaluate(id => S.gal(id).then(g => g && g.title), gid);

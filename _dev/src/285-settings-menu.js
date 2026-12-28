@@ -18,7 +18,8 @@ function settingsRows() {
     ['Reading', 'single', `${MODE_LABEL[GLOBAL.mode] || GLOBAL.mode}${GLOBAL.mode !== 'vertical' ? ' · ' + (GLOBAL.dir === 'rtl' ? 'right to left' : 'left to right') : ''}`, null],
     ['Library', 'archive', `Storage, backup, tags${Parts.has('images') ? ', layers' : ''}`, [
       ['space disk memory size folder full free', setItem('archive', 'Storage', h('span', {}, NATIVE ? (DESK ? 'Documents › Tankobon' : 'The app\'s own storage') : ST.folder ? 'A phone folder' : 'This browser', ' · ', usage), out(openStorage))],
-      ['save export import restore copy file', setItem('archive', 'Backup', 'Save your whole library, still encrypted, as a file; or bring one back', out(openBackup))],
+      ['save export import restore copy file remind reminder', setItem('archive', 'Backup', 'Save your whole library, still encrypted, as a file; or bring one back', out(openBackup))],
+      ['bin trash deleted undo restore recover', setItem('trash', 'Bin', 'What you deleted in the last 30 days, to put back or delete for good', out(openBin))],
       ['label rename', setItem('tag', 'Tags', 'Rename, delete or add this account\'s tags', out(openTagManager))],
       Parts.has('images') ? ['images pictures', setItem('layers', 'Layer library', 'Layer images to reuse on any layered image', out(() => Parts.ask('layerLibrary')))] : null,
       ['help how guide learn', setItem('plus', 'Add the tutorial', 'A short gallery that shows how the app works', out(() => { if (CUR.view !== 'library') go('library'); addTutorial(); }))]]],

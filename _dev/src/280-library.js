@@ -37,6 +37,7 @@ async function renderLibrary() {
     banners: [NATIVE ? h('div', { class: 'banner updbanner', id: 'updbanner', hidden: true }) : null,
       ST.folder ? h('div', { class: 'banner' }, h('p', { style: 'margin:0 0 8px' }, 'Your library is still in a phone folder, which is slow. Move it back into the app; nothing is lost.'),
         h('button', { class: 'btn small primary', onclick: () => moveStorage('app', () => renderLibrary()) }, 'Move back into the app')) : null,
+      BackupHint.banner(gals),
       DB.memory ? h('div', { class: 'banner' }, 'This browser is blocking storage, so your library will be lost when you close the page. Open the app in a normal Chrome tab (not incognito) to keep it.') : null],
     empty: every || coming ? null : h('div', { class: 'empty tone' }, h('h2', {}, 'Your shelf is empty'),
       h('p', { class: 'hint', style: 'max-width:40ch' }, 'Pick a folder of images. Every folder inside it stays a folder, and they all read as one continuous book.'),
@@ -83,11 +84,11 @@ async function renderLibrary() {
       await set(on); await done(on ? 'Hidden' : 'Shown again', () => set(!on));
     },
     del: async (ks, done) => {
-      const g1 = await fresh(ks), n = g1.reduce((n, g) => n + totalPages(g), 0); if (!(await askYes(`Delete ${g1.length === 1 ? `“${g1[0].title}”` : `${g1.length} items`}?`, `${n ? `${plural(n, 'page')} will be deleted from this app. ` : ''}Your original files are not touched. This cannot be undone.`, 'Delete'))) return;
-      await withBusy(async () => { for (const g of g1) await deleteGallery(g); }); await done('Deleted');
+      const g1 = await fresh(ks), n = g1.reduce((n, g) => n + totalPages(g), 0); if (!(await askYes(`Delete ${g1.length === 1 ? `“${g1[0].title}”` : `${g1.length} items`}?`, `${n ? `${plural(n, 'page')} will be deleted from this app. ` : ''}${g1.every(g => g.sample) ? '' : binSays(g1.length) + ' '}Your original files are not touched.`, 'Delete'))) return;
+      const went = []; await withBusy(async () => { for (const g of g1) went.push(await Bin.gallery(g)); }); await done(''); Bin.said(went, renderLibrary);
     },
     extra: ks => { const g = ks.length === 1 && byKey.get(ks[0]); return !g ? [] : isGame(g) ? [['play', 'Open its page', '', () => go('detail', { id: g.id })]] : [['edit', 'Details', 'Name, cover, tags and folders', () => go('editor', { id: g.id })], ['lock', 'Encrypted copy', 'A file only your account can open', () => exportOne(g)]]; },
-    menu: () => [['sort', 'Sort', LIB_SORTS[sort][0], () => menuSheet('Sort the library', Object.entries(LIB_SORTS).map(([k, [t]]) => [k === sort ? 'check' : 'sort', t, k === 'manual' ? 'Drag galleries where you want them' : '', async () => { UI.libSort = k; saveMeta(); await renderLibrary(); }]))], hiddenItem(renderLibrary)],
+    menu: () => [['sort', 'Sort', LIB_SORTS[sort][0], () => menuSheet('Sort the library', Object.entries(LIB_SORTS).map(([k, [t]]) => [k === sort ? 'check' : 'sort', t, k === 'manual' ? 'Drag galleries where you want them' : '', async () => { UI.libSort = k; saveMeta(); await renderLibrary(); }]))], ['bookmark', 'Bookmarks', 'Pages you marked, in all galleries', () => openMarks(null, 0, renderLibrary), 'marks-open'], ['trash', 'Bin', 'What you deleted in the last 30 days', openBin, 'bin-open'], hiddenItem(renderLibrary)],
     add: () => openAddSheet() };
   shelfPage(v, P); drawUpdateBanner();
 }
@@ -104,8 +105,8 @@ function galleryItem(g, tq) {
 }
 const gameItem = g => ({ k: 'g:' + g.id, kind: 'game', name: g.title, sub: `${gameKind(g)} · ${mb(g.game.size)}`, thumb: coverId(g), chip: 'GAME', marks: null, off: g.hide, label: `Game ${g.title}`, open: () => go('detail', { id: g.id }) });
 function folderItem(g, ci) {
-  const chs = g.chapters, c = chs[ci], e = Tree.end(chs, ci), n = Tree.subtreePages(chs, ci), pi = progressInfo(g), has = pi && pi.ci >= ci && pi.ci < e, done = !has && (g.read || []).includes(c.id);
-  let at = 0; if (has) { for (let i = ci; i < pi.ci; i++) at += chs[i].pages.length; at += pi.page + 1; }
+  const chs = g.chapters, c = chs[ci], e = Tree.end(chs, ci), n = Tree.subtreePages(chs, ci), pi = progressInfo(g), cur = pi && pi.ci >= ci && pi.ci < e, done = !cur && (g.read || []).includes(c.id), pl = done ? null : Places.of(g, ci), has = !!pl;
+  let at = 0; if (has) { for (let i = ci; i < pl.ci; i++) at += chs[i].pages.length; at += pl.page + 1; }
   return { k: 'c:' + c.id, kind: 'folder', name: c.title, sub: insideText(chs, ci, n), thumb: folderThumb(g, ci), off: c.hide, bar: has ? 100 * at / Math.max(1, n) : done ? 100 : 0, chip: done ? 'READ' : null, dim: done,
     marks: [tagMark(allTagsOf(g, 'c:' + c.id)), c.hide ? h('span', { class: 'offmark' }, icon('eyeoff')) : null], label: `Folder ${c.title}, ${plural(n, 'page')}${c.hide ? ', hidden' : ''}`, open: () => go('detail', { id: g.id, folder: c.id }) };
 }

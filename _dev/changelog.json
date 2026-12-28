@@ -1,5 +1,21 @@
 [
  {
+  "v": 177,
+  "name": "1.24.0-beta.23",
+  "date": "2026-12-28",
+  "beta": true,
+  "items": [
+   "Every account now has its own settings: sorting, hidden things, look, sound and videos, privacy cover, full screen, and which add-ons are on. Until now the accounts of a device shared these. Yours stay as they are.",
+   "Every folder remembers where you stopped in it. Its button says Continue and goes on from there, also when you read something else in between.",
+   "Bookmarks. Tap the bookmark at the bottom of the reader (or press B), and find the pages again in ⋯ → Bookmarks, for one gallery or for all of them. They are shared with your other devices.",
+   "A bin. What you delete waits there for 30 days, encrypted like the rest, and can be put back where it was: ⋯ → Bin in the library. Deleting also shows Undo for a moment.",
+   "New reading setting: Cut off empty margins. The pages are shown without the plain border around them; the pictures themselves are not changed.",
+   "Comic files that carry details about themselves (ComicInfo.xml) get their name, tags, author and description from them.",
+   "The library reminds you to make a backup when the last one is a month old. Settings → Library → Backup says when it was, and how often to be reminded.",
+   "More comic files can be opened: CBT, and CBR files that are ZIP files inside."
+  ]
+ },
+ {
   "v": 176,
   "name": "1.24.0-beta.22",
   "date": "2026-12-28",

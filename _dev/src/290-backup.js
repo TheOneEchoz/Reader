@@ -9,7 +9,7 @@ async function backupList(withGames, only) {
   for (const id of await ST.keys('galleries')) {
     if (only && !only.includes(id)) continue; // (one game or gallery)
     const g = await S.open(await ST.get('galleries', id)); if (!g) continue; // another account's, or unreadable
-    if (g.sample && !only) continue;
+    if ((g.sample && !only) || g.kind === 'bin') continue;
     if (isGame(g)) { if (!withGames) continue; games++; for (const x of await rpyIds(g)) add('images', x); }
     else if (!g.kind) gals++;
     add('galleries', id);
@@ -152,7 +152,7 @@ async function exportOne(g) {
 }
 function openBackup() {
   let withGames = true, cancel = false;
-  const info = h('p', { class: 'hint num' }, 'Counting…'), lbl = h('div', { class: 'num' }), bar = h('div', { class: 'bar' }, h('i', { style: 'width:0%' }));
+  const when = h('p', { class: 'hint', id: 'bk-last', style: 'margin:0' }, BackupHint.last()), info = h('p', { class: 'hint num' }, 'Counting…'), lbl = h('div', { class: 'num' }), bar = h('div', { class: 'bar' }, h('i', { style: 'width:0%' }));
   const prog = h('div', { class: 'progress', hidden: true }, lbl, bar);
   const setP = (d, t, txt) => { prog.hidden = false; lbl.textContent = txt; bar.firstChild.style.width = (100 * d / Math.max(1, t)) + '%'; };
   const count = async () => { const r = await backupList(withGames); info.textContent = `${plural(r.gals, 'gallery').replace('gallerys', 'galleries')}${withGames ? `, ${plural(r.games, 'game')}` : ''} · ${r.list.length.toLocaleString()} records.`; };
@@ -161,7 +161,7 @@ function openBackup() {
     makeB.disabled = restB.disabled = true; cancel = false; busy++;
     try {
       const r = await makeBackup(withGames, (d, t, w) => setP(d, t, `Saving ${d.toLocaleString()} of ${t.toLocaleString()} · ${mb(w)}`), () => cancel);
-      if (r) { setP(1, 1, `Backup saved: ${mb(r.size)}${r.parts > 1 ? ` in ${r.parts} files` : ''}.`); toast(NATIVE && r.files.length ? `Backup saved to ${r.files.join(', ')}.` : `Backup saved (${mb(r.size)}${r.parts > 1 ? `, ${r.parts} files` : ''}).`, 6000); }
+      if (r) { BackupHint.made(); when.textContent = BackupHint.last(); setP(1, 1, `Backup saved: ${mb(r.size)}${r.parts > 1 ? ` in ${r.parts} files` : ''}.`); toast(NATIVE && r.files.length ? `Backup saved to ${r.files.join(', ')}.` : `Backup saved (${mb(r.size)}${r.parts > 1 ? `, ${r.parts} files` : ''}).`, 6000); }
       else prog.hidden = true;
     } catch (e) { toast('The backup was not finished: ' + (e.message || e), 4500); prog.hidden = true; }
     finally { busy = Math.max(0, busy - 1); makeB.disabled = restB.disabled = false; }
@@ -200,9 +200,9 @@ function openBackup() {
   } }, icon('folder'), 'Restore a backup');
   subSheet('Backup', h('div', { class: 'stack' },
     h('p', { class: 'hint' }, 'A backup is one file (or a few, for a big library) with all of this account\'s galleries, pages, tags and games. It stays encrypted: without your password nobody can open it. Keep it on a USB drive, another computer or a cloud drive.'),
-    info,
+    when, info,
     h('div', { class: 'setrow inline' }, h('label', { class: 'lab', for: 'bk-games' }, 'Include games (they can be big)'), gamesSw),
-    h('div', { class: 'row', style: 'flex-wrap:wrap' }, makeB, restB), prog,
+    h('div', { class: 'row', style: 'flex-wrap:wrap' }, makeB, restB), prog, BackupHint.choice(),
     h('p', { class: 'hint' }, 'Restoring adds back what is missing and keeps what you have. A backup made with another password can be restored too: you will be asked for that password.')), () => { cancel = true; });
   count();
 }

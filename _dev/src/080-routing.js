@@ -6,7 +6,7 @@ let CUR = { view: 'library', params: {} };
 const HIST = { words: new Map(), n: 0,
   async set(replace, view, params, path) {
     const cur = history.state || {}, p = { ...params }, w = {}; delete p.scroll;
-    if (view === 'reader') for (const k of ['ch', 'page', 'start']) delete p[k]; // (opened again, it goes on where you stopped)
+    if (view === 'reader') for (const k of ['ch', 'page', 'start', 'place']) delete p[k]; // (opened again, it goes on where you stopped)
     for (const k of ['must', 'any', 'not', 'tag', 'tags']) if (p[k] !== undefined) { w[k] = p[k]; delete p[k]; }
     const st = { view, params: p, path };
     if (Object.keys(w).length) {
@@ -101,7 +101,7 @@ async function render(view, params, scroll) {
     else if (view === 'detail') await renderDetail(params.id, params.folder, tagQuery(params));
     else if (view === 'editor') await renderEditor(params.id, params.folder);
     else if (view === 'game') { if (!Parts.has('games')) return go('detail', { id: params.id }, true); await Parts.ask('openGame', params.id, params.cont); }
-    else if (view === 'reader') await openReader(params.id, params.ch, params.page, params.start, params.scope, params.only, tagQuery(params));
+    else if (view === 'reader') await openReader(params.id, params.ch, params.page, params.start, params.scope, params.only, tagQuery(params), params.place);
   } catch (e) { console.error(e); toast('Something went wrong: ' + (e.message || e)); }
   if (view !== 'reader' && view !== 'game') window.scrollTo(0, scroll || 0);
   if (was === 'reader' && view === 'detail') { const t = $('#v-detail .btile.current'); if (t) { const r = t.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 64) t.scrollIntoView({ block: 'center' }); } } // (the page you were on)

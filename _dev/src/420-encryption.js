@@ -55,7 +55,8 @@ const Crypt = (() => {
 const S = {
   async open(r) { if (!r) return null; let g = r; if (r.e) { try { g = await Crypt.decJSON(r.e); } catch (e) { return null; } } if (g && g.chapters && !g.kind) Tree.ensureRoot(g); return g; },
   async gal(id) { return S.open(await ST.get('galleries', id)); },
-  async gals() { const ids = await ST.keys('galleries'); return (await Promise.all(ids.map(S.gal))).filter(g => g && !g.kind); },
+  /* bin: also what is in the bin */
+  async gals(bin) { const ids = await ST.keys('galleries'); return (await Promise.all(ids.map(S.gal))).filter(g => g && (!g.kind || (bin && g.kind === 'bin'))); },
   async putGal(g) { TAGS = null; await ST.put('galleries', { id: g.id, e: await Crypt.encJSON(g) }); },
   async putBlob(store, id, blob) { await ST.put(store, { id, t: blob.type || 'image/jpeg', e: await Crypt.enc(await blob.arrayBuffer()) }); },
   async blob(store, id) {

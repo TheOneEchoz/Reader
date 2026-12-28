@@ -762,3 +762,8 @@ body.gaming{overflow:hidden}
 .selacts .btn{flex-direction:column;gap:2px;min-height:52px;padding:4px 0;font-size:12px;border-radius:12px}
 .selhead .btn{min-height:44px}.choosing .fab{display:none}
 @media (min-width:720px){.shelf.astiles{grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:20px 14px}.shead h1,.shead h2{font-size:24px}}
+.bmark{position:absolute;right:6px;top:0;z-index:2;color:var(--accent);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));pointer-events:none}.bmark .ic{width:20px;height:20px;fill:currentColor}.shelf .bthumb:has(.bmark) .bchip{right:30px}.shelf.aslist .bmark{right:0;top:-2px}.shelf.aslist .bmark .ic{width:15px;height:15px}
+#rMark[aria-pressed=true]{color:var(--accent)}#rMark[aria-pressed=true] .ic{fill:currentColor}
+.markrow{display:flex;align-items:center;gap:8px;min-width:0}.markgo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:4px 0;min-height:60px}.markgo>span:last-child{min-width:0;display:grid;gap:1px}.markgo b{font-weight:600;overflow-wrap:anywhere}.markgo small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.markpic{flex:none;width:42px;height:58px;border-radius:6px;overflow:hidden;background:var(--surface2)}.markpic img{width:100%;height:100%;object-fit:cover;display:block}.markpic img:not([src]){visibility:hidden}.markrow .btn{flex:none}
+.about{margin:-4px 0 14px;font-size:14px}.about summary{cursor:pointer;color:var(--muted);padding:6px 0;overflow-wrap:anywhere}.about p{margin:4px 0 8px;max-width:70ch;white-space:pre-line;overflow-wrap:anywhere}

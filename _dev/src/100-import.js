@@ -149,23 +149,16 @@ const unzipOne = (file, z) => new Promise((res, rej) => {
 });
 async function expandArchive(file, prefix, entries) {
   if (PDF_EXT.test(file.name || '') || /pdf/i.test(file.type || '')) return expandPdf(file, prefix, entries);
+  const kind = await archiveKind(file);
+  if (kind === 'pdf') return expandPdf(file, prefix, entries);
+  if (kind === 'tar') return archiveEntries(await tarFiles(file), prefix, entries);
+  if (kind === 'rar' || kind === '7z') return archiveEntries(await Unpack.files(file, kind), prefix, entries, { zip: file });
   if (typeof JSZip === 'undefined') throw new Error('The ZIP reader could not load. Check your connection and try again.');
   await zipGuard(file);
   const zip = await JSZip.loadAsync(file);
-  let items = Object.values(zip.files).filter(z => !z.dir && isPageName(z.name) && !hiddenPath(z.name));
-  let paths = items.map(z => z.name.replace(/\\/g, '/'));
-  const tops = new Set(paths.map(p => p.includes('/') ? p.split('/')[0] : ''));
-  let strip = tops.size === 1 && !tops.has('') ? [...tops][0] + '/' : '';
-  items.forEach((z, i) => {
-    const rel = paths[i].slice(strip.length); const parts = rel.split('/');
-    const name = parts.pop(); const inner = parts.join('/');
-    const dir = [prefix, inner].filter(Boolean).join('/');
-    const ext = (name.split('.').pop() || '').toLowerCase();
-    entries.push({ dir, name, zip: file, get: async () => new Blob([await unzipOne(file, z)], { type: MIME[ext] || 'image/jpeg' }) });
-  });
-  return strip ? strip.slice(0, -1) : '';
+  return archiveEntries(Object.values(zip.files).filter(z => !z.dir).map(z => ({ name: z.name, size: (z._data && z._data.uncompressedSize) || 0, get: () => unzipOne(file, z) })), prefix, entries, { zip: file });
 }
-/* Turn picked files into {title, entries:[{dir,name,get}]} */
+/* Turn picked files into {title, entries:[{dir,name,get}]}; entries.infos: what comic files say about themselves, [{dir, info}] */
 async function collect(kind, files) {
   const entries = []; let title = '';
   if (kind === 'folder') {
@@ -175,6 +168,7 @@ async function collect(kind, files) {
       const parts = rel.split('/'); if (parts.length > 1) title = title || parts[0];
       const inner = parts.slice(1, -1).join('/');
       if (isPageName(f.name)) entries.push({ dir: inner, name: f.name, get: () => loadPicked(f) });
+      else if (INFO_XML.test(f.name)) await noteInfo(entries, inner, () => loadPicked(f));
       else if (ZIP_EXT.test(f.name)) await expandArchive(await loadPicked(f), [inner, baseName(f.name)].filter(Boolean).join('/'), entries);
     }
   } else if (kind === 'images') {
@@ -182,7 +176,7 @@ async function collect(kind, files) {
   } else if (kind === 'files') {
     files.filter(isPageFile).forEach(f => entries.push({ dir: '', name: f.name, get: async () => f }));
     const zips = files.filter(f => ZIP_EXT.test(f.name)).sort((a, b) => natural(a.name, b.name));
-    if (zips.length === 1 && !entries.length) { const top = await expandArchive(zips[0], '', entries); title = top || baseName(zips[0].name); }
+    if (zips.length === 1 && !entries.length) { const top = await expandArchive(zips[0], '', entries); title = About.title(entries.infos) || top || baseName(zips[0].name); }
     else { for (const z of zips) await expandArchive(z, baseName(z.name), entries); }
   }
   return { title, entries };
@@ -218,7 +212,7 @@ async function renderPdfPage(doc, i) {
 function pullCover(entries) {
   const i = entries.findIndex(e => !e.dir && /^(cover|folder)\.(jpe?g|png|webp|avif|gif)$/i.test(e.name));
   if (i < 0 || !entries.some(e => e.dir)) return [null, entries];
-  return [entries[i], entries.filter((_, k) => k !== i)];
+  const rest = entries.filter((_, k) => k !== i); rest.infos = entries.infos; return [entries[i], rest];
 }
 async function applyCover(g, e) {
   if (!e) return;
@@ -320,16 +314,16 @@ async function receiveFiles(files) {
   if (!Crypt.ready) { RECEIVED.push(...files); return; } // (after unlocking)
   const { open, rest } = await addonsFor(files);
   if (open) { await open(); if (!rest.some(f => isPageFile(f) || isZipFile(f))) return; files = rest; }
-  const zips = files.filter(f => ZIP_EXT.test(f.name) || /zip|cbz|comicbook|pdf/i.test(f.type || '')), imgs = files.filter(f => !zips.includes(f) && isPageFile(f));
+  const zips = files.filter(isZipFile), imgs = files.filter(f => !zips.includes(f) && isPageFile(f));
   if (!zips.length && !imgs.length) return nobodyOpens(files);
   zips.sort((a, b) => natural(a.name, b.name)); imgs.sort((a, b) => natural(a.name, b.name));
   const single = zips.length + (imgs.length ? 1 : 0) === 1;
   let perFile = true;
-  const name = h('input', { class: 'text', id: 'rcv-name', autocomplete: 'off', value: single ? (zips[0] ? baseName(zips[0].name) : 'Shared images') : '' });
+  const first = single ? (zips[0] ? baseName(zips[0].name) : 'Shared images') : '', name = h('input', { class: 'text', id: 'rcv-name', autocomplete: 'off', value: first }); let given = first; // (given: the name the app wrote there itself)
   const nameField = h('div', { class: 'field' }, h('label', { class: 'label', for: 'rcv-name' }, 'Gallery name'), name);
   nameField.hidden = !single;
   const seg = zips.length > 1 ? h('div', { class: 'seg', role: 'group', 'aria-label': 'How to make galleries' }, [[true, 'A gallery for each file'], [false, 'One gallery, a chapter per file']].map(([v, l]) =>
-    h('button', { 'aria-pressed': String(perFile === v), onclick: e => { perFile = v; $$('button', seg).forEach(b => b.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); nameField.hidden = perFile; if (!perFile && !name.value) name.value = baseName(zips[0].name).replace(/[\s._-]*(v(ol)?|c(h|hapter)?)?[\s._-]*\d+$/i, '') || 'New gallery'; } }, l))) : null;
+    h('button', { 'aria-pressed': String(perFile === v), onclick: e => { perFile = v; $$('button', seg).forEach(b => b.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); nameField.hidden = perFile; if (!perFile && !name.value) given = name.value = baseName(zips[0].name).replace(/[\s._-]*(v(ol)?|c(h|hapter)?)?[\s._-]*\d+$/i, '') || 'New gallery'; } }, l))) : null;
   const status = h('div', { class: 'progress', hidden: true }), lbl = h('div', { class: 'num' }), bar = h('div', { class: 'bar' }, h('i', { style: 'width:0%' }));
   status.append(lbl, bar);
   let cancel = false;
@@ -337,7 +331,7 @@ async function receiveFiles(files) {
     btn.disabled = true; status.hidden = false; busy++;
     const made = []; let added = 0, skipped = 0;
     try {
-      const jobs = [];
+      const jobs = [], own = name.value.trim() !== given && name.value.trim(); // (a name somebody typed stays)
       if (perFile || zips.length <= 1) zips.forEach(z => jobs.push({ title: single ? name.value.trim() : '', files: [z], kind: 'files' }));
       else jobs.push({ title: name.value.trim(), files: zips, kind: 'files' });
       if (imgs.length) jobs.push({ title: single ? name.value.trim() : 'Shared images', files: imgs, kind: 'images' });
@@ -347,11 +341,11 @@ async function receiveFiles(files) {
         const { title, entries: all } = await collect(job.kind, job.files);
         const [coverE, entries] = pullCover(all); // a cover.jpg next to chapter folders is the cover, not a page
         if (!entries.length) { skipped++; continue; }
-        const g = newGallery(job.title || title || baseName(job.files[0].name));
+        const g = newGallery((own && job.title) || About.title(all.infos) || job.title || title || baseName(job.files[0].name));
         await saveGallery(g);
         const r = await importInto(g, groupChapters(entries, g.title), (d, t) => { lbl.textContent = `${jobs.length > 1 ? `Gallery ${j + 1} of ${jobs.length}: ` : ''}page ${d.toLocaleString()} of ${t.toLocaleString()}`; bar.firstChild.style.width = (100 * d / t) + '%'; }, () => cancel);
         if (!g.chapters.some(c => c.pages.length)) { await ST.del('galleries', g.id); skipped++; continue; }
-        await applyCover(g, coverE);
+        await About.files(g, all.infos, { own: true, named: !!own }); await applyCover(g, coverE);
         made.push(g); added += r.done - r.skipped;
       }
     } catch (e) { console.error(e); toast(sayFailed('Could not read those files', e), 4500); }
@@ -435,13 +429,14 @@ function dropTarget() {
 const isImgFile = f => IMG_EXT.test(f.name) || (f.type || '').startsWith('image/');
 /* what can be a page: a picture, or a video the app can play */
 const isPageFile = f => isImgFile(f) || VID_EXT.test(f.name) || /^video\/(mp4|webm|quicktime)/.test(f.type || '');
-const isZipFile = f => ZIP_EXT.test(f.name) || /zip|cbz|comicbook|pdf/i.test(f.type || '');
+const isZipFile = f => ZIP_EXT.test(f.name) || /zip|cbz|cbr|cb7|comicbook|pdf/i.test(f.type || '');
 /* dropped files as import entries; folders keep their structure (dir is relative to the drop) */
 async function dropEntries(files) {
   const entries = [];
   for (const f of files.sort((a, b) => natural(a.relPath || a.name, b.relPath || b.name))) {
     const dir = f.relPath ? f.relPath.split('/').slice(0, -1).join('/') : '';
     if (isPageFile(f)) entries.push({ dir, name: f.name, get: async () => f });
+    else if (INFO_XML.test(f.name)) await noteInfo(entries, dir, async () => f);
     else if (isZipFile(f)) await expandArchive(f, [dir, baseName(f.name)].filter(Boolean).join('/'), entries);
   }
   return entries;
@@ -476,6 +471,7 @@ async function handleDrop(files) {
       const groups = groupChapters(entries, Fc.title);
       groups.forEach(gr => { if (!gr.path.length) gr.chId = Fc.id; else gr.baseId = Fc.id; });
       const r = await importInto(cur, groups, (d, n) => { lbl.textContent = `Adding page ${d.toLocaleString()} of ${n.toLocaleString()}`; bar.firstChild.style.width = (100 * d / n) + '%'; }, () => cancel), stopped = cancel; // (closing the sheet stops it too)
+      await About.files(cur, entries.infos, { base: Fc.id });
       closeSheet();
       toast(`${stopped ? 'Stopped. ' : ''}${plural(r.done - r.skipped, 'page')} added to ${where}${r.skipped ? `, ${r.skipped} could not be read` : ''}.`, 3500);
       render(CUR.view, CUR.params);
@@ -502,6 +498,7 @@ async function galleriesFromFolders(files, tops) {
       const [coverE, entries] = pullCover(await dropEntries(mine)); if (!entries.length) continue;
       const g = newGallery(top); await saveGallery(g);
       await importInto(g, groupChapters(entries, g.title), (d, n) => { lbl.textContent = `${tops.length > 1 ? `Gallery ${j + 1} of ${tops.length}: ` : ''}page ${d.toLocaleString()} of ${n.toLocaleString()}`; bar.firstChild.style.width = (100 * d / n) + '%'; }, () => cancel);
+      await About.files(g, entries.infos, { own: true, named: true }); // (named after its folder)
       await applyCover(g, coverE);
       if (g.chapters.some(c => c.pages.length)) made.push(g); else await ST.del('galleries', g.id);
     }
@@ -523,7 +520,7 @@ function showDropHint() {
   if (dropSeen === key) return; dropSeen = key;
   const [b, s] = [$('b', dropHint), $('.hint', dropHint)];
   if (key.startsWith('lay:')) { b.textContent = LAYDROP.label; s.textContent = 'Full-size images, transparent where they add nothing'; return; }
-  if (!t) { b.textContent = 'Drop to make a new gallery'; s.textContent = 'Images, videos, ZIP, CBZ or PDF files, folders, and what your add-ons open'; return; }
+  if (!t) { b.textContent = 'Drop to make a new gallery'; s.textContent = 'Images, videos, comic, ZIP or PDF files, folders, and what your add-ons open'; return; }
   b.textContent = 'Drop to add here'; s.textContent = '';
   S.gal(t.id).then(g => { if (!g || dropSeen !== key) return; const F = t.folder && g.chapters.find(c => c.id === t.folder); b.textContent = `Drop to add to “${F ? F.title : g.title}”`; s.textContent = 'You can still choose to make a new gallery instead'; });
 }
@@ -548,13 +545,13 @@ function openAddSheet(existing, folder) {
     try {
       const { title, entries: all } = await collect(kind, files);
       const [coverE, entries] = existing ? [null, all] : pullCover(all);
-      if (!entries.length) { toast('No images found there. Supported: JPG, PNG, WEBP, GIF, AVIF, BMP, ZIP, CBZ, PDF.', 3500); opts.hidden = false; status.hidden = true; return; }
+      if (!entries.length) { toast('No images found there. Supported: JPG, PNG, WEBP, GIF, AVIF, BMP, ZIP, CBZ, CBR, CB7, CBT, PDF.', 3500); opts.hidden = false; status.hidden = true; return; }
       const g = existing || newGallery(name.value.trim() || title || 'Untitled gallery');
       if (!existing) await saveGallery(g);
       const groups = groupChapters(entries, existing ? name.value.trim() || 'Added pages' : g.title);
       if (existing) { Tree.ensureRoot(g); groups.forEach(gr => { if (folder) gr.baseId = folder.id; if (gr.path.length) return; if (name.value.trim()) gr.path = [gr.title]; else gr.chId = (folder || g.chapters[0]).id; }); } // (loose pictures: right here, or in a new folder with the name given)
       const r = await importInto(g, groups, (d, t) => { lbl.textContent = `Adding page ${d.toLocaleString()} of ${t.toLocaleString()}`; bar.firstChild.style.width = (100 * d / t) + '%'; }, () => cancel);
-      await applyCover(g, coverE);
+      await About.files(g, all.infos, existing ? { base: folder ? folder.id : null } : { own: true, named: kind === 'folder' || !!name.value.trim() }); await applyCover(g, coverE);
       if (!g.chapters.length) { await ST.del('galleries', g.id); closeSheet(); toast('Nothing was added.'); return render(CUR.view, CUR.params); }
       closeSheet();
       toast(`${cancel ? 'Stopped. ' : ''}${plural(r.done - r.skipped, 'page')} added${r.skipped ? `, ${r.skipped} could not be read` : ''}.`, 3500);
@@ -573,10 +570,10 @@ function openAddSheet(existing, folder) {
   };
   opts.append(
     h('button', { class: 'bigopt', id: 'add-empty', onclick: createEmpty }, icon('plus'), h('div', {}, h('b', {}, existing ? 'New folder' : 'New gallery'), h('span', {}, 'Empty, to fill as you like.'))),
-    h('button', { class: 'bigopt picks', onclick: () => choose('folder') }, icon('folder'), h('div', {}, h('b', {}, 'Choose a folder'), h('span', {}, folderOK ? 'With the folders inside it. CBZ and ZIP files in it become folders.' : 'Your browser may not support picking folders. Try the options below.'))),
+    h('button', { class: 'bigopt picks', onclick: () => choose('folder') }, icon('folder'), h('div', {}, h('b', {}, 'Choose a folder'), h('span', {}, folderOK ? 'With the folders inside it. Comic and ZIP files in it become folders.' : 'Your browser may not support picking folders. Try the options below.'))),
     h('button', { class: 'bigopt picks', onclick: () => choose('images') }, icon('image'), h('div', {}, h('b', {}, 'Choose images'), h('span', {}, 'Pick several pictures at once.'))),
     ...Parts.all('addOptions', { existing, folder, folderOK, name: () => name.value.trim() }).flat().filter(Boolean),
-    h('button', { class: 'bigopt picks', id: 'add-files', onclick: () => choose('files') }, icon('archive'), h('div', {}, h('b', {}, 'Choose files'), h('span', {}, 'ZIP, CBZ, PDF, or anything your add-ons open. Folders inside a ZIP stay folders. Several ZIPs or PDFs make one folder each.')))
+    h('button', { class: 'bigopt picks', id: 'add-files', onclick: () => choose('files') }, icon('archive'), h('div', {}, h('b', {}, 'Choose files'), h('span', {}, 'ZIP, CBZ, CBR, PDF, or anything your add-ons open. Folders inside a ZIP stay folders. Several ZIPs or PDFs make one folder each.')))
   );
   openSheet(existing ? `Add to “${!folder || folder.root ? existing.title : folder.title}”` : 'Add a gallery', h('div', { class: 'stack' },
     h('div', { class: 'field' }, h('label', { class: 'label', for: 'add-name' }, existing ? 'Folder name' : 'Gallery name'), name),

@@ -1,8 +1,8 @@
 /* ================= how a video plays =================
-   g.vids says how the videos of a gallery are played: { pageId: { a, b, rate, subs, big, off, at } }. The add-on for it is 393; the record belongs to the
+   g.vids says how the videos of a gallery are played: { pageId: { a, b, rate, subs, big, off, at, loops } }. The add-on for it is 393; the record belongs to the
    reader, which keeps, moves and deletes it with the page. The video's own file is never changed.
    a, b: where it starts and ends, in seconds (cut); rate: its speed; subs: a file with subtitles (listed in g.meta with the kind 's'); big: the size of
-   their letters; off: they are hidden; at: where one stopped. */
+   their letters; off: they are hidden; at: where one stopped; loops: [[from, to]]: parts that go round until somebody taps the screen. */
 const Vrec = {
   of: (g, pid) => (g && g.vids && g.vids[pid]) || {},
   any: g => !!(g && g.vids && Object.keys(g.vids).length),

@@ -34,7 +34,7 @@ const Sync = (() => {
   async function listing(ids) {
     const gs = ids ? (await Promise.all(ids.map(S.gal))).filter(Boolean) : await S.gals();
     if (!ids) { for (const reg of [TagReg, LayLib]) { const r = await reg.get().catch(() => null); if (r && r.updatedAt) gs.push(r); } }
-    return gs.filter(g => !g.sample && !g.game).map(g => ({ id: g.id, u: g.updatedAt || 0, p: g.progressAt || 0 }));
+    return gs.filter(g => !g.sample && !g.game).map(g => ({ id: g.id, u: g.updatedAt || 0, p: Math.max(g.progressAt || 0, g.marksAt || 0) }));
   }
   async function send(m, target) { if (!act) return; const b = new Uint8Array(await Crypt.encJSON(m)); return act.send(b, target ? { target } : {}); }
   const cfgOf = async raw => { const c = { appId: 'tankobon-reader-sync-1', password: await Crypt.hash('signal', raw), relayConfig: { redundancy: 10 } }; if (st.lanOnly) c.rtcConfig = { iceServers: [] }; if (window.P2P_URLS) c.relayConfig = { urls: window.P2P_URLS }; return c; };
@@ -146,7 +146,7 @@ const Sync = (() => {
         if (tombs[r.id] && tombs[r.id] >= r.u) continue;
         if (wanting.has(r.id)) continue;
         const g = await S.gal(r.id);
-        if (!g || r.u > (g.updatedAt || 0) || r.p > (g.progressAt || 0)) want.push(r.id);
+        if (!g || r.u > (g.updatedAt || 0) || r.p > Math.max(g.progressAt || 0, g.marksAt || 0)) want.push(r.id);
         else if (r.u === (g.updatedAt || 0)) queueMissing(g, pid, have);
       }
       if (want.length) {
@@ -255,6 +255,7 @@ const Sync = (() => {
       const list = [...(L ? L.list || [] : []), ...(R.list || [])].filter((t, i, a) => a.findIndex(x => tagEq(x, t)) === i).sort(natural);
       await S.putGal({ ...(L && (L.updatedAt || 0) > (R.updatedAt || 0) ? L : R), list }); TagReg.cache = null; TAGS = null; return;
     }
+    if (R.kind === 'bin') return; // (a bin is a device's own)
     if (!L) M = R;
     else {
       M = (R.updatedAt || 0) > (L.updatedAt || 0) ? { ...R } : { ...L };
@@ -262,6 +263,7 @@ const Sync = (() => {
       M.progress = P.progress; M.progressAt = P.progressAt || 0;
       M.lastReadAt = Math.max(R.lastReadAt || 0, L.lastReadAt || 0);
       M.read = [...new Set([...(L.read || []), ...(R.read || [])])];
+      M.places = Places.merge(L.places, R.places); M.marks = Marks.merge(L.marks, R.marks); M.marksAt = Math.max(L.marksAt || 0, R.marksAt || 0); Places.prune(M);
     }
     await S.putGal(M);
     if (M.kind === 'layerlib') LayLib.cache = null;

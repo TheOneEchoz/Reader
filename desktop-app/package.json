@@ -17,6 +17,7 @@
       "main.js",
       "preload.js",
       "site.js",
+      "stream.js",
       "icon.png",
       "www/**"
     ],

@@ -8,14 +8,16 @@ async function renderDetail(id, folderId, tq) {
   const chs = g.chapters, fi = Math.max(0, folderId ? chs.findIndex(c => c.id === folderId) : 0), F = chs[fi], atRoot = fi === 0, name = atRoot ? g.title : F.title;
   const pi = progressInfo(g), n = Tree.subtreePages(chs, fi), accTags = await accountTagNames(), redraw = () => renderDetail(id, folderId), folder = atRoot ? undefined : F.id;
   const trail = []; for (let k = fi; k > 0; k = Tree.parent(chs, k)) trail.unshift(k); // from the top down to here
-  const inHere = pi && pi.ci >= fi && pi.ci < Tree.end(chs, fi), hid0 = g.hid || {}, showH = !!effPrefs(g).showHidden, hid = showH ? {} : hid0, inHidden = Tree.hiddenIn(chs, fi), hiddenHere = !showH && inHidden;
+  const hid0 = g.hid || {}, showH = !!effPrefs(g).showHidden, hid = showH ? {} : hid0, inHidden = Tree.hiddenIn(chs, fi), hiddenHere = !showH && inHidden;
+  // where it goes on: the gallery where you stopped last, a folder where you stopped last in it
+  const pl = atRoot ? pi && { ...pi, at: g.lastReadAt } : Places.of(g, fi), inHere = !!pl && !(!showH && (Tree.hiddenIn(chs, pl.ci) || hid0[chs[pl.ci].pages[pl.page]])), done = inHere && Places.done(g, fi, pl, hid);
   const games = new Map(); for (const x of F.games || []) { const gg = await S.gal(x).catch(() => null); if (isGame(gg)) games.set(x, gg); }
   const first = hiddenHere ? -1 : Tree.firstFlat(chs, fi, hid), ord = first >= 0 ? Tree.order(chs, hid)[first] : null;
   const chOf = k => chs.find(c => c.id === k.slice(2)), its = ks => ks.filter(k => k[0] !== 'g'), tok = k => ({ t: k[0], id: k.slice(2) });
   const change = async (text, fn, done) => { const snap = snapGallery(g); await fn(); await saveGallery(g); await done(text, () => restoreGallery(g, snap)); };
   const pageItem = (it, no) => { const pid = it.id, m = g.meta[pid] || [], cur = pi && pi.ci === it.ci && pi.page === it.i, off = hid[pid] || hiddenHere;
     return { k: 'p:' + pid, kind: 'page', name: `${no}`, long: `Page ${no}`, more: m[2] || '', thumb: pid, current: cur, off, chip: cur ? 'READING' : null, label: `Page ${no}${off ? ', hidden from reading' : ''}${cur ? ', where you stopped' : ''}`,
-      marks: [isVideo(g, pid) ? h('span', { class: 'vidmark', title: 'Video' }, icon('play')) : null, tagMark(allTagsOf(g, 'p:' + pid)), layMark(g, pid), Btn.of(g, pid) ? h('span', { class: 'laymark', title: 'Has buttons' }, icon('hand')) : null, hid0[pid] || inHidden ? h('span', { class: 'offmark' }, icon('eyeoff')) : g.audio && g.audio[pid] && g.audio[pid].length ? h('span', { class: 'sndmark', title: 'Has sound' }, icon('music')) : null, (atRoot ? g.cover : F.cover) === pid ? h('span', { class: 'cvmark' }, 'COVER') : null],
+      marks: [isVideo(g, pid) ? h('span', { class: 'vidmark', title: 'Video' }, icon('play')) : null, Marks.on(g, pid) ? h('span', { class: 'bmark', title: 'Bookmark' }, icon('bookmark')) : null, tagMark(allTagsOf(g, 'p:' + pid)), layMark(g, pid), Btn.of(g, pid) ? h('span', { class: 'laymark', title: 'Has buttons' }, icon('hand')) : null, hid0[pid] || inHidden ? h('span', { class: 'offmark' }, icon('eyeoff')) : g.audio && g.audio[pid] && g.audio[pid].length ? h('span', { class: 'sndmark', title: 'Has sound' }, icon('music')) : null, (atRoot ? g.cover : F.cover) === pid ? h('span', { class: 'cvmark' }, 'COVER') : null],
       open: () => go('reader', off ? { id, scope: F.id, only: hiddenHere ? undefined : 1, ch: it.ci, page: it.i } : { id, ch: it.ci, page: it.i }) }; };
   const inside = ks => { const out = []; for (const k of ks) if (k[0] === 'p') out.push(k.slice(2)); else if (k[0] === 'c') Tree.orderIn(chs, chs.indexOf(chOf(k)), null).forEach(o => out.push(o.id)); return [...new Set(out)]; };
   const setCover = async (pid, whole, done) => { if (whole) { await dropCustomCover(g); g.cover = pid; } else { await dropFolderCover(g, F); F.cover = pid; } await saveGallery(g); await done(whole ? 'Gallery cover updated' : 'Folder cover updated'); };
@@ -25,12 +27,13 @@ async function renderDetail(id, folderId, tq) {
     const by = t => all.filter(k => k[0] === t).sort((a, b) => how === 'asc' ? natural(nm(a), nm(b)) : natural(nm(b), nm(a))), p = by('p'), c = by('c'); // (folders stay where folders are, among the pages)
     Tree.setOrder(chs, fi, all.map(k => k[0] === 'p' ? p.shift() : c.shift()).map(tok));
   }, done);
-  const label = inHere ? `Continue · p. ${pi.page + 1}${pi.ci === fi || chs[pi.ci].root ? '' : ', ' + chs[pi.ci].title}` : 'Start reading';
+  const label = done ? 'Read again' : inHere ? `Continue · p. ${pl.page + 1}${pl.ci === fi || chs[pl.ci].root ? '' : ', ' + chs[pl.ci].title}` : 'Start reading', start = () => go('reader', atRoot ? { id, start: true } : { id, ch: ord.ch, page: ord.i });
   shelfPage(v, { at: id + '/' + F.id, from: { g, ch: F }, title: name, redraw, count: insideText(chs, fi, n) + (F.hide || g.hide ? ' · hidden' : ''),
     back: () => back(), backLabel: atRoot ? 'Back to library' : 'Back',
     top: h('nav', { class: 'crumbs', 'aria-label': 'Where you are' }, h('button', { onclick: () => go('library') }, 'Library'), (atRoot ? [] : [0, ...trail.slice(0, -1)]).map(k => [h('span', { 'aria-hidden': 'true' }, '›'), h('button', { onclick: () => go('detail', k ? { id, folder: chs[k].id } : { id }) }, k ? chs[k].title : g.title)])),
-    hero: { cover: atRoot ? coverId(g) : folderThumb(g, fi), title: name, sub: ago(inHere || atRoot ? g.lastReadAt : 0) },
-    read: !n ? null : ord ? { label, go: () => go('reader', inHere || atRoot ? { id } : { id, ch: ord.ch, page: ord.i }), start: inHere ? () => go('reader', atRoot ? { id, start: true } : { id, ch: ord.ch, page: ord.i }) : null } : { label: 'View these extras', go: () => go('reader', { id, scope: F.id }) },
+    hero: { cover: atRoot ? coverId(g) : folderThumb(g, fi), title: name, sub: ago(atRoot ? g.lastReadAt : pl ? pl.at : 0) },
+    read: !n ? null : ord ? { label, go: done ? start : () => go('reader', atRoot ? { id } : inHere ? { id, ch: pl.ci, page: pl.page, place: 1 } : { id, ch: ord.ch, page: ord.i }), start: inHere && !done ? start : null } : { label: 'View these extras', go: () => go('reader', { id, scope: F.id }) },
+    about: About.view(g, F, redraw),
     note: hiddenHere ? h('div', { class: 'banner' }, 'This folder is hidden from reading. It is skipped when you read the gallery, but you can open its pages here.') : null,
     none: h('p', { class: 'hint' }, 'Nothing here yet. Tap Add to put pictures or folders in it.'),
     chips: () => { const cm = tagCounts(g, fi); return tqChips(tqNew(), q => go('detail', { id, folder, ...tqParams(q) }), accTags, { key: 'gallery', title: 'Tags in here', count: t => cm.get(t.toLowerCase()) || 0 }); },
@@ -52,8 +55,10 @@ async function renderDetail(id, folderId, tq) {
     hide: (ks, on, done) => change(on ? 'Hidden from reading' : 'Shown when reading again', async () => { for (const k of ks) if (k[0] === 'p') Hide.page(g, k.slice(2), on); else if (chOf(k)) Hide.folder(g, chs.indexOf(chOf(k)), on); }, done),
     del: async (ks, done) => {
       const pages = its(ks).filter(k => k[0] === 'p').map(k => k.slice(2)), fold = ks.filter(k => k[0] === 'c').map(chOf), gm = ks.filter(k => k[0] === 'g').map(k => games.get(k.slice(2))), all = inside(ks).length;
-      if (!(await askYes(`Delete ${ks.length === 1 ? (ks[0][0] === 'p' ? 'this page' : `“${(fold[0] || gm[0]).title}”`) : `${ks.length} items`}?`, `${all ? `${plural(all, 'page')} will be deleted from this app. ` : ''}${gm.length ? 'A game goes with its saves. ' : ''}Your original files are not touched. This cannot be undone.`, 'Delete'))) return;
-      await withBusy(async () => { for (const c of fold) await deleteFolder(g, c); if (pages.length) await removePages(g, pages); F.games = (F.games || []).filter(x => !gm.some(y => y.id === x)); if (!F.games.length) delete F.games; g.chapters = Tree.norm(g.chapters); await saveGallery(g); for (const x of gm) await deleteGallery(x); }); await done('Deleted');
+      if (!(await askYes(`Delete ${ks.length === 1 ? (ks[0][0] === 'p' ? 'this page' : `“${(fold[0] || gm[0]).title}”`) : `${ks.length} items`}?`, `${all ? `${plural(all, 'page')} will be deleted from this app. ` : ''}${gm.length ? 'A game goes with its saves. ' : ''}${binSays(ks.length)} Your original files are not touched.`, 'Delete'))) return;
+      const went = []; await withBusy(async () => {
+        for (const x of gm) went.push(await Bin.gallery(x)); if (gm.length) { F.games = (F.games || []).filter(x => !gm.some(y => y.id === x)); if (!F.games.length) delete F.games; await saveGallery(g); }
+        went.push(await Bin.part(g, F, its(ks))); }); await done(''); Bin.said(went, redraw);
     },
     extra: (ks, done) => {
       const one = ks.length === 1 ? ks[0] : null, pages = ks.filter(k => k[0] === 'p').map(k => k.slice(2)), fold = ks.filter(k => k[0] === 'c').map(k => k.slice(2)), pics = pages.length + fold.length > 0 && pages.length + fold.length === ks.length, m = one && one[0] === 'p' ? g.meta[one.slice(2)] || [] : null;
@@ -63,11 +68,13 @@ async function renderDetail(id, folderId, tq) {
         m ? ['star', 'Use as the gallery\'s cover', atRoot ? `${m[0]} × ${m[1]} px` : '', () => setCover(one.slice(2), true, done)] : null,
         pics && Parts.has('images') ? ['tools', 'Editing tools', 'Edit, layers, find variants', () => Parts.ask('pageTools', { g, sel: SH.sel, selImages: () => inside(ks), draw: redraw, ch: F })] : null,
         pics && Parts.has('sounds') ? ['music', 'Sound', 'What plays while reading them', () => pages.length ? Parts.ask('soundSheet', g, pages, redraw) : Parts.ask('soundSheet', g, [], redraw, false, fold), 'ed-sound'] : null,
+        pages.length && pages.length === ks.length ? (all => ['bookmark', all ? 'Remove the bookmark' : 'Bookmark', all ? '' : 'To find it again in the list of bookmarks', async () => { await Marks.set(g, pages, !all); await done(all ? 'Bookmark removed' : 'Bookmarked'); }, 'ed-mark'])(pages.every(x => Marks.on(g, x))) : null,
         pages.length === 1 && pages.length === ks.length && Parts.has('buttons') ? ['hand', 'Buttons', 'Put buttons on this page, and say where they lead', () => Parts.ask('buttonSheet', g, pages[0], redraw), 'ed-buttons'] : null];
     },
     menu: done => [['edit', 'Details', 'Name, cover, tags and folders', () => go('editor', { id, folder })],
       ['sort', 'Sort', 'Put what is in here in order', () => menuSheet('Sort what is in here', [['sort', 'Name, A to Z', 'Pages by their file name', () => sortBy('asc', done)], ['sort', 'Name, Z to A', '', () => sortBy('desc', done)], ['sort', 'The other way round', 'What is last comes first', () => sortBy('rev', done)]])],
       ['single', 'How pages appear', `${MODE_LABEL[effPrefs(g).mode]} · for the whole gallery`, () => openLayoutSheet(g, redraw)],
+      ['bookmark', 'Bookmarks', (k => k ? plural(k, 'page') : 'None in here yet')(Marks.list(g, fi).length), () => openMarks(g, fi, redraw), 'marks-open'],
       hiddenItem(redraw),
       [(atRoot ? g : F).hide ? 'eye' : 'eyeoff', (atRoot ? g : F).hide ? 'Show it again' : 'Hide it', atRoot ? 'In the library' : 'Skipped when you read the gallery', () => { const on = !(atRoot ? g : F).hide; return change(on ? 'Hidden' : 'Shown again', async () => { if (!atRoot) Hide.folder(g, fi, on); else if (on) g.hide = true; else delete g.hide; }, done); }],
       ['download', 'Save as ZIP', 'The whole gallery, not encrypted', () => exportZip(g)], ['lock', 'Encrypted copy', 'The whole gallery, in a file only your account can open', () => exportOne(g), 'export-one'],
@@ -77,9 +84,9 @@ async function renderDetail(id, folderId, tq) {
 /* delete the gallery (F its main level) or one folder of it, after asking, and go to where it was */
 async function askDelete(g, F) {
   const i = g.chapters.indexOf(F), n = Tree.subtreePages(g.chapters, i), t = F.root ? g.title : F.title, p = Tree.parent(g.chapters, i), up = p > 0 ? g.chapters[p].id : undefined;
-  if (!(await askYes(`Delete “${t}”?`, `${n ? `${plural(n, 'page')} will be deleted from this app. ` : ''}Your original files are not touched. This cannot be undone.`, 'Delete'))) return;
-  await withBusy(async () => { if (F.root) await deleteGallery(g); else { await deleteFolder(g, F); await saveGallery(g); } });
-  F.root ? go('library', {}, true) : go('detail', { id: g.id, folder: up }, true); toast('Deleted');
+  if (!(await askYes(`Delete “${t}”?`, `${n ? `${plural(n, 'page')} will be deleted from this app. ` : ''}${F.root && g.sample ? '' : BIN_SAYS + ' '}Your original files are not touched.`, 'Delete'))) return;
+  const went = await withBusy(async () => F.root ? Bin.gallery(g) : Bin.part(g, g.chapters[Math.max(0, p)], ['c:' + F.id]));
+  await (F.root ? go('library', {}, true) : go('detail', { id: g.id, folder: up }, true)); Bin.said([went], () => render(CUR.view, CUR.params));
 }
 function openLayoutSheet(g, after) {
   const p = effPrefs(g), body = h('div', { class: 'stack' }), set = async (k, v) => { g.prefs = { ...(g.prefs || {}), [k]: v }; p[k] = v; draw(); await saveGallery(g); after(); };

@@ -1,7 +1,8 @@
 /* ================= boot ================= */
 (async function boot() {
   await DB.open();
-  try { const d = await DB.get('meta', 'defaults'); if (d) GLOBAL = { ...DEFAULTS, ...d.v }; const u = await DB.get('meta', 'ui'); if (u) UI = { ...UI, ...u.v }; } catch (e) { }
+  try { const d = await DB.get('meta', 'defaults'); if (d) GLOBAL = { ...DEFAULTS, ...d.v }; } catch (e) { }
+  await loadUI().catch(e => console.warn('settings', e));
   // the website: open the version (normal / experimental) this device chose
   if (!NATIVE && (await Channel.load()) !== APP_CHANNEL && !/[?&]stay/.test(location.search)) {
     const to = Channel.cur === 'beta' ? 'beta/' : '../';

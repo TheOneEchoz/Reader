@@ -1,8 +1,8 @@
 {
  "addons": {
   "games": {
-   "v": 3,
-   "app": 175,
+   "v": 4,
+   "app": 177,
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf). The games and their saves are encrypted like the rest of your library.",
    "opens": {
     "what": "a game",
@@ -12,10 +12,10 @@
     ],
     "inside": "(^|[^a-z0-9])(renpy/(bootstrap|common)|game/[^/]+\\.(rpyc?|rpa)(?![a-z])|js/(rpg|rmmz)_core\\.js)"
    },
-   "new": "Flash games: the first click is no longer lost on a message of the player, on computers that do not use their graphics card.",
+   "new": "Deleting a game puts it into the bin, where it waits for 30 days.",
    "file": "addon-games.js",
-   "size": 284128,
-   "sha256": "9d4c2c42e9c320ba080896975ee40ac84f5c1fbb1988865308dd6376e4671590"
+   "size": 284493,
+   "sha256": "733c3257772fb827fed38dcaacc9a5dc2544815003e8309c644bb768759258df"
   },
   "images": {
    "v": 1,
@@ -32,11 +32,12 @@
    "sha256": "65ddcbf8c893ef030ec71b589056ffd584739d44bbcea7b3186c825114abd506"
   },
   "video": {
-   "v": 1,
-   "app": 174,
+   "v": 2,
+   "app": 177,
+   "new": "Loops: a part of a video that goes round until you tap the screen, and then plays on.",
    "file": "addon-video.js",
-   "size": 14956,
-   "sha256": "d472338b20bfd6893f42ed29ff38e82609867024c041ae2e5670f5758a4a560c"
+   "size": 19376,
+   "sha256": "fa151e15ac25746f27ffe190eee24d18f57447404b081b07bd228272d2469acf"
   },
   "buttons": {
    "v": 1,
@@ -46,14 +47,14 @@
    "sha256": "4546409f648c4a4e15665c1483b953cb7f198142f9ce2b8d2a9e2da9e2fa4ef8"
   },
   "site": {
-   "v": 2,
-   "app": 174,
+   "v": 3,
+   "app": 177,
    "name": "From a web page",
    "about": "Paste the address of a web page and choose which of its images, videos and files to add, or paste the address of a file itself. Files are those that you or your add-ons can open, like ZIP, PDF or games. All of it is encrypted like the rest of your library.",
-   "new": "Gets files too: ZIP, CBZ, PDF, and what your other add-ons open, like games. The address of a file itself works as well.",
+   "new": "Shows what the page says about itself, like the series, who made it and its tags, and adds it with the images. Streamed videos without copy protection are put together into ordinary ones (this needs the newest app file).",
    "file": "addon-site.js",
-   "size": 20896,
-   "sha256": "337772d147ec9d209e182e7d57e6b1e01ab0100432696cd5f96b956cfa378b6a"
+   "size": 24253,
+   "sha256": "545ca5b3f04e4c0a4e143e129c1c822014b8ca2363a145a76f7a30438a90a1dd"
   }
  }
 }

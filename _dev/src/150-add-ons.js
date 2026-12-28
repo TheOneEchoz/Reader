@@ -16,7 +16,7 @@ const ADDONS = [
     adds: 'A “Buttons” button when you select a page in a gallery.',
     uses: g => Btn.any(g), reading: true },
   { id: 'video', name: 'Video tools', beta: true, file: 'addon-video.js', icon: 'play',
-    about: 'More for the videos on your pages: speed, subtitles, going on where you stopped, cutting off the start or the end, and keeping a still picture as a page.',
+    about: 'More for the videos on your pages: speed, subtitles, going on where you stopped, cutting off the start or the end, parts that go round until you tap, and keeping a still picture as a page.',
     adds: 'A button with these tools next to a video\'s sound button while you read.',
     uses: g => Vrec.any(g), reading: true },
   { id: 'images', name: 'Image editing', beta: true, file: 'addon-images.js', icon: 'edit',
@@ -87,13 +87,13 @@ const AddonFiles = {
   /* the ones this device has, for another version of the app that is about to be used: with an update they come along */
   async along(v) {
     const at = SITE_OF(v.channel || 'stable'), items = await AddonList.read(at, '?t=' + Date.now()).catch(() => []);
-    for (const x of items) if (Addons.has(x.id) && (x.app || 0) <= v.version && !(await this.records(x.id)).some(r => r.sha === x.sha256)) await this.download(x).catch(e => console.warn('add-on', x.id, e));
+    for (const x of items) if (Addons.kept(x.id) && (x.app || 0) <= v.version && !(await this.records(x.id)).some(r => r.sha === x.sha256)) await this.download(x).catch(e => console.warn('add-on', x.id, e));
   },
   async remove(id, keep = []) { const ids = (await this.records(id)).map(r => r.id).filter(k => !keep.includes(k)); if (ids.length) await DB.delMany('meta', ids); },
   /* newer versions of the ones this device has. fetchIt: get them too; they are used the next time the app opens (or now, when it was not read yet) */
   async check(fetchIt = !NATIVE || !!UI.autoUpdate, again = true) {
     await AddonList.ready(again && !NATIVE); await AddonList.newest(again);
-    for (const a of ADDONS_ALL().filter(a => a.file && Addons.has(a.id))) {
+    for (const a of ADDONS_ALL().filter(a => a.file && Addons.kept(a.id))) {
       const x = AddonList.ok(a.id)[0], inUse = this.using.get(a.id), k = await this.kept(a.id); if (!x) continue;
       let waits = !!k && inUse > 0 && k.n > inUse;
       if (k && x.v > k.n && (fetchIt === true || fetchIt === a.id)) { const r = await this.download(x); if (r.v && inUse > 0) waits = true; else if (r.v) continue; }
@@ -104,9 +104,9 @@ const AddonFiles = {
   /* at the start, before anybody unlocks: what is missing is fetched, then what is newer. Only what is needed stays */
   async boot() {
     await AddonList.ready();
-    for (const a of ADDONS_ALL().filter(a => a.file && Addons.has(a.id))) if (!(await this.kept(a.id))) await this.get(a.id).catch(() => { }); // (it is tried again when it is needed, and then it says so)
+    for (const a of ADDONS_ALL().filter(a => a.file && Addons.kept(a.id))) if (!(await this.kept(a.id))) await this.get(a.id).catch(() => { }); // (it is tried again when it is needed, and then it says so)
     await this.check(undefined, false).catch(e => console.warn('add-ons', e));
-    for (const a of ADDONS_ALL().filter(a => a.file && Addons.has(a.id))) {
+    for (const a of ADDONS_ALL().filter(a => a.file && Addons.kept(a.id))) {
       const k = await this.kept(a.id); if (!k) continue; const own = this.key(a.id, k.n);
       if (k.id !== own) { if (!(await DB.put('meta', { ...k, id: own }).then(() => true, () => false))) continue; k.id = own; } // (fetched by an older version of the app)
       await this.remove(a.id, [k.id, ...(await this.records(a.id)).filter(r => r.app > APP_VERSION).map(r => r.id)]).catch(() => { }); // (one for a newer app waits for it)
@@ -120,7 +120,8 @@ function ADDONS_ALL() {
   return [...ADDONS.map(a => ({ ...a, ...say(AddonList.best(a.id)) })), ...more.map(x => ({ id: x.id, beta: true, file: x.file, desk: !!x.desk, uses: () => false, ...say(x), icon: ICONS[x.icon] ? x.icon : 'plus' }))];
 }
 const Addons = {
-  /* this device has it (on or off). Never had: undefined; removed: 0 */
+  /* this account has it (on or off). Never had: undefined; removed: 0. kept: its file is on this device for one of the accounts */
+  kept: id => Addons.has(id) || !!(UI.appFiles && (UI.appFiles[id] || UI.appFiles[id] === false)),
   has: id => !!UI.apps && (UI.apps[id] === true || UI.apps[id] === false),
   /* the ones that can be used here */
   here: () => ADDONS_ALL().filter(a => a.file ? !a.desk || DESK : (EXP && Parts.has(a.id) && (!NATIVE || DESK))),
@@ -137,7 +138,9 @@ const Addons = {
     if (!Parts.list.has(a.id)) throw new Error('its file could not be read.');
     AddonFiles.using.set(a.id, f.n);
   },
-  set(id, on) { UI.apps = { ...(UI.apps || {}), [id]: on }; return saveMeta(); },
+  set(id, on) { UI.apps = { ...(UI.apps || {}), [id]: on }; if (on !== 0) UI.appFiles = { ...(UI.appFiles || {}), [id]: true }; return saveMeta(); },
+  /* another account of this device has it */
+  async others(id) { for (const l of await allLocks()) { const s = slotOf(l.id); if (s === SLOT) continue; const a = await DB.get('meta', mkFor(s, 'acc')).catch(() => null), x = a && a.v && a.v.ui && a.v.ui.apps && a.v.ui.apps[id]; if (x === true || x === false) return true; } return false; },
   async turnOn(id) {
     const a = this.get(id); for (const n of a.needs || []) if (!Parts.has(n) || !hasApp(n)) await this.turnOn(n);
     if (a.file) { await this.load(a); Parts.off.delete(id); } await this.set(id, true);
@@ -149,7 +152,7 @@ const Addons = {
   },
   /* off, and its file deleted. What was made with it stays */
   async remove(id) { await this.turnOff(id); await this.set(id, 0); for (const g of (await S.gals()).filter(g => g.sample === 'tut-' + id)) await purgeGallery(g); // (its own tutorial goes with it)
-    if (this.get(id).file) await AddonFiles.remove(id); },
+    if (this.get(id).file && !(await this.others(id))) { UI.appFiles = { ...(UI.appFiles || {}), [id]: 0 }; await saveMeta(); await AddonFiles.remove(id); } },
   /* after unlocking: read the ones that are on. One that nobody decided about is turned on if the library already uses it. */
   async start() {
     let gals = null; await AddonList.ready();

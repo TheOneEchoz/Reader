@@ -33,7 +33,7 @@ const shut = async ({ ctx, p }) => { await p.evaluate(() => lockNow()); await p.
 async function joins() {
   const D = path.join(TMP, 'joined'), b = await open(D), p = b.p; await p.waitForSelector('#user1'); await p.waitForTimeout(500);
   const key = await p.evaluate(() => { const r = crypto.getRandomValues(new Uint8Array(32)); showSetup(r); return u8ToB64(r); }); await p.waitForTimeout(800);
-  await p.evaluate(() => typeof Addons !== 'undefined' && Addons.turnOn('games')); await p.fill('#user1', M.user); await p.fill('#pw1', M.pw); await p.fill('#pw2', M.pw); await p.click('#v-lock button[type=submit]'); await enter(p);
+  await p.fill('#user1', M.user); await p.fill('#pw1', M.pw); await p.fill('#pw2', M.pw); await p.click('#v-lock button[type=submit]'); await enter(p); await p.evaluate(() => typeof Addons !== 'undefined' && Addons.turnOn('games'));
   const same = await p.evaluate(() => u8ToB64(new Uint8Array(Crypt.raw))) === key; await p.waitForTimeout(3000); await shut(b);
   // the same, closed before the password is chosen
   const D2 = path.join(TMP, 'joined2'), c = await open(D2); await c.p.waitForSelector('#user1'); await c.p.waitForTimeout(500);
@@ -48,7 +48,7 @@ async function joins() {
 /* ---- the app ---- */
 async function main() {
   let b = await open(DIR), p = b.p; await p.waitForSelector('#user1');
-  await p.evaluate(() => typeof Addons !== 'undefined' && Addons.turnOn('games')); await p.fill('#user1', M.user); await p.fill('#pw1', M.pw); await p.fill('#pw2', M.pw); await p.fill('#pw-hint', M.clue); await p.click('#v-lock button[type=submit]'); await enter(p);
+  await p.fill('#user1', M.user); await p.fill('#pw1', M.pw); await p.fill('#pw2', M.pw); await p.fill('#pw-hint', M.clue); await p.click('#v-lock button[type=submit]'); await enter(p); await p.evaluate(() => typeof Addons !== 'undefined' && Addons.turnOn('games'));
   keys['the library\'s key'] = await p.evaluate(() => u8ToB64(new Uint8Array(Crypt.raw)));
   const png = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 500; c.height = 750; const x = c.getContext('2d'); for (let i = 0; i < 900; i++) { x.fillStyle = `hsl(${Math.random() * 360} 70% 60%)`; x.fillRect(Math.random() * 500, Math.random() * 750, 60, 60); } return c.toDataURL('image/png').split(',')[1]; });
   const pics = [1, 2, 3].map(i => { const f = path.join(TMP, `${M.file}-${i}.png`); fs.writeFileSync(f, Buffer.concat([Buffer.from(png, 'base64'), Buffer.from(M.pic.repeat(3))])); return f; });

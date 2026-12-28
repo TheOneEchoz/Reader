@@ -326,6 +326,7 @@ function askUsername(suggest) {
   setTimeout(() => { const f = $('#un-new'); if (f) f.focus(); }, 60);
 }
 async function afterUnlock(fresh, needsName) {
+  if (ACC_OF !== SLOT) accountUI(); // (the first account of this device)
   await prepareStorage();
   const opened = () => { $('#v-lock').hidden = true; $('#v-lock').replaceChildren(); };
   let needSample = false;
@@ -344,7 +345,7 @@ async function afterUnlock(fresh, needsName) {
   if (st && st.view) go(st.view, await HIST.params(st));
   else go('library');
   await Ring.settle().catch(e => console.warn('removed devices', e));
-  Sync.start(); Hand.start(); setTimeout(() => Move.start(), 1500); saveLockToFolder(); OWN.rebuild(); setTimeout(() => Adding.tidy().catch(e => console.warn('tidy', e)), 4000);
+  Sync.start(); Hand.start(); Bin.start(); setTimeout(() => Move.start(), 1500); saveLockToFolder(); OWN.rebuild(); setTimeout(() => Adding.tidy().catch(e => console.warn('tidy', e)), 4000);
   if (needsName) setTimeout(() => askUsername(needsName), 400);
   if (RECEIVED.length) { const f = RECEIVED; RECEIVED = []; receiveFiles(f); } else takeIncoming();
   if (NATIVE && UI.openUpdates) { UI.openUpdates = false; openUpdates(); }
@@ -411,10 +412,11 @@ async function openChangePassword() {
 /* ---------- local accounts ---------- */
 /* Accounts may have the same password: each is opened by its username. Never check a password against another account's, and never say that it is in use:
    that would tell anyone at this device what somebody else's password is. */
-/* Settings that belong to each account (reading defaults). App-wide ones (lock timer, updates, full screen) stay shared. */
+/* Settings that belong to each account: how it reads (GLOBAL), the lock timer and reminders (ACC), and what is set in the app (UI, 060) */
 async function loadAccountSettings() {
   try { const d = await DB.get('meta', mk('defaults')); GLOBAL = d ? { ...DEFAULTS, ...d.v } : SLOT === '' ? GLOBAL : { ...DEFAULTS }; } catch (e) { }
   try { const a = await DB.get('meta', mk('acc')); ACC = (a && a.v) || {}; } catch (e) { ACC = {}; }
+  accountUI();
 }
 /* Make a new, independent account. From the lock screen it opens straight away. */
 function openNewAccount(fromLock) {

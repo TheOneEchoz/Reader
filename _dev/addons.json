@@ -1,11 +1,11 @@
 {
- "main": 176,
+ "main": 177,
  "addons": {
   "games": {
-   "v": 3,
+   "v": 4,
    "base": 3,
-   "app": 175,
-   "sha": "7f620b5be4aee5adbeab04f9ed5ac1aebeb947897dcc4c9418416b1a3a4a274a",
+   "app": 177,
+   "sha": "64249db5e34e5d91e63077eb3f1085363d4f0da740384882df8fb9cf4cf9c763",
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf). The games and their saves are encrypted like the rest of your library.",
    "opens": {
     "what": "a game",
@@ -15,7 +15,7 @@
     ],
     "inside": "(^|[^a-z0-9])(renpy/(bootstrap|common)|game/[^/]+\\.(rpyc?|rpa)(?![a-z])|js/(rpg|rmmz)_core\\.js)"
    },
-   "new": "Flash games: the first click is no longer lost on a message of the player, on computers that do not use their graphics card."
+   "new": "Deleting a game puts it into the bin, where it waits for 30 days."
   },
   "images": {
    "v": 1,
@@ -30,10 +30,11 @@
    "sha": "4df40d1e27723b29045a81eff0599b4d9c59add2fc39f5e9ea23b4b729858840"
   },
   "video": {
-   "v": 1,
+   "v": 2,
    "base": 1,
-   "app": 174,
-   "sha": "67cfec65adef20e6ae57c861f7a928ddbdaab6919e8e0316953a278cddcbd77b"
+   "app": 177,
+   "sha": "267952ecb4b72c58a68828083712a9a5d17702b736bd84af86cda1f82ef5e1a9",
+   "new": "Loops: a part of a video that goes round until you tap the screen, and then plays on."
   },
   "buttons": {
    "v": 1,
@@ -42,13 +43,13 @@
    "sha": "74b612af9696d2f6dc3bdff287f1423de757bff3543b50755e5fcb9fecbd5627"
   },
   "site": {
-   "v": 2,
+   "v": 3,
    "base": 2,
-   "app": 174,
-   "sha": "e957624355690ae8efe50dbf9fa9b860dfaa0706964a3a3eea4c36a269e7389f",
+   "app": 177,
+   "sha": "5be147392ed34b5b2f1b69a3011e47bd114a675ccb7ef029de5a2488cf8d943a",
    "name": "From a web page",
    "about": "Paste the address of a web page and choose which of its images, videos and files to add, or paste the address of a file itself. Files are those that you or your add-ons can open, like ZIP, PDF or games. All of it is encrypted like the rest of your library.",
-   "new": "Gets files too: ZIP, CBZ, PDF, and what your other add-ons open, like games. The address of a file itself works as well."
+   "new": "Shows what the page says about itself, like the series, who made it and its tags, and adds it with the images. Streamed videos without copy protection are put together into ordinary ones (this needs the newest app file)."
   }
  }
 }

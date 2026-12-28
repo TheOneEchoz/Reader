@@ -39,8 +39,10 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const before = await p.evaluate(async () => (await ST.keys('images')).length);
   await p.evaluate(async () => { const g = (await S.gals()).find(x => x.game); go('detail', { id: g.id }); }); await p.waitForTimeout(800);
   await p.click('#v-detail [data-act=more]'); await p.click('#game-delete'); await p.click('.askyes button:has-text("Delete the game")'); await p.waitForTimeout(2000);
+  const waits = await p.evaluate(async () => ({ bin: (await Bin.list()).length, images: (await ST.keys('images')).length })); ok('a deleted game waits in the bin, with its pieces', waits.bin === 1 && waits.images >= before - 5, JSON.stringify([before, waits]));
+  await p.evaluate(async () => { for (const b of await Bin.list()) await Bin.drop(b); });
   const after = await p.evaluate(async () => ({ images: (await ST.keys('images')).length, games: (await S.gals()).filter(g => g.game).length }));
-  ok('deleting the game removes all its pieces', after.games === 0 && before - after.images >= 170, `${before} -> ${after.images} records`);
+  ok('out of the bin, all its pieces are gone', after.games === 0 && before - after.images >= 170, `${before} -> ${after.images} records`);
   errs.splice(0, errs.length, ...errs.filter(e => !/serviceWorker/.test(e))); ok('no errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(fails ? `${fails} FAILED` : 'ALL PASSED');
   await b.close(); process.exit(fails ? 1 : 0);

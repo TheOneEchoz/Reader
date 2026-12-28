@@ -1,9 +1,9 @@
 /* ================= moving: between folders, galleries and the library =================
    A gallery is only a folder at the top: put inside another it becomes a folder there, and a folder moved to the library becomes a gallery. */
-/* the pictures (of ids) that no other gallery has: only these may go when a gallery goes */
+/* the pictures (of ids) that no other gallery has, nor anything in the bin: only these may go when a gallery goes */
 async function onlyIn(ids, galId) {
   const left = new Set(ids); if (!left.size) return [];
-  for (const g of await S.gals()) if (g.id !== galId) for (const id of Object.keys(g.meta || {})) left.delete(id);
+  for (const g of await S.gals(true)) if (g.id !== galId) for (const id of Object.keys(g.meta || {})) left.delete(id);
   return [...left];
 }
 async function galleryToFolder(g, dst, chId) {

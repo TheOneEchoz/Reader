@@ -83,7 +83,7 @@ function shelfPage(v, P) {
     P.banners || null,
     P.empty ? P.empty : [h('div', { class: 'shead' }, h('div', { class: 'grow' }, hero ? null : title, h('div', { class: 'sub num' }, P.count)), h('div', { class: 'stools' }, findBtn, lookBtn, selBtn, tool('more', 'More', () => menuSheet(P.title, P.menu(done)), { 'data-act': 'more' }))),
       findBox, hero ? h('div', { class: 'hero' }, h('div', { class: 'cover' }, pic(P.hero.cover)), h('div', {}, h('h1', {}, P.hero.title), h('div', { class: 'sub num' }, P.hero.sub), read)) : read,
-      P.note || null, info, grid, none]),
+      P.about || null, P.note || null, info, grid, none]),
     P.empty ? '' : h('button', { class: 'btn primary fab', onclick: P.add }, icon('plus'), 'Add'), selbar);
   crumbsEnd(v);
   if (P.empty) return; drawGrid();

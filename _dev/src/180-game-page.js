@@ -28,7 +28,9 @@ async function gamePage(v, g, P) {
     ['lock', 'Save an encrypted copy', 'To keep, or to open in Tankōbon on another device', async () => exportOne(await S.gal(id)), 'export-one'],
     P.zip ? ['archive', 'Save as a ZIP', 'The game\'s own files, to play without Tankōbon', () => exportGameZip(id), 'game-zip'] : null,
     ['trash', 'Delete the game', 'With its saves', async () => {
-      if (!(await askYes(`Delete “${g.title}”?`, 'The game and all its saves are removed from this device. This cannot be undone.', 'Delete the game'))) return;
+      const bin = typeof Bin !== 'undefined'; // (an app from before the bin deletes for good)
+      if (!(await askYes(`Delete “${g.title}”?`, bin ? `The game and all its saves. ${BIN_SAYS} Until then it still takes up its space.` : 'The game and all its saves are removed from this device. This cannot be undone.', 'Delete the game'))) return;
+      if (bin) { const was = await withBusy(() => withBusyGame(() => Bin.gallery(g))); await go('library', {}, true); return Bin.said([was], () => render(CUR.view, CUR.params)); }
       await withBusy(() => withBusyGame(() => purgeGallery(g))); Sync.deleted(id); toast(`“${g.title}” deleted.`); go('library', {}, true);
     }, 'game-delete']]);
   v.replaceChildren(h('div', { class: 'wrap' },

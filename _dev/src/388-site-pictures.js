@@ -1,19 +1,21 @@
 /* ================= images from a site =================
    Paste a page's address: the Windows app opens it in a window of its own that nobody sees, apart from the library (desktop-app/site.js),
    and says which pictures, videos and files are on it. Here they are looked over, and the ones left ticked are added like any others.
-   Files are those that something here can open: ZIP, CBZ and PDF, and what the add-ons that are on say they open. Each is handed over
+   Files are those that something here can open: comic files, ZIP and PDF, and what the add-ons that are on say they open. Each is handed over
    as if it had been dropped on the window, so the add-on that opens it takes it from there. */
-const siteOpens = () => [...new Set(['zip', 'cbz', 'pdf', ...Addons.here().filter(a => a.opens && Parts.has(a.id)).flatMap(a => a.opens.ext || [])])].filter(x => /^[a-z0-9]{1,8}$/.test(x));
+const siteOpens = () => [...new Set(['zip', 'cbz', 'cbr', 'cb7', 'cbt', 'pdf', ...Addons.here().filter(a => a.opens && Parts.has(a.id)).flatMap(a => a.opens.ext || [])])].filter(x => /^[a-z0-9]{1,8}$/.test(x));
 const siteSize = n => n > 0 ? n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : n < 1e9 ? `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB` : `${(n / 1e9).toFixed(2)} GB` : '';
 /* what came in the place of a file: it must begin like what it says it is */
 async function siteWrong(name, blob, program) {
   if (program) return 'is a program, not what it says it is';
   const e = extOf(name), b = new Uint8Array(await blob.slice(0, 1100).arrayBuffer()), s = String.fromCharCode(...b);
-  if (/^(zip|cbz|apk)$/.test(e) && !s.startsWith('PK')) return e === 'cbz' && s.startsWith('Rar!') ? 'is a RAR file inside, which cannot be opened' : 'is not really a ZIP file';
+  if (/^(zip|cbz|cbr|cb7|cbt|apk)$/.test(e)) { const k = await archiveKind(blob); if (!k || (/^(zip|apk)$/.test(e) && k !== 'zip')) return `is not really ${e === 'apk' ? 'an APK' : e === 'zip' ? 'a ZIP file' : 'a comic file'}`; }
   if (e === 'pdf' && !s.includes('%PDF')) return 'is not really a PDF';
   return /^\s*(<!doctype html|<html)/i.test(s) ? 'is only a web page' : '';
 }
 const SITE_AD = new Set('300x250 336x280 728x90 970x90 970x250 468x60 234x60 320x50 320x100 160x600 120x600 300x600 300x1050 250x250 200x200 125x125 88x31'.split(' '));
+/* why streamed videos were not taken */
+const notVideo = r => { const s = r.streams || {}; return [s.protected ? `${plural(s.protected, 'video')} ${s.protected === 1 ? 'is' : 'are'} copy-protected and cannot be taken.` : '', s.live ? `${plural(s.live, 'video')} ${s.live === 1 ? 'is' : 'are'} still live. Try again when it is over.` : '', s.big ? `${plural(s.big, 'video')} ${s.big === 1 ? 'is' : 'are'} too big (over 600 MB).` : '', s.other ? `${plural(s.other, 'video')} could not be read or put together.` : ''].filter(Boolean).join(' '); };
 const siteSmall = (w, h) => Math.min(w, h) < 200 || w * h < 60000;
 /* what is most likely not wanted: icons, small pictures, the usual sizes of ads, what is in the page's header, menus and footer */
 function siteAside(x) {
@@ -29,6 +31,8 @@ const siteName = (x, i, type) => { // (its own name if it has one, always with t
   n = baseName(n).replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(0, 80) || (x.kind === 'video' ? 'Video ' : 'Image ') + (i + 1);
   return n + '.' + ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif', 'image/bmp': 'bmp', 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' })[type];
 };
+/* the folder called t right inside folder id */
+const siteFolder = (g, id, t) => { const i = g.chapters.findIndex(c => c.id === id), d = i < 0 ? 0 : Tree.dep(g.chapters[i]) + 1; return i < 0 ? null : g.chapters.slice(i + 1, Tree.end(g.chapters, i)).find(c => Tree.dep(c) === d && c.title === t); };
 function openSite(existing, folder, called) {
   const D = window.TkbDesktop;
   if (!D || !D.siteLook) return openSheet('From a web page', h('div', { class: 'stack' }, h('p', { style: 'margin:0' }, 'This needs a newer app file. Get it in Settings → Updates, then try again.')));
@@ -41,7 +45,7 @@ function openSite(existing, folder, called) {
     box.replaceChildren(h('form', { class: 'stack', onsubmit: e => { e.preventDefault(); look(); } },
       h('div', { class: 'field' }, h('label', { class: 'label', for: 'site-url' }, 'Address of the page'), addr), said, h('div', {}, b)),
       h('p', { class: 'hint', id: 'site-opens' }, canFile ? `It finds images, videos, and files that can be opened here: ${opens.map(x => '.' + x).join(', ')}. The address of a file itself works too.` : 'It finds images and videos. To find files too, get the newest app file: Settings → Updates.'),
-      h('p', { class: 'hint' }, 'The page is opened without being signed in, and nothing of your library can be seen by it. The site sees a visit, like from any browser. Pages that ask for a sign-in or if you are human, and streamed or protected videos, do not work.'));
+      h('p', { class: 'hint' }, 'The page is opened without being signed in, and nothing of your library can be seen by it. The site sees a visit, like from any browser. Pages that ask for a sign-in or if you are human, and copy-protected videos, do not work.'));
     setTimeout(() => addr.focus(), 50);
   };
   async function look() {
@@ -55,7 +59,7 @@ function openSite(existing, folder, called) {
     if (r.failed || !all.length) {
       ask(); return say(/NAME_NOT_RESOLVED/.test(r.failed) ? 'No website was found at that address.' : /DISCONNECTED/.test(r.failed) ? 'This computer is not connected to the internet.' : r.failed ? 'The page could not be opened.'
         : r.other ? `That address is ${r.other === '?' ? 'a file of a kind that is not known' : `a .${r.other} file`}, and nothing here opens those.`
-        : r.status >= 400 ? `The site did not show that page (it answered ${r.status}). It may need a sign-in, or not let apps like this one in.` : streamed ? 'Only streamed video is on that page, which cannot be taken.' : 'Nothing that can be opened here was found on that page. It may need a sign-in, or ask if you are human.');
+        : r.status >= 400 ? `The site did not show that page (it answered ${r.status}). It may need a sign-in, or not let apps like this one in.` : streamed || notVideo(r) ? notVideo(r) || 'Only streamed video is on that page, which needs a newer app file: Settings → Updates.' : 'Nothing that can be opened here was found on that page. It may need a sign-in, or ask if you are human.');
     }
     review(r, list, streamed, files);
   }
@@ -72,6 +76,14 @@ function openSite(existing, folder, called) {
     const S1 = new Map(list.map(x => [x.i, { x, on: !siteAside(x), out: siteAside(x), touched: false, state: '', blob: null }])), all = [...S1.values()]; let kept = 0, showOut = false, adding = false;
     if (all.every(s => s.out)) all.forEach(s => { s.out = false; }); // (a page of only small ones: all are shown, none ticked)
     const name = h('input', { class: 'text', id: 'site-name', autocomplete: 'off', value: existing ? called || '' : called || r.title || new URL(r.url).hostname, placeholder: existing ? 'Leave empty to put them right here' : 'New gallery' });
+    // what the page says about it: kept with the gallery, its words as tags. Each can be left out; nothing is used that is not shown here
+    const known = typeof About !== 'undefined' && r.about ? About.clean({ ...r.about, web: r.url }) : null, words = known ? [...new Set([...(known.by || []), ...(known.tags || [])])] : [], tagOn = new Set(words); let useIt = !!known;
+    const about = !known ? null : h('div', { class: 'stack', id: 'site-about', style: 'gap:8px' });
+    const adraw = () => { if (!about) return; about.replaceChildren(h('div', { class: 'setrow inline' }, h('b', { class: 'lab' }, 'Details from the page'), h('button', { class: 'switch', id: 'site-details', type: 'button', role: 'switch', 'aria-label': 'Add the details from the page', 'aria-checked': String(useIt), onclick: () => { useIt = !useIt; adraw(); } })));
+      if (!useIt) return; const line = [known.series ? `Series: ${known.series}` : '', (known.by || []).length ? `By ${known.by.join(', ')}` : '', known.publisher, known.year, known.language].filter(Boolean).join(' · ');
+      if (line) about.append(h('p', { class: 'hint', style: 'margin:0' }, line)); if (known.summary) about.append(h('p', { class: 'hint', style: 'margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden' }, known.summary));
+      if (words.length) about.append(h('div', { class: 'tagchips', id: 'site-tags', role: 'group', 'aria-label': 'Tags to add' }, words.map(t => h('button', { class: 'btn small' + (tagOn.has(t) ? '' : ' ghost'), type: 'button', 'aria-pressed': String(tagOn.has(t)), onclick: () => { tagOn.has(t) ? tagOn.delete(t) : tagOn.add(t); adraw(); } }, (tagOn.has(t) ? '✓ ' : '') + '#' + t)))); };
+    adraw();
     const grid = h('div', { class: 'sitegrid', id: 'site-grid' }), outGrid = h('div', { class: 'sitegrid', id: 'site-out', hidden: true }), count = h('span', { class: 'hint', id: 'site-count' });
     const outB = h('button', { class: 'btn ghost small', id: 'site-more', 'aria-expanded': 'false', onclick: () => { showOut = !showOut; outGrid.hidden = !showOut; bar(); pump(); } });
     const main = () => all.filter(s => !s.out && s.state !== 'bad'), some = () => main().some(s => !s.on);
@@ -87,7 +99,7 @@ function openSite(existing, folder, called) {
       const x = s.x, [w, hh] = [s.w || x.w, s.h || x.h], what = (x.kind === 'video' ? 'Video' : 'Image') + ' ' + (x.i + 1);
       s.el.setAttribute('aria-checked', String(s.on)); s.el.setAttribute('aria-label', what + (x.alt ? ': ' + x.alt : '')); s.el.title = x.alt || x.name || '';
       s.pic.replaceChildren(s.url ? h('img', { src: s.url, alt: '' }) : icon(x.kind === 'video' ? 'play' : 'image'));
-      s.note.textContent = s.state === 'bad' ? 'Could not be loaded' : (x.kind === 'video' ? 'Video' + (x.dur ? ` ${Math.floor(x.dur / 60)}:${String(Math.floor(x.dur % 60)).padStart(2, '0')}` : '') : w ? `${w} × ${hh}` : '');
+      s.note.textContent = s.state === 'bad' ? 'Could not be loaded' : (x.kind === 'video' ? 'Video' + (x.dur ? ` ${Math.floor(x.dur / 60)}:${String(Math.floor(x.dur % 60)).padStart(2, '0')}` : '') + (x.stream && x.size ? ` · about ${siteSize(x.size)}` : '') : w ? `${w} × ${hh}` : '');
     };
     for (const s of all) {
       s.pic = h('span', { class: 'sitepic' }); s.note = h('span', { class: 'sitenote' });
@@ -133,10 +145,12 @@ function openSite(existing, folder, called) {
           if (cancel) throw new Error('stopped'); const b = s.blob || await fetch1(s).catch(e => { why = String(e.message || e); throw e; });
           s.blob = null; return b; } }));
         for (const [k, it] of items.entries()) { const get = it.get, x = on[k].x; it.name = x.kind === 'video' ? 'v.mp4' : ''; it.get = async () => { const b = await get(); it.name = siteName(x, x.i, b.type); return b; }; } // (its name is known once it is known what it is)
+        if (D.sitePieces) D.sitePieces((i, n, of) => { if (!cancel) lbl.textContent = `Getting a streamed video: piece ${n.toLocaleString()} of ${of.toLocaleString()}`; });
         g = existing ? await S.gal(existing.id) : newGallery(title || r.title || 'Untitled gallery'); if (!g) throw new Error('that gallery is not there any more'); Tree.ensureRoot(g); if (!existing) await saveGallery(g);
         const F = (folder && g.chapters.find(c => c.id === folder.id)) || g.chapters[0];
         const group = existing && title ? { title, path: [title], baseId: F.id, items } : { title: F.title, path: [], chId: F.id, items };
         const res = await importInto(g, [group], (d, n) => { if (!cancel) lbl.textContent = `Adding page ${d.toLocaleString()} of ${n.toLocaleString()}`; prog.firstChild.style.width = (100 * d / n) + '%'; }, () => cancel);
+        if (useIt && res.done > res.skipped && (!existing || title)) { const c = existing ? siteFolder(g, F.id, title) : g.chapters[0]; if (c && (!existing || !c.root)) { About.put(g, c, known, [...tagOn]); await saveGallery(g); } } // (put loose into a folder that was there: that keeps its own)
         const got = res.done - res.skipped; cut = cancel; if (!gone) closeSheet(); // (closing counts as stopping)
         if (!got) { if (!existing) await ST.del('galleries', g.id); toast(cut ? 'Stopped. Nothing was added.' : `Nothing was added: the site did not give the files${/^HTTP/.test(why) ? ` (it answered ${why.slice(5)})` : ''}.`, 5000); render(CUR.view, CUR.params); } else {
         toast(`${cut ? 'Stopped. ' : ''}${plural(got, 'page')} added${res.skipped && !cut ? `, ${res.skipped} could not be taken from the site` : ''}.`, 4500);
@@ -147,10 +161,10 @@ function openSite(existing, folder, called) {
       if (files1.length) await (existing && !on.length ? handleDrop(files1) : receiveFiles(files1)); // (from here on they are files like any other)
     };
     box.replaceChildren(
-      ...(all.length ? [h('div', { class: 'field' }, h('label', { class: 'label', for: 'site-name' }, existing ? 'Folder name' : 'Gallery name'), name),
+      ...(all.length ? [h('div', { class: 'field' }, h('label', { class: 'label', for: 'site-name' }, existing ? 'Folder name' : 'Gallery name'), name), about,
         h('div', { class: 'row sitebar' }, count, allB), grid, h('div', {}, outB), outGrid] : []), ...(fbox ? [fbox] : []),
       r.more ? h('p', { class: 'hint', id: 'site-long' }, 'The page goes on for longer than a minute of scrolling. These are the ones found until then.') : null,
-      streamed ? h('p', { class: 'hint' }, `${plural(streamed, 'video')} on the page ${streamed === 1 ? 'is' : 'are'} streamed in pieces and cannot be taken.`) : null,
+      notVideo(r) || streamed ? h('p', { class: 'hint', id: 'site-not' }, notVideo(r) || `${plural(streamed, 'video')} on the page ${streamed === 1 ? 'is' : 'are'} streamed in pieces, which needs a newer app file: Settings → Updates.`) : null,
       h('div', { class: 'sitefoot' }, add));
     bar(); pump(); if (F1.length) for (let i = 0; i < 3; i++) sizeNext();
   }
@@ -161,5 +175,5 @@ Parts.add('site', { addOptions: ({ existing, folder, name }) => [h('button', { c
   addonTutorial: K => ({ title: 'How to use From a web page', assets: { start: K.board(480, 170, 'START', { s: 84, bg: K.INK }) }, pages: [
   K.title('first', 'From a web page', 'download', 'FROM A WEB PAGE', 'Images, videos and files into your library', 'start'),
   K.steps('how', 'From a web page', 1, 'GET SOMETHING', 'download', [['Copy the address', 'Of the page they are on, or of the file itself, from your browser.', 'pick'], ['Add, From a web page', 'In your library, or inside a gallery. Paste the address and press Look.', 'plus'], ['Look them over', 'The images that will be added are ticked. Icons and ads are left out, but you can still show them.', 'check'], ['Files', 'Turn on the ones you want. Only those that you or your add-ons can open are shown.', 'archive']]),
-  K.steps('not', 'From a web page', 2, 'WHAT DOES NOT WORK', 'x', [['Pages behind a sign-in', 'The page is opened without being signed in anywhere.', 'lock'], ['Are you human?', 'A page that asks this does not show what it has here.', 'eyeoff'], ['Streamed videos', 'Only ordinary video files can be taken.', 'play'], ['Be careful', 'Only take files from sites you trust.', 'lock']]),
+  K.steps('not', 'From a web page', 2, 'WHAT DOES NOT WORK', 'x', [['Pages behind a sign-in', 'The page is opened without being signed in anywhere.', 'lock'], ['Are you human?', 'A page that asks this does not show what it has here.', 'eyeoff'], ['Protected videos', 'Copy-protected and live videos cannot be taken. Other streamed ones can.', 'play'], ['Be careful', 'Only take files from sites you trust.', 'lock']]),
 ] }) });
