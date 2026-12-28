@@ -52,8 +52,9 @@ async function flashPage(g, byPath) {
 function flashBoot(URL0) {
   const P = window.RufflePlayer.newest().createPlayer(); document.body.appendChild(P);
   P.ruffle().load({ url: URL0 }).catch(e => console.error(e));
-  // without a graphics card, Ruffle covers the game with a notice when the mouse first comes over it, and the first click is lost on it
-  P.addEventListener('mouseover', e => e.stopPropagation(), true);
+  // without a graphics card, Ruffle covers the game with a notice when the mouse first comes over it, and the first click is lost on it. It is hidden where it is:
+  // the mouse can also go from one part of the player to another (the loading picture goes away under it), and that is not seen from outside
+  const css = document.createElement('style'); css.textContent = '#hardware-acceleration-modal{display:none!important}'; P.shadowRoot.append(css);
   // (Ruffle only hears keys once it has seen the focus arrive, so it is given when the game is there)
   const focus = () => { try { P.blur(); P.focus({ preventScroll: true }); } catch (e) { } }; let there = false;
   // (after it has said so, not during: it is busy then, misses the focus, and would never hear a key)

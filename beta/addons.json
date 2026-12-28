@@ -1,8 +1,8 @@
 {
  "addons": {
   "games": {
-   "v": 2,
-   "app": 174,
+   "v": 3,
+   "app": 175,
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf). The games and their saves are encrypted like the rest of your library.",
    "opens": {
     "what": "a game",
@@ -12,10 +12,10 @@
     ],
     "inside": "(^|[^a-z0-9])(renpy/(bootstrap|common)|game/[^/]+\\.(rpyc?|rpa)(?![a-z])|js/(rpg|rmmz)_core\\.js)"
    },
-   "new": "Flash games: keys work also when the game takes long to start.",
+   "new": "Flash games: the first click is no longer lost on a message of the player, on computers that do not use their graphics card.",
    "file": "addon-games.js",
-   "size": 283879,
-   "sha256": "ecd9f6b534329bd36e59cf78063027978d8e9afda108bc2a2ebdd794800fa1d1"
+   "size": 284128,
+   "sha256": "9d4c2c42e9c320ba080896975ee40ac84f5c1fbb1988865308dd6376e4671590"
   },
   "images": {
    "v": 1,
