@@ -1,0 +1,56 @@
+{
+ "addons": {
+  "games": {
+   "v": 1,
+   "app": 174,
+   "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf). The games and their saves are encrypted like the rest of your library.",
+   "opens": {
+    "what": "a game",
+    "ext": [
+     "swf",
+     "apk"
+    ],
+    "inside": "(^|[^a-z0-9])(renpy/(bootstrap|common)|game/[^/]+\\.(rpyc?|rpa)(?![a-z])|js/(rpg|rmmz)_core\\.js)"
+   },
+   "new": "Plays Flash games (.swf).",
+   "file": "addon-games.js",
+   "size": 283758,
+   "sha256": "abb6bdeed6310ef3f0d345962bf10a496d541a2d4c53dc2dc97177f78f7218bb"
+  },
+  "images": {
+   "v": 1,
+   "app": 174,
+   "file": "addon-images.js",
+   "size": 150504,
+   "sha256": "21f0c73931df25e2462d44fc716744f260269edebca6c26c15f6fbf53117e921"
+  },
+  "sounds": {
+   "v": 1,
+   "app": 174,
+   "file": "addon-sounds.js",
+   "size": 21262,
+   "sha256": "65ddcbf8c893ef030ec71b589056ffd584739d44bbcea7b3186c825114abd506"
+  },
+  "video": {
+   "v": 1,
+   "app": 174,
+   "file": "addon-video.js",
+   "size": 14956,
+   "sha256": "d472338b20bfd6893f42ed29ff38e82609867024c041ae2e5670f5758a4a560c"
+  },
+  "buttons": {
+   "v": 1,
+   "app": 174,
+   "file": "addon-buttons.js",
+   "size": 31060,
+   "sha256": "4546409f648c4a4e15665c1483b953cb7f198142f9ce2b8d2a9e2da9e2fa4ef8"
+  },
+  "site": {
+   "v": 1,
+   "app": 174,
+   "file": "addon-site.js",
+   "size": 14668,
+   "sha256": "c4e93c8b19c0e0c208e0f1a787cf1afb4c00301dd25bea6bc7a40726a122532f"
+  }
+ }
+}

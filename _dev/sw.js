@@ -8,11 +8,10 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Ren'Py for the game player is downloaded by the app itself and kept encrypted: never cached here
-  if (url.pathname.includes('/renpy/')) return;
+  // only the app's own folder is kept here: what lies in other folders (players for games, the modder, the page for new people) is not the app, or is kept by the app itself
+  const home = new URL('./', location.href).pathname, own = url.pathname.startsWith(home) ? url.pathname.slice(home.length) : null;
+  if (url.origin === location.origin && (own === null || (own.includes('/') && !own.startsWith('addon-pictures/')))) return;
   if (/\/addon-[a-z]+\.js$/.test(url.pathname) && !SHELL.includes('.' + url.pathname.slice(url.pathname.lastIndexOf('/')))) return; // (the app keeps the add-ons it has by itself; one comes with it)
-  if (url.pathname.includes('/modder/')) return; // (the modder is another app, with its own updates)
-  if (url.pathname.includes('/about/')) return; // (the page for new people: never kept, and never answered with the app)
   if (url.origin === location.origin) {
     // App files: use the network when online so updates arrive, fall back to the cache offline.
     e.respondWith(fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })

@@ -615,7 +615,7 @@ body:has(#imged) .undobar{z-index:170;top:calc(64px + env(safe-area-inset-top,0p
 .addonname b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .open>.addonrow .addonname>.ic:last-child{transform:rotate(90deg)}
 .addonname:focus-visible{outline-offset:-3px}
-.addonabout{display:grid;gap:8px;padding:0 14px 16px 48px}.addonabout[hidden]{display:none}.addonabout .btn{justify-self:start;background:var(--surface)}
+.addonabout{display:grid;gap:8px;padding:0 14px 16px 48px}.addonabout[hidden]{display:none}.addonabout .btn{justify-self:start;background:var(--surface)}.addonabout .btn.primary{background:var(--accent)}
 .setlist .addonrow .switch{background:var(--surface)}.setlist .addonrow .switch[aria-checked="true"]{background:var(--accent)}
 .sndname>span{flex:1;min-width:0}.sndname b{display:block;white-space:nowrap}.sndname small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
 .sndone .addonrow{padding-right:6px}.sndplay.on{background:var(--accent);color:var(--accent-ink)}
@@ -642,6 +642,7 @@ body:has(#imged) .undobar{z-index:170;top:calc(64px + env(safe-area-inset-top,0p
 #pbsay{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;max-width:min(560px,calc(100vw - 32px));padding:14px 20px;border:3px solid #111;border-radius:16px;background:#fff;color:#111;font-family:inherit;font-size:17px;font-weight:700;line-height:1.4;cursor:pointer;text-align:center;white-space:pre-line;box-shadow:4px 5px 0 rgba(0,0,0,.5)}
 .addonset{display:grid;gap:8px}.addonset h3{font-size:14px;margin:4px 0 0;color:var(--muted)}.addonget{flex:none}.addonpic{aspect-ratio:8/5;background:var(--surface);width:100%;max-width:420px;border-radius:10px;border:1px solid var(--line);display:block}.addonpic[hidden]{display:none}
 .appbeta{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff}
+.appnew{background:var(--ink);color:var(--bg)}
 #modder{position:fixed;inset:0;z-index:150;background:var(--bg);color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 body:has(#modder) #toast{z-index:170;top:calc(64px + env(safe-area-inset-top,0px));bottom:auto}
 #modder .mtop{display:flex;gap:8px;align-items:center;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--surface)}

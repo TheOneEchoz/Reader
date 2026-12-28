@@ -26,7 +26,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const rows = await p.$$eval('#storage-list .storerow', a => a.map(e => e.innerText.replace(/\s+/g, ' ')));
   console.log(rows.join('\n'));
   ok('it lists the game and the galleries, biggest first', rows.length >= 3 && /the question/.test(rows[0]) && /files/.test(rows[0]) && rows.some(r => /Big pictures.*pages/.test(r)), rows.slice(0, 3).join(' | '));
-  ok('with a total', /in all: galleries .* games .* Ren'Py/.test(await p.$eval('#storage-overview .hint', e => e.innerText)));
+  ok('with a total', /in all: galleries .* games .* add-ons’ downloads/.test(await p.$eval('#storage-overview .hint', e => e.innerText)));
   await p.click('#storage-list .storerow:has-text("Small one") button[aria-label^="Delete"]'); await p.waitForSelector('.askyes'); await p.click('.askyes button:has-text("Delete")'); await p.waitForTimeout(1500);
   const left = await p.evaluate(async () => (await S.gals()).map(g => g.title));
   ok('a gallery can be deleted from there', !left.includes('Small one') && !(await p.$('#storage-list .storerow:has-text("Small one")')), JSON.stringify(left));

@@ -16,14 +16,34 @@ async function gameSounds(gals, onProg) {
 }
 const gamesTutorial = K => ({ title: 'How to use Games', assets: { start: K.board(480, 170, 'START', { s: 84, bg: K.INK }) }, pages: [
   K.title('first', 'Games', 'play', 'GAMES', 'Play them from your shelf', 'start'),
-  K.steps('add', 'Games', 1, 'ADD A GAME', 'play', [['Press Add', 'In your library, and choose “Add a game”.', 'plus'], ['Choose its files', 'A game made with Ren’Py, or with RPG Maker MV or MZ: its folder or its ZIP.', 'archive'], ['Wait a moment', 'It is encrypted while it is copied. A big game takes a few minutes.', 'lock']]),
+  K.steps('add', 'Games', 1, 'ADD A GAME', 'play', [['Press Add', 'In your library, and choose “Add a game”.', 'plus'], ['Choose its files', 'A game made with Ren’Py, or with RPG Maker MV or MZ: its folder or its ZIP. A Flash game: its .swf file.', 'archive'], ['Wait a moment', 'It is encrypted while it is copied. A big game takes a few minutes.', 'lock']]),
   K.steps('play', 'Games', 2, 'PLAY', 'play', [['Continue or Play', 'Continue goes on from your last save.', 'play'], ['Saves', 'They are encrypted too. On the game’s page you can import and export them.', 'download'], ['Mods, pictures and more', 'Each is folded below the game. ' + K.tap + ' one to open it.', 'list'], ['Change a game', 'Get the Modder add-on, and a Ren’Py game gets a “Mod this game” button.', 'edit']]),
 ] });
-Parts.add('games', { addonTutorial: gamesTutorial,
-  gamesIn: files => rpyGamesIn(files), addGames: (...a) => rpyAddSheet(...a), addMod: (...a) => addModFrom(...a),
+/* what a game is called, by what made it */
+const gameKindName = g => g.game.engine !== 'html' ? 'Ren\'Py game' : { rmmv: 'RPG Maker MV game', rmmz: 'RPG Maker MZ game', swf: 'Flash game' }[g.game.kind] || 'HTML game';
+/* games among files of any kind. On a game's page, what is dropped is a mod for it, unless it is clearly a whole game (Ren'Py's engine or a launcher in it) */
+async function gamesOpen(files, { on = null, to = null }) {
+  const { games, rest } = await rpyGamesIn(files);
+  const whole = gm => gm.found.items.some(it => { const r = it.path.slice(gm.found.root.length); return /^renpy\//i.test(r) || /^[^/]+\.(exe|sh|py)$/i.test(r); });
+  if (isRenpy(on) && !games.some(whole)) return { rest: [], open: () => addModFrom(on.id, files) };
+  return games.length ? { rest, open: () => rpyAddSheet(games, isGame(on) ? null : to, isGame(on) && games.length === 1 ? { update: on.id } : {}) } : null;
+}
+/* where things are added. A game: its folder (where folders can be chosen), or its file (phones cannot choose folders) */
+function gameOptions({ existing, folder, folderOK }) {
+  const choose = async asFile => {
+    const files = await pickFiles(folderOK && !asFile ? { folder: true } : { accept: '.zip,.apk,.swf,application/x-shockwave-flash,application/vnd.adobe.flash.movie,application/zip,application/vnd.android.package-archive' }); if (!files.length) return;
+    const { games } = await rpyGamesIn(files).catch(e => { console.warn(e); return { games: [] }; });
+    if (!games.length) return toast(folderOK && !asFile ? 'No game was found in that folder. Choose the game\'s own folder (for Ren\'Py, the one with the “game” folder inside; for RPG Maker, the one with index.html or www; for Flash, the one with the .swf file).' : 'No game was found in that file. Choose the game\'s ZIP, a Flash game (.swf), or the APK of a Ren\'Py game for Android.', 5000);
+    closeSheet(); rpyAddSheet(games, existing ? { id: existing.id, folder: folder ? folder.id : null } : null);
+  };
+  return [h('button', { class: 'bigopt picks', id: 'add-game', onclick: () => choose(false) }, icon('play'), h('div', {}, h('b', {}, 'Add a game'), h('span', {}, folderOK ? 'A Ren\'Py, RPG Maker MV/MZ or Flash game: choose the game\'s folder. You can also drop a game folder, its ZIP, a Flash game (.swf) or a Ren\'Py game\'s Android APK on the window.' : 'A Ren\'Py, RPG Maker MV/MZ or Flash game: choose its ZIP, a Flash game\'s .swf file, or the APK of a Ren\'Py game for Android.'))),
+    folderOK ? h('button', { class: 'btn ghost small', id: 'add-game-file', style: 'justify-self:start', onclick: () => choose(true) }, 'Or choose its file (.swf, ZIP or APK)') : null];
+}
+/* what was downloaded to play them, for the list of what takes space */
+const gameStores = async () => Object.entries((await RPY.reg()) || {}).filter(([, e]) => e && e.done).map(([v, e]) => ({ name: isFlashPlayer(v) ? 'Flash player (Ruffle)' : `Ren'Py ${v}`, what: 'Downloaded to play games', size: e.size || 0, note: 'Games that use it will ask to download it again when you play them.', remove: () => RPY.remove(v) }));
+Parts.add('games', { addonTutorial: gamesTutorial, opens: gamesOpen, addOptions: gameOptions, gameKind: gameKindName, stores: gameStores,
   gameDetail: (v, g) => (g.game.engine === 'html' ? renderHtmlGameDetail(v, g) : renderGameDetail(v, g)),
   openGame: (id, cont) => openGame(id, cont), closeGame: () => closeGame(), turnedOff: () => closeGame(), gameOpen: () => !!GAME.box, gameFocused: () => !!GAME.frame && document.activeElement === GAME.frame,
   gamePictures: (...a) => openAssets(...a), soundsInside: gameSounds,
-  engines: () => RPY.reg(), removeEngine: v => RPY.remove(v), // (the downloaded Ren'Py versions)
   saves: () => ({ listing: gsvListing, wanted: gsvWanted, of: gsvGameOf, read: gsvRead, merge: gsvMerge }),
 });

@@ -3,6 +3,7 @@
    (scripts, data, pictures, sounds) is answered from the encrypted copy; what it keeps in the browser (its saves) is kept
    here, encrypted with the game. */
 async function openHtmlGame(id, g, cont) {
+  const swf = g.game.kind === 'swf'; if (swf && !(await flashReady(g))) return back();
   if (CUR.view !== 'game' || CUR.params.id !== id) return;
   closeGame();
   const lbl = h('div', { class: 'num' }, 'Opening…'), bar = h('div', { class: 'bar' }, h('i', { style: 'width:0%' }));
@@ -11,12 +12,12 @@ async function openHtmlGame(id, g, cont) {
   const rmKind = ['rmmv', 'rmmz'].includes(g.game.kind);
   // RPG Maker: leaving, locking or switching away saves to the app's own slot first (when the game is on its map)
   const rmSave = () => new Promise(res => {
-    if (!rmKind || !GAME.loaded || GAME.frame !== frame) return res(false);
+    if (!(rmKind || swf) || !GAME.loaded || GAME.frame !== frame) return res(false);
     const t = setTimeout(() => { GAME.onRmSaved = null; res(false); }, 4000);
     GAME.onRmSaved = ok => { clearTimeout(t); GAME.onRmSaved = null; setTimeout(() => res(ok), 50); };
     frame.contentWindow.postMessage({ t: 'rmsave' }, '*');
   });
-  const exit = h('button', { class: 'gameexit', 'aria-label': rmKind ? 'Leave the game (it is saved first)' : 'Leave the game', title: 'Leave', onclick: async () => { exit.disabled = true; const ok = await rmSave(); await new Promise(r => setTimeout(r, 400)); await gameSaveChain; if (ok) toast('Saved. Continue on the game\'s page starts here.'); back(); } }, icon('x'));
+  const exit = h('button', { class: 'gameexit', 'aria-label': rmKind ? 'Leave the game (it is saved first)' : 'Leave the game', title: 'Leave', onclick: async () => { exit.disabled = true; const ok = await rmSave(); await new Promise(r => setTimeout(r, 400)); await gameSaveChain; if (ok && rmKind) toast('Saved. Continue on the game\'s page starts here.'); back(); } }, icon('x'));
   const lockB = h('button', { class: 'gameexit gamelock', 'aria-label': 'Lock the app', title: 'Lock', onclick: async () => { lockB.disabled = true; await rmSave(); await gameSaveChain; lockNow(); } }, icon('lock'));
   const box = h('div', { id: 'gamebox' }, load, exit, lockB);
   Object.assign(GAME, { box, frame, g, loaded: false, loads: 0 });
@@ -30,8 +31,9 @@ async function openHtmlGame(id, g, cont) {
   const byPath = new Map(list.filter(f => /^game\//i.test(f.p)).map(f => [f.p.slice(5).toLowerCase(), f]));
   const indexF = byPath.get(String(g.game.index || 'index.html').toLowerCase()) || byPath.get('index.html');
   if (!indexF) { lbl.textContent = 'Could not open the game: its index.html is missing.'; return; }
-  const html = new TextDecoder().decode(await rpyRead(indexF.c, indexF.s));
-  const base = (g.game.index || 'index.html').includes('/') ? g.game.index.replace(/[^/]+$/, '') : '';
+  let html; try { html = swf ? await flashPage(g, byPath) : new TextDecoder().decode(await rpyRead(indexF.c, indexF.s)); } catch (e) { lbl.textContent = 'Could not open the game: ' + (e.message || e); return; }
+  const base = !swf && (g.game.index || 'index.html').includes('/') ? g.game.index.replace(/[^/]+$/, '') : '';
+  if (GAME.frame !== frame) return;
   g.lastReadAt = Date.now(); saveGallery(g).catch(() => { });
   GAME.onMsg = async e => {
     if (!GAME.frame || e.source !== GAME.frame.contentWindow) return;
@@ -113,7 +115,7 @@ function htmlBoot(ITEMS, CSS) {
     const keys = () => Object.keys(STORE).filter(k => k.startsWith(prefix)).map(k => decodeURIComponent(k.slice(prefix.length)));
     const o = {
       getItem: k => { const v = STORE[prefix + encodeURIComponent(k)]; return v === undefined ? null : v; },
-      setItem: (k, v) => { STORE[prefix + encodeURIComponent(k)] = String(v); if (keep) saveSoon(); },
+      setItem: (k, v) => { k = prefix + encodeURIComponent(k); v = String(v); if (STORE[k] === v) return; STORE[k] = v; if (keep) saveSoon(); },
       removeItem: k => { delete STORE[prefix + encodeURIComponent(k)]; if (keep) saveSoon(); },
       clear: () => { keys().forEach(k => delete STORE[prefix + encodeURIComponent(k)]); if (keep) saveSoon(); },
       key: i => keys()[i] ?? null,
@@ -172,11 +174,13 @@ function htmlBoot(ITEMS, CSS) {
   window.XMLHttpRequest = XHR;
   const realFetch = window.fetch;
   window.fetch = async (input, init) => {
-    const u = typeof input === 'string' ? input : input && input.url, p = pathOf(u);
+    const u = typeof input === 'string' ? input : input instanceof URL ? input.href : input && input.url, p = pathOf(u);
     if (p == null) return realFetch(input, init);
     const b = has(p) ? await getBuf(p) : null;
     if (!b) return new Response('', { status: 404, statusText: 'Not Found' });
-    return new Response(b.slice(0), { status: 200, headers: { 'Content-Type': mime(p) } });
+    const r = new Response(b.slice(0), { status: 200, headers: { 'Content-Type': mime(p), 'Content-Length': String(b.byteLength) } });
+    try { Object.defineProperty(r, 'url', { value: new URL(u, document.baseURI).href }); } catch (e) { } // (Flash names its saves after it)
+    return r;
   };
   /* pictures, sounds, videos and scripts given by address: the address is swapped for the file's */
   const hookSrc = (proto, prop) => {
@@ -235,7 +239,7 @@ function htmlBoot(ITEMS, CSS) {
   /* start: get the file list and saves, load scripts, style sheets and fonts first (they are needed at once), then run the page's scripts in order */
   async function start(m) {
     FILES = new Map(m.files); BASE = m.base || ''; Object.assign(STORE, m.store || {});
-    const early = [...FILES.keys()].filter(p => /\.(js|mjs|css|ttf|otf|woff2?|wasm)$/i.test(p) && p.startsWith(BASE.toLowerCase()));
+    const early = [...FILES.keys()].filter(p => /\.(js|mjs|css|ttf|otf|woff2?|wasm)$/i.test(p) && p.startsWith(BASE.toLowerCase()) && !/^__flash\/.*wasm$/.test(p));
     let n = 0; const total = early.length;
     for (let i = 0; i < early.length; i += 8) { await Promise.all(early.slice(i, i + 8).map(p => isForageLib(p) ? null : blobURL(p))); n = Math.min(total, i + 8); post({ t: 'progress', done: n, total }); }
     // style sheets, with the files they point to
@@ -274,6 +278,7 @@ function htmlBoot(ITEMS, CSS) {
   const appSlot = () => DataManager.maxSavefiles() + 1;
   const sceneName = () => { const sc = SceneManager._scene; return sc ? sc.constructor.name : ''; };
   async function rmSave() {
+    if (window.__tkbFlush) { window.__tkbFlush(); clearTimeout(storeT); post({ t: 'store', store: Object.assign({}, STORE) }); return true; } // (Flash)
     if (!rm() || !window.$gameMap || !(window.Scene_Map && SceneManager._scene instanceof Scene_Map)) return false; // (only while walking around, not in battle or on the title)
     try {
       $gameSystem.onBeforeSave();

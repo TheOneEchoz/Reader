@@ -19,7 +19,7 @@ for (const [f, t] of trees) {
       if (parent && ((parent.type === 'MemberExpression' && key === 'property' && !parent.computed) || (/^(Property|MethodDefinition|PropertyDefinition)$/.test(parent.type) && key === 'key' && !parent.computed && !parent.shorthand) || /^(LabeledStatement|BreakStatement|ContinueStatement)$/.test(parent.type))) return;
       if (scopes.some(s => s.has(n.name))) return; const d = def.get(n.name); if (d && !may.has(partOf(d))) bad.push(`${f}:${n.loc.start.line} [${me}] uses ${n.name} of ${partOf(d)}`); return;
     }
-    if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && n.callee.object.name === 'Parts' && /^(ask|all|tell)$/.test(n.callee.property.name)) used.set(n.arguments[n.callee.property.name === 'tell' ? 1 : 0].value, `${f}:${n.loc.start.line}`);
+    if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && n.callee.object.name === 'Parts' && /^(ask|all|tell|offers)$/.test(n.callee.property.name)) used.set(n.arguments[n.callee.property.name === 'tell' ? 1 : 0].value, `${f}:${n.loc.start.line}`);
     let sc = scopes; if (FN.test(n.type)) { const s = declared(n.body); n.params.forEach(p => names(p).forEach(x => s.add(x))); if (n.id) s.add(n.id.name); sc = [...scopes, s]; }
     for (const [k, v] of Object.entries(n)) if (k !== 'type') for (const c of Array.isArray(v) ? v : [v]) if (c && typeof c.type === 'string') w(c, sc, n, k);
   })(t, [], null, '');

@@ -2,7 +2,7 @@
    The reader keeps games like everything else (stores, syncs, backs up, exports, deletes them); playing and adding them is the games part. */
 const RPY_CHUNK = 4 << 20;
 const isGame = g => !!(g && g.game);
-const gameKind = g => !g || !g.game ? '' : g.game.engine === 'html' ? (g.game.kind === 'rmmv' ? 'RPG Maker MV game' : g.game.kind === 'rmmz' ? 'RPG Maker MZ game' : 'HTML game') : 'Ren\'Py game';
+const gameKind = g => !g || !g.game ? '' : Parts.ask('gameKind', g) || 'Game';
 const isRenpy = g => isGame(g) && g.game.engine !== 'html';
 const hex = buf => [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
 const latin1 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return s; }; // bytes as text, a character each
@@ -70,20 +70,21 @@ const Adding = {
 /* the saves of games, for the sync: with no games part there is nothing to offer and nothing to take */
 const NO_SAVES = { listing: async () => [], wanted: () => [], of: async () => null, read: async () => [], merge: async () => 0 };
 const GameSaves = () => Parts.ask('saves') || NO_SAVES;
-/* the games in files that were chosen or dropped */
-const NO_GAMES = files => ({ games: [], rest: files });
-const gamesIn = async files => {
-  if (!Parts.has('games') && !((await gameLike(files)) && await Addons.offer('games', files.length > 1 ? 'These files look like a game.' : 'This file looks like a game.'))) return NO_GAMES(files);
-  try { return (await Parts.ask('gamesIn', files)) || NO_GAMES(files); } catch (e) { return NO_GAMES(files); }
-};
-/* do these files look like a game? Only by their names (a ZIP has them at its end), to offer the add-on */
-async function gameLike(files) {
-  const G = /(^|[^a-z0-9])(renpy\/(bootstrap|common)|game\/[^\/]+\.(rpyc?|rpa)(?![a-z])|js\/(rpg|rmmz)_core\.js)/i;
-  for (const f of files) {
-    if (/\.apk$/i.test(f.name) || G.test((f.relPath || f.webkitRelativePath || '').replace(/\\/g, '/'))) return true;
-    if (/\.zip$/i.test(f.name) && G.test(latin1(new Uint8Array(await f.slice(Math.max(0, f.size - (2 << 20))).arrayBuffer().catch(() => new ArrayBuffer(0)))))) return true;
-  }
-  return false;
+/* Files of any kind, chosen, dropped or sent here: the add-ons are asked first, and each takes what it can open. ctx: on (the gallery or game on screen), to (where new
+   things go: { id, folder }). One that is not on, but could open some of them, is offered. Gives { open: shows what was found (null: nothing), rest: what nobody took } */
+async function addonsFor(files, ctx = {}) {
+  let rest = files; const opens = [];
+  const ask = async () => { for (const p of Parts.offers('opens')) { const r = rest.length ? await p.opens(rest, ctx).catch(e => { console.warn('add-on opens', e); return null; }) : null; if (r) { rest = r.rest; opens.push(r.open); } } };
+  await ask(); await AddonList.ready();
+  const a = rest.length ? await Addons.knows(rest) : null;
+  if (a && await Addons.offer(a.id, `${files.length > 1 ? 'These files look' : 'This file looks'} like ${a.opens.what || 'something it opens'}.`)) await ask();
+  return { open: opens.length ? async () => { for (const f of opens) await f(); } : null, rest };
+}
+const extOf = n => (/\.([a-z0-9]{1,8})$/i.exec(n) || ['', ''])[1].toLowerCase();
+/* files that neither the reader nor an add-on opens */
+function nobodyOpens(files) {
+  const e = [...new Set(files.map(f => extOf(f.name)).filter(Boolean))], what = e.length ? `${e.slice(0, 3).map(x => '.' + x).join(', ')}${e.length > 3 ? ' and other' : ''} files` : files.length > 1 ? 'those files' : 'that file';
+  toast(`Tankōbon cannot open ${what}, and no add-on for ${e.length ? 'them' : files.length > 1 ? 'them' : 'it'} was found, so nothing was added.`, 5000);
 }
 /* something that needs a part which is not there: it is kept, and says so */
 function needsPart(v, g, id) {

@@ -179,9 +179,10 @@ async function collect(kind, files) {
     }
   } else if (kind === 'images') {
     files.filter(isPageFile).forEach(f => entries.push({ dir: '', name: f.name, get: async () => f }));
-  } else if (kind === 'zip') {
+  } else if (kind === 'files') {
+    files.filter(isPageFile).forEach(f => entries.push({ dir: '', name: f.name, get: async () => f }));
     const zips = files.filter(f => ZIP_EXT.test(f.name)).sort((a, b) => natural(a.name, b.name));
-    if (zips.length === 1) { const top = await expandArchive(zips[0], '', entries); title = top || baseName(zips[0].name); }
+    if (zips.length === 1 && !entries.length) { const top = await expandArchive(zips[0], '', entries); title = top || baseName(zips[0].name); }
     else { for (const z of zips) await expandArchive(z, baseName(z.name), entries); }
   }
   return { title, entries };
@@ -316,13 +317,11 @@ function newGallery(title) {
 /* ---------- files handed to the app: shared or opened from another app, dropped on the window ---------- */
 let RECEIVED = [];
 async function receiveFiles(files) {
-  if (Crypt.ready && files.some(f => /\.(zip|apk)$/i.test(f.name))) {
-    const { games, rest } = await gamesIn(files);
-    if (games.length) { await Parts.ask('addGames', games); if (!rest.length) return; files = rest; }
-  }
+  if (!Crypt.ready) { RECEIVED.push(...files); return; } // (after unlocking)
+  const { open, rest } = await addonsFor(files);
+  if (open) { await open(); if (!rest.some(f => isPageFile(f) || isZipFile(f))) return; files = rest; }
   const zips = files.filter(f => ZIP_EXT.test(f.name) || /zip|cbz|comicbook|pdf/i.test(f.type || '')), imgs = files.filter(f => !zips.includes(f) && isPageFile(f));
-  if (!zips.length && !imgs.length) { toast('Those files are not ZIP, CBZ, PDF, images or videos, so nothing was added.', 3500); return; }
-  if (!Crypt.ready) { RECEIVED.push(...zips, ...imgs); return; }
+  if (!zips.length && !imgs.length) return nobodyOpens(files);
   zips.sort((a, b) => natural(a.name, b.name)); imgs.sort((a, b) => natural(a.name, b.name));
   const single = zips.length + (imgs.length ? 1 : 0) === 1;
   let perFile = true;
@@ -339,8 +338,8 @@ async function receiveFiles(files) {
     const made = []; let added = 0, skipped = 0;
     try {
       const jobs = [];
-      if (perFile || zips.length <= 1) zips.forEach(z => jobs.push({ title: single ? name.value.trim() : '', files: [z], kind: 'zip' }));
-      else jobs.push({ title: name.value.trim(), files: zips, kind: 'zip' });
+      if (perFile || zips.length <= 1) zips.forEach(z => jobs.push({ title: single ? name.value.trim() : '', files: [z], kind: 'files' }));
+      else jobs.push({ title: name.value.trim(), files: zips, kind: 'files' });
       if (imgs.length) jobs.push({ title: single ? name.value.trim() : 'Shared images', files: imgs, kind: 'images' });
       for (let j = 0; j < jobs.length && !cancel; j++) {
         const job = jobs[j];
@@ -448,13 +447,10 @@ async function dropEntries(files) {
   return entries;
 }
 async function handleDrop(files) {
-  // on a game's page, what is dropped is a mod for it, unless it is clearly a whole game (Ren'Py's engine or a launcher in it)
   const on = dropTarget(), tg = on && await S.gal(on.id);
-  const { games, rest } = await gamesIn(files);
-  const whole = gm => gm.found.items.some(it => { const r = it.path.slice(gm.found.root.length); return /^renpy\//i.test(r) || /^[^/]+\.(exe|sh|py)$/i.test(r); });
-  if (Parts.has('games') && isRenpy(tg) && !games.some(whole)) return Parts.ask('addMod', tg.id, files);
-  if (games.length) { await Parts.ask('addGames', games, isGame(tg) ? null : dropTarget(), isGame(tg) && games.length === 1 ? { update: tg.id } : {}); if (!rest.some(f => isPageFile(f) || isZipFile(f))) return; files = rest; }
-  if (!files.some(f => isPageFile(f) || isZipFile(f))) return toast('Those files are not ZIP, CBZ, PDF, images or videos, so nothing was added.', 3500);
+  const { open, rest } = await addonsFor(files, { on: tg, to: on });
+  if (open) { await open(); if (!rest.some(f => isPageFile(f) || isZipFile(f))) return; files = rest; }
+  if (!files.some(f => isPageFile(f) || isZipFile(f))) return nobodyOpens(files);
   const t = dropTarget(), g = t && await S.gal(t.id);
   const tops = [...new Set(files.filter(f => f.relPath).map(f => f.relPath.split('/')[0]))];
   const newGalleries = () => {
@@ -527,7 +523,7 @@ function showDropHint() {
   if (dropSeen === key) return; dropSeen = key;
   const [b, s] = [$('b', dropHint), $('.hint', dropHint)];
   if (key.startsWith('lay:')) { b.textContent = LAYDROP.label; s.textContent = 'Full-size images, transparent where they add nothing'; return; }
-  if (!t) { b.textContent = 'Drop to make a new gallery'; s.textContent = 'Images, ZIP, CBZ or PDF files, or folders'; return; }
+  if (!t) { b.textContent = 'Drop to make a new gallery'; s.textContent = 'Images, videos, ZIP, CBZ or PDF files, folders, and what your add-ons open'; return; }
   b.textContent = 'Drop to add here'; s.textContent = '';
   S.gal(t.id).then(g => { if (!g || dropSeen !== key) return; const F = t.folder && g.chapters.find(c => c.id === t.folder); b.textContent = `Drop to add to “${F ? F.title : g.title}”`; s.textContent = 'You can still choose to make a new gallery instead'; });
 }
@@ -536,18 +532,14 @@ function openAddSheet(existing, folder) {
   const status = h('div', { class: 'progress', hidden: true });
   const opts = h('div', { class: 'stack' });
   const folderOK = NATIVE || 'webkitdirectory' in document.createElement('input');
-  // a game: its folder (where folders can be chosen), or its ZIP, or a Ren'Py game's Android APK (phones cannot choose folders)
-  const GAME_FILES = '.zip,.apk,application/zip,application/vnd.android.package-archive';
-  const chooseGame = async asFile => {
-    const files = folderOK && !asFile ? await pickFiles({ folder: true }) : await pickFiles({ accept: GAME_FILES }); if (!files.length) return;
-    const { games } = await gamesIn(files);
-    if (!games.length) return toast(folderOK && !asFile ? 'No game was found in that folder. Choose the game\'s own folder (for Ren\'Py, the one with the “game” folder inside; for RPG Maker, the one with index.html or www).' : 'No game was found in that file. Choose the game\'s ZIP, or the APK of a Ren\'Py game for Android.', 5000);
-    closeSheet(); Parts.ask('addGames', games, existing ? { id: existing.id, folder: folder ? folder.id : null } : null);
-  };
   const choose = async kind => {
-    const files = kind === 'folder' ? await pickFiles({ folder: true }) : kind === 'images' ? await pickFiles({ accept: 'image/*,video/mp4,video/webm,.mp4,.m4v,.webm,.mov' }) : await pickFiles({ accept: '.zip,.cbz,.pdf,application/zip,application/x-cbz,application/pdf' + (!existing ? ',.apk,application/vnd.android.package-archive' : '') });
+    const files = kind === 'folder' ? await pickFiles({ folder: true }) : kind === 'images' ? await pickFiles({ accept: 'image/*,video/mp4,video/webm,.mp4,.m4v,.webm,.mov' }) : await pickFiles();
     if (!files.length) return;
-    if (!existing && (kind === 'folder' || kind === 'zip')) { const { games, rest } = await gamesIn(files); if (games.length) { closeSheet(); await Parts.ask('addGames', games); if (!rest.length) return; } }
+    if (kind !== 'images') {
+      const usable = l => l.some(f => isPageFile(f) || isZipFile(f)), { open, rest } = await addonsFor(files, { to: existing ? { id: existing.id, folder: folder ? folder.id : null } : null });
+      if (open) { closeSheet(); await open(); if (kind === 'folder' || !usable(rest)) return; return existing ? handleDrop(rest) : receiveFiles(rest); }
+      if (kind === 'files' && !usable(files)) return nobodyOpens(files);
+    }
     let cancel = false;
     opts.hidden = true; status.hidden = false;
     const lbl = h('div', { class: 'num' }, 'Reading files…'); const bar = h('div', { class: 'bar' }, h('i', { style: 'width:0%' }));
@@ -583,10 +575,8 @@ function openAddSheet(existing, folder) {
     h('button', { class: 'bigopt', id: 'add-empty', onclick: createEmpty }, icon('plus'), h('div', {}, h('b', {}, existing ? 'New folder' : 'New gallery'), h('span', {}, 'Empty, to fill as you like.'))),
     h('button', { class: 'bigopt picks', onclick: () => choose('folder') }, icon('folder'), h('div', {}, h('b', {}, 'Choose a folder'), h('span', {}, folderOK ? 'With the folders inside it. CBZ and ZIP files in it become folders.' : 'Your browser may not support picking folders. Try the options below.'))),
     h('button', { class: 'bigopt picks', onclick: () => choose('images') }, icon('image'), h('div', {}, h('b', {}, 'Choose images'), h('span', {}, 'Pick several pictures at once.'))),
-    !Parts.has('games') ? null : h('button', { class: 'bigopt picks', id: 'add-game', onclick: () => chooseGame(false) }, icon('play'), h('div', {}, h('b', {}, 'Add a game'), h('span', {}, folderOK ? 'A Ren\'Py or RPG Maker MV/MZ game: choose the game\'s folder. You can also drop a game folder, its ZIP or a Ren\'Py game\'s Android APK on the window.' : 'A Ren\'Py or RPG Maker MV/MZ game: choose its ZIP, or the APK of a Ren\'Py game for Android.'))),
-    Parts.has('games') && folderOK ? h('button', { class: 'btn ghost small', id: 'add-game-file', style: 'justify-self:start', onclick: () => chooseGame(true) }, 'Or choose a game\'s ZIP or Android APK') : null,
-    !Parts.has('site') ? null : h('button', { class: 'bigopt', id: 'add-site', onclick: () => { const n = name.value.trim(); closeSheet(); Parts.ask('fromSite', existing, folder, n); } }, icon('download'), h('div', {}, h('b', {}, 'From a web page'), h('span', {}, 'Paste its address and choose which images and videos to take.'))),
-    h('button', { class: 'bigopt picks', onclick: () => choose('zip') }, icon('archive'), h('div', {}, h('b', {}, 'Choose ZIP, CBZ or PDF files'), h('span', {}, 'Each page of a PDF becomes a picture. Folders inside a ZIP stay folders. Several files make one folder each.')))
+    ...Parts.all('addOptions', { existing, folder, folderOK, name: () => name.value.trim() }).flat().filter(Boolean),
+    h('button', { class: 'bigopt picks', id: 'add-files', onclick: () => choose('files') }, icon('archive'), h('div', {}, h('b', {}, 'Choose files'), h('span', {}, 'ZIP, CBZ, PDF, or anything your add-ons open. Folders inside a ZIP stay folders. Several ZIPs or PDFs make one folder each.')))
   );
   openSheet(existing ? `Add to “${!folder || folder.root ? existing.title : folder.title}”` : 'Add a gallery', h('div', { class: 'stack' },
     h('div', { class: 'field' }, h('label', { class: 'label', for: 'add-name' }, existing ? 'Folder name' : 'Gallery name'), name),

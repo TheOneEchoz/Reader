@@ -65,17 +65,18 @@ async function rpyGamesIn(files) {
   const games = [], rest = [];
   const tops = new Map();
   for (const f of files) { const p = (f.relPath || f.webkitRelativePath || '').replace(/\\/g, '/'); if (p.includes('/')) { const t = p.split('/')[0]; if (!tops.has(t)) tops.set(t, []); tops.get(t).push(f); } else rest.push(f); }
-  for (const [t, list] of tops) { const its = list.map(fileItem), all = rpyFindAll(its); if (all.length) { for (const found of all) games.push({ found, title: rpyTitle(found.root, t) }); continue; } const hf = htmlFind(its); if (hf) games.push({ found: hf, html: hf.kind, title: htmlTitle(hf, t) }); else rest.push(...list); }
+  for (const [t, list] of tops) { const its = list.map(fileItem), all = rpyFindAll(its); if (all.length) { for (const found of all) games.push({ found, title: rpyTitle(found.root, t) }); continue; } const hf = htmlFind(its); if (hf) games.push({ found: hf, html: hf.kind, title: htmlTitle(hf, t) }); else { const sf = await flashFind(its, t); if (sf) games.push({ found: sf, html: 'swf', title: rpyTitle(sf.root, t) }); else rest.push(...list); } }
   for (const f of rest.slice()) {
     if (/\.apk$/i.test(f.name)) {
       try { const its = await apkGame(f), found = its && rpyFind(its); if (found) { games.push({ found, title: rpyTitle(found.root, baseName(f.name)), apk: true }); rest.splice(rest.indexOf(f), 1); } } catch (e) { }
       continue;
     }
+    if (/\.swf$/i.test(f.name)) { if (f.relPath || f.webkitRelativePath) continue; const sf = await flashFind([fileItem(f)]).catch(() => null); if (sf) { games.push({ found: sf, html: 'swf', title: rpyTitle(baseName(f.name), 'Game') }); rest.splice(rest.indexOf(f), 1); } continue; }
     if (!/\.zip$/i.test(f.name)) continue;
     try {
       const its = await zipItems(f), all = rpyFindAll(its);
       if (all.length) { for (const found of all) games.push({ found, title: rpyTitle(found.root, baseName(f.name)) }); rest.splice(rest.indexOf(f), 1); }
-      else { const hf = htmlFind(its); if (hf) { games.push({ found: hf, html: hf.kind, title: htmlTitle(hf, baseName(f.name)) }); rest.splice(rest.indexOf(f), 1); } }
+      else { const hf = htmlFind(its); if (hf) { games.push({ found: hf, html: hf.kind, title: htmlTitle(hf, baseName(f.name)) }); rest.splice(rest.indexOf(f), 1); } else { const sf = await flashFind(its, baseName(f.name)); if (sf) { games.push({ found: sf, html: 'swf', title: rpyTitle(sf.root, baseName(f.name)) }); rest.splice(rest.indexOf(f), 1); } } }
     } catch (e) { }
   }
   return { games, rest };
@@ -162,14 +163,14 @@ async function rpyAddSheet(games, target, opt = {}) {
   const status = h('div', { class: 'progress', hidden: true }), lbl = h('div', { class: 'num' }), bar = h('div', { class: 'bar' }, h('i', { style: 'width:0%' }));
   status.append(lbl, bar); if (PHONE) status.append(h('p', { class: 'hint', style: 'margin:0' }, 'Keep the app open until it is done. The screen stays on.'));
   for (const [i, gm] of games.entries()) {
-    const files = gm.html ? gm.found.items.filter(it => !htmlSkip(it.path.slice(gm.found.root.length))) : gm.found.items.filter(it => /^game\//i.test(it.path.slice(gm.found.root.length))), size = files.reduce((n, it) => n + it.size, 0);
+    const files = gm.html ? gm.found.items.filter(it => gm.html === 'swf' || !htmlSkip(it.path.slice(gm.found.root.length))) : gm.found.items.filter(it => /^game\//i.test(it.path.slice(gm.found.root.length))), size = files.reduce((n, it) => n + it.size, 0);
     gm.name = h('input', { class: 'text', id: 'game-name-' + i, autocomplete: 'off', value: gm.title });
     const d = gm.det, made = gm.html ? `Made with ${HTML_KIND[gm.html]}.` : d.v ? `Made with Ren'Py ${d.v}.` : d.py ? `Made with Ren'Py ${d.py === '2.7' ? '7' : '8'} (the exact version was not found).` : 'The Ren\'Py version was not found.';
-    const plays = gm.html ? 'It plays in the app: there is nothing to download.' : `It will play with Ren'Py ${gm.pick.rt}${reg[gm.pick.rt] && reg[gm.pick.rt].done ? ', which is already downloaded.' : ` (about ${rpyRuntime(gm.pick.rt).mb} MB, downloaded once after asking you).`}`;
+    const plays = gm.html === 'swf' ? `${reg[FLASH.id] && reg[FLASH.id].done ? 'It plays with Ruffle, the Flash player, which is already downloaded.' : `It plays with Ruffle, a free Flash player (about ${FLASH.mb} MB, downloaded once after asking you).`} ${flashHint(gm.found.as3)}` : gm.html ? 'It plays in the app: there is nothing to download.' : `It will play with Ren'Py ${gm.pick.rt}${reg[gm.pick.rt] && reg[gm.pick.rt].done ? ', which is already downloaded.' : ` (about ${rpyRuntime(gm.pick.rt).mb} MB, downloaded once after asking you).`}`;
     const inSaves = gm.found.items.filter(it => (gm.html ? /^save\/[^/]*\.(rpgsave|rmmzsave)$/i : /^game\/saves\/[^/]*\.save$/i).test(it.path.slice(gm.found.root.length)) && !/(global|config)\./i.test(it.path)).length;
     gm.withSaves = true;
     // the same game already in the library: update it (saves, mods, cover and folder stay) or add it again
-    const same = opt.update ? inLib.filter(x => x.id === opt.update) : inLib.filter(x => (x.game.engine === 'html') === !!gm.html).filter(x => gameKey(x.title) === gameKey(gm.title) || (x.game.root && gameKey(rpyTitle(x.game.root)) === gameKey(gm.title)));
+    const same = opt.update ? inLib.filter(x => x.id === opt.update) : inLib.filter(x => (x.game.engine === 'html') === !!gm.html && (x.game.kind === 'swf') === (gm.html === 'swf')).filter(x => gameKey(x.title) === gameKey(gm.title) || (x.game.root && gameKey(rpyTitle(x.game.root)) === gameKey(gm.title)));
     gm.upd = same.length ? same[0].id : null;
     const updNote = h('p', { class: 'hint', style: 'margin:0', hidden: !gm.upd }, 'Its files are replaced by these. Its saves, mods, cover, name and folder stay.');
     const updSeg = same.length ? h('div', { class: 'stack', style: 'gap:6px' },
@@ -184,6 +185,7 @@ async function rpyAddSheet(games, target, opt = {}) {
     rows.push(h('div', { class: 'panel stack', style: 'gap:8px' },
       updSeg, updNote,
       h('div', { class: 'field' }, h('label', { class: 'label', for: 'game-name-' + i }, 'Game name'), gm.name),
+      gm.html === 'swf' ? flashStart(gm.found.starts, gm.found.index, p => { gm.found.index = p; }) : null,
       ...modRows,
       inSaves ? h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', {}, `Include the ${plural(inSaves, 'save')} found in the game's folder`), savesSw) : null,
       h('p', { class: 'hint', style: 'margin:0' }, `${plural(files.length, 'file')} · ${mb(size)}. ${made} ${plays}`),
@@ -222,12 +224,13 @@ async function rpyAddSheet(games, target, opt = {}) {
     toast(made.length === 1 ? (made[0].updated ? `“${made[0].title}” updated. Its saves, mods and cover were kept.` : `“${made[0].title}” added.`) : `${made.length} games added.`, 3500);
     if (made.length === 1) go('detail', { id: made[0].id }); else if (into) go('detail', { id: into.gal, folder: into.ch }); else go('library');
     const missing = [...new Set(made.map(g => g.game.rt))].filter(Boolean).filter(v => !(reg[v] && reg[v].done));
+    if (made.some(g => g.game.kind === 'swf') && !(await RPY.has(FLASH.id))) await flashReady(made.find(g => g.game.kind === 'swf'));
     for (const v of missing) await rpyAskDownload(v, made.length === 1 ? `To play “${made[0].title}”, the app needs Ren'Py ${v}.` : `Some of these games need Ren'Py ${v}.`);
     for (const g of made.filter(x => !x.updated && isRenpy(x))) { const ls = await localSaves(g).catch(() => null); if (ls) await offerLocalSaves(g.id, ls); }
     if (CUR.view === 'detail') render(CUR.view, CUR.params);
   } }, icon('plus'), h('span', {}, games.length === 1 ? 'Add the game' : `Add ${games.length} games`));
   window.__updLbl = () => { if (games.length === 1) btn.lastChild.textContent = games[0].upd ? 'Update the game' : 'Add the game'; }; window.__updLbl();
-  openSheet(games.length === 1 ? (opt.update ? 'Update the game' : games[0].html ? `Add ${HTML_KIND[games[0].html].replace(/^a web page.*/, 'an HTML')} game` : 'Add a Ren\'Py game') : `Add ${games.length} games`, h('div', { class: 'stack' },
+  openSheet(games.length === 1 ? (opt.update ? 'Update the game' : games[0].html ? `Add ${HTML_KIND[games[0].html].replace(/^a web page.*/, 'an HTML').replace(/^Flash$/, 'a Flash')} game` : 'Add a Ren\'Py game') : `Add ${games.length} games`, h('div', { class: 'stack' },
     rows, btn, status,
     h('p', { class: 'hint' }, 'Only the game\'s own files are copied, encrypted, into your library; its launchers are left out. Games stay on this device: they are not sent to your other devices. Saves are kept encrypted with the game.')), () => { cancel = true; });
   setTimeout(() => btn.focus(), 60);

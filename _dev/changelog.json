@@ -1,5 +1,18 @@
 [
  {
+  "v": 174,
+  "name": "1.24.0-beta.20",
+  "date": "2026-12-28",
+  "beta": true,
+  "items": [
+   "Add-ons get updates of their own, without a new version of Tankōbon. Settings → Add-ons shows them, and a new one is used the next time the app opens.",
+   "Any kind of file can be chosen, dropped or sent to Tankōbon. It asks your add-ons which one can open it, and offers the add-on that can when you do not have it.",
+   "The Games add-on plays Flash games. Add a .swf file, or the folder or ZIP it is in. They play with Ruffle, a free Flash player that the app downloads once, after asking. Older Flash games work best; some later ones do not work completely yet.",
+   "A Flash game's saves are kept, and encrypted, like those of the other games.",
+   "When Ren'Py or another player cannot be downloaded, the app says why. The message was closed before it could be seen."
+  ]
+ },
+ {
   "v": 173,
   "name": "1.24.0-beta.19",
   "date": "2026-12-28",

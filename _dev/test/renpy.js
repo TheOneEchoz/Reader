@@ -20,7 +20,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
     r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: f.endsWith('.json') ? 'application/json' : 'application/octet-stream' });
   });
   // anything else leaving the machine is noted (the game must not reach the network)
-  const outside = []; ctx.on('request', rq => { const u = rq.url(); if (!/^(http:\/\/localhost|blob:|data:|about:)/.test(u) && !u.includes('/Reader/renpy/') && !u.includes('fonts.g')) outside.push(u); });
+  const outside = []; ctx.on('request', rq => { const u = rq.url(); if (!/^(http:\/\/localhost|blob:|data:|about:)/.test(u) && !u.includes('/Reader/renpy/') && !u.includes('fonts.g') && !/^https:\/\/theoneechoz\.github\.io\/Reader\/(beta\/)?addons\.json\?t=\d+$/.test(u)) outside.push(u); });
   const p = await ctx.newPage(); const errs = [];
   const allLog = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { allLog.push(m.text().slice(0, 300)); if (m.type() === 'error' || /game:/.test(m.text())) errs.push('console: ' + m.text().slice(0, 300)); });
   await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1');

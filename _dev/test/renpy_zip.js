@@ -7,7 +7,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
   await ctx.route('**/fonts.g*/**', r => r.abort());
-  const net = []; await ctx.route('https://theoneechoz.github.io/**', r => { net.push(r.request().url()); r.abort(); });
+  const net = []; await ctx.route('https://theoneechoz.github.io/**', r => { if (!/\/addons\.json\?t=\d+$/.test(r.request().url())) net.push(r.request().url()); r.abort(); });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1');
   await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'user1').catch(() => { });

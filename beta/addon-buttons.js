@@ -1,4 +1,4 @@
-/* add-on buttons for version 173 */
+/* add-on buttons 1 */
 /* ================= page buttons: using them while reading ================= */
 const Pb = { trail: [], g: null, ro: null };
 const pbNext = pid => (Btn.of(R.g, pid) || {}).next || null;

@@ -1,10 +1,11 @@
 /* ---------- add-ons ----------
    What Tankōbon can do besides reading, turned on only by who wants it. Two kinds:
    - a part of the app in a file of its own (file: …). It is downloaded only when somebody gets it, and then kept on the device (AddonFiles),
-     so that it works offline. Every version of the app has its own, and only the very file it was built with is used (ADDON_FILES). What was
-     made with it stays when it is turned off or removed; a library that already uses it gets it by itself.
+     so that it works offline. What was made with it stays when it is turned off or removed; a library that already uses it gets it by itself.
+     Each has versions of its own: addons.json, next to the page, names the newest file of each, which app it needs, and says what it is.
+     Only the very files named there are used. The page knows nothing but the lowest versions it works with (ADDON_BASE).
    - a separate app on the same website (path: …), with its own updates. Getting it only shows its buttons here. */
-const ADDON_FILES = {}; // replaced by build.py: { id: { file, size, sha256 } }
+const ADDON_BASE = {}; // replaced by build.py: { id: the lowest version of it that this app works with }
 const ADDONS = [
   { id: 'sounds', name: 'Page sounds', beta: true, file: 'addon-sounds.js', icon: 'music',
     about: 'Give a page, a folder or a whole gallery its own music and sounds. They play while you read.',
@@ -23,7 +24,7 @@ const ADDONS = [
     adds: 'An “Editing tools” button when you select pages in the editor, and the layer library in Settings.',
     uses: g => Object.values(g.layers || {}).some(L => L.list && L.list.length), also: async () => !!((await LayLib.get()) || { items: [] }).items.length },
   { id: 'games', name: 'Games', beta: true, file: 'addon-games.js', icon: 'play',
-    about: 'Keep and play games made with Ren\'Py or RPG Maker MV and MZ. The games and their saves are encrypted like the rest of your library.',
+    about: 'Keep and play games. The games and their saves are encrypted like the rest of your library.',
     adds: 'An “Add a game” button where you add things, and each game\'s own page.',
     uses: g => isGame(g), reading: true },
   { id: 'site', name: 'Images from a site', beta: true, file: 'addon-site.js', icon: 'image', desk: true, // (desk: only the Windows app can open other websites)
@@ -36,45 +37,94 @@ const ADDONS = [
 ];
 const hasApp = id => !!(UI.apps && UI.apps[id]);
 const appUrl = (a, q = '') => new URL((location.pathname.includes('/beta/') ? '../' : './') + a.path + q, location.href).href;
-/* The files of the add-ons this device has, one record for each version: the one of a version that was downloaded but is not open yet waits next to the one in use. */
+/* What addons.json says: the one that came with this app and, in the installed apps, the one on the website now */
+const AddonList = {
+  lists: [], here: null, site: null,
+  async read(at, q = '') {
+    const r = await fetch(`${at}addons.json${q}`, { cache: 'no-store' }); if (!r.ok) throw new Error('no list');
+    const l = await r.json(), items = Object.entries((l && l.addons) || {}).filter(([id, x]) => /^[a-z]{2,20}$/.test(id) && x && x.v > 0 && x.file === `addon-${id}.js` && /^[0-9a-f]{64}$/.test(x.sha256)).map(([id, x]) => ({ ...x, id, at }));
+    this.lists = [...this.lists.filter(y => y.at !== at), { at, items }]; return items;
+  },
+  /* the one that came with the app; on the website that is also the newest */
+  ready(again) { if (again || !this.here) this.here = this.read('').catch(() => { this.here = null; }); return this.here; },
+  /* the newest: the installed apps ask the website, which may take long or not answer */
+  newest(again) { if (!NATIVE) return this.ready(again); if (again || !this.site) this.site = this.read(SITE_OF(APP_CHANNEL), '?t=' + Date.now()).catch(() => { this.site = null; }); return this.site; },
+  /* all that is known of one, the newest first; ok: those that work with this app */
+  of(id) { return this.lists.flatMap(l => l.items.filter(x => x.id === id)).sort((a, b) => b.v - a.v); },
+  ok(id) { return this.of(id).filter(x => (x.app || 0) <= APP_VERSION && x.v >= (ADDON_BASE[id] || 1)); },
+  best(id) { return this.ok(id)[0] || this.of(id)[0] || null; },
+};
+/* The files of the add-ons this device has, a record for each version: { v: its text, n: its version, app, sha } */
 const AddonFiles = {
-  key: (id, v) => `addon:${id}:${v}`,
-  async fits(t, want) { return !!want && !!t && [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('') === want.sha256; },
-  async kept(id, want = ADDON_FILES[id]) { const r = await DB.get('meta', this.key(id, APP_VERSION)).catch(() => null); return r && await this.fits(r.v, want) ? r.v : ''; },
-  /* from the places it can be, the first that has the right one */
-  async download(id, v, want, urls) {
-    let other = false, wrong = false;
-    for (const u of urls) {
-      const t = await fetch(`${u}?v=${v}`, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => '');
-      if (await this.fits(t, want)) { await DB.put('meta', { id: this.key(id, v), v: t }).catch(e => console.warn('add-on not kept', e)); return t; }
-      if (t.startsWith(`/* add-on ${id} for version `) && !t.startsWith(`/* add-on ${id} for version ${v} */`)) other = true; else if (t) wrong = true;
+  news: new Map(), // id → { v, new, waits }: a newer version than the one in use. waits: it is here, and used the next time the app opens
+  key: (id, n) => `addon:${id}:${n}`,
+  async fits(t, sha) { return !!sha && !!t && [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('') === sha; },
+  async records(id) { const ks = (await DB.keys('meta')).map(String).filter(k => k.startsWith(`addon:${id}:`)); return (await Promise.all(ks.map(k => DB.get('meta', k).catch(() => null)))).filter(Boolean); },
+  /* the newest one here that is whole and works with this app */
+  async kept(id) {
+    let top = null;
+    for (const r of await this.records(id)) {
+      const known = r.sha ? r : AddonList.of(id).map(x => ({ n: x.v, app: x.app, sha: x.sha256 })).find(x => String(r.v).startsWith(`/* add-on ${id} ${x.n} */`)); // (one that an older version of the app fetched for this one has only its text)
+      if (known && known.n >= (ADDON_BASE[id] || 1) && (known.app || 0) <= APP_VERSION && (!top || known.n > top.n) && await this.fits(r.v, known.sha)) top = { n: known.n, app: known.app || 0, sha: known.sha, v: r.v, id: r.id };
     }
-    throw new Error(!want ? 'this version of the app does not have it.' : other ? `there is a newer version of Tankōbon. ${NATIVE ? 'Update the app' : 'Open the page again'} first, and then get it.` : wrong ? 'what arrived is not its file, so it was not used. Try again later.' : 'it could not be downloaded. Are you online?');
+    return top;
   },
-  get(id) { const w = ADDON_FILES[id]; return this.download(id, APP_VERSION, w, w ? [w.file, ...(NATIVE ? [SITE_OF(APP_CHANNEL) + w.file] : [])] : []); }, // (an app file can have it inside)
-  /* the ones this device has, for another version that is about to be used: with an update they come along */
+  async download(x) {
+    const t = await fetch(`${x.at}${x.file}?v=${x.v}`, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => '');
+    if (!(await this.fits(t, x.sha256))) return { wrong: !!t };
+    await DB.put('meta', { id: this.key(x.id, x.v), v: t, n: x.v, app: x.app || 0, sha: x.sha256 }).catch(e => console.warn('add-on not kept', e)); return { v: t, n: x.v };
+  },
+  async get(id) {
+    let wrong = false; await AddonList.ready(); if (!AddonList.ok(id).length) await AddonList.newest();
+    for (const again of [false, true]) { // (when what arrives is not what the list says, the list may be an old one)
+      if (again) await AddonList.newest(true);
+      for (const x of AddonList.ok(id)) { const r = await this.download(x); if (r.v) return r; if (r.wrong) wrong = true; }
+      if (!wrong) break;
+    }
+    const all = AddonList.of(id);
+    throw new Error(all.length && !AddonList.ok(id).length && all[0].app > APP_VERSION ? `there is a newer version of Tankōbon. ${NATIVE ? 'Update the app' : 'Open the page again'} first, and then get it.` : wrong ? 'what arrived is not its file, so it was not used. Try again later.' : 'it could not be downloaded. Are you online?');
+  },
+  /* the ones this device has, for another version of the app that is about to be used: with an update they come along */
   async along(v) {
-    for (const [id, w] of Object.entries(v.addons || {})) if (Addons.has(id)) await this.download(id, v.version, w, [SITE_OF(v.channel || 'stable') + w.file]).catch(e => console.warn('add-on', id, e));
+    const at = SITE_OF(v.channel || 'stable'), items = await AddonList.read(at, '?t=' + Date.now()).catch(() => []);
+    for (const x of items) if (Addons.has(x.id) && (x.app || 0) <= v.version && !(await this.records(x.id)).some(r => r.sha === x.sha256)) await this.download(x).catch(e => console.warn('add-on', x.id, e));
   },
-  async remove(id, keep = []) {
-    const ids = (await DB.keys('meta')).map(String).filter(k => k.startsWith(`addon:${id}:`) && !keep.includes(k)); if (!ids.length) return;
-    await DB.delMany('meta', ids);
+  async remove(id, keep = []) { const ids = (await this.records(id)).map(r => r.id).filter(k => !keep.includes(k)); if (ids.length) await DB.delMany('meta', ids); },
+  /* newer versions of the ones this device has. fetchIt: get them too; they are used the next time the app opens (or now, when it was not read yet) */
+  async check(fetchIt = !NATIVE || !!UI.autoUpdate, again = true) {
+    await AddonList.ready(again && !NATIVE); await AddonList.newest(again);
+    for (const a of ADDONS_ALL().filter(a => a.file && Addons.has(a.id))) {
+      const x = AddonList.ok(a.id)[0], inUse = this.using.get(a.id), k = await this.kept(a.id); if (!x) continue;
+      let waits = !!k && inUse > 0 && k.n > inUse;
+      if (k && x.v > k.n && (fetchIt === true || fetchIt === a.id)) { const r = await this.download(x); if (r.v && inUse > 0) waits = true; else if (r.v) continue; }
+      const mine = inUse || (k ? k.n : 0); if (mine && (waits || x.v > mine)) this.news.set(a.id, { v: x.v, new: x.new || '', waits }); else this.news.delete(a.id);
+    }
   },
-  /* at the start, before anybody unlocks: the page is new, so the internet is there now */
+  using: new Map(), // id → the version that is running
+  /* at the start, before anybody unlocks: what is missing is fetched, then what is newer. Only what is needed stays */
   async boot() {
-    const pend = NATIVE ? await DB.get('meta', 'pendingUpdate').catch(() => null) : null;
-    for (const a of ADDONS.filter(a => a.file && Addons.has(a.id) && ADDON_FILES[a.id])) {
-      if (!(await this.kept(a.id))) await this.get(a.id).catch(() => { }); // (it is tried again when it is needed, and then it says so)
-      if (await this.kept(a.id)) await this.remove(a.id, [this.key(a.id, APP_VERSION), pend ? this.key(a.id, pend.v.version) : '']).catch(() => { });
+    await AddonList.ready();
+    for (const a of ADDONS_ALL().filter(a => a.file && Addons.has(a.id))) if (!(await this.kept(a.id))) await this.get(a.id).catch(() => { }); // (it is tried again when it is needed, and then it says so)
+    await this.check(undefined, false).catch(e => console.warn('add-ons', e));
+    for (const a of ADDONS_ALL().filter(a => a.file && Addons.has(a.id))) {
+      const k = await this.kept(a.id); if (!k) continue; const own = this.key(a.id, k.n);
+      if (k.id !== own) { if (!(await DB.put('meta', { ...k, id: own }).then(() => true, () => false))) continue; k.id = own; } // (fetched by an older version of the app)
+      await this.remove(a.id, [k.id, ...(await this.records(a.id)).filter(r => r.app > APP_VERSION).map(r => r.id)]).catch(() => { }); // (one for a newer app waits for it)
     }
   },
 };
+/* the add-ons the app knows, with what the list says of them now, and those that only the list knows */
+function ADDONS_ALL() {
+  const say = x => x ? Object.fromEntries(['name', 'about', 'adds', 'opens'].filter(k => x[k]).map(k => [k, x[k]])) : {}, known = new Set(ADDONS.map(a => a.id));
+  const more = [...new Set(AddonList.lists.flatMap(l => l.items.map(x => x.id)))].filter(id => !known.has(id)).map(id => AddonList.best(id)).filter(x => x.name && x.about && x.adds);
+  return [...ADDONS.map(a => ({ ...a, ...say(AddonList.best(a.id)) })), ...more.map(x => ({ id: x.id, beta: true, file: x.file, desk: !!x.desk, uses: () => false, ...say(x), icon: ICONS[x.icon] ? x.icon : 'plus' }))];
+}
 const Addons = {
   /* this device has it (on or off). Never had: undefined; removed: 0 */
   has: id => !!UI.apps && (UI.apps[id] === true || UI.apps[id] === false),
   /* the ones that can be used here */
-  here: () => ADDONS.filter(a => a.file ? !a.desk || DESK : (EXP && Parts.has(a.id) && (!NATIVE || DESK))),
-  get: id => ADDONS.find(a => a.id === id),
+  here: () => ADDONS_ALL().filter(a => a.file ? !a.desk || DESK : (EXP && Parts.has(a.id) && (!NATIVE || DESK))),
+  get: id => ADDONS_ALL().find(a => a.id === id),
   loading: new Map(),
   load(a) {
     if (Parts.list.has(a.id)) return Promise.resolve();
@@ -82,16 +132,17 @@ const Addons = {
     return this.loading.get(a.id);
   },
   async read(a) {
-    const t = await AddonFiles.kept(a.id) || await AddonFiles.get(a.id);
-    const s = document.createElement('script'); s.textContent = t + `\n//# sourceURL=${a.file}`; document.head.append(s); s.remove();
+    await AddonList.ready(); const f = await AddonFiles.kept(a.id) || await AddonFiles.get(a.id);
+    const s = document.createElement('script'); s.textContent = f.v + `\n//# sourceURL=${a.file}`; document.head.append(s); s.remove();
     if (!Parts.list.has(a.id)) throw new Error('its file could not be read.');
+    AddonFiles.using.set(a.id, f.n);
   },
   set(id, on) { UI.apps = { ...(UI.apps || {}), [id]: on }; return saveMeta(); },
   async turnOn(id) {
     const a = this.get(id); for (const n of a.needs || []) if (!Parts.has(n) || !hasApp(n)) await this.turnOn(n);
     if (a.file) { await this.load(a); Parts.off.delete(id); } await this.set(id, true);
   },
-  needing: id => ADDONS.filter(b => (b.needs || []).includes(id) && hasApp(b.id)), // (the ones that are on and cannot do without it)
+  needing: id => ADDONS_ALL().filter(b => (b.needs || []).includes(id) && hasApp(b.id)), // (the ones that are on and cannot do without it)
   async turnOff(id) {
     stillBusy(); for (const b of this.needing(id)) await this.turnOff(b.id);
     if (Parts.has(id) && this.get(id).file) { Parts.tell(id, 'turnedOff'); Parts.off.add(id); } await this.set(id, false);
@@ -101,8 +152,8 @@ const Addons = {
     if (this.get(id).file) await AddonFiles.remove(id); },
   /* after unlocking: read the ones that are on. One that nobody decided about is turned on if the library already uses it. */
   async start() {
-    let gals = null;
-    for (const a of ADDONS.filter(a => a.file && (!a.desk || DESK))) {
+    let gals = null; await AddonList.ready();
+    for (const a of ADDONS_ALL().filter(a => a.file && (!a.desk || DESK))) {
       try {
         const said = UI.apps && UI.apps[a.id];
         if (said == null) { gals = gals || await S.gals(); if (!a.comes && !gals.some(g => a.uses(g)) && !(a.also && await a.also()) && !this.needing(a.id).length) continue; await this.turnOn(a.id); } else if (said) await this.load(a);
@@ -111,7 +162,18 @@ const Addons = {
   },
   /* a gallery is opened that uses one nobody decided about (it came with a backup or from another device since the start): on */
   async needed(g) {
-    for (const a of ADDONS.filter(a => a.file && a.reading && !Parts.has(a.id) && (!UI.apps || UI.apps[a.id] == null) && a.uses(g))) await this.turnOn(a.id).catch(e => console.error('add-on', a.id, e));
+    for (const a of ADDONS_ALL().filter(a => a.file && a.reading && !Parts.has(a.id) && (!UI.apps || UI.apps[a.id] == null) && a.uses(g))) await this.turnOn(a.id).catch(e => console.error('add-on', a.id, e));
+  },
+  /* an add-on that is not on, and could open some of these files. Only names are looked at (a ZIP has those of its files at its end) */
+  async knows(files) {
+    const could = this.here().filter(a => a.file && a.opens && !Parts.has(a.id)); if (!could.length) return null;
+    const path = f => (f.relPath || f.webkitRelativePath || '').replace(/\\/g, '/'), plain = files.some(f => isPageFile(f) || isZipFile(f)), paths = files.map(path).filter(Boolean);
+    for (const f of files) if (/\.zip$/i.test(f.name)) paths.push(latin1(new Uint8Array(await f.slice(Math.max(0, f.size - (2 << 20))).arrayBuffer().catch(() => new ArrayBuffer(0)))));
+    for (const a of could) {
+      const ext = a.opens.ext || []; let inside = null; try { inside = a.opens.inside ? new RegExp(a.opens.inside, 'i') : null; } catch (e) { }
+      if (files.some(f => ext.includes(extOf(f.name)) && (!plain || !path(f))) || (inside && paths.some(p => inside.test(p)))) return a; // (in a folder of pictures, a stray file of that kind means nothing)
+    }
+    return null;
   },
   /* something here needs an add-on that is off */
   async offer(id, why) {
@@ -120,7 +182,7 @@ const Addons = {
     try { await this.turnOn(id); return true; } catch (e) { toast(`${a.name} could not be started: ${e.message || e}`, 6000); return false; }
   },
 };
-const addonSize = a => ADDON_FILES[a.id] ? `${Math.max(1, Math.round(ADDON_FILES[a.id].size / 1024))} KB` : '';
+const addonSize = a => { const x = a.file && AddonList.best(a.id); return x ? `${Math.max(1, Math.round(x.size / 1024))} KB` : ''; };
 /* its picture in the store: only looked at when somebody opens its description, and never needed */
 const addonPics = new Map();
 function addonPicture(a) {
@@ -147,18 +209,24 @@ function openAddons() {
       try { await Addons.remove(a.id); } catch (x) { draw(); return toast(`Not now: ${x.message || x}`, 6000); }
       open.delete(a.id); changed(); toast(`${a.name} is removed. What you made with it is kept.`, 4000);
     };
-    const wait = getting.has(a.id);
+    const wait = getting.has(a.id), nw = has && a.file ? AddonFiles.news.get(a.id) : null, mine = AddonFiles.using.get(a.id);
+    const update = async () => {
+      if (!nw.waits) { if (getting.has(a.id)) return; getting.add(a.id); draw(); await AddonFiles.check(a.id, false).catch(() => { }); getting.delete(a.id); draw(); const n = AddonFiles.news.get(a.id); if (n && !n.waits) return toast('The update could not be downloaded. Are you online?', 4000); if (!n) return toast(`${a.name} is up to date.`); }
+      if (busy) return toast('Something is still being added or saved. The update is used the next time the app opens.', 4500);
+      if (await askYes(`Use the new ${a.name} now?`, 'The app starts again, and asks for your password.', 'Start again')) location.reload(); else toast('It is used the next time the app opens.');
+    };
     return h('section', { class: 'addon' + (shown ? ' open' : ''), 'data-app': a.id },
       h('div', { class: 'addonrow' },
         h('button', { class: 'addonname', type: 'button', 'data-f': 'n:' + a.id, 'aria-expanded': String(shown), 'aria-controls': 'about-' + a.id, onclick: () => { shown ? open.delete(a.id) : open.add(a.id); draw(); } },
-          icon(a.icon), h('b', {}, a.name), a.beta ? h('span', { class: 'appbeta' }, 'Beta') : null, icon('chevr')),
+          icon(a.icon), h('b', {}, a.name), a.beta ? h('span', { class: 'appbeta' }, 'Beta') : null, nw ? h('span', { class: 'appbeta appnew' }, 'Update') : null, icon('chevr')),
         has ? h('button', { class: 'switch', type: 'button', role: 'switch', id: `app-${on ? 'remove' : 'get'}-${a.id}`, 'data-f': 's:' + a.id, 'aria-checked': String(on), 'aria-label': a.name, disabled: wait, onclick: turn })
           : h('button', { class: 'btn small primary addonget', type: 'button', id: `app-get-${a.id}`, 'data-f': 's:' + a.id, 'aria-label': `Get ${a.name}`, disabled: wait, onclick: turn }, wait ? 'Getting…' : 'Get')),
       h('div', { class: 'addonabout', id: 'about-' + a.id, hidden: !shown }, shown ? addonPicture(a) : null, text(a.about), text((on ? 'Adds ' : 'It adds ') + a.adds.charAt(0).toLowerCase() + a.adds.slice(1)),
         a.beta ? text('In beta: it is still being developed, and may not work well everywhere yet.') : null,
         a.needs || also.length ? text([a.needs ? `It needs ${names(a.needs.map(n => Addons.get(n)))}.` : '', also.length ? `${names(also)} ${also.length > 1 ? 'are' : 'is'} turned ${on ? 'off' : 'on'} with it.` : ''].filter(Boolean).join(' ')) : null,
-        addonSize(a) ? text(`Size: ${addonSize(a)}`) : null,
-        has ? h('div', { class: 'row' }, on && a.path ? h('button', { class: 'btn small', id: `app-open-${a.id}`, onclick: () => { closeSheet(); Parts.ask('openModder', null); } }, 'Open') : null,
+        addonSize(a) ? text(`${mine ? `Version ${mine}. ` : ''}Size: ${addonSize(a)}`) : null,
+        nw ? text(`Version ${nw.v} is ${nw.waits ? 'here, and used the next time the app opens' : 'available'}.${nw.new ? ` New in it: ${nw.new}` : ''}`) : null,
+        has ? h('div', { class: 'row' }, nw ? h('button', { class: 'btn small primary', id: `app-update-${a.id}`, disabled: wait, onclick: update }, nw.waits ? 'Use it now' : 'Update') : null, on && a.path ? h('button', { class: 'btn small', id: `app-open-${a.id}`, onclick: () => { closeSheet(); Parts.ask('openModder', null); } }, 'Open') : null,
           on && a.file && Parts.list.get(a.id).addonTutorial ? h('button', { class: 'btn small', id: `app-tut-${a.id}`, onclick: async e => { e.currentTarget.disabled = true; try { const g = await addonTutorial(a.id); closeSheet(); if (g) go('reader', { id: g.id, start: true }); } catch (x) { console.error(x); toast('Its tutorial could not be made.'); draw(); } } }, icon('image'), 'How to use it') : null,
           h('button', { class: 'btn small', id: `app-delete-${a.id}`, disabled: wait, onclick: remove }, icon('trash'), 'Remove')) : null));
   };
@@ -170,6 +238,6 @@ function openAddons() {
     const f = had && box.querySelector(`[data-f="${had}"]`); if (f) f.focus();
   };
   const find = h('input', { type: 'search', class: 'text', id: 'apps-find', placeholder: 'Search add-ons', 'aria-label': 'Search add-ons', autocomplete: 'off', oninput: e => { q = e.target.value; draw(); } });
-  draw();
-  subSheet('Add-ons', h('div', { class: 'stack' }, find, box, h('p', { class: 'hint' }, 'Tankōbon is a reader; add-ons let it do more. Each one is downloaded only when you get it, and works offline after that. Tap a name to see what it does.')));
+  draw(); AddonFiles.check().then(() => { if (box.isConnected) draw(); }).catch(e => console.warn('add-ons', e));
+  subSheet('Add-ons', h('div', { class: 'stack' }, find, box, h('p', { class: 'hint' }, 'Tankōbon is a reader; add-ons let it do more. Each one is downloaded only when you get it, works offline after that, and gets updates of its own. Tap a name to see what it does.')));
 }

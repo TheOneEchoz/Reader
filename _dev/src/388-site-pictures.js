@@ -121,7 +121,8 @@ function openSite(existing, folder, called) {
   ask();
   openSheet(existing ? `Add to “${!folder || folder.root ? existing.title : folder.title}”` : 'Gallery from a web page', box, () => { gone = cancel = true; made.forEach(u => URL.revokeObjectURL(u)); if (!busy) D.siteClose(); });
 }
-Parts.add('site', { fromSite: openSite, addonTutorial: K => ({ title: 'How to use Images from a site', assets: { start: K.board(480, 170, 'START', { s: 84, bg: K.INK }) }, pages: [
+Parts.add('site', { addOptions: ({ existing, folder, name }) => [h('button', { class: 'bigopt', id: 'add-site', onclick: () => { const n = name(); closeSheet(); openSite(existing, folder, n); } }, icon('download'), h('div', {}, h('b', {}, 'From a web page'), h('span', {}, 'Paste its address and choose which images and videos to take.')))],
+  addonTutorial: K => ({ title: 'How to use Images from a site', assets: { start: K.board(480, 170, 'START', { s: 84, bg: K.INK }) }, pages: [
   K.title('first', 'Images from a site', 'image', 'IMAGES FROM A SITE', 'From a web page into your library', 'start'),
   K.steps('how', 'Images from a site', 1, 'FROM A WEB PAGE', 'image', [['Copy the address', 'Of the page with the images, from your browser.', 'pick'], ['Add, From a web page', 'In your library, or inside a gallery. Paste the address and press Find images.', 'plus'], ['Look them over', 'The ones that will be added are ticked. Icons and ads are left out, but you can still show them.', 'check'], ['Press Add', 'They are encrypted like the rest of your library.', 'lock']]),
   K.steps('not', 'Images from a site', 2, 'WHAT DOES NOT WORK', 'x', [['Pages behind a sign-in', 'The page is opened without being signed in anywhere.', 'lock'], ['Are you human?', 'A page that asks this does not show its images here.', 'eyeoff'], ['Streamed videos', 'Only ordinary video files can be taken.', 'play']]),

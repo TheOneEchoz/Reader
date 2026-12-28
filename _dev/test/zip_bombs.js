@@ -17,7 +17,7 @@ const png = (w, h) => { // a real picture w x h, or (claims) only its first byte
     const f = new File([__f], name), asked = [], t = setInterval(() => { const e = document.querySelector('.askyes'); if (!e) return; const bs = [...e.querySelectorAll('.btn')]; asked.push(e.querySelector('h3').textContent + ' | ' + e.querySelector('p').textContent + ' | main: ' + e.querySelector('.btn.primary').textContent + ' | focus: ' + (document.activeElement || {}).textContent); bs[answer ? 1 : 0].click(); }, 30);
     const recs = async () => (await ST.keys('images')).length, n0 = await recs(), g = newGallery(name); let pages = 0, err = '', got = [];
     try {
-      if (how === 'pages') { await saveGallery(g); const { entries } = await collect('zip', [f]); const r = await importInto(g, groupChapters(entries, name), () => { }, () => false); pages = r.done - r.skipped; }
+      if (how === 'pages') { await saveGallery(g); const { entries } = await collect('files', [f]); const r = await importInto(g, groupChapters(entries, name), () => { }, () => false); pages = r.done - r.skipped; }
       else { await Addons.ready; const made = []; try { got = (await storeFiles((await zipItems(f)).map(it => ({ it, p: it.path })), { made })).map(x => x.s); } catch (e) { await ST.delMany('images', made); throw e; } }
     } catch (e) { err = e.message; } clearInterval(t);
     return { asked, pages, err, got, left: (await recs()) - n0, kept: !!(await S.gal(g.id)) };

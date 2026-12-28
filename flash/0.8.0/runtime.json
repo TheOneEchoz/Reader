@@ -1,0 +1,15 @@
+{
+ "player": "Ruffle",
+ "version": "0.8.0",
+ "from": "https://github.com/ruffle-rs/ruffle/releases/tag/v0.8.0",
+ "files": [
+  {
+   "path": "ruffle.js",
+   "size": 683062
+  },
+  {
+   "path": "ruffle_web_bg.QDRSAAAZ.wasm",
+   "size": 14638326
+  }
+ ]
+}

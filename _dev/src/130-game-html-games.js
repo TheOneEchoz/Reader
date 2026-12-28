@@ -1,6 +1,6 @@
 /* ---------- HTML games: RPG Maker MV and MZ, and other games made as a web page ----------
    Kept like a Ren'Py game (files encrypted in pieces), stored under "game/" + the path from the folder with index.html. */
-const HTML_KIND = { rmmv: 'RPG Maker MV', rmmz: 'RPG Maker MZ', html: 'a web page (HTML)' };
+const HTML_KIND = { rmmv: 'RPG Maker MV', rmmz: 'RPG Maker MZ', html: 'a web page (HTML)', swf: 'Flash' };
 // what is left out of an HTML game: the Windows/Mac player (NW.js) that comes with it
 const htmlSkip = rel => /^(locales|swiftshader|lib|pnacl)\//i.test(rel) || /^[^/]+\.(exe|dll|pak|dat|bin|so|dylib|nexe)$/i.test(rel) || /^(credits\.html|natives_blob\.bin|snapshot_blob\.bin|v8_context_snapshot\.bin)$/i.test(rel) || hiddenPath(rel);
 function htmlFind(items) {
@@ -16,6 +16,7 @@ function htmlFind(items) {
     if (!best || score > best.score) best = { root, kind, score, index: it.path.slice(root.length) };
   }
   if (!best) return null;
+  if (best.kind === 'html' && items.some(it => it.path.startsWith(best.root) && swfName(it.path) && !SWF_HELPER.test(it.path))) return null; // (a page that only showed a Flash game)
   return { root: best.root, kind: best.kind, index: best.index, items: items.filter(it => it.path.startsWith(best.root)) };
 }
 function htmlTitle(found, fallback) {
@@ -41,7 +42,7 @@ async function htmlLocalSaves(found, kind) {
 }
 async function htmlImport(found, title, kind, onProg = () => { }, cancelled = () => false, withSaves = true) {
   const rel = it => it.path.slice(found.root.length);
-  const files = found.items.filter(it => !htmlSkip(rel(it)) && !/^save\//i.test(rel(it)));
+  const files = found.items.filter(it => (kind === 'swf' ? !hiddenPath(rel(it)) : !htmlSkip(rel(it))) && !/^save\//i.test(rel(it)));
   const total = files.reduce((n, it) => n + it.size, 0) || 1; let done = 0;
   const g = newGallery(title); Tree.ensureRoot(g);
   const made = [], names = pieceNames();

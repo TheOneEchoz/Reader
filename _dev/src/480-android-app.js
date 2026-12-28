@@ -55,7 +55,7 @@ const Upd = (() => {
   // a version of the other kind (normal / experimental) counts as an update, even with a smaller number
   // (but only of the kind that is chosen: what was found before the switch was turned does not count)
   const newer = () => latest && (latest.channel || 'stable') === Channel.cur && (latest.version > APP_VERSION || (latest.channel || 'stable') !== APP_CHANNEL) ? latest : null;
-  const getJSON = url => UPB.getJSON(url), download = (v, p) => UPB.download(v, p, SITE_OF(v.channel || 'stable')).then(() => AddonFiles.along(v));
+  const getJSON = url => UPB.getJSON(url), download = (v, p) => UPB.download(v, p, SITE_OF(v.channel || 'stable')).then(() => AddonFiles.along(v).catch(e => console.warn('add-ons', e)));
   async function notify(v) {
     if (UI.notifiedVersion === v.version) return;
     UI.notifiedVersion = v.version; saveMeta();
@@ -73,6 +73,7 @@ const Upd = (() => {
       if (!NATIVE) return null;
       if (checking) return checking;
       checking = (async () => {
+        AddonFiles.check().catch(e => console.warn('add-ons', e));
         AppFile.check().then(() => drawUpdateBanner()).catch(e => console.warn('app file check', e));
         try { latest = await getJSON(SITE_OF(Channel.cur) + 'version.json?t=' + Date.now()); if (latest && !latest.channel) latest.channel = 'stable'; }
         catch (e) { if (manual) toast('Could not check for updates. Are you online?', 3500); return null; }

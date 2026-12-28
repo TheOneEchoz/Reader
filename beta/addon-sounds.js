@@ -1,4 +1,4 @@
-/* add-on sounds for version 173 */
+/* add-on sounds 1 */
 /* ================= page sounds: playing them, and choosing them ================= */
 const Snd = {
   on: new Map(), tok: 0, t: 0,

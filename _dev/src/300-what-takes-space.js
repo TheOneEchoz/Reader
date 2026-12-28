@@ -1,6 +1,6 @@
 /* ================= what takes space =================
-   Each gallery (its pages, small copies, layers and sounds), each game (its files, mods and saves) and each downloaded
-   Ren'Py, biggest first. A gallery's size is measured once (it is kept, and measured again only after it changes). */
+   Each gallery (its pages, small copies, layers and sounds), each game (its files, mods and saves) and what the add-ons
+   downloaded for themselves, biggest first. A gallery's size is measured once (it is kept, and measured again only after it changes). */
 async function storageSizes(onProg = () => { }, cancelled = () => false) {
   const memo = (await DB.get('meta', mk('sizes')).catch(() => null)) || { id: mk('sizes'), v: {} }, out = [];
   const gals = await S.gals();
@@ -24,8 +24,7 @@ async function storageSizes(onProg = () => { }, cancelled = () => false) {
     memo.v[g.id] = { u: g.updatedAt || 0, n: pics + small + snd, parts }; out.push({ g, kind: 'gallery', size: pics + small + snd, parts });
   }
   await DB.put('meta', memo).catch(() => { });
-  const reg = (await Parts.ask('engines')) || {};
-  for (const [v, e] of Object.entries(reg)) if (e && e.done) out.push({ v, kind: 'renpy', size: e.size || 0 });
+  for (const l of await Promise.all(Parts.all('stores'))) for (const s of l) out.push({ s, kind: 'store', size: s.size });
   for (const c of (await MODDER_OLD.clean().catch(() => ({ copies: [] }))).copies) out.push({ c, kind: 'copy', size: c.size }); // (left by an old version of the modder)
   if (!cancelled() && !busy) { // (while something is being added, what it has stored so far is not left over)
     const l = await Leftovers.find((k, n) => onProg(k - 1, n, 'pieces that nothing uses'), cancelled).catch(e => { console.warn('left over', e); return null; });
@@ -40,7 +39,7 @@ function storageOverview() {
   const draw = items => {
     const total = items.reduce((n, x) => n + x.size, 0), max = Math.max(1, ...items.map(x => x.size));
     const by = k => items.filter(x => x.kind === k).reduce((n, x) => n + x.size, 0);
-    note.textContent = `${mb(total)} in all: galleries ${mb(by('gallery'))}, games ${mb(by('game'))}, Ren'Py ${mb(by('renpy'))}${by('copy') ? `, copies left by the Modder ${mb(by('copy'))}` : ''}${by('left') ? `, left over ${mb(by('left'))}` : ''}.`;
+    note.textContent = `${mb(total)} in all: galleries ${mb(by('gallery'))}, games ${mb(by('game'))}, add-ons’ downloads ${mb(by('store'))}${by('copy') ? `, copies left by the Modder ${mb(by('copy'))}` : ''}${by('left') ? `, left over ${mb(by('left'))}` : ''}.`;
     box.replaceChildren(...items.map(x => {
       if (x.kind === 'copy') return h('div', { class: 'storerow' },
         h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('span', { style: 'min-width:0;flex:1' }, h('b', {}, x.c.title), h('small', { class: 'hint', style: 'display:block' }, 'A copy in the Modder, not encrypted and not used any more')),
@@ -56,15 +55,15 @@ function storageOverview() {
             items = items.filter(y => y !== x); draw(items); toast(`${mb(x.size)} freed.`);
           } }, 'Delete…')),
         h('div', { class: 'bar' }, h('i', { style: `width:${Math.max(1, 100 * x.size / max)}%` })));
-      const title = x.kind === 'renpy' ? `Ren'Py ${x.v}` : x.g.title, what = x.kind === 'renpy' ? 'Downloaded to play games' : x.kind === 'game' ? gameKind(x.g) : 'Gallery';
+      const title = x.s ? x.s.name : x.g.title, what = x.s ? x.s.what : x.kind === 'game' ? gameKind(x.g) : 'Gallery';
       const detail = (x.parts || []).filter(([, n]) => n > 0).map(([l, n]) => `${l} ${mb(n)}`).join(' · ');
       const del = h('button', { class: 'btn ghost small', 'aria-label': `Delete ${title}`, onclick: async () => {
-        if (x.kind === 'renpy') { if (!(await askYes(`Delete the downloaded Ren'Py ${x.v}?`, 'Games that use it will ask to download it again when you play them.', 'Delete'))) return; await Parts.ask('removeEngine', x.v); }
+        if (x.s) { if (!(await askYes(`Delete the downloaded ${title}?`, x.s.note, 'Delete'))) return; await x.s.remove(); }
         else { if (!(await askYes(`Delete “${title}”?`, x.kind === 'game' ? 'The game, its saves and its mods are deleted from this device. This cannot be undone.' : 'The gallery and all its pages are deleted. This cannot be undone.', 'Delete'))) return;
           await withBusy(() => purgeGallery(x.g)); if (!x.g.sample) Sync.deleted(x.g.id); }
         items = items.filter(y => y !== x); draw(items); toast(`${title} deleted.`);
       } }, icon('trash'));
-      const open = x.kind !== 'renpy' ? h('button', { class: 'btn ghost small', onclick: () => { closeSheet(); go('detail', { id: x.g.id }); } }, 'Open') : null;
+      const open = x.g ? h('button', { class: 'btn ghost small', onclick: () => { closeSheet(); go('detail', { id: x.g.id }); } }, 'Open') : null;
       return h('div', { class: 'storerow' },
         h('div', { class: 'row', style: 'justify-content:space-between;gap:8px' }, h('span', { style: 'min-width:0;flex:1' }, h('b', {}, title), h('small', { class: 'hint', style: 'display:block' }, `${what}${detail ? ' · ' + detail : ''}`)),
           h('b', { class: 'num', style: 'flex:none' }, mb(x.size)), open, del),

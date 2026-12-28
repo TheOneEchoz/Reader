@@ -1,4 +1,4 @@
-/* add-on video for version 173 */
+/* add-on video 1 */
 /* ================= video tools ================= */
 const VT_RATES = [.5, .75, 1, 1.25, 1.5, 2], VT_LONG = 60; // (videos of a minute or more go on where one stopped)
 const Vt = { el: null, pid: null, cues: null, subOf: null, box: null, cut: 0 };

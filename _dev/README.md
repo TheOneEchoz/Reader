@@ -6,6 +6,10 @@ This folder is not part of the website (GitHub Pages leaves out folders that sta
 - `changelog.json`: every release, newest first. Entries with `"beta": true` are experimental-only.
 - `build.py`: `python3 build.py beta` writes `../beta/` (experimental); `python3 build.py stable` writes the site root.
   The newest changelog entry the channel shows must match the channel. Add an entry before building.
+- `parts.json`: which files are an add-on of their own. `addons.json`: the version of each add-on, the version of the app it needs, and what the store says of it.
+  - Only an add-on changed: `python3 build.py addon games "What is new"`, then build. No changelog entry: `beta/index.html` must stay exactly as it was (the publishing check looks at it), so an add-on may only use what the published app already has.
+  - The app itself changed: add the changelog entry, `python3 build.py main`, and `addon` for each add-on that changed too. From then on the app wants at least the add-ons of that day.
+  - The app knows no file types but its own (pictures, videos, ZIP, CBZ, PDF). An add-on takes others at the place `opens`, and says in `addons.json` (`opens`) which they are, so that the app can offer it to people who do not have it.
 - `sw.js`: the service worker template.
 - `../about/`: the page for people who do not know the app yet. It is written by hand and the build does not touch it. The books in its pictures are made up.
 - `test/`: Playwright tests (`npm install && npx playwright install chromium` in `test/`; set `CHROMIUM` to use another Chromium).
