@@ -77,8 +77,8 @@ async function zipDir(file) {
 const ZIPSEEN = new WeakMap(); // file -> {go: the answer, odd: it looked wrong}
 const stopped = why => Object.assign(new Error(why), { said: true }), sayFailed = (what, e) => e && e.said ? e.message : `${what}: ${(e && e.message) || e}`;
 async function roomLeft() { if (window.ROOM_TEST != null) return ROOM_TEST; try { const e = await navigator.storage.estimate(); return e.quota ? e.quota - (e.usage || 0) : Infinity; } catch (e) { return Infinity; } }
-async function zipLook(file) {
-  let d; try { d = await zipDir(file); } catch (e) { return ''; } // (not one that can be read this way: opening it says what is wrong)
+async function zipLook(file, d) {
+  if (!d) try { d = await zipDir(file); } catch (e) { return ''; } // (not one that can be read this way: opening it says what is wrong)
   const was = `“${file.name || 'This ZIP'}” is ${mb(file.size)}`;
   if (d.overlap) return `${was}, and the files inside it lie on top of each other, which real ZIPs do not do. It would unpack to ${mb(d.total)}.`;
   if (d.total > 256e6 && d.total > file.size * 50) return `${was}, but it would unpack to ${mb(d.total)}.`;
@@ -86,13 +86,13 @@ async function zipLook(file) {
   return d.total * 1.02 > room ? `room:${was} and unpacks to ${mb(d.total)}, but only about ${mb(Math.max(0, room))} seems to be free here: about ${mb(d.total * 1.02 - room)} is missing.` : '';
 }
 let zipAsk = Promise.resolve();
-function zipGuard(file) {
+function zipGuard(file, d) { // (d: what is known of an archive of another kind)
   const was = ZIPSEEN.get(file); if (was) return was.go;
   const x = { odd: false, go: null }; ZIPSEEN.set(file, x);
   x.go = (async () => {
-    const why = await zipLook(file); if (!why) return; const full = why.startsWith('room:'); x.odd = true;
+    const why = await zipLook(file, d); if (!why) return; const full = why.startsWith('room:'); x.odd = true;
     const ask = zipAsk = zipAsk.then(() => full ? askYes('There may not be enough space', `${why.slice(5)} You can still try; it stops before the device is full.`, 'Try anyway', 'Cancel')
-      : askYes('This ZIP looks wrong', `${why} That is how a “ZIP bomb” works: a file made to fill up a device. If you know where it comes from and trust it, you can add it anyway.`, 'Add anyway', 'Cancel'));
+      : askYes(`This ${d ? 'archive' : 'ZIP'} looks wrong`, `${why} That is how a “ZIP bomb” works: a file made to fill up a device. If you know where it comes from and trust it, you can add it anyway.`, 'Add anyway', 'Cancel'));
     if (!(await ask)) { ZIPSEEN.delete(file); throw stopped(`“${file.name}” was not added.`); }
   })(); x.go.catch(() => { });
   return x.go;
@@ -329,7 +329,7 @@ async function receiveFiles(files) {
   let cancel = false;
   const btn = h('button', { class: 'btn primary', onclick: async () => {
     btn.disabled = true; status.hidden = false; busy++;
-    const made = []; let added = 0, skipped = 0;
+    const made = []; let added = 0, skipped = 0, bad = ''; // (bad: why the first one that could not be read could not)
     try {
       const jobs = [], own = name.value.trim() !== given && name.value.trim(); // (a name somebody typed stays)
       if (perFile || zips.length <= 1) zips.forEach(z => jobs.push({ title: single ? name.value.trim() : '', files: [z], kind: 'files' }));
@@ -338,8 +338,8 @@ async function receiveFiles(files) {
       for (let j = 0; j < jobs.length && !cancel; j++) {
         const job = jobs[j];
         lbl.textContent = `Reading ${job.files.length === 1 ? job.files[0].name : plural(job.files.length, 'file')}…`;
-        const { title, entries: all } = await collect(job.kind, job.files);
-        const [coverE, entries] = pullCover(all); // a cover.jpg next to chapter folders is the cover, not a page
+        let got; try { got = await collect(job.kind, job.files); } catch (e) { console.error(e); bad = bad || sayFailed('Could not read those files', e); continue; } // (the others are added all the same)
+        const { title, entries: all } = got, [coverE, entries] = pullCover(all); // a cover.jpg next to chapter folders is the cover, not a page
         if (!entries.length) { skipped++; continue; }
         const g = newGallery((own && job.title) || About.title(all.infos) || job.title || title || baseName(job.files[0].name));
         await saveGallery(g);
@@ -348,10 +348,10 @@ async function receiveFiles(files) {
         await About.files(g, all.infos, { own: true, named: !!own }); await applyCover(g, coverE);
         made.push(g); added += r.done - r.skipped;
       }
-    } catch (e) { console.error(e); toast(sayFailed('Could not read those files', e), 4500); }
+    } catch (e) { console.error(e); bad = bad || sayFailed('Could not read those files', e); }
     finally { busy = Math.max(0, busy - 1); }
-    closeSheet();
-    if (!made.length) return toast('No images were found in those files.', 3500);
+    closeSheet(); if (bad) setTimeout(() => toast(bad, 6000), made.length ? 2500 : 0);
+    if (!made.length) return bad || toast('No images were found in those files.', 3500);
     toast(`${plural(made.length, 'gallery').replace('gallerys', 'galleries')} made with ${plural(added, 'page')}${skipped ? `. ${plural(skipped, 'file')} had no images` : ''}.`, 4000);
     if (made.length === 1) go('detail', { id: made[0].id }); else if (CUR.view === 'library') renderLibrary(); else go('library');
   } }, icon('plus'), single ? 'Make the gallery' : 'Make galleries');
@@ -429,7 +429,7 @@ function dropTarget() {
 const isImgFile = f => IMG_EXT.test(f.name) || (f.type || '').startsWith('image/');
 /* what can be a page: a picture, or a video the app can play */
 const isPageFile = f => isImgFile(f) || VID_EXT.test(f.name) || /^video\/(mp4|webm|quicktime)/.test(f.type || '');
-const isZipFile = f => ZIP_EXT.test(f.name) || /zip|cbz|cbr|cb7|comicbook|pdf/i.test(f.type || '');
+const isZipFile = f => ZIP_EXT.test(f.name) || /zip|cbz|cbr|cb7|comicbook|x-rar|vnd\.rar|x-7z|pdf/i.test(f.type || '');
 /* dropped files as import entries; folders keep their structure (dir is relative to the drop) */
 async function dropEntries(files) {
   const entries = [];
@@ -487,7 +487,7 @@ async function handleDrop(files) {
 /* dropped folders, with nothing open: a new gallery for each folder */
 async function galleriesFromFolders(files, tops) {
   const lbl = h('div', { class: 'num' }, 'Reading folders…'), bar = h('div', { class: 'bar' }, h('i', { style: 'width:0%' }));
-  let cancel = false; const made = [];
+  let cancel = false, bad = ''; const made = [];
   openSheet(tops.length === 1 ? 'New gallery' : `New galleries from ${plural(tops.length, 'folder')}`, h('div', { class: 'stack' }, h('div', { class: 'progress' }, lbl, bar),
     h('div', {}, h('button', { class: 'btn ghost small', onclick: () => { cancel = true; } }, 'Stop'))), () => { cancel = true; });
   busy++;
@@ -502,10 +502,10 @@ async function galleriesFromFolders(files, tops) {
       await applyCover(g, coverE);
       if (g.chapters.some(c => c.pages.length)) made.push(g); else await ST.del('galleries', g.id);
     }
-  } catch (e) { console.error(e); toast(sayFailed('Could not read those folders', e), 4500); }
+  } catch (e) { console.error(e); bad = sayFailed('Could not read those folders', e); }
   finally { busy = Math.max(0, busy - 1); }
-  closeSheet();
-  if (!made.length) return toast('No images were found in those folders.', 3500);
+  closeSheet(); if (bad) setTimeout(() => toast(bad, 6000), made.length ? 2500 : 0);
+  if (!made.length) return bad || toast('No images were found in those folders.', 3500);
   toast(`${plural(made.length, 'gallery').replace('gallerys', 'galleries')} made.`, 3000);
   if (made.length === 1) go('detail', { id: made[0].id }); else if (CUR.view === 'library') renderLibrary(); else go('library');
 }
@@ -545,7 +545,7 @@ function openAddSheet(existing, folder) {
     try {
       const { title, entries: all } = await collect(kind, files);
       const [coverE, entries] = existing ? [null, all] : pullCover(all);
-      if (!entries.length) { toast('No images found there. Supported: JPG, PNG, WEBP, GIF, AVIF, BMP, ZIP, CBZ, CBR, CB7, CBT, PDF.', 3500); opts.hidden = false; status.hidden = true; return; }
+      if (!entries.length) { toast('No images found there. Supported: JPG, PNG, WEBP, GIF, AVIF, BMP, ZIP, CBZ, CBR, CB7, CBT, RAR, 7Z, PDF.', 3500); opts.hidden = false; status.hidden = true; return; }
       const g = existing || newGallery(name.value.trim() || title || 'Untitled gallery');
       if (!existing) await saveGallery(g);
       const groups = groupChapters(entries, existing ? name.value.trim() || 'Added pages' : g.title);

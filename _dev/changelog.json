@@ -1,5 +1,14 @@
 [
  {
+  "v": 178,
+  "name": "1.24.0-beta.24",
+  "date": "2026-12-28",
+  "beta": true,
+  "items": [
+   "Real CBR and CB7 comics open now, and so do RAR and 7-Zip files. Two kinds cannot be opened: archives with a password, and archives split into parts. The app says so when it meets one."
+  ]
+ },
+ {
   "v": 177,
   "name": "1.24.0-beta.23",
   "date": "2026-12-28",

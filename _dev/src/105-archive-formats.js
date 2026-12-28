@@ -37,7 +37,34 @@ async function archiveEntries(files, prefix, entries, extra) {
 async function noteInfo(entries, dir, get) {
   try { const info = About.comicInfo(await new Blob([await get()]).text()); if (info) (entries.infos = entries.infos || []).push({ dir, info }); } catch (e) { console.warn('ComicInfo', e); } // (damaged: the pages come all the same)
 }
-/* RAR and 7-Zip */
+/* RAR and 7-Zip: read by a worker (unpack.js with libarchive), which is fetched when the first one is opened */
 const Unpack = {
-  async files(file, kind) { throw stopped(`“${file.name}” is a ${kind === 'rar' ? 'RAR' : '7-Zip'} archive, which cannot be opened yet.`); },
+  MOST: 1.6e9, // (the whole archive has to fit in the worker's memory)
+  /* one of several files that only work together? From its first bytes */
+  async part(file) {
+    if (/\.(part\d+\.rar|part\d+\.cbr|r\d\d|7z\.\d{3})$/i.test(file.name || '')) return true;
+    const b = new Uint8Array(await file.slice(0, 64).arrayBuffer()); if (b[0] !== 0x52) return false;
+    if (!b[6]) return !!(b[10] & 1); // RAR 4: the flags of the archive's header
+    let p = 12; const num = () => { let v = 0, k = 0, x; do { x = b[p++]; v += (x & 127) * 2 ** k; k += 7; } while (x & 128 && p < 64); return v; };
+    num(); if (num() !== 1) return false; const f = num(); if (f & 1) num(); return !!(num() & 1); // RAR 5
+  },
+  async files(file, kind) {
+    const what = kind === 'rar' ? 'RAR' : '7-Zip', no = why => stopped(`“${file.name}” ${why}`);
+    if (await this.part(file)) throw no('is one part of an archive that was split. Put it together first, with the program that made it.');
+    if (file.size > this.MOST) throw no(`is too big: ${what} files up to ${mb(this.MOST)} can be opened. Make it a ZIP or CBZ, which can be any size.`);
+    let w = null, n = 0, idle, want = null; const jobs = new Map(), end = why => { clearTimeout(idle); if (w) w.terminate(); w = null; for (const [, x] of jobs) x[1](new Error(why)); jobs.clear(); };
+    const ask = m => new Promise((res, rej) => {
+      clearTimeout(idle); const first = !w; if (first) { w = new Worker(new URL('unpack.js', location.href).href); w.onerror = e => { e.preventDefault(); end('the reader for these files could not be started'); };
+        w.onmessage = ({ data: d }) => { const x = jobs.get(d.id); jobs.delete(d.id); if (!jobs.size) idle = setTimeout(() => end(''), 30000); if (x) d.error ? x[1](new Error(d.error)) : x[0](d.r); }; }
+      jobs.set(++n, [res, rej]); w.postMessage({ ...m, id: n, ...(first ? { file, want } : {}) });
+    });
+    const locked = 'is locked with a password. Unpack it first, and add the folder.';
+    let l; try { l = await ask({ list: true }); } catch (e) { end(''); throw no(e.message === 'locked' ? locked : `could not be opened: ${e.message}`); }
+    const own = l.files.map((f, i) => ({ ...f, i })).filter(f => f.file), pages = own.filter(f => isPageName(f.name) && !hiddenPath(f.name.replace(/\\/g, '/')));
+    if (l.error === 'locked' || pages.some(f => f.locked)) { end(''); throw no(locked); }
+    if (l.error && !pages.length) { end(''); throw no('is damaged.'); }
+    try { await zipGuard(file, { total: pages.reduce((t, f) => t + f.size, 0) }); } catch (e) { end(''); throw e; }
+    want = own.filter(f => pages.includes(f) || INFO_XML.test(f.name)).map(f => f.i); if (w) w.postMessage({ id: 0, want });
+    return own.map(f => ({ name: f.name, size: f.size, get: async () => { const b = await ask({ get: f.i }); want = want.filter(i => i !== f.i); return b; } }));
+  },
 };

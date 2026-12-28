@@ -1,9 +1,9 @@
 {
- "main": 177,
+ "main": 178,
  "addons": {
   "games": {
    "v": 4,
-   "base": 3,
+   "base": 4,
    "app": 177,
    "sha": "64249db5e34e5d91e63077eb3f1085363d4f0da740384882df8fb9cf4cf9c763",
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf). The games and their saves are encrypted like the rest of your library.",
@@ -31,7 +31,7 @@
   },
   "video": {
    "v": 2,
-   "base": 1,
+   "base": 2,
    "app": 177,
    "sha": "267952ecb4b72c58a68828083712a9a5d17702b736bd84af86cda1f82ef5e1a9",
    "new": "Loops: a part of a video that goes round until you tap the screen, and then plays on."
@@ -44,7 +44,7 @@
   },
   "site": {
    "v": 3,
-   "base": 2,
+   "base": 3,
    "app": 177,
    "sha": "5be147392ed34b5b2f1b69a3011e47bd114a675ccb7ef029de5a2488cf8d943a",
    "name": "From a web page",

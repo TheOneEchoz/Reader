@@ -4,7 +4,10 @@ exports.start = async (user, { phone, sync } = {}) => {
   let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + n + (x !== '' && !c ? ' :: ' + (typeof x === 'string' ? x : JSON.stringify(x)) : '')); };
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined }), PH = phone || !!process.env.PHONE;
   const ctx = await b.newContext({ viewport: PH ? { width: 390, height: 844 } : { width: 1200, height: 850 }, hasTouch: PH, isMobile: PH, serviceWorkers: 'block' }); await ctx.route('**/fonts.g*/**', r => r.abort());
-  const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+  const p = await ctx.newPage(), errs = [];
+  // (Playwright takes the promise of an async condition for a yes: here its answer is waited for)
+  p.waitForFunction = async (f, x, { timeout = 30000 } = {}) => { for (const end = Date.now() + timeout; ;) { const v = await p.evaluate(f, x).catch(() => null); if (v) return v; if (Date.now() > end) throw new Error('waitForFunction: Timeout ' + timeout + 'ms exceeded: ' + String(f).slice(0, 120)); await new Promise(r => setTimeout(r, 100)); } };
+  p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8768/?stay'); await p.waitForSelector('#user1'); await p.waitForTimeout(400);
   await p.fill('#user1', user); await p.fill('#pw1', user + 'pass12'); await p.fill('#pw2', user + 'pass12'); await p.click('#v-lock button[type=submit]');
   await p.waitForSelector('#v-library:not([hidden])', { timeout: 30000 }); await p.waitForFunction(() => !tutBusy && !tutSoon && document.querySelector('#v-library .btile'), null, { timeout: 40000 });

@@ -32,7 +32,7 @@ const natural = (a, b) => collator.compare(a, b);
 const IMG_EXT = /\.(jpe?g|png|webp|gif|avif|bmp|jfif)$/i;
 const VID_EXT = /\.(mp4|m4v|webm|mov)$/i; // videos can be pages too: g.meta[id] = [w, h, name, 'v', seconds]
 const isPageName = n => IMG_EXT.test(n) || VID_EXT.test(n);
-const ZIP_EXT = /\.(zip|cbz|cbr|cb7|cbt|pdf)$/i; // (files whose pages are read out of them: archives, and PDF documents)
+const ZIP_EXT = /\.(zip|cbz|cbr|cb7|cbt|rar|7z|pdf)$/i; // (files whose pages are read out of them: archives, and PDF documents)
 const PDF_EXT = /\.pdf$/i;
 const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', bmp: 'image/bmp', mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/mp4', webm: 'video/webm' };
 
