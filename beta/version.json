@@ -1,6 +1,6 @@
 {
- "version": 170,
- "name": "1.24.0-beta.16",
+ "version": 171,
+ "name": "1.24.0-beta.17",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
@@ -26,6 +26,6 @@
   "qrcode.js"
  ],
  "notes": [
-  "New add-on for the Windows app: Images from a site. Paste the address of a web page and choose which of its images and videos to add. Turn it on in Settings → Add-ons."
+  "Choosing a cover for a folder or gallery now starts with the images already in the app: go through your folders, or search all of them. A separate button opens the files on your computer or phone."
  ]
 }

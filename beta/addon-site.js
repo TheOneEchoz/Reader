@@ -1,4 +1,4 @@
-/* add-on site for version 170 */
+/* add-on site for version 171 */
 /* ================= images from a site =================
    Paste a page's address: the Windows app opens it in a window of its own that nobody sees, apart from the library (desktop-app/site.js),
    and says which pictures and videos are on it. Here they are looked over, and the ones left ticked are added like any others. */

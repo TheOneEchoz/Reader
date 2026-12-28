@@ -100,22 +100,24 @@ async function renderEditor(id, folderId) {
     coverBox.replaceChildren(
       h('div', { class: 'cover' }, shown ? thumbImg(shown, 'Cover') : h('span')),
       h('div', { class: 'stack', style: 'gap:8px;align-content:center' }, h('div', { class: 'label' }, 'Cover'),
-        h('p', { class: 'hint' }, own ? 'Your own image.' : page ? `A page from this ${atRoot ? 'gallery' : 'folder'}.` : 'The first page.'),
+        h('p', { class: 'hint' }, own ? 'Your own image.' : page ? `A page from this ${atRoot || !g.chapters.slice(fIdx(), Tree.end(g.chapters, fIdx())).some(c => c.pages.includes(cur)) ? 'gallery' : 'folder'}.` : 'The first page.'),
         h('div', { class: 'row' },
-          h('button', { class: 'btn small picks', onclick: chooseCover }, icon('image'), 'Choose an image'),
+          h('button', { class: 'btn small', id: 'cover-pick', onclick: chooseCover }, icon('image'), 'Choose an image'),
           gamesHere().length && Parts.has('games') ? h('button', { class: 'btn small', id: 'folder-gamepic', onclick: fromGame }, icon('image'), 'From a game\'s pictures') : null,
           cur ? h('button', { class: 'btn ghost small', onclick: async () => {
             if (atRoot) { await dropCustomCover(g); g.cover = null; } else { await dropFolderCover(g, F); F.cover = null; }
             await saveGallery(g); drawCover(); toast('Cover reset to the first page');
-          } }, 'Use the first page') : null),
-        h('p', { class: 'hint' }, 'To use a page instead, select it on the page before this one, then tap More.')));
+          } }, 'Use the first page') : null)));
   };
   /* the games kept in this folder (or its folders) */
   function gamesHere() { const s0 = atRoot ? 0 : fIdx(), e0 = atRoot ? g.chapters.length : Tree.end(g.chapters, s0); return [...new Set(g.chapters.slice(s0, e0).flatMap(c => c.games || []))]; }
   const setFolderPic = async (bytes, name) => {
-    const blob = new Blob([bytes], { type: sniff(bytes) }), t = await makeThumb(blob), cid = uid();
-    await S.putBlob('images', cid, blob); await S.putBlob('thumbs', cid, t.thumb);
-    g.meta[cid] = [t.w, t.h, name || 'cover.png'];
+    await ownCover(new Blob([bytes], { type: sniff(bytes) }), name || 'cover.png');
+  };
+  const ownCover = async (blob, name, thumb) => {
+    const t = await makeThumb(blob), cid = uid();
+    await S.putBlob('images', cid, blob); await S.putBlob('thumbs', cid, thumb || t.thumb);
+    g.meta[cid] = [t.w, t.h, name];
     if (atRoot) { await dropCustomCover(g); g.cover = g.customCover = cid; }
     else { await dropFolderCover(g, F); F.cover = F.customCover = cid; }
     await saveGallery(g); drawCover(); toast('Cover updated');
@@ -128,17 +130,16 @@ async function renderEditor(id, folderId) {
     openSheet('Which game?', h('div', { class: 'stack', id: 'folder-games' }, games.sort((a, b) => natural(a.title, b.title)).map(x =>
       h('button', { class: 'btn ghost', style: 'justify-content:flex-start', onclick: () => { closeSheet(); setTimeout(() => open1(x), 50); } }, h('span', { style: 'width:36px;height:48px;overflow:hidden;border-radius:4px;flex:none;display:grid;place-items:center' }, x.cover ? thumbImg(x.cover, '') : icon('image')), x.title))));
   };
-  const chooseCover = async () => {
+  const fileCover = async () => {
     const [f] = await pickFiles({ accept: 'image/*', multiple: false }); if (!f) return;
-    try {
-      const t = await makeThumb(f), cid = uid();
-      await S.putBlob('images', cid, f); await S.putBlob('thumbs', cid, t.thumb);
-      g.meta[cid] = [t.w, t.h, 'cover' + ((f.name.match(/\.[a-z0-9]+$/i) || ['.jpg'])[0])];
-      if (atRoot) { await dropCustomCover(g); g.cover = g.customCover = cid; }
-      else { await dropFolderCover(g, F); F.cover = F.customCover = cid; }
-      await saveGallery(g); drawCover(); toast('Cover updated');
-    } catch (e) { toast('That image could not be read. Try a JPG or PNG.', 3500); }
+    try { await ownCover(f, 'cover' + ((f.name.match(/\.[a-z0-9]+$/i) || ['.jpg'])[0])); closeSheet(); } catch (e) { toast('That image could not be read. Try a JPG or PNG.', 3500); }
   };
+  /* a picture of this gallery is used as it is; one from elsewhere is copied, so that it stays when the other gallery goes */
+  const chooseCover = () => pictureSearch({ title: atRoot ? 'Cover of this gallery' : 'Cover of this folder', g, folder: atRoot ? null : F, file: fileCover, pick: async x => {
+    if (x.g.id === g.id) { if (atRoot) { await dropCustomCover(g); g.cover = x.pid; } else { await dropFolderCover(g, F); F.cover = x.pid; } await saveGallery(g); drawCover(); toast('Cover updated'); }
+    else { const b = await S.blob('images', x.pid); if (!b) throw new Error('missing'); await ownCover(b, x.g.meta[x.pid][2] || 'cover', await S.blob('thumbs', x.pid)); }
+    closeSheet();
+  } });
   drawCover();
   const delBtn = h('button', { class: 'btn danger', onclick: () => askDelete(g, F) }, atRoot ? 'Delete this gallery' : 'Delete this folder');
   const folderTags = h('div', { class: 'row' });
@@ -203,6 +204,57 @@ async function deleteFolder(g, c) {
   for (const b of block) await dropFolderCover(g, b);
   await removePages(g, block.flatMap(x => x.pages));
   g.chapters = Tree.norm(g.chapters.filter(x => !block.includes(x)));
+}
+/* Choosing one of the pictures that are in the app, by going through the folders (it opens in the one it is for) or by searching everywhere
+   (the ones of the open place come first). file: what the button for the device's own files does; pick({ g, pid }) uses the one tapped. */
+function pictureSearch({ title, g, folder, file, pick }) {
+  const find = h('input', { class: 'text', id: 'pic-find', type: 'search', placeholder: 'Search by name, folder, gallery or tag', autocomplete: 'off', 'aria-label': 'Search all images in the app' });
+  const crumbs = h('nav', { class: 'crumbs', id: 'pic-path', 'aria-label': 'Where you are' }), note = h('p', { class: 'hint num', role: 'status' }, 'Looking through your library…'), grid = h('div', { class: 'picgrid', id: 'pic-list' });
+  const more = h('button', { class: 'btn ghost small', id: 'pic-more', hidden: true, onclick: () => { shown += 60; draw(); } }, 'Show more');
+  let all = null, gals = [], shown = 60, busyNow = false, timer = 0, at = { g, ci: folder ? Math.max(0, g.chapters.findIndex(c => c.id === folder.id)) : 0 }; // (at: the open folder; null: the library)
+  const noHid = UI.showHid === false;
+  const collect = async () => {
+    const list = (await S.gals()).filter(x => x.id === g.id || !(noHid && x.hide)).map(x => x.id === g.id ? g : x).sort((a, b) => natural(a.title, b.title)), games = new Map(list.filter(isGame).map(x => [x.id, x])), put = [];
+    const game = (x, y, ci, from) => { if (coverId(x)) put.push({ g: x, pid: coverId(x), in: y, ci, label: x.title, from, text: `${from} ${x.title} game cover` }); games.delete(x.id); };
+    gals = list.filter(x => !isGame(x));
+    for (const x of gals) x.chapters.forEach((c, ci) => {
+      if (noHid && c.hide) return; const path = []; for (let k = ci; k > 0; k = Tree.parent(x.chapters, k)) if (!x.chapters[k].root) path.unshift(x.chapters[k].title);
+      const from = [x.title, ...path].join(' › '), words = from + ' ' + allTagsOf(x, 'c:' + c.id).join(' ');
+      (c.games || []).forEach(i => games.has(i) && game(games.get(i), x, ci, from));
+      c.pages.forEach((pid, i) => { const m = x.meta[pid]; if (!m || isVideo(x, pid) || (noHid && x.hid && x.hid[pid])) return; put.push({ g: x, pid, in: x, ci, label: 'Page ' + (i + 1), from, text: `${words} ${m[2] || ''} page ${i + 1} ${tagsOf(x, 'p:' + pid).join(' ')}` }); });
+    });
+    [...games.values()].forEach(x => game(x, null, 0, 'Library')); put.forEach(x => { x.text = x.text.toLowerCase(); }); all = put;
+  };
+  const inside = (x, y, ci) => x.in === y && x.ci >= ci && x.ci < Tree.end(y.chapters, ci);
+  const nameAt = (y, ci) => ci > 0 && !y.chapters[ci].root ? y.chapters[ci].title : y.title;
+  const openAt = to => { at = to; shown = 60; find.value = ''; draw(); $('#sheetBody').scrollTop = 0; const f = $('button', grid) || $('button', crumbs); if (f) f.focus({ preventScroll: true }); };
+  const folderTile = (y, ci) => {
+    const n = all.filter(x => inside(x, y, ci)); if (!n.length) return null; const th = ci > 0 ? folderThumb(y, ci) : coverId(y);
+    return h('button', { class: 'pictile picfold', type: 'button', 'data-f': ci > 0 ? y.chapters[ci].id : y.id, 'aria-label': `Open the folder ${nameAt(y, ci)}`, title: nameAt(y, ci), onclick: () => openAt({ g: y, ci }) },
+      h('span', { class: 'sitepic' }, thumbImg(th || n[0].pid, ''), h('i', {}, icon('folder'))), h('b', {}, nameAt(y, ci)), h('small', {}, plural(n.length, 'image')));
+  };
+  const drawPath = () => {
+    const way = []; if (at) { for (let k = at.ci; k > 0; k = Tree.parent(at.g.chapters, k)) if (!at.g.chapters[k].root) way.unshift({ g: at.g, ci: k }); way.unshift({ g: at.g, ci: 0 }); }
+    crumbs.replaceChildren(...[null, ...way].flatMap((w, i, l) => { const t = w ? nameAt(w.g, w.ci) : 'Library'; return [i ? h('span', { 'aria-hidden': 'true' }, '›') : null, i === l.length - 1 ? h('b', { 'aria-current': 'location' }, t) : h('button', { type: 'button', onclick: () => openAt(w) }, t)]; }).filter(Boolean));
+  };
+  const draw = () => {
+    if (!all) return; const q = find.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let hits, folders = [];
+    if (q.length) { const near = x => !at ? 0 : inside(x, at.g, at.ci) ? 0 : x.in === at.g ? 1 : 2; hits = all.filter(x => q.every(w => x.text.includes(w))).map((x, i) => [near(x), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); }
+    else {
+      hits = all.filter(x => at ? x.in === at.g && x.ci === at.ci : !x.in);
+      folders = (at ? at.g.chapters.flatMap((c, i) => i > 0 && Tree.parent(at.g.chapters, i) === at.ci ? [folderTile(at.g, i)] : []) : gals.map(y => folderTile(y, 0))).filter(Boolean);
+    }
+    drawPath(); more.hidden = hits.length <= shown;
+    note.textContent = q.length ? (hits.length ? `${plural(hits.length, 'image')} in the whole library.` : 'No image in the app matches that.') : !all.length ? 'There are no images in the app yet.'
+      : [folders.length ? plural(folders.length, 'folder') : '', hits.length ? plural(hits.length, 'image') : ''].filter(Boolean).join(' and ') + (folders.length || hits.length ? '.' : 'No images here. Use the path above to look in other folders.');
+    grid.replaceChildren(...folders, ...hits.slice(0, shown).map(x => h('button', { class: 'pictile', type: 'button', 'data-p': x.pid, 'aria-label': `Use ${x.label}, ${x.from}`, title: x.from, onclick: async () => {
+      if (busyNow) return; busyNow = true; try { await pick(x); } catch (e) { console.error(e); toast('That image could not be used.'); } finally { busyNow = false; }
+    } }, h('span', { class: 'sitepic' }, thumbImg(x.pid, '')), h('b', {}, x.label), q.length ? h('small', {}, x.from) : null)));
+  };
+  find.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { shown = 60; draw(); }, 120); });
+  openSheet(title, h('div', { class: 'stack' }, h('div', { class: 'picsearch' }, find, h('button', { class: 'btn picks', id: 'pic-file', onclick: file }, icon('folder'), PHONE || ANDROID ? 'From this device' : 'From this computer')), crumbs, note, grid, more), () => clearTimeout(timer));
+  if (!PHONE) setTimeout(() => find.focus(), 60);
+  collect().then(draw).catch(e => { console.error(e); note.textContent = 'Your library could not be read.'; });
 }
 async function dropFolderCover(g, c) {
   const x = c.customCover; c.customCover = null;

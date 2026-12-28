@@ -1,5 +1,14 @@
 [
  {
+  "v": 171,
+  "name": "1.24.0-beta.17",
+  "date": "2026-12-27",
+  "beta": true,
+  "items": [
+   "Choosing a cover for a folder or gallery now starts with the images already in the app: go through your folders, or search all of them. A separate button opens the files on your computer or phone."
+  ]
+ },
+ {
   "v": 170,
   "name": "1.24.0-beta.16",
   "date": "2026-12-27",
