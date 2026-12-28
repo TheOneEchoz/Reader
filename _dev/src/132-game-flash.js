@@ -56,7 +56,8 @@ function flashBoot(URL0) {
   P.addEventListener('mouseover', e => e.stopPropagation(), true);
   // (Ruffle only hears keys once it has seen the focus arrive, so it is given when the game is there)
   const focus = () => { try { P.blur(); P.focus({ preventScroll: true }); } catch (e) { } }; let there = false;
-  P.addEventListener('loadedmetadata', () => { there = true; focus(); }); window.addEventListener('focus', () => setTimeout(() => { if (there) focus(); }));
+  // (after it has said so, not during: it is busy then, misses the focus, and would never hear a key)
+  P.addEventListener('loadedmetadata', () => setTimeout(() => { there = true; focus(); })); window.addEventListener('focus', () => setTimeout(() => { if (there) focus(); }));
   // Flash writes its saves when the page goes away: told so, it writes them now and plays on
   window.__tkbFlush = () => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false }));
   setInterval(() => { if (there) window.__tkbFlush(); }, 20000); // (and now and then, should the app be closed at once)

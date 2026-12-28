@@ -475,9 +475,9 @@ async function handleDrop(files) {
       const Fc = cur.chapters.find(c => c.id === F.id) || cur.chapters[0];
       const groups = groupChapters(entries, Fc.title);
       groups.forEach(gr => { if (!gr.path.length) gr.chId = Fc.id; else gr.baseId = Fc.id; });
-      const r = await importInto(cur, groups, (d, n) => { lbl.textContent = `Adding page ${d.toLocaleString()} of ${n.toLocaleString()}`; bar.firstChild.style.width = (100 * d / n) + '%'; }, () => cancel);
+      const r = await importInto(cur, groups, (d, n) => { lbl.textContent = `Adding page ${d.toLocaleString()} of ${n.toLocaleString()}`; bar.firstChild.style.width = (100 * d / n) + '%'; }, () => cancel), stopped = cancel; // (closing the sheet stops it too)
       closeSheet();
-      toast(`${cancel ? 'Stopped. ' : ''}${plural(r.done - r.skipped, 'page')} added to ${where}${r.skipped ? `, ${r.skipped} could not be read` : ''}.`, 3500);
+      toast(`${stopped ? 'Stopped. ' : ''}${plural(r.done - r.skipped, 'page')} added to ${where}${r.skipped ? `, ${r.skipped} could not be read` : ''}.`, 3500);
       render(CUR.view, CUR.params);
     } catch (e) { console.error(e); closeSheet(); toast(sayFailed('Adding failed', e), 4500); }
     finally { busy = Math.max(0, busy - 1); }

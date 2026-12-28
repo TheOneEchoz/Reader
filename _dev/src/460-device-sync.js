@@ -26,6 +26,7 @@ const Sync = (() => {
       const t = await DB.get('meta', mk('tombs')); tombs = (t && t.v) || {};
       const s = await DB.get('meta', mk('sync')); if (s) Object.assign(st, s.v);
       if (st.v !== 2) { st.lanOnly = false; st.v = 2; await saveSt(); }
+      await Links.load(device.id);
     } catch (e) { device = device || { id: uid(), name: guessName() }; }
   }
   const saveSt = () => DB.put('meta', { id: mk('sync'), v: st }).catch(() => { });
@@ -47,7 +48,8 @@ const Sync = (() => {
       room = P2P.joinRoom(cfg, (await Crypt.hash('room')).slice(0, 40), { onJoinError: d => { const m = String((d && d.error) || 'unknown'); console.warn('sync join', m); log('Could not connect to a device: ' + m.replace(/^Trystero: /, '')); } });
       act = room.makeAction('m'); fact = room.makeAction('f');
     } catch (e) { console.error(e); room = null; status = 'unavailable'; return emit(); }
-    room.onPeerJoin = pid => { peers.set(pid, { name: 'Another device' }); status = 'connected'; log('Connected directly to a device'); hello(pid).catch(console.error); };
+    // first both say who they are; what is here is told only then (an older version says it with its list, and is answered with ours)
+    room.onPeerJoin = pid => { if (!peers.has(pid)) peers.set(pid, { name: 'Another device' }); /* (its first message can be faster) */ status = 'connected'; log('Connected directly to a device'); who(pid).catch(console.error); };
     room.onPeerLeave = pid => {
       const p = peers.get(pid); peers.delete(pid); dropPeer(pid); status = peers.size ? 'connected' : 'waiting'; log(`${(p && p.name) || 'A device'} disconnected`);
     };
@@ -72,7 +74,14 @@ const Sync = (() => {
   let rejoinT = 0;
   function stop() { if (serving.on) { serving.on = false; serving.token = ''; LAN.stop(); } try { room && room.leave(); } catch (e) { } room = act = fact = null; peers.clear(); pend.clear(); queued.clear(); wanting.clear(); recv.got = recv.want = 0; sent.n = 0; status = 'off'; emit(); }
   function dropPeer(pid) { retries.delete(pid); chains.delete(pid); if (serving.on && peers.size === 0) { serving.on = false; serving.token = ''; LAN.stop(); } const q = pend.get(pid); if (q) { q.queue.forEach(id => queued.delete(id)); (q.batch || []).forEach(id => queued.delete(id)); (q.nb || []).flat().forEach(id => queued.delete(id)); } pend.delete(pid); if (!pend.size) recv.got = recv.want = 0; }
-  async function hello(pid) { await send({ t: 'hello', dev: device, list: await listing(), tomb: tombs, lan: { serve: LAN.canServe() && !st.noLan, fetch: LAN.canFetch() && !st.noLan } }, pid); if (!st.noGameSaves) await send({ t: 'gsvlist', games: await GameSaves().listing() }, pid).catch(() => { }); }
+  const who = pid => { const p = peers.get(pid); return send({ t: 'who', dev: device, n: p.n || Links.newNonce(p) }, pid); };
+  /* Is this one of the devices that were removed? Nothing is shared with it. */
+  function known(m, pid) {
+    if (!m.dev || !okId(m.dev.id)) return null; const p = peers.get(pid) || {}; if (p.dev && p.dev !== m.dev.id) return null; /* (nobody becomes another device on the way) */ p.name = String(m.dev.name || 'Another device').slice(0, 60); p.dev = m.dev.id; peers.set(pid, p);
+    if ((st.blocked || []).includes(p.dev)) { if (!p.blocked) log(`${p.name} was removed from your devices, so nothing is shared with it`); p.blocked = true; return null; }
+    return p;
+  }
+  async function hello(pid) { const p = peers.get(pid); if (p) p.greeted = true; await send({ t: 'hello', dev: device, list: await listing(), tomb: tombs, lan: { serve: LAN.canServe() && !st.noLan, fetch: LAN.canFetch() && !st.noLan } }, pid); if (!st.noGameSaves) await send({ t: 'gsvlist', games: await GameSaves().listing() }, pid).catch(() => { }); }
   /* games' saves: compare lists, ask for the newer files, send them */
   async function onGsv(m, pid) {
     if (st.noGameSaves) return;
@@ -115,11 +124,18 @@ const Sync = (() => {
   function gameClosed() { if (!act) return; for (const pid of GSVLATER) if (peers.has(pid)) send({ t: 'gsvask' }, pid).catch(() => { }); GSVLATER.clear(); }
   async function handle(m, pid) {
     { const pp = peers.get(pid); if (pp && pp.blocked) return; } // a device you removed gets nothing and sends nothing
+    if (m.t === 'who') {
+      const p = known(m, pid); if (!p) return; const back = !!p.theirN; // (it connected again before we noticed that it had left)
+      if (back) await who(pid);
+      await Links.met(p, m.n, x => send(x, pid)); return hello(pid);
+    }
+    if (m.t === 'link') { const p = peers.get(pid); if (p && p.dev) await Links.onLink(m, p, x => send(x, pid)); return emit(); }
+    if (m.t !== 'hello' && !(peers.get(pid) || {}).dev) return; // (whoever does not say who it is gets nothing)
     if (/^gsv/.test(m.t)) return onGsv(m, pid);
     if (m.t === 'hello') {
-      const p = peers.get(pid) || {}; p.name = m.dev.name; p.dev = m.dev.id; p.lan = m.lan || null; peers.set(pid, p);
-      if ((st.blocked || []).includes(m.dev.id)) { p.blocked = true; log(`${m.dev.name} was removed from your devices, so nothing is shared with it`); return; }
-      st.devices[m.dev.id] = { name: m.dev.name, seen: Date.now() }; saveSt(); log(`${m.dev.name} has ${plural((m.list || []).filter(r => !String(r.id).startsWith('tags-')).length, 'gallery').replace('gallerys', 'galleries')}`);
+      const p = known(m, pid); if (!p) return; p.lan = m.lan || null;
+      st.devices[m.dev.id] = { name: p.name, seen: Date.now() }; saveSt(); log(`${p.name} has ${plural((m.list || []).filter(r => !String(r.id).startsWith('tags-')).length, 'gallery').replace('gallerys', 'galleries')}`);
+      if (!p.greeted) await hello(pid);
     }
     if (m.t === 'hello' || m.t === 'changed') {
       await applyTombs(m.tomb || {});
@@ -301,7 +317,9 @@ const Sync = (() => {
     async restart() { stop(); await start(); },
     leave() { clearTimeout(rejoinT); stop(); },
     /* stop sharing with a device */
-    async removeDevice(id) { st.blocked = [...new Set([...(st.blocked || []), id])]; delete st.devices[id]; await saveSt(); peers.forEach(p => { if (p.dev === id) p.blocked = true; }); emit(); },
+    async removeDevice(id) { st.blocked = [...new Set([...(st.blocked || []), id])]; delete st.devices[id]; await saveSt(); peers.forEach(p => { if (p.dev === id) p.blocked = true; }); await Links.drop(id); emit(); },
+    /* a device that lost its key (its account was made again): the reader says that it is theirs */
+    async trust(id) { for (const [pid, p] of peers) if (p.dev === id && p.again) await Links.trust(p, x => send(x, pid)); emit(); },
     /* ask every connected device to list its galleries again */
     async resync() { if (!act) return start(); for (const pid of peers.keys()) { await hello(pid); await send({ t: 'ask' }, pid); } log('Checking again with connected devices'); },
   };
@@ -314,10 +332,11 @@ function parseCode(t) {
   if (!m) return null;
   try { const u = Crypt.unb64u(m[1]); return u.length === 32 ? u : null; } catch (e) { return null; }
 }
-function scanPairCode(onCode) {
+/* o: other codes than the pairing one (465) */
+function scanPairCode(onCode, o = {}) {
   const video = h('video', { class: 'scanvid', muted: true, playsinline: true, autoplay: true });
   const msg = h('p', { class: 'hint' }, 'Starting the camera…');
-  const input = h('input', { class: 'text', id: 'pair-code', placeholder: 'Or paste the code here (starts with TKB1)', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+  const input = h('input', { class: 'text', id: 'pair-code', placeholder: o.ph || 'Or paste the code here (starts with TKB1)', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   let stream = null, timer = 0, done = false, cams = [], camIdx = 0;
   const stopCam = () => { clearInterval(timer); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
   const camBtn = h('button', { class: 'btn small', type: 'button', hidden: true, onclick: () => { if (cams.length < 2) return; camIdx = (camIdx + 1) % cams.length; UI.camId = cams[camIdx].deviceId; saveMeta(); startCam(cams[camIdx].deviceId); } }, icon('devices'), 'Switch camera');
@@ -331,7 +350,7 @@ function scanPairCode(onCode) {
       let txt = null;
       if ('BarcodeDetector' in window) { try { const r = await new BarcodeDetector({ formats: ['qr_code'] }).detect(c); if (r[0]) txt = r[0].rawValue; } catch (e) { } }
       if (!txt && window.jsQR) { const q = jsQR(x.getImageData(0, 0, w, hh).data, w, hh); if (q) txt = q.data; }
-      if (!txt || !tryText(txt)) toast('No pairing code found in that picture. Try a sharper photo or a screenshot.', 3500);
+      if (!txt || !tryText(txt)) toast('No code found in that picture. Try a sharper photo or a screenshot.', 3500);
     } catch (e) { toast('Could not open that picture.', 3000); }
   } }, icon('image'), 'Scan from a photo or screenshot');
   // rear cameras first; special lenses (macro, microscope, telephoto, depth) last
@@ -347,11 +366,11 @@ function scanPairCode(onCode) {
     scanLoop();
   }
   const finish = raw => { if (done) return; done = true; stopCam(); closeSheet(); onCode(raw); };
-  const tryText = t => { const raw = parseCode(t); if (raw) finish(raw); return !!raw; };
-  openSheet('Scan the pairing code', h('div', { class: 'stack' },
-    h('p', { class: 'hint' }, 'On your other device, open Tankōbon, then Settings → Devices & sync → Show pairing code.'),
+  const tryText = t => { const raw = (o.parse || parseCode)(t); if (raw) finish(raw); return !!raw; };
+  openSheet(o.title || 'Scan the pairing code', h('div', { class: 'stack' },
+    h('p', { class: 'hint' }, o.hint || 'On your other device, open Tankōbon, then Settings → Devices & sync → Show pairing code.'),
     video, msg, h('div', { class: 'row' }, camBtn, fromPhoto),
-    h('div', { class: 'field' }, input, h('button', { class: 'btn', type: 'button', onclick: () => { if (!tryText(input.value)) toast('That code is not valid. Check it and try again.', 3000); } }, 'Use this code'))), stopCam);
+    h('div', { class: 'field' }, input, h('button', { class: 'btn', type: 'button', onclick: () => { if (!tryText(input.value)) toast('That code is not valid. Check it and try again.', 3000); } }, o.use || 'Use this code'))), stopCam);
   function scanLoop() {
       const det = 'BarcodeDetector' in window ? new BarcodeDetector({ formats: ['qr_code'] }) : null;
       const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
@@ -462,7 +481,8 @@ function openDevices() {
       h('div', { class: 'field' }, h('label', { class: 'label', for: 'dev-name' }, 'This device\'s name'), nameIn),
       h('div', { class: 'row' },
         h('button', { class: 'btn primary', onclick: showPairCode }, 'Show pairing code'),
-        h('button', { class: 'btn ghost', onclick: () => scanPairCode(joinLibrary) }, 'Scan a pairing code')),
+        h('button', { class: 'btn ghost', onclick: () => scanPairCode(joinLibrary) }, 'Scan a pairing code'),
+        h('button', { class: 'btn ghost', id: 'help-locked', onclick: helpLocked }, 'Help a locked device')),
       h('div', { class: 'setrow inline' }, h('label', { class: 'lab', for: 'sw-sync' }, 'Sync with my other devices'),
         h('button', { class: 'switch', id: 'sw-sync', role: 'switch', 'aria-checked': String(Sync.st.enabled), onclick: async () => { await Sync.setEnabled(!Sync.st.enabled); draw(); } })),
       h('div', { class: 'setrow inline' }, h('label', { class: 'lab', for: 'sw-lan' }, 'Only connect over the local network (stricter; some routers block it)'),
@@ -475,7 +495,9 @@ function openDevices() {
       known.length ? h('div', { class: 'stack' }, h('div', { class: 'label' }, 'Your devices'),
         h('div', { class: 'chlist' }, known.map(([id, d]) => h('div', { class: 'chrow' }, h('span', { class: 'sdot ' + (online.has(id) ? 'connected' : 'off') }), h('span', { class: 't' }, d.name), h('span', { class: 's' }, online.has(id) ? 'Connected' : ago(d.seen).replace('Read ', 'Seen ')),
           (() => { let armed = false; const b = h('button', { class: 'btn ghost small', onclick: async () => { if (!armed) { armed = true; b.textContent = 'Tap again to remove'; return; } await Sync.removeDevice(id); draw(); if (await askYes(`${d.name} was removed`, 'Nothing more is shared with it. If you lost it or gave it away, change the library key too, so it is really locked out. Your other devices must then be paired again.', 'Change the key')) newLibraryKey(d.name); } }, 'Remove'); return b; })()))),
-        h('p', { class: 'hint', style: 'margin:0' }, 'Removing a device stops sharing with it. It keeps what it already received and still knows the library key, unless you change the key.')) : null,
+        h('p', { class: 'hint', style: 'margin:0' }, 'Removing a device stops sharing with it. It keeps what it already received and still knows the library key, unless you change the key.'),
+        ...[...Sync.peers.values()].filter(p => p.again && !p.blocked).map(p => h('div', { class: 'banner' }, h('p', { style: 'margin:0 0 8px' }, `“${p.name}” was set up again since it was linked. Is it still yours? Until you say so, it cannot help you reset a password.`), h('button', { class: 'btn small', onclick: async () => { await Sync.trust(p.dev); draw(); } }, 'Yes, link it again'))),
+        h('p', { class: 'hint', id: 'can-help', style: 'margin:0' }, (l => l.length ? `Forgot a password? These devices can help each other choose a new one: this one and ${l.join(', ')}.` : 'None of them can help you reset a forgotten password yet. That works once both devices have this version of Tankōbon, or a newer one, and are open and connected at the same time.')(known.filter(([id]) => Links.has(id)).map(x => x[1].name)))) : null,
       h('div', {}, h('button', { class: 'btn ghost small', id: 'new-key', onclick: () => newLibraryKey() }, icon('lock'), 'Change the library key')),
       h('p', { class: 'hint' }, 'Galleries, chapter order, settings and reading progress sync automatically while the app is open on both devices. Pages travel directly between your devices and are encrypted with your library key. The internet is only used for a moment so the devices can find each other.'));
   };

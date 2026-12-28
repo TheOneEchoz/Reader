@@ -99,6 +99,7 @@ async function switchLibraryKey(raw, pw, onProg) {
   Sync.stop(); // nothing may arrive under the old key while records move
   await DB.put('meta', lk);
   await Crypt.setRaw(raw);
+  await Links.clear(); // (the other devices of the library before cannot open this one; those of the new one are linked when they meet)
   await moveKeyedMeta(oldK, newK);
   await reencrypt(oldK, newK, false, onProg);
   const { old, ...clean } = lk; await DB.put('meta', clean);

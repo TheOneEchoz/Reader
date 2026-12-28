@@ -397,6 +397,7 @@ button.laythumb{padding:0;cursor:zoom-in;border:0}
 .checks .bad .mark{background:var(--accent-soft);color:var(--accent)}
 .checks b{font-weight:500;font-size:14px}
 .report{white-space:pre-wrap;word-break:break-all;font-size:11px;background:var(--surface2);padding:10px;border-radius:8px;user-select:all}
+.danger-zone hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .danger-zone{border:1.5px solid var(--accent-soft);border-radius:14px;padding:14px;display:grid;gap:10px}
 
 /* ---------- reader ---------- */

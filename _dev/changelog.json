@@ -1,5 +1,18 @@
 [
  {
+  "v": 175,
+  "name": "1.24.0-beta.21",
+  "date": "2026-12-28",
+  "beta": true,
+  "items": [
+   "Forgot your password? Another device that shares your library can now help you choose a new one. On the unlock screen: Forgot your password? → I can open it on another device. It only works between devices that were linked before, and it asks for the password of the device that helps. Your galleries stay where they are.",
+   "For that, every two of your devices now share a secret key of their own. They agree on it by themselves the next time both have this version and are open and connected at the same time.",
+   "Devices say who they are before anything is shared, and a device you removed no longer gets to see the list of your galleries.",
+   "The tutorial and the password screens no longer tell you to write your password down.",
+   "After dropping files on an open gallery the message no longer begins with “Stopped.” when nothing was stopped."
+  ]
+ },
+ {
   "v": 174,
   "name": "1.24.0-beta.20",
   "date": "2026-12-28",

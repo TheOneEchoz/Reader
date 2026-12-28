@@ -1,6 +1,6 @@
 {
- "version": 174,
- "name": "1.24.0-beta.20",
+ "version": 175,
+ "name": "1.24.0-beta.21",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
@@ -25,7 +25,7 @@
  ],
  "addons": {
   "games": {
-   "v": 1,
+   "v": 2,
    "app": 174,
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf). The games and their saves are encrypted like the rest of your library.",
    "opens": {
@@ -36,10 +36,10 @@
     ],
     "inside": "(^|[^a-z0-9])(renpy/(bootstrap|common)|game/[^/]+\\.(rpyc?|rpa)(?![a-z])|js/(rpg|rmmz)_core\\.js)"
    },
-   "new": "Plays Flash games (.swf).",
+   "new": "Flash games: keys work also when the game takes long to start.",
    "file": "addon-games.js",
-   "size": 283758,
-   "sha256": "abb6bdeed6310ef3f0d345962bf10a496d541a2d4c53dc2dc97177f78f7218bb"
+   "size": 283879,
+   "sha256": "ecd9f6b534329bd36e59cf78063027978d8e9afda108bc2a2ebdd794800fa1d1"
   },
   "images": {
    "v": 1,
@@ -81,10 +81,10 @@
   }
  },
  "notes": [
-  "Add-ons get updates of their own, without a new version of Tankōbon. Settings → Add-ons shows them, and a new one is used the next time the app opens.",
-  "Any kind of file can be chosen, dropped or sent to Tankōbon. It asks your add-ons which one can open it, and offers the add-on that can when you do not have it.",
-  "The Games add-on plays Flash games. Add a .swf file, or the folder or ZIP it is in. They play with Ruffle, a free Flash player that the app downloads once, after asking. Older Flash games work best; some later ones do not work completely yet.",
-  "A Flash game's saves are kept, and encrypted, like those of the other games.",
-  "When Ren'Py or another player cannot be downloaded, the app says why. The message was closed before it could be seen."
+  "Forgot your password? Another device that shares your library can now help you choose a new one. On the unlock screen: Forgot your password? → I can open it on another device. It only works between devices that were linked before, and it asks for the password of the device that helps. Your galleries stay where they are.",
+  "For that, every two of your devices now share a secret key of their own. They agree on it by themselves the next time both have this version and are open and connected at the same time.",
+  "Devices say who they are before anything is shared, and a device you removed no longer gets to see the list of your galleries.",
+  "The tutorial and the password screens no longer tell you to write your password down.",
+  "After dropping files on an open gallery the message no longer begins with “Stopped.” when nothing was stopped."
  ]
 }

@@ -255,9 +255,9 @@ function tutorialPages(way) {
       let s = head(4, 'ONLY YOU GET IN');
       s += panel(50, 238, 800, 560, dots(50, 238, 800, 560, 16, (u, v) => v * 7, '#5a5a5a') + `<path d="M330 500 V418 Q330 300 450 300 Q570 300 570 418 V500" fill="none" ${line(74, '#fff')}/><path d="M330 500 V418 Q330 300 450 300 Q570 300 570 418 V500" fill="none" ${line(50, INK)}/>` + rect(250, 474, 400, 300, RED, `rx="34" ${line(12, '#fff')}`) + `<path d="M450 584 a34 34 0 0 1 18 63 l12 62 h-60 l12 -62 a34 34 0 0 1 18 -63 Z" fill="${INK}"/>` + cat(742, 798, 210), '#141414');
       s += panel(50, 822, 800, 478, '');
-      let y = say(84, 892, 730, 40, 'Everything in the app is encrypted with *your password.*') + 22;
-      y = say(84, y, 730, 40, 'Nobody can reset it, not even the maker of this app. Write it down and keep it somewhere safe.') + 22;
-      say(84, y, 620, 40, 'Leaving? This locks the app at once:'); return s + pic('lock', 724, 1184, 88, RED);
+      let y = say(84, 884, 730, 35, 'Everything in the app is encrypted with *your password.* Choose one you will remember, or keep it in a password manager. Never leave it written near your device.') + 18;
+      y = say(84, y, 730, 35, 'Forgot it? Nobody can look it up, but *another device linked with this one* can help you set a new one.') + 18;
+      say(84, y, 620, 35, 'Leaving? This locks the app at once:'); return s + pic('lock', 724, 1184, 88, RED);
     }),
     /* ---------- 12: a copy ---------- */
     page('copy', D, 900, () => {

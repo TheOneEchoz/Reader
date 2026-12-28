@@ -189,7 +189,7 @@ async function showSetup(joinRaw) {
     joinRaw || legacy || NATIVE ? null : h('p', { class: 'hint' }, 'New here? ', h('a', { id: 'what-is', href: SITE + 'about/' }, 'See what Tankōbon does'), '.'),
     legacy ? h('div', { class: 'banner' }, `Your ${plural(legacy, 'gallery').replace('gallerys', 'galleries')} on this device will be encrypted now.`) : null,
     form,
-    h('p', { class: 'hint' }, 'Nobody can reset this password, not even the app. If you forget it, the library on this device cannot be opened.'),
+    h('p', { class: 'hint' }, 'Nobody can tell you this password later, not even the app. Choose one you will remember, or keep it in a password manager. If you forget it, only another device linked with this one can help you set a new one.'),
     joinRaw ? null : h('div', { class: 'stack', style: 'margin-top:8px' }, h('div', { class: 'label' }, 'Already use Tankōbon on another device?'),
       h('button', { class: 'btn ghost', type: 'button', onclick: () => scanPairCode(raw => showSetup(raw)) }, icon('devices'), 'Join my library from another device'),
 ), lockUpdates(), channelPanel(), changeLogPanel());
@@ -231,7 +231,9 @@ function showUnlock(locks) {
   // the clue of the username typed, and only that one
   const showClue = async () => { const lk = await lockOfUser($('#user').value); clueBox.replaceChildren(lk && lk.hint ? clueButton([lk.hint]) : ''); };
   const forgot = h('div', { class: 'danger-zone', hidden: true },
-    h('p', { class: 'hint' }, 'Nobody can open an account without its password, not even the app. If you forgot yours, you can delete that account from this device and start it again: type its username below. Other accounts are not touched. If another paired device still has your library, pair with it again and your galleries come back.'),
+    h('div', { class: 'label' }, 'Choose a new password'), h('p', { class: 'hint', style: 'margin:0' }, 'If another device shares this library and you can open it there, it can help you.'),
+    h('div', {}, h('button', { class: 'btn', id: 'reset-dev', type: 'button', onclick: () => resetWithDevice($('#user').value) }, icon('devices'), 'I can open it on another device')), h('hr'),
+    h('p', { class: 'hint' }, 'Without that, nobody can open an account without its password, not even the app. You can delete that account from this device and start it again: type its username below. Other accounts are not touched. If another paired device still has your library, pair with it again and your galleries come back.'),
     forgetAccountBox(), h('hr'), eraseBox());
   setTimeout(() => tutAhead().catch(() => { }), 300);
   lockShell(
@@ -285,7 +287,7 @@ function eraseBox() {
     h('p', { class: 'hint', style: 'margin:0' }, 'Deletes every account on this device and all their galleries. To do it, type “erase everything”.'), inp, h('div', {}, b));
 }
 /* An account's password lock and all the notes kept beside it. (The first account's 'defaults' are the app's own, so they stay.) */
-const ACC_NOTES = ['sync', 'tombs', 'renpy', 'sampleGone', 'own', 'acc', 'sizes', 'adding'];
+const ACC_NOTES = ['sync', 'tombs', 'renpy', 'sampleGone', 'own', 'acc', 'sizes', 'adding', 'links'];
 const notesOf = slot => [lockIdOf(slot), ...ACC_NOTES.concat(slot === '' ? [] : 'defaults').map(n => mkFor(slot, n))];
 async function dropNotes(slot) { for (const k of notesOf(slot)) await DB.del('meta', k).catch(() => { }); }
 /* the records the other accounts have on their lists */
