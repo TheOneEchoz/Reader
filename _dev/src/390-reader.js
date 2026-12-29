@@ -731,7 +731,9 @@ function doubleTap(x, y) {
 let wheelT = 0;
 reader.addEventListener('wheel', e => {
   if (CUR.view !== 'reader') return;
-  if (e.ctrlKey) { e.preventDefault(); zoomAt(curZoom() * Math.exp(-e.deltaY * .01), e.clientX, e.clientY, false); return; }
+  if (e.ctrlKey) { // (one notch of a mouse wheel is a big step: on its way past 100% it stops there)
+    e.preventDefault(); const z = curZoom(), n = z * Math.exp(-e.deltaY * .01); return zoomAt((z < .99 && n > 1) || (z > 1.01 && n < 1) ? 1 : n, e.clientX, e.clientY, false);
+  }
   // one page / two pages: the wheel scrolls a tall page first, then turns the page
   if (!paged(R.p.mode) || !$('#sheet').hidden || R.zoom.s > 1.01) return;
   const d = e.deltaY || e.deltaX; if (!d) return;

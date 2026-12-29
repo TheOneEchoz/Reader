@@ -15,6 +15,11 @@ async function renderDetail(id, folderId, tq) {
   const first = hiddenHere ? -1 : Tree.firstFlat(chs, fi, hid), ord = first >= 0 ? Tree.order(chs, hid)[first] : null;
   const chOf = k => chs.find(c => c.id === k.slice(2)), its = ks => ks.filter(k => k[0] !== 'g'), tok = k => ({ t: k[0], id: k.slice(2) });
   const change = async (text, fn, done) => { const snap = snapGallery(g); await fn(); await saveGallery(g); await done(text, () => restoreGallery(g, snap)); };
+  const putIn = async (ks, t, done) => {
+    if (!t) return; const gm = ks.filter(k => k[0] === 'g').map(k => k.slice(2)), said = `Moved into “${t.root ? g.title : t.title}”`;
+    if (gm.length) { moveInside(g, F, its(ks), t); await moveGamesTo(g, gm, g.id, t.id); return done(said); }
+    await change(said, async () => moveInside(g, F, ks, t), done);
+  };
   const pageItem = (it, no) => { const pid = it.id, m = g.meta[pid] || [], cur = pi && pi.ci === it.ci && pi.page === it.i, off = hid[pid] || hiddenHere;
     return { k: 'p:' + pid, kind: 'page', name: `${no}`, long: `Page ${no}`, more: m[2] || '', thumb: pid, current: cur, off, chip: [cur ? 'You are here' : null, (atRoot ? g.cover : F.cover) === pid ? 'Cover' : null], tags: allTagsOf(g, 'p:' + pid), label: `Page ${no}${off ? ', hidden from reading' : ''}${cur ? ', where you stopped' : ''}`,
       marks: [isVideo(g, pid) ? h('span', { class: 'vidmark', title: 'Video' }, icon('play')) : null, Marks.on(g, pid) ? h('span', { class: 'bmark', title: 'Bookmark' }, icon('bookmark')) : null, layMark(g, pid), Btn.of(g, pid) ? h('span', { class: 'laymark', title: 'Has buttons' }, icon('hand')) : null, hid0[pid] || inHidden ? h('span', { class: 'offmark' }, icon('eyeoff')) : g.audio && g.audio[pid] && g.audio[pid].length ? h('span', { class: 'sndmark', title: 'Has sound' }, icon('music')) : null],
@@ -45,10 +50,14 @@ async function renderDetail(id, folderId, tq) {
     },
     canOrder: () => !SH.q && UI.showHid !== false, orders: k => k[0] !== 'g', holds: k => k[0] === 'c',
     isHidden: k => k[0] === 'p' ? !!hid0[k.slice(2)] : !!(chOf(k) || {}).hide, nameOf: k => k[0] === 'g' ? games.get(k.slice(2)).title : k[0] === 'c' ? chOf(k).title : (g.meta[k.slice(2)] || [])[2] || 'Page',
-    into: async (ks, to, done) => {
-      const t = chOf(to), gm = ks.filter(k => k[0] === 'g').map(k => k.slice(2)); if (!t) return;
-      if (gm.length) { moveInside(g, F, its(ks), t); await moveGamesTo(g, gm, g.id, t.id); return done(`Moved into “${t.title}”`); }
-      await change(`Moved into “${t.title}”`, async () => moveInside(g, F, ks, t), done);
+    into: (ks, to, done) => putIn(ks, chOf(to), done),
+    /* one level up: the folder around this one, or the library (there a folder is a gallery, and a page has no place) */
+    upName: atRoot ? 'the library' : `“${(u => u.root ? g.title : u.title)(chs[Tree.parent(chs, fi)])}”`,
+    canUp: ks => !atRoot || !ks.some(k => k[0] === 'p'),
+    up: async (ks, done) => {
+      if (!atRoot) return putIn(ks, chs[Tree.parent(chs, fi)], done);
+      const gm = ks.filter(k => k[0] === 'g').map(k => k.slice(2));
+      await withBusy(async () => { for (const k of ks) if (k[0] === 'c') await folderToGallery(g, k.slice(2)); if (gm.length) await moveGamesTo(g, gm, null, null); }); await done('Moved to the library');
     },
     order: (ks, moved, done) => change('Order saved', async () => { Tree.setOrder(chs, fi, ks.map(tok)); }, done),
     tags: ks => openTagSheet(g, ks, ks.length > 1 ? `Tags for ${ks.length} items` : ks[0][0] === 'p' ? 'Tags for this page' : `Tags for ${chOf(ks[0]).title}`, redraw),

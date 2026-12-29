@@ -25,7 +25,7 @@ const BG = (() => {
     if (!el) { el = h('div', { class: 'bgprog', role: 'status', 'aria-live': 'polite' }); document.body.append(el); }
     el.hidden = !tasks.size;
     el.replaceChildren(...[...tasks.values()].map(t => h('div', { class: 'task' }, h('span', { class: 'num' }, t.label),
-      h('div', { class: 'bar' + (t.total ? '' : ' ind') }, h('i', { style: `width:${t.total ? Math.min(100, 100 * t.done / t.total).toFixed(1) : 35}%` })))));
+      h('div', { class: 'bar' + (t.total ? '' : ' ind') }, h('i', { style: `width:${t.total ? Math.min(100, 100 * t.done / t.total).toFixed(1) : 35}%` }))))); Small.place();
   };
   return {
     set(key, label, done, total) { tasks.set(key, { label, done: done || 0, total: total || 0 }); draw(); },

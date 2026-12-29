@@ -61,7 +61,7 @@ function shelfPage(v, P) {
   };
   /* the bar for what is selected: the same five everywhere */
   const drawBar = () => {
-    selbar.hidden = !selecting(); if (selbar.hidden) return;
+    selbar.hidden = !selecting(); if (selbar.hidden) return Small.place();
     const c = chosen(), all = keys().length === c.length, need = fn => () => c.length ? act(fn) : toast('Tap something to select it first.'), allOff = c.length > 0 && c.every(k => P.isHidden(k));
     const b = (ic, t, fn, id, cls) => h('button', { class: 'btn' + (cls || ''), id: id || null, onclick: need(fn) }, icon(ic), h('span', {}, t)), noGames = !c.some(k => k[0] === 'g');
     selbar.replaceChildren(h('div', { class: 'selhead' }, h('b', { class: 'num', role: 'status' }, c.length ? `${c.length} selected` : 'Tap to select'),
@@ -71,14 +71,14 @@ function shelfPage(v, P) {
         b('tag', 'Tags', () => noGames ? P.tags(c) : toast('Games have no tags yet.')),
         b(allOff ? 'eye' : 'eyeoff', allOff ? 'Show' : 'Hide', () => noGames ? P.hide(c, !allOff, done) : toast('Games cannot be hidden yet.')),
         b('trash', 'Delete', () => P.del(c, done), null, ' danger'),
-        b('more', 'More', () => menuSheet(c.length === 1 ? P.nameOf(c[0]) : `${c.length} selected`, [...P.extra(c, done), P.canOrder() ? ['up', 'To the start', 'Before everything else here', () => shift(c, -1)] : null, P.canOrder() ? ['down', 'To the end', 'After everything else here', () => shift(c, 1)] : null]), 'sel-more')));
+        b('more', 'More', () => menuSheet(c.length === 1 ? P.nameOf(c[0]) : `${c.length} selected`, [...P.extra(c, done), P.canOrder() ? ['up', 'To the start', 'Before everything else here', () => shift(c, -1)] : null, P.canOrder() ? ['down', 'To the end', 'After everything else here', () => shift(c, 1)] : null]), 'sel-more'))); Small.place();
   };
   const shift = (c, dir) => { const g = c.filter(k => P.orders(k)), rest = keys().filter(k => P.orders(k) && !g.includes(k)); return P.order(dir < 0 ? [...g, ...rest] : [...rest, ...g], g, done); };
   /* ---- the page ---- */
   const tool = (ic, label, fn, extra) => h('button', { class: 'iconbtn', 'aria-label': label, title: label, onclick: fn, ...extra }, icon(ic));
   const selBtn = tool('select', 'Select', () => { if (selecting()) { SH.on = false; sel.clear(); } else SH.on = true; paint(); }, { 'data-act': 'select' });
   const next = { tiles: 'cover', cover: 'list', list: 'tiles' }[look];
-  const lookBtn = tool(LOOKS[look][0], `Look: ${LOOKS[look][1]}. Change to ${LOOKS[next][1]}`, async () => { UI.look = next; saveMeta(); await P.redraw(); toast(LOOKS[next][1], 1200); const b = $('[data-act=look]', v); if (b) b.focus({ preventScroll: true }); }, { 'data-act': 'look' });
+  const lookBtn = tool(LOOKS[look][0], `Layout: ${LOOKS[look][1]}. Change to ${LOOKS[next][1]}`, async () => { UI.look = next; saveMeta(); await P.redraw(); toast(LOOKS[next][1], 1200); const b = $('[data-act=look]', v); if (b) b.focus({ preventScroll: true }); }, { 'data-act': 'look' });
   const finding = SH.find || (P.lib && !tqEmpty(LIBTAGS)); if (finding) SH.find = true;
   const search = h('input', { class: 'search', type: 'search', value: SH.q, placeholder: P.lib ? 'Search names, or type # for tags' : 'Search folders in here', 'aria-label': 'Search', id: P.lib ? null : 'shelf-search', autocomplete: 'off', oninput: () => { SH.q = search.value; drawGrid(); } });
   const findBox = h('div', { class: 'findbox', hidden: !finding });
@@ -87,11 +87,11 @@ function shelfPage(v, P) {
   const none = h('div', { hidden: true }, P.none), hero = look === 'cover' && P.hero;
   const title = P.lib ? h('h2', {}, P.title) : h('h1', {}, P.title), read = P.now && !hero ? nowBand(P.now, P.read.go) : P.read ? h('div', { class: 'row readrow' }, h('button', { class: 'btn primary readbtn', onclick: P.read.go }, icon('play'), h('span', {}, P.read.label, P.read.way ? h('small', { class: 'way' }, P.read.way) : null)), P.read.start ? h('button', { class: 'btn ghost', onclick: P.read.start }, 'From the start') : null) : null;
   v.replaceChildren(h('div', { class: 'wrap' },
-    h('header', { class: 'appbar' }, P.back ? tool('back', P.backLabel || 'Back', P.back) : null, h('div', { class: 'grow' }, P.top), P.bar || null,
+    h('header', { class: 'appbar' }, P.back ? tool('back', P.backLabel || 'Back', P.back, { 'data-act': 'back' }) : null, h('div', { class: 'grow' }, P.top), P.bar || null,
       tool('lock', 'Lock', lockNow), tool('tune', 'Settings', () => openGlobalSettings())),
     P.banners || null,
-    P.empty ? P.empty : [P.now && !hero ? read : null, h('div', { class: 'shead' }, h('div', { class: 'grow' }, hero ? null : title, h('div', { class: 'sub num' }, P.count)), h('div', { class: 'stools' }, findBtn, lookBtn, selBtn, tool('more', 'More', () => menuSheet(P.title, P.menu(done)), { 'data-act': 'more' }))),
-      findBox, hero ? h('div', { class: 'hero' }, h('div', { class: 'cover' }, pic(P.hero.cover)), h('div', {}, h('h1', {}, P.hero.title), h('div', { class: 'sub num' }, P.hero.sub), read)) : P.now ? null : read,
+    P.empty ? P.empty : [h('div', { class: 'shead' }, h('div', { class: 'grow' }, hero ? null : title, h('div', { class: 'sub num' }, P.count)), h('div', { class: 'stools' }, findBtn, lookBtn, selBtn, tool('more', 'More', () => menuSheet(P.title, P.menu(done)), { 'data-act': 'more' }))),
+      findBox, hero ? h('div', { class: 'hero' }, h('div', { class: 'cover' }, pic(P.hero.cover)), h('div', {}, h('h1', {}, P.hero.title), h('div', { class: 'sub num' }, P.hero.sub), read)) : read,
       P.about || null, P.note || null, info, grid, none]),
     P.empty ? '' : h('button', { class: 'btn primary fab', onclick: P.add }, icon('plus'), 'Add'), selbar);
   crumbsEnd(v);
@@ -104,35 +104,38 @@ function shelfPage(v, P) {
   shelfDrag({ grid, tiles, sel, P, done, paint, act, list: look === 'list', signal });
 }
 /* Drag and drop: nothing moves while dragging. A line, or a folder lit up, shows where things will go.
-   A finger holds first (letting go without moving selects); a mouse presses and moves. */
+   A finger holds first, a mouse presses and moves, or holds too. Let go where it was, and it is selected.
+   The back button takes things to the place above this one. */
 function shelfDrag({ grid, tiles, sel, P, done, paint, act, list, signal }) {
   let press = null, drag = null, noClick = 0, raf = 0;
   const mark = h('div', { class: 'dropmark', hidden: true }); document.body.append(mark);
-  const drop = () => { cancelAnimationFrame(raf); if (drag) { drag.ghost.remove(); drag.carried.forEach(t => t.classList.remove('carried')); } if (press) clearTimeout(press.timer); drag = press = null; SH.drag = false; mark.hidden = true; };
+  const drop = () => { cancelAnimationFrame(raf); if (drag) { drag.ghost.remove(); drag.carried.forEach(t => t.classList.remove('carried')); if (drag.up) drag.up.classList.remove('dropup', 'droptarget'); } if (press) clearTimeout(press.timer); drag = press = null; SH.drag = false; mark.hidden = true; };
   signal.addEventListener('abort', () => { drop(); mark.remove(); });
   const on = (t, ev, fn, o) => t.addEventListener(ev, fn, { ...o, signal });
-  on(grid, 'click', e => { if (performance.now() < noClick) { e.stopPropagation(); e.preventDefault(); } }, { capture: true });
+  on(grid, 'click', e => { if (performance.now() < noClick) { noClick = 0; e.stopPropagation(); e.preventDefault(); } }, { capture: true });
   on(grid, 'contextmenu', e => e.preventDefault()); on(grid, 'dragstart', e => e.preventDefault());
   const start = (el, x, y) => {
-    press = null; const k = el.dataset.k, all = tiles(), ks = sel.has(k) ? all.map(t => t.dataset.k).filter(x => sel.has(x)) : [k], r = el.getBoundingClientRect(), w = Math.min(r.width, 130);
+    if (press) clearTimeout(press.timer); press = null; const k = el.dataset.k, all = tiles(), ks = sel.has(k) ? all.map(t => t.dataset.k).filter(x => sel.has(x)) : [k], r = el.getBoundingClientRect(), w = Math.min(r.width, 130);
     const ghost = h('div', { class: 'dragghost', style: `width:${w}px` }, el.querySelector('.bthumb').cloneNode(true)); if (ks.length > 1) ghost.dataset.count = ks.length;
     document.body.append(ghost); const carried = all.filter(t => ks.includes(t.dataset.k)); carried.forEach(t => t.classList.add('carried'));
-    SH.drag = true; drag = { ks, orders: P.canOrder() && ks.every(P.orders), pagesOnly: ks.every(x => x[0] === 'p' || x[0] === 'g'), ghost, carried, w, x, y, sx: x, sy: y, target: null };
+    const up = P.up && P.canUp(ks) ? $('.appbar [data-act=back]', grid.closest('.wrap')) : null; if (up) { up.classList.add('dropup'); up.dataset.up = `Move to ${P.upName}`; }
+    SH.drag = true; drag = { ks, up, far: false, orders: P.canOrder() && ks.every(P.orders), pagesOnly: ks.every(x => x[0] === 'p' || x[0] === 'g'), ghost, carried, w, x, y, sx: x, sy: y, target: null };
     try { navigator.vibrate && navigator.vibrate(12); } catch (e) { }
     move(x, y);
-    const loop = () => { if (!drag) return; const E = 90, H = innerHeight; if (drag.y < E) scrollBy(0, -Math.ceil((E - drag.y) / 6)); else if (drag.y > H - E) scrollBy(0, Math.ceil((drag.y - (H - E)) / 6)); aim(); raf = requestAnimationFrame(loop); };
+    const loop = () => { if (!drag) return; const E = 90, H = innerHeight; if (!drag.far || (drag.target && drag.target.up)) { } else if (drag.y < E) scrollBy(0, -Math.ceil((E - drag.y) / 6)); else if (drag.y > H - E) scrollBy(0, Math.ceil((drag.y - (H - E)) / 6)); aim(); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
   };
   const setTarget = t => {
     if (drag.target && drag.target.into) drag.target.el.classList.remove('droptarget');
     if (t && !t.into && !drag.orders) t = null;
-    drag.target = t; mark.hidden = !t || !!t.into; if (!t) return;
+    drag.target = t; drag.ghost.classList.toggle('aside', !!t && !!t.up); mark.hidden = !t || !!t.into; if (!t) return;
     if (t.into) return t.el.classList.add('droptarget');
     const r = t.el.getBoundingClientRect();
     mark.style.cssText = list ? `left:${r.left}px;top:${(t.after ? r.bottom : r.top) - 2}px;width:${r.width}px;height:4px` : `left:${t.after ? r.right + 3 : r.left - 7}px;top:${r.top}px;height:${r.height}px;width:4px`;
   };
   const aim = () => {
-    const { x, y } = drag, hit = document.elementFromPoint(x, y); let el = hit && hit.closest && hit.closest('.btile'); if (el && (!grid.contains(el) || !el.dataset.k)) el = null;
+    const { x, y } = drag; if (drag.up) { const r = drag.up.getBoundingClientRect(), m = 14; if (x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m) return setTarget({ el: drag.up, into: true, up: true }); if (drag.target && drag.target.up) setTarget(null); }
+    const hit = document.elementFromPoint(x, y); let el = hit && hit.closest && hit.closest('.btile'); if (el && (!grid.contains(el) || !el.dataset.k)) el = null;
     const ord = tiles().filter(t => P.orders(t.dataset.k)), last = ord[ord.length - 1];
     if (!el || drag.carried.includes(el)) {
       if (last && !drag.carried.includes(el)) { const r = last.getBoundingClientRect(); if (y > r.bottom || (!list && y > r.top && x > r.right)) return setTarget({ el: last, after: true }); }
@@ -143,23 +146,26 @@ function shelfDrag({ grid, tiles, sel, P, done, paint, act, list, signal }) {
     if (!P.orders(k)) return setTarget(null);
     setTarget({ el, after: list ? y > r.top + r.height / 2 : x > r.left + r.width / 2 });
   };
-  const move = (x, y) => { drag.x = x; drag.y = y; drag.ghost.style.transform = `translate(${x - drag.w / 2}px,${y - drag.w * .9}px)`; aim(); };
+  const move = (x, y) => { drag.x = x; drag.y = y; if (Math.hypot(x - drag.sx, y - drag.sy) >= 24) drag.far = true; drag.ghost.style.transform = `translate(${x - drag.w / 2}px,${y - drag.w * .9}px)`; aim(); };
   const end = async cancelled => {
     const d = drag, t = d.target; if (t && t.into) t.el.classList.remove('droptarget'); drop(); noClick = performance.now() + 400;
     if (cancelled) return;
-    if (Math.hypot(d.x - d.sx, d.y - d.sy) < 24) { d.ks.forEach(k => sel.add(k)); return paint(); } // held and let go: selected
+    const pick = () => { d.ks.forEach(k => sel.add(k)); paint(); }, on = document.elementFromPoint(d.x, d.y), own = on && on.closest && on.closest('.btile');
+    if (Math.hypot(d.x - d.sx, d.y - d.sy) < 24 || (own && d.carried.includes(own))) return pick(); // let go where it was: selected
     if (!t) return;
+    if (t.up) return act(() => P.up(d.ks, done));
     if (t.into) return act(() => P.into(d.ks, t.el.dataset.k, done));
-    const all = tiles().map(e => e.dataset.k).filter(P.orders), rest = all.filter(k => !d.ks.includes(k)), tk = t.el.dataset.k; if (d.ks.includes(tk)) return;
+    const all = tiles().map(e => e.dataset.k).filter(P.orders), rest = all.filter(k => !d.ks.includes(k)), tk = t.el.dataset.k; if (d.ks.includes(tk)) return pick();
     rest.splice(rest.indexOf(tk) + (t.after ? 1 : 0), 0, ...d.ks);
-    if (rest.join() !== all.join()) await act(() => P.order(rest, d.ks, done));
+    if (rest.join() === all.join()) return pick(); // (beside itself: nothing would change)
+    await act(() => P.order(rest, d.ks, done));
   };
   on(grid, 'touchstart', e => { const el = e.target.closest('.btile'); if (press) clearTimeout(press.timer); press = null; if (!el || !el.dataset.k || e.touches.length > 1) return;
     const t = e.touches[0]; press = { x: t.clientX, y: t.clientY, timer: setTimeout(() => { if (press) start(el, press.x, press.y); }, 300) }; }, { passive: true });
   on(document, 'touchmove', e => { const t = e.touches[0]; if (!t) return; if (drag) { e.preventDefault(); return move(t.clientX, t.clientY); } if (press && Math.hypot(t.clientX - press.x, t.clientY - press.y) > 10) { clearTimeout(press.timer); press = null; } }, { passive: false });
   const up = e => { if (press) { clearTimeout(press.timer); press = null; } if (drag && !e.touches.length) end(e.type === 'touchcancel'); };
   on(document, 'touchend', up); on(document, 'touchcancel', up);
-  on(grid, 'mousedown', e => { const el = e.target.closest('.btile'); if (el && el.dataset.k && e.button === 0) press = { el, x: e.clientX, y: e.clientY, mouse: true }; });
+  on(grid, 'mousedown', e => { const el = e.target.closest('.btile'); if (press) clearTimeout(press.timer); press = null; if (el && el.dataset.k && e.button === 0) press = { el, x: e.clientX, y: e.clientY, mouse: true, timer: setTimeout(() => { if (press && press.mouse) start(el, press.x, press.y); }, 500) }; });
   on(document, 'mousemove', e => { if (drag) return move(e.clientX, e.clientY); if (press && press.mouse && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6) start(press.el, e.clientX, e.clientY); });
-  on(document, 'mouseup', () => { press = null; if (drag) end(false); });
+  on(document, 'mouseup', () => { if (press) clearTimeout(press.timer); press = null; if (drag) end(false); });
 }

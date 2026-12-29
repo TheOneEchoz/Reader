@@ -50,7 +50,7 @@ async function openMoveSheet({ g, ch, keys, done }) {
   const blocked = new Set(ch ? [ch.id] : []); // (not into itself)
   for (const f of folders) { const i = g.chapters.findIndex(c => c.id === f); g.chapters.slice(i, Tree.end(g.chapters, i)).forEach(c => blocked.add(c.id)); }
   const body = h('div', { class: 'stack' });
-  const row = (ic, t, s, fn, d) => h('button', { class: 'chrow', style: d > 0 ? `padding-left:${14 + Math.min(d, 8) * 18}px` : null, onclick: fn }, h('span', { class: 'n' }, icon(ic)), h('span', { class: 't' }, t), h('span', { class: 's num' }, s || ''));
+  const row = (ic, t, s, fn) => h('button', { class: 'chrow', onclick: fn }, h('span', { class: 'n' }, icon(ic)), h('span', { class: 't' }, t), h('span', { class: 's num' }, s || ''));
   const go1 = fn => async () => { closeSheet(); const r = await withBusy(fn); if (r) done(r.text, r.undo); };
   const toFolder = (x, c, name) => go1(async () => {
     const title = name || (c.root ? x.title : c.title);
@@ -80,14 +80,21 @@ async function openMoveSheet({ g, ch, keys, done }) {
     return { text: 'Moved into “New gallery”' }; });
   const toLib = go1(async () => { for (const f of folders) await folderToGallery(g, f); if (games.length) await moveGamesTo(g, games, null, null); return { text: `Moved to the library` }; });
   const inside = x => {
-    const own = x === g, list = h('div', { class: 'chlist' }), rows = q => x.chapters.filter(c => !(own && blocked.has(c.id)) && (!q || (c.root ? x.title : c.title).toLowerCase().includes(q)));
-    const draw = q => { const hit = rows(q); list.replaceChildren(own && !q ? row('plus', 'A new folder here', '', newHere) : '', ...hit.map(c => row('folder', c.root ? x.title : c.title, plural(c.pages.length, 'page'), toFolder(x, c), Tree.dep(c))), hit.length ? '' : h('p', { class: 'hint', style: 'padding:12px 14px;margin:0' }, q ? 'No folder matches.' : 'There is no other folder here yet.')); };
+    /* folders are closed until their arrow is pressed; the rest of the row picks the folder. The way to where things are now is open. */
+    const own = x === g, chs = x.chapters, kids = i => { const out = []; for (let k = i + 1; k < Tree.end(chs, i); k = Tree.end(chs, k)) if (!(own && blocked.has(chs[k].id) && chs[k] !== ch)) out.push(k); return out; };
+    const open = new Set([chs[0].id]), list = h('div', { class: 'chlist mvlist' }); if (own) for (let k = Tree.parent(chs, chs.indexOf(ch)); k > 0; k = Tree.parent(chs, k)) open.add(chs[k].id);
+    const line = (k, d) => { const c = chs[k], here = own && c === ch, name = c.root ? x.title : c.title, sub = kids(k).length > 0 && !c.root, on = open.has(c.id), r = row('folder', name, here ? 'You are here' : insideText(chs, k, Tree.subtreePages(chs, k)), here ? null : toFolder(x, c)); r.disabled = here;
+      return h('div', { class: 'mvrow', style: d > 1 ? `padding-left:${Math.min(d - 1, 7) * 20}px` : null }, sub ? h('button', { class: 'iconbtn mvopen', 'aria-expanded': String(on), 'aria-label': `${on ? 'Close' : 'Open'} ${name}`, onclick: () => { on ? open.delete(c.id) : open.add(c.id); draw(''); const b = list.querySelector(`[data-c="${c.id}"] .mvopen`); if (b) b.focus({ preventScroll: true }); } }, icon('chevr')) : h('span', { class: 'mvopen' }), r); };
+    const walk = (k, d, out) => { const c = chs[k]; if (!(c.root && own && c === ch)) { const e = line(k, d); e.dataset.c = c.id; out.push(e); } if (open.has(c.id)) kids(k).forEach(n => walk(n, d + 1, out)); return out; };
+    const draw = q => { const hit = q ? chs.filter(c => !(own && blocked.has(c.id)) && (c.root ? x.title : c.title).toLowerCase().includes(q)).map(c => { const k = chs.indexOf(c), p = Tree.parent(chs, k); return row('folder', c.root ? x.title : c.title, p > 0 ? `in ${chs[p].title}` : plural(Tree.subtreePages(chs, k), 'page'), toFolder(x, c)); }) : walk(0, 0, []);
+      list.replaceChildren(own && !q ? row('plus', 'A new folder here', '', newHere) : '', ...hit, hit.length ? '' : h('p', { class: 'hint', style: 'padding:12px 14px;margin:0' }, q ? 'No folder matches.' : 'There is no other folder here yet.')); };
     draw(''); $('#sheetBody') && ($('#sheetBody').scrollTop = 0);
     body.replaceChildren(own ? '' : h('button', { class: 'btn ghost small', style: 'justify-self:start', onclick: () => g ? inside(g) : top() }, icon('back'), 'Back'),
       x.chapters.length > 6 ? h('input', { class: 'search', id: 'move-find', type: 'search', placeholder: 'Find a folder', 'aria-label': 'Find a folder', autocomplete: 'off', oninput: e => draw(e.target.value.trim().toLowerCase()) }) : '', list,
       own ? h('div', { class: 'label' }, 'Somewhere else') : '', own ? h('div', { class: 'chlist' }, elsewhere()) : '');
   };
-  const elsewhere = () => [g && !pages.length ? row('list', 'The library', folders.length ? 'as a gallery' : '', toLib) : null, row('plus', 'A new gallery', '', newGal), ...others.map(x => row('folder', x.title, plural(totalPages(x), 'page'), () => inside(x)))].filter(Boolean);
+  /* (one folder in the library is a gallery already: a new one around it would be nearly the same) */
+  const elsewhere = () => [g && !pages.length ? row('list', 'The library', !folders.length ? '' : folders.length > 1 ? `as ${folders.length} galleries` : 'as a gallery', toLib) : null, g && folders.length === 1 && keys.length === 1 ? null : row('plus', 'A new gallery', keys.length > 1 ? 'all together in it' : '', newGal), ...others.map(x => row('folder', x.title, plural(totalPages(x), 'page'), () => inside(x)))].filter(Boolean);
   const top = () => body.replaceChildren(h('div', { class: 'chlist' }, elsewhere()));
   g ? inside(g) : top();
   openSheet(`Move ${what} to…`, body);

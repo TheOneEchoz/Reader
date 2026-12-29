@@ -121,8 +121,23 @@ function ago(t) {
 function mb(n) { return n < 1e6 && n > 0 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : n > 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.round(n / 1e6) + ' MB'; }
 
 let toastTimer;
+/* The small windows at the edge of the page never cover each other. From the bottom up: the bar for what is selected, what is being done, Undo, a message.
+   Each keeps its own place when there is room. (In the image editor and the Modder they hang from the top.) */
+const Small = {
+  place() {
+    const t = $('#toast'), b = $('.bgprog'), u = undoBox && undoBox.el, seen = e => !!e && !e.hidden && e.getClientRects().length > 0, says = t.style.opacity !== '0';
+    for (const e of [t, u, b]) if (e) { e.style.removeProperty('--up'); e.style.removeProperty('--down'); }
+    if ($('#imged,#modder')) { if (says && seen(u)) { const r = u.getBoundingClientRect(), q = t.getBoundingClientRect(); if (q.top < r.bottom + 8 && q.bottom > r.top - 8) t.style.setProperty('--down', r.bottom + 8 + 'px'); } return; }
+    const bar = $$('.selbar').find(seen); let y = bar ? innerHeight - bar.getBoundingClientRect().top + 10 : 0;
+    if (document.body.classList.contains('reading')) { const ui = $('#reader').classList.contains('ui'), v = $('#vidbar'); y = ui ? $('#rbot').offsetHeight + 10 : 0; if (seen(v)) y = (ui ? y + 2 : 44) + v.offsetHeight + 8; } // (its menu, and the bar of a video)
+    for (const e of [b, u, says && $('#sheet').hidden ? t : null]) if (seen(e)) { const own = parseFloat(getComputedStyle(e).bottom) || 0; if (y > own) e.style.setProperty('--up', y + 'px'); y = Math.max(y, own) + e.offsetHeight + 8; }
+  },
+};
+addEventListener('resize', () => Small.place());
+new MutationObserver(() => Small.place()).observe($('#sheet'), { attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(() => Small.place()).observe($('#reader'), { attributes: true, attributeFilter: ['class'] });
 function toast(msg, ms = 2200) {
-  const t = $('#toast'); t.textContent = msg; t.style.opacity = 1;
+  const t = $('#toast'); t.textContent = msg; t.style.opacity = 1; Small.place();
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.opacity = 0, ms);
 }
 /* a message with an Undo button for a few seconds; onGone runs when it can no longer be undone */
@@ -131,9 +146,9 @@ function undoToast(msg, onUndo, onGone, ms = 7000, label = 'Undo') {
   if (undoBox) undoBox.finish(false);
   let done = false;
   const el = h('div', { class: 'undobar', role: 'status' }, h('span', {}, msg), h('button', { class: 'btn small', onclick: () => finish(true) }, label));
-  const finish = undo => { if (done) return; done = true; clearTimeout(tm); el.remove(); if (undoBox && undoBox.el === el) undoBox = null; if (undo) onUndo && onUndo(); else onGone && onGone(); };
+  const finish = undo => { if (done) return; done = true; clearTimeout(tm); el.remove(); if (undoBox && undoBox.el === el) undoBox = null; Small.place(); if (undo) onUndo && onUndo(); else onGone && onGone(); };
   const tm = setTimeout(() => finish(false), ms);
-  undoBox = { el, finish }; document.body.append(el);
+  undoBox = { el, finish }; document.body.append(el); Small.place();
 }
 window.addEventListener('pagehide', () => { if (undoBox) undoBox.finish(false); });
 /* gallery changes that can be undone: keep a copy of how it was, put it back, and forget pictures made since */
