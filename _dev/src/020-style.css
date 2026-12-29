@@ -472,6 +472,10 @@ body.reading #sheet .sp{--surface:#1B1C20;--surface2:#26282E;--ink:#ECEDEF;--mut
 #rtoast{position:absolute;z-index:4;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(10,11,13,.82);color:#fff;border-radius:14px;padding:14px 20px;text-align:center;pointer-events:none;transition:opacity .25s;max-width:80vw}
 #rtoast small{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#FF8A78;font-weight:700}
 #rtoast b{font-family:var(--display);font-weight:400;font-size:20px}
+#rtoast.quiet{left:calc(10px + env(safe-area-inset-left));top:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:none;padding:3px 9px;border-radius:9px;background:rgba(10,11,13,.6);max-width:calc(50vw - 70px)}
+#rtoast.quiet b{display:block;font-family:inherit;font-weight:500;font-size:12px;line-height:1.4;color:rgba(255,255,255,.85);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#reader.ui #rtoast.quiet{visibility:hidden} /* (the menu's top bar says it) */
+@media (max-width:700px){#rtoast.quiet{bottom:calc(42px + env(safe-area-inset-bottom));max-width:calc(100vw - 20px)}}
 .rbar{position:absolute;left:0;right:0;background:rgba(14,15,18,.94);color:#ECEEF1;z-index:5;transition:transform .2s ease,opacity .2s}
 #vidbar{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;width:min(520px,calc(100vw - 24px));box-sizing:border-box;padding:4px 8px;border-radius:14px;background:rgba(14,15,18,.86);color:#ECEEF1;transition:opacity .25s,bottom .2s}
 #vidbar[hidden]{display:none}

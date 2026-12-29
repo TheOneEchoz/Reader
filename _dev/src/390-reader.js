@@ -394,15 +394,15 @@ function setReaderPref(k, v, all) {
   layout();
 }
 let rToastT;
-/* “Chapter 3” once, not “CHAPTER 3 / Chapter 3” */
+/* the folder you came into: one small line in the bottom corner, out of the way of the page */
 function chapToast(ci) {
-  const n = R.nums[ci], crumb = Tree.crumb(R.g.chapters, ci), same = n && new RegExp('^(ch(apter|\\.)?\\s*)?0*' + n + '$', 'i').test(R.g.chapters[ci].title.trim());
+  const way = Tree.crumb(R.g.chapters, ci).split(' › ').map(shortName).join(' › ');
   if (Btn.any(R.g)) return; // (in a story with choices the folders are its paths: their names would give them away, and lie over the buttons)
-  rToast(n && !same ? `Chapter ${n}` : '', same ? crumb.replace(/[^›]*$/, `Chapter ${n}`) : crumb);
+  rToast('', way, true);
 }
-function rToast(small, big) {
-  const t = $('#rtoast'); t.replaceChildren(small ? h('small', {}, small) : '', h('b', {}, big));
-  t.style.opacity = 1; clearTimeout(rToastT); rToastT = setTimeout(() => t.style.opacity = 0, 1500);
+function rToast(small, big, quiet) {
+  const t = $('#rtoast'); t.classList.toggle('quiet', !!quiet); t.replaceChildren(small ? h('small', {}, small) : '', h('b', {}, big));
+  t.style.opacity = 1; clearTimeout(rToastT); rToastT = setTimeout(() => t.style.opacity = 0, quiet ? 2200 : 1500);
 }
 const toggleUI = force => { const on = reader.classList.toggle('ui', force); if (!on) barPanel(); return on; };
 /* the page layouts, or the zoom, above the reader's four buttons: one at a time, and only when asked for, so that little of the page is covered */

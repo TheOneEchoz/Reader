@@ -34,7 +34,7 @@ const Book = {
   css: o => Object.entries(o).map(([k, v]) => `${k}:${v.toFixed(2)}px`).join(';'),
   /* what lies under the pages: the edges of the others, and empty paper */
   under(P) {
-    return h('div', { class: 'bkback', 'aria-hidden': 'true' }, ['L', 'R'].map(s => { if (!P[s]) return null; const b = this.box(P, s), e = P.edge[s]; return [e ? h('i', { class: 'bkedge', style: this.css({ left: s === 'L' ? b.left - e : b.left + b.width, top: b.top + 2, width: e, height: b.height - 4 }) }) : null, h('i', { class: 'bkpaper' + (P[s].p ? '' : ' empty'), style: this.css(b) })]; }));
+    return h('div', { class: 'bkback', 'aria-hidden': 'true' }, ['L', 'R'].map(s => { if (!P[s]) return null; const b = this.box(P, s), e = P.edge[s]; return [e ? h('i', { class: 'bkedge', style: this.css({ left: s === 'L' ? b.left - e : b.left + b.width, top: b.top + 2, width: e, height: b.height - 4 }) }) : null, h('i', { class: 'bkpaper' + (P[s].p ? '' : ' blank'), style: this.css(b) })]; }));
   },
   shade(P) { return h('div', { class: 'bkshade', 'aria-hidden': 'true' }, ['L', 'R'].map(s => P[s] ? h('i', { class: 'bk' + s, style: this.css(this.box(P, s)) }) : null)); },
   /* the pages themselves, each in its place */

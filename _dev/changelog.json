@@ -1,5 +1,15 @@
 [
  {
+  "v": 182,
+  "name": "1.24.0-beta.28",
+  "date": "2026-12-29",
+  "beta": true,
+  "items": [
+   "The name of the folder you come into while reading is one small line in the bottom corner, no longer a box in the middle of the page.",
+   "Book: the empty page beside a chapter's first page no longer has a dashed line around it."
+  ]
+ },
+ {
   "v": 181,
   "name": "1.24.0-beta.27",
   "date": "2026-12-29",

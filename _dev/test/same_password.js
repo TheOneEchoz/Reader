@@ -33,4 +33,4 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   await p.addInitScript(() => { const iv = setInterval(async () => { const u = document.querySelector('#user'), w = document.querySelector('#pw'); if (!u || !w) return; clearInterval(iv); const put = t => document.execCommand('insertText', false, t); u.focus(); put('name'); w.focus(); await new Promise(r => setTimeout(r, 90)); put('word'); window.__typed = [u.value, w.value]; }, 1); });
   await p.reload(); await p.waitForFunction(() => window.__typed, null, { timeout: 30000 }); const ty = await p.evaluate(() => window.__typed); ok('typing at once on the unlock screen: the password stays in its own box', ty.join() === 'name,word', ty.join());
   ok('no page errors', !errs.length, errs.join(' | ')); await b.close(); console.log(fails ? fails + ' FAILED' : 'ALL PASSED'); process.exit(fails ? 1 : 0);
-})().catch(e => { console.log('FAIL crash :: ' + e.stack.slice(0, 600)); process.exit(1); });
+})().catch(e => { console.log('FAIL crash :: line ' + ((e.stack.match(/same_password\.js:(\d+):\d+\)?\s*$/m) || [])[1]) + ' :: ' + e.stack.slice(0, 600)); process.exit(1); });
