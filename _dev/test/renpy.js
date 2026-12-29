@@ -107,6 +107,10 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
     ok('the story\'s music was decoded and started', aud && aud.dec > 0 && aud.start > 0, JSON.stringify(aud));
     console.log(allLog.filter(l => /audio|sound|decod|AudioContext|music/i.test(l)).slice(-15).join('\n'));
     ok('sound is allowed to play after a click in the game', st1 === 'running', st0 + ' -> ' + st1);
+    // the app's own volume for it: what goes to the speakers is measured
+    const loud = () => fr.evaluate(async () => { let top = 0; for (const m of window.__tkbVol) { const an = m.context.createAnalyser(); an.fftSize = 8192; m.connect(an); for (let i = 0; i < 8; i++) { await new Promise(r => setTimeout(r, 200)); const u = new Float32Array(8192); an.getFloatTimeDomainData(u); top = Math.max(top, ...u.map(Math.abs)); } m.disconnect(an); } return top; });
+    const l1 = await loud(); await p.click('.gamevol'); await p.click('.gamevolin .iconbtn'); await p.waitForTimeout(300); const l2 = await loud(); await p.click('.gamevolin .iconbtn'); await p.waitForTimeout(300); const l3 = await loud();
+    ok('the volume button turns the music off and on again', l1 > 0 && l2 === 0 && l3 > 0, [l1, l2, l3].join(' '));
     await b.close(); process.exit(fails ? 1 : 0);
   }
   const sealed = await fr.evaluate(async () => {

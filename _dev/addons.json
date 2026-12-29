@@ -2,10 +2,10 @@
  "main": 180,
  "addons": {
   "games": {
-   "v": 4,
+   "v": 5,
    "base": 4,
-   "app": 177,
-   "sha": "64249db5e34e5d91e63077eb3f1085363d4f0da740384882df8fb9cf4cf9c763",
+   "app": 180,
+   "sha": "302b4cfb5fc8f438e0cf7003ad3b000e333ff719edeed909fd5382e111938294",
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf). The games and their saves are encrypted like the rest of your library.",
    "opens": {
     "what": "a game",
@@ -15,7 +15,7 @@
     ],
     "inside": "(^|[^a-z0-9])(renpy/(bootstrap|common)|game/[^/]+\\.(rpyc?|rpa)(?![a-z])|js/(rpg|rmmz)_core\\.js)"
    },
-   "new": "Deleting a game puts it into the bin, where it waits for 30 days."
+   "new": "A volume control for every game, also those that have none of their own"
   },
   "images": {
    "v": 1,

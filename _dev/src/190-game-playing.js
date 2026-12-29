@@ -8,13 +8,13 @@ function closeGame() {
   setTimeout(() => { try { Sync.gameClosed(); } catch (e) { } }, 3000); // (after its last saves are stored)
 }
 /* Ren'Py's own page, sealed: its scripts are loaded from memory by rpyBoot, and nothing may reach the network. */
-function rpyDoc(html, loader) {
+function rpyDoc(html, loader, g) {
   const scripts = [];
   // (the page may be written with or without quotes around attributes)
   html = html.replace(/<script\b[^>]*?\bsrc=(?:"([^"]+)"|'([^']+)'|([^\s>]+))[^>]*>\s*<\/script>/gi, (m, a, b, c) => { scripts.push((a || b || c).split('/').pop()); return ''; });
   html = html.replace(/<link\b[^>]*>/gi, '').replace(/navigator\.serviceWorker/g, '(void 0)').replace(/<img\b[^>]*\bid=["']?presplash\b[^>]*>/i, '<img id="presplash" alt="">');
   const csp = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; connect-src blob: data:; img-src blob: data:; media-src blob: data:; style-src 'unsafe-inline'; font-src blob: data:; worker-src blob:; form-action 'none'";
-  html = html.replace(/<head>/i, `<head><meta http-equiv="Content-Security-Policy" content="${csp}"><script>try{Object.defineProperty(Navigator.prototype,'serviceWorker',{get:function(){return undefined},configurable:true})}catch(e){}<\/script>`);
+  html = html.replace(/<head>/i, () => `<head><meta http-equiv="Content-Security-Policy" content="${csp}">${gameVolScript(g)}<script>try{Object.defineProperty(Navigator.prototype,'serviceWorker',{get:function(){return undefined},configurable:true})}catch(e){}<\/script>`);
   html = html.replace(/<\/head>/i, '<style>#ContextContainer,#statusDiv,#statusbar_container,#presplash{display:none!important}html,body{background:#000}html,body,canvas,img,video,div{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}::selection{background:transparent}canvas,img{outline:none}</style><script>document.addEventListener("selectstart",function(e){var t=e.target;if(!(t&&t.closest&&t.closest("input,textarea,[contenteditable]")))e.preventDefault()},true)<\/script></head>');
   html = html.replace(/<\/body>(?![\s\S]*<\/body>)/i, `<script>(${rpyBoot.toString()})(${JSON.stringify(scripts)}, ${JSON.stringify(loader)});<\/script></body>`);
   return html;

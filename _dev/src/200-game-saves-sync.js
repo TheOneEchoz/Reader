@@ -119,7 +119,7 @@ async function openGame(id, cont) {
       mods.length ? ['layers', 'Mods', `${mods.filter(m => m.on).length} of ${mods.length} on`, () => liveMods(id), 'gm-mods'] : null,
       n ? ['tools', 'Errors in the game', plural(n, 'error') + (g.game.errors === 'show' ? '' : ', skipped'), () => gameErrors(GAME.errors, g.title), 'gm-errors'] : null]);
   } }, icon('more'));
-  const box = h('div', { id: 'gamebox' }, load, exit, lockB, moreB, quickB);
+  const box = h('div', { id: 'gamebox' }, load, exit, lockB, moreB, gameVolButton(g, frame), quickB);
   Object.assign(GAME, { box, frame, g, loaded: false, loads: 0 });
   clearInterval(GAME.focusT); GAME.focusT = setInterval(() => { if (!GAME.box) return clearInterval(GAME.focusT); if (UI.shield === false) return; const away = !document.hasFocus() || document.hidden; if (away) shieldOn(); else if (!shield.hidden && document.activeElement === GAME.frame) shieldOff(); }, 400);
   document.body.classList.add('gaming'); document.body.append(box);
@@ -243,6 +243,6 @@ async function openGame(id, cont) {
   }
   // the frame may only ever show the page made here: if the game tries to go to a web page, it is stopped
   frame.addEventListener('load', () => { if (++GAME.loads > 1 && GAME.frame === frame) { toast('The game tried to open a web page, so it was stopped.', 4500); back(); } });
-  frame.srcdoc = rpyDoc(html, rt.loader); box.prepend(frame);
+  frame.srcdoc = rpyDoc(html, rt.loader, g); box.prepend(frame);
 }
 

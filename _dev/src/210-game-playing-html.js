@@ -19,7 +19,7 @@ async function openHtmlGame(id, g, cont) {
   });
   const exit = h('button', { class: 'gameexit', 'aria-label': rmKind ? 'Leave the game (it is saved first)' : 'Leave the game', title: 'Leave', onclick: async () => { exit.disabled = true; const ok = await rmSave(); await new Promise(r => setTimeout(r, 400)); await gameSaveChain; if (ok && rmKind) toast('Saved. Continue on the game\'s page starts here.'); back(); } }, icon('x'));
   const lockB = h('button', { class: 'gameexit gamelock', 'aria-label': 'Lock the app', title: 'Lock', onclick: async () => { lockB.disabled = true; await rmSave(); await gameSaveChain; lockNow(); } }, icon('lock'));
-  const box = h('div', { id: 'gamebox' }, load, exit, lockB);
+  const box = h('div', { id: 'gamebox' }, load, exit, lockB, gameVolButton(g, frame));
   Object.assign(GAME, { box, frame, g, loaded: false, loads: 0 });
   clearInterval(GAME.focusT); GAME.focusT = setInterval(() => { if (!GAME.box) return clearInterval(GAME.focusT); if (UI.shield === false) return; const away = !document.hasFocus() || document.hidden; if (away) shieldOn(); else if (!shield.hidden && document.activeElement === GAME.frame) shieldOff(); }, 400);
   document.body.classList.add('gaming'); document.body.append(box);
@@ -67,10 +67,10 @@ async function openHtmlGame(id, g, cont) {
   GAME.onHide = () => { if (document.visibilityState === 'hidden' && GAME.frame === frame) rmSave(); };
   document.addEventListener('visibilitychange', GAME.onHide); window.addEventListener('pagehide', GAME.onHide);
   frame.addEventListener('load', () => { if (++GAME.loads > 1 && GAME.frame === frame) { toast('The game tried to open a web page, so it was stopped.', 4500); back(); } });
-  frame.srcdoc = htmlDoc(html, base); box.prepend(frame);
+  frame.srcdoc = htmlDoc(html, base, g); box.prepend(frame);
 }
 /* the game's page, sealed: its scripts and style sheets are taken out and loaded by htmlBoot, from the app */
-function htmlDoc(html, base) {
+function htmlDoc(html, base, g) {
   const items = [], css = [];
   html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (m, attrs, code) => {
     const src = (attrs.match(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i) || []).slice(1).find(x => x != null);
@@ -81,7 +81,7 @@ function htmlDoc(html, base) {
   html = html.replace(/<link\b[^>]*>/gi, m => { if (!/\brel\s*=\s*["']?stylesheet/i.test(m)) return /\brel\s*=\s*["']?(icon|apple-touch-icon|manifest|preload|prefetch)/i.test(m) ? '' : m; const href = (m.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i) || []).slice(1).find(x => x != null); if (href) css.push(href); return ''; });
   html = html.replace(/<meta\b[^>]*http-equiv[^>]*>/gi, '');
   const csp = "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; connect-src blob: data:; img-src blob: data:; media-src blob: data:; style-src 'unsafe-inline' blob:; font-src blob: data:; worker-src blob:; form-action 'none'";
-  const head = `<meta http-equiv="Content-Security-Policy" content="${csp}"><base href="https://game.invalid/${base}"><script>try{Object.defineProperty(Navigator.prototype,'serviceWorker',{get:function(){return undefined},configurable:true})}catch(e){}<\/script><script>(${htmlBoot.toString()})(${JSON.stringify(items).replace(/<\//g, '<\\/')}, ${JSON.stringify(css)});<\/script>`;
+  const head = `<meta http-equiv="Content-Security-Policy" content="${csp}">${gameVolScript(g)}<base href="https://game.invalid/${base}"><script>try{Object.defineProperty(Navigator.prototype,'serviceWorker',{get:function(){return undefined},configurable:true})}catch(e){}<\/script><script>(${htmlBoot.toString()})(${JSON.stringify(items).replace(/<\//g, '<\\/')}, ${JSON.stringify(css)});<\/script>`;
   // pictures and the game's canvas never turn blue when tapped (the game's text can still be selected)
   const nosel = '<style>html{-webkit-tap-highlight-color:transparent}img,canvas,video{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}img::selection,canvas::selection,video::selection{background:transparent}</style>';
   if (/<head\b[^>]*>/i.test(html)) html = html.replace(/<head\b[^>]*>/i, m => m + head + nosel); else html = head + nosel + html;
