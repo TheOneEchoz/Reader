@@ -30,11 +30,11 @@
    "sha": "4df40d1e27723b29045a81eff0599b4d9c59add2fc39f5e9ea23b4b729858840"
   },
   "video": {
-   "v": 2,
+   "v": 3,
    "base": 2,
-   "app": 177,
-   "sha": "267952ecb4b72c58a68828083712a9a5d17702b736bd84af86cda1f82ef5e1a9",
-   "new": "Loops: a part of a video that goes round until you tap the screen, and then plays on."
+   "app": 180,
+   "sha": "66ae2eee60ced7b159c02df28599e1314cc5e8c36e172a30a4de9307b84d6a9c",
+   "new": "Loops start exactly where you set them. The bar is longer, and holding its knob opens a finer one with a preview"
   },
   "buttons": {
    "v": 1,

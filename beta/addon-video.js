@@ -1,9 +1,66 @@
-/* add-on video 2 */
+/* add-on video 3 */
 /* ================= video tools ================= */
 const VT_RATES = [.5, .75, 1, 1.25, 1.5, 2], VT_LONG = 60; // (videos of a minute or more go on where one stopped)
 const Vt = { el: null, pid: null, cues: null, subOf: null, box: null, cut: 0, loop: null, round: 0, own: false, told: false };
+/* the bar as long as there is room for: every bit of it is a place in the video. Beside the tools while they are open, and on a phone a row of its own */
+document.head.append(h('style', { id: 'vt-css' }, `
+#vidbar:has(.vttools){width:min(1100px,calc(100vw - 32px))}
+@media(min-width:900px){body:has(#vt-sheet) #vidbar:has(.vttools){left:calc((100vw - 400px)/2);width:min(1100px,calc(100vw - 432px))}}
+@media(max-width:620px){#vidbar:has(.vttools){flex-wrap:wrap}#vidbar:has(.vttools) input{order:-1;flex:1 0 100%}#vidbar:has(.vttools) .num{margin-right:auto}}
+#vidbar input{touch-action:none}
+#vtfine{position:absolute;bottom:calc(100% + 13px);width:min(340px,calc(100vw - 32px));box-sizing:border-box;padding:10px 14px 6px;border-radius:14px;background:#30333b;color:#ECEEF1;box-shadow:0 10px 34px rgba(0,0,0,.5);display:grid;justify-items:center;gap:4px}
+#vtfine::after{content:"";position:absolute;top:100%;left:var(--tip);margin-left:-11px;border:11px solid transparent;border-bottom-width:0;border-top-color:#30333b}
+#vidbar .vtmark{position:absolute;width:2px;height:24px;margin:-12px 0 0 -1px;border-radius:1px;background:#ECEEF1;pointer-events:none}
+#vtfine canvas{display:block;border-radius:8px;background:#000}
+#vtfine b{font-size:16px;font-variant-numeric:tabular-nums}
+#vidbar #vtfine input{width:100%;height:44px;margin:0;order:0;flex:none}
+#vtfine .ends{display:flex;justify-content:space-between;width:100%;font-size:12px;opacity:.75;margin-top:-10px}`));
+/* ---- the finer bar: the knob of the video's bar held still opens a small window over the finger, with the picture and a bar of only the seconds around
+   that place. The finger goes up to it without letting go, or it is used afterwards; anything else that is pressed closes it ---- */
+const VT_FINE = 10, VT_HOLD = 450; // (at most so many seconds from one end to the other, fewer in a short video; how long it is held, in ms)
+const Fine = { box: null, held: false, on: false };
+function fineClose() { const b = Fine.box; if (!b) return; Fine.box = null; b.remove(); b.off(); if (!Fine.used && b.played && b.el === Vt.el && CUR.view === 'reader') { b.el._stopped = false; Vid.play(b.el); } }
+function fineOpen(x) {
+  const el = Vt.el, bar = Vid.bar; if (!el || !bar || !el.videoWidth) return; fineClose(); const [a, z] = Vid.span(el); if (!(z - a > .5)) return;
+  const played = !el.paused; el._stopped = true; el.pause(); Fine.used = false; Fine.on = false;
+  const r = bar.getBoundingClientRect(), w = Math.min(340, innerWidth - 32), left = clamp(x - w / 2, 16, innerWidth - 16 - w), k = Math.min(200 / el.videoWidth, 120 / el.videoHeight), c = h('canvas', { width: Math.round(el.videoWidth * k * 2), height: Math.round(el.videoHeight * k * 2), style: `width:${Math.round(el.videoWidth * k)}px;height:${Math.round(el.videoHeight * k)}px` });
+  // where a time is on the long bar: the window's point goes along with its knob, and two lines show where the small bar starts and stops
+  const q0 = $('#vidbar > input').getBoundingClientRect(), onBar = t => q0.left + 8 + (t - a) / (z - a) * (q0.width - 16), tip = t => clamp(onBar(t), left + 20, left + w - 20) - left + 'px';
+  // the seconds it shows: what is shown now stays under the finger, so nothing jumps when it gets there
+  const len = Math.min(z - a, clamp((z - a) / 5, 1.5, VT_FINE)), t0 = el.currentTime, from = clamp(t0 - clamp((x - left - 14) / (w - 28), 0, 1) * len, a, z - len), to = from + len, num = h('b', {}), bit = t => vtTime(t - a, 2);
+  const range = h('input', { type: 'range', min: from, max: to, step: 'any', value: t0, 'aria-label': 'Exact place in the video', oninput: () => box.go(+range.value) });
+  const box = h('div', { id: 'vtfine', role: 'group', 'aria-label': 'Exact place', style: `left:${left - r.left}px;--tip:${tip(t0)}` }, c, num, range, h('div', { class: 'ends' }, h('span', {}, vtTime(from - a)), h('span', {}, vtTime(to - a))));
+  const marks = [from, to].map(t => h('i', { class: 'vtmark', 'aria-hidden': 'true', style: `left:${onBar(t) - r.left}px;top:${q0.top + q0.height / 2 - r.top}px` }));
+  let want = null; const draw = () => { try { c.getContext('2d').drawImage(el, 0, 0, c.width, c.height); } catch (e) { } };
+  // (one place after another: a new one is only asked for when the last one is there)
+  const seeked = () => { if (want != null) { const t = want; want = null; el.currentTime = t; } else draw(); }, play = () => fineClose();
+  Object.assign(box, { el, played, go: t => { Fine.used = true; t = clamp(t, from, Math.min(to, z - .02)); range.value = t; num.textContent = bit(t); box.style.setProperty('--tip', tip(t)); const m = $('#vidbar > input'); if (m) m.value = (t - a) / (z - a) * 1000; if (el.seeking) want = t; else el.currentTime = t; },
+    at: x => { const q = range.getBoundingClientRect(), n = 10; box.go(from + clamp((x - q.left - n) / (q.width - 2 * n), 0, 1) * len); },
+    off: () => { marks.forEach(m => m.remove()); if (want != null) el.currentTime = want; want = null; el.removeEventListener('seeked', seeked); el.removeEventListener('play', play); } });
+  num.textContent = bit(t0); el.addEventListener('seeked', seeked); el.addEventListener('play', play); draw(); bar.append(...marks, box); Fine.box = box; Vid.wake();
+}
+function fineBar(bar) {
+  if (bar._fine) return; bar._fine = true; let t = 0, id = null, x = 0, y = 0;
+  const arm = () => { clearTimeout(t); t = setTimeout(() => { if (id != null && !Fine.box && Parts.has('video')) { Fine.held = true; fineOpen(x); } }, VT_HOLD); }, end = e => { if (e.pointerId !== id) return; id = null; clearTimeout(t); setTimeout(() => { Fine.held = Fine.on = false; }); };
+  bar.addEventListener('pointerdown', e => { if (e.button) return; id = e.pointerId; x = e.clientX; y = e.clientY; arm(); });
+  bar.addEventListener('contextmenu', e => e.preventDefault());
+  window.addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return;
+    if (!Fine.box || !Fine.held) { if (Math.hypot(e.clientX - x, e.clientY - y) > 4) { x = e.clientX; y = e.clientY; arm(); } return; } // (moved: it has to be still again)
+    if (!Fine.on && e.clientY < bar.getBoundingClientRect().top - 6) Fine.on = true;
+    if (Fine.on) Fine.box.at(e.clientX); else if (Math.abs(e.clientX - x) > 24) { Fine.held = false; fineClose(); x = e.clientX; y = e.clientY; arm(); } // (went on along the long bar)
+  }, true);
+  window.addEventListener('pointerup', end, true); window.addEventListener('pointercancel', end, true);
+  // the long bar goes on hearing the finger that is held on it: not while the small one is open
+  bar.parentElement.addEventListener('input', e => { if (e.target === bar && Fine.box && Fine.held) { e.stopImmediatePropagation(); const el = Vt.el, [a, z] = Vid.span(el); bar.value = ((Fine.on ? +$('#vtfine input').value : el.currentTime) - a) / (z - a) * 1000; } }, true);
+}
+document.addEventListener('pointerdown', e => { if (Fine.box && !Fine.box.contains(e.target)) fineClose(); }, true);
+window.addEventListener('resize', () => fineClose());
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && Fine.box) { e.preventDefault(); e.stopImmediatePropagation(); fineClose(); } }, true);
 const vtPid = el => { const s = el && el.closest('.pg'), p = el && R.pages[s ? s.dataset.i : el.dataset.pg]; return p ? p.id : null; };
-const vtTime = s => { s = Math.max(0, s || 0); const m = Math.floor(s / 60), r = s - m * 60; return `${m}:${r < 9.95 ? '0' : ''}${r.toFixed(1)}`; };
+const vtTime = (s, n = 1) => { const k = 10 ** n; s = Math.round(Math.max(0, s || 0) * k); const m = Math.floor(s / 60 / k), r = s / k - m * 60; return `${m}:${r < 10 - .5 / k ? '0' : ''}${r.toFixed(n)}`; };
+/* the place that is shown now, to a thousandth. Up and never down: a picture begins at its time, so a little less is already the picture before it */
+const vtHere = t => Math.ceil(t * 1000 - .001) / 1000, vtMs = t => Math.round(t * 1000) / 1000;
 /* the settings of the video on screen (made when something is set) */
 const vtSet = o => { const g = R.g; g.vids = g.vids || {}; const v = g.vids[Vt.pid] = { ...(g.vids[Vt.pid] || {}), ...o }; for (const k of Object.keys(v)) if (v[k] == null || v[k] === false) delete v[k]; if (!Object.keys(v).length) delete g.vids[Vt.pid]; if (!Vrec.any(g)) delete g.vids; };
 async function vtSave() {
@@ -13,7 +70,7 @@ async function vtSave() {
 /* what it starts and ends at, and how fast it is, as it is set now */
 function vtApply() {
   const el = Vt.el; if (!el) return; const v = Vrec.of(R.g, Vt.pid), d = isFinite(el.duration) ? el.duration : 0;
-  el._span = v.a || v.b ? [v.a || 0, v.b || d] : null; el.playbackRate = v.rate || 1; const r = $('#vidbar .rate'); if (r) r.textContent = v.rate ? v.rate + '×' : '';
+  el._span = v.a || v.b ? [v.a || 0, v.b || d] : null; el.playbackRate = v.rate || 1; const r = $('#vidbar .rate'), bar = $('#vidbar > input'); if (bar) { bar.step = 'any'; fineBar(bar); } /* (else it has 1000 places: in ten minutes, more than half a second from one to the next) */ if (r) r.textContent = v.rate ? v.rate + '×' : '';
 }
 /* ---- loops: a part goes round until the screen is tapped; then it is played to its end once more, and goes on ----
    Vt.loop: the one it is in { i, out: tapped }. Seeking somewhere else leaves it, and it starts anew when it is reached again */
@@ -29,7 +86,7 @@ function vtRound(el) {
 /* the screen was tapped: true if that was for the loop */
 function vtTapped() { const el = Vt.el; if (!el || el.paused || !Vt.loop || Vt.loop.out) return false; Vt.loop.out = true; rToast('', 'Goes on after this round'); return true; }
 function vtShown(el) {
-  clearTimeout(Vt.cut); clearTimeout(Vt.round); Vt.loop = null; Vt.own = false; const was = Vt.pid; Vt.el = el; Vt.pid = vtPid(el); if (was !== Vt.pid && $('#vt-sheet')) closeSheet(); // (the page was turned behind the tools)
+  fineClose(); clearTimeout(Vt.cut); clearTimeout(Vt.round); Vt.loop = null; Vt.own = false; const was = Vt.pid; Vt.el = el; Vt.pid = vtPid(el); if (was !== Vt.pid && $('#vt-sheet')) closeSheet(); // (the page was turned behind the tools)
   vtSub(''); Vt.cues = null; Vt.subOf = null; if (!el || !Vt.pid) return;
   const v = Vrec.of(R.g, Vt.pid); vtApply(); const from = v.at && UI.vidAt !== false ? v.at : v.a || 0; if (from) el.currentTime = from;
   if (v.at && UI.vidAt !== false) rToast('', `Going on at ${vtTime(v.at - (v.a || 0)).replace(/\.\d$/, '')}`);
@@ -81,19 +138,19 @@ function vtSheet() {
   const draw = () => {
     if (!live()) return; const g = R.g, v = Vrec.of(g, mine), el = Vt.el, d = isFinite(el.duration) ? el.duration : 0, a = v.a || 0, b = v.b || d;
     const cut = (k, l, at) => h('div', { class: 'vtcut', 'data-cut': k }, h('b', {}, l), h('span', { class: 'num' }, vtTime(at)),
-      h('button', { class: 'btn small', type: 'button', onclick: () => { const t = +el.currentTime.toFixed(2); if (k === 'a' ? t >= b - .2 && b : t <= a + .2) return toast(k === 'a' ? 'The start has to come before the end.' : 'The end has to come after the start.'); put(k === 'a' ? { a: t > .05 ? t : null, at: null } : { b: d && t > d - .05 ? null : t, at: null }); } }, 'Set to here'),
-      ...[-.1, .1].map(s => h('button', { class: 'iconbtn', type: 'button', 'aria-label': `${l} a little ${s < 0 ? 'earlier' : 'later'}`, onclick: () => { const t = +clamp(at + s, k === 'a' ? 0 : a + .2, k === 'a' ? (b || 1e9) - .2 : d || 1e9).toFixed(2); put({ [k]: k === 'a' ? (t > .05 ? t : null) : d && t > d - .05 ? null : t, at: null }); seek(k === 'a' ? t : t - .05); } }, s < 0 ? '−' : '+')));
+      h('button', { class: 'btn small', type: 'button', onclick: () => { const t = vtHere(el.currentTime); if (k === 'a' ? t >= b - .2 && b : t <= a + .2) return toast(k === 'a' ? 'The start has to come before the end.' : 'The end has to come after the start.'); put(k === 'a' ? { a: t > .05 ? t : null, at: null } : { b: d && t > d - .05 ? null : t, at: null }); } }, 'Set to here'),
+      ...[-.1, .1].map(s => h('button', { class: 'iconbtn', type: 'button', 'aria-label': `${l} a little ${s < 0 ? 'earlier' : 'later'}`, onclick: () => { const t = vtMs(clamp(at + s, k === 'a' ? 0 : a + .2, k === 'a' ? (b || 1e9) - .2 : d || 1e9)); put({ [k]: k === 'a' ? (t > .05 ? t : null) : d && t > d - .05 ? null : t, at: null }); seek(k === 'a' ? t : t - .05); } }, s < 0 ? '−' : '+')));
     box.replaceChildren(
       row('Speed', h('div', { class: 'seg', id: 'vt-rate', role: 'group', 'aria-label': 'Speed' }, VT_RATES.map(r => h('button', { type: 'button', 'aria-pressed': String((v.rate || 1) === r), onclick: () => put({ rate: r === 1 ? null : r }) }, r + '×')))),
       row('Subtitles', v.subs ? h('div', { class: 'stack' }, h('div', { class: 'row' }, h('span', { style: 'flex:1;min-width:0;overflow-wrap:anywhere' }, (g.meta[v.subs] || [])[2] || 'Subtitles'), h('button', { class: 'switch', type: 'button', role: 'switch', id: 'vt-subs-on', 'aria-label': 'Show the subtitles', 'aria-checked': String(!v.off), onclick: () => { put({ off: v.off ? null : true }); vtTick(el); } })),
         h('div', { class: 'seg', role: 'group', 'aria-label': 'Size of the subtitles' }, [['s', 'Small'], ['', 'Medium'], ['l', 'Large']].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String((v.big || '') === k), onclick: () => { put({ big: k || null }); vtTick(el); } }, l)))) : h('p', { class: 'hint' }, 'A file with the ending .srt or .vtt.'),
       h('div', { class: 'row' }, h('button', { class: 'btn small picks', id: 'vt-subs', type: 'button', onclick: addSubs }, icon(v.subs ? 'folder' : 'plus'), v.subs ? 'Another file' : 'Add subtitles'), v.subs ? h('button', { class: 'btn small', type: 'button', id: 'vt-subs-off', onclick: async () => { const id = v.subs; put({ subs: null, off: null, big: null }); vtLoadSubs(); if (!Vrec.subs(g, Object.keys(g.vids || {})).includes(id)) await dropFile(id); } }, 'Take off') : null)),
-      row('Cut', cut('a', 'Starts at', a), cut('b', 'Ends at', b), v.a || v.b ? h('div', {}, h('button', { class: 'btn small', type: 'button', id: 'vt-whole', onclick: () => put({ a: null, b: null }) }, icon('undo'), 'Use the whole video')) : null, h('p', { class: 'hint' }, 'Only what is played changes. The video itself stays whole, so you can always undo this.')),
-      row('Loops', ...(v.loops || []).map(([x, y], i, all) => { const lo = i ? all[i - 1][1] : a, hi = all[i + 1] ? all[i + 1][0] : b || 1e9, to = (p, q) => put({ loops: all.map((l, j) => j === i ? [+p.toFixed(2), +q.toFixed(2)] : l) });
-          const edge = (l, at, set) => h('div', { class: 'vtcut' }, h('b', {}, l), h('span', { class: 'num' }, vtTime(at)), h('button', { class: 'btn small', type: 'button', onclick: () => set(el.currentTime) }, 'Set to here'), ...[-.1, .1].map(s => h('button', { class: 'iconbtn', type: 'button', 'aria-label': `Loop ${i + 1}: ${l.toLowerCase()} a little ${s < 0 ? 'earlier' : 'later'}`, onclick: () => { set(at + s); seek(at + s); } }, s < 0 ? '−' : '+')));
-          return h('div', { class: 'stack', 'data-loop': i, style: 'gap:4px;margin-bottom:10px' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', {}, `Loop ${i + 1}`), h('span', { class: 'row' }, h('button', { class: 'btn small ghost', type: 'button', 'data-try': i, onclick: () => { if (!live()) return; el.currentTime = Math.max(a, x - 1); el._stopped = false; Vid.play(el); } }, icon('play'), 'Try it'), h('button', { class: 'iconbtn', type: 'button', 'aria-label': `Remove loop ${i + 1}`, onclick: () => { const l = all.filter((_, j) => j !== i); put({ loops: l.length ? l : null }); } }, icon('x')))),
+      row('Cut', cut('a', 'Starts at', a), cut('b', 'Ends at', b), v.a || v.b ? h('div', {}, h('button', { class: 'btn small', type: 'button', id: 'vt-whole', onclick: () => put({ a: null, b: null }) }, icon('undo'), 'Use the whole video')) : null, h('p', { class: 'hint' }, 'For the exact place, hold the knob of the video’s bar: a finer one opens. Only what is played changes. The video itself stays whole, so you can always undo this.')),
+      row('Loops', ...(v.loops || []).map(([x, y], i, all) => { const lo = i ? all[i - 1][1] : a, hi = all[i + 1] ? all[i + 1][0] : b || 1e9, to = (p, q) => put({ loops: all.map((l, j) => j === i ? [vtMs(p), vtMs(q)] : l) });
+          const edge = (l, at, set) => h('div', { class: 'vtcut' }, h('b', {}, l), h('span', { class: 'num' }, vtTime(at, 2)), h('button', { class: 'btn small', type: 'button', onclick: () => set(vtHere(el.currentTime)) }, 'Set to here'), ...[-.1, .1].map(s => h('button', { class: 'iconbtn', type: 'button', 'aria-label': `Loop ${i + 1}: ${l.toLowerCase()} a little ${s < 0 ? 'earlier' : 'later'}`, onclick: () => { set(at + s); seek(at + s); } }, s < 0 ? '−' : '+')));
+          return h('div', { class: 'stack', 'data-loop': i, style: 'gap:4px;margin-bottom:10px' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', {}, `Loop ${i + 1}`), h('span', { class: 'row' }, h('button', { class: 'btn small ghost', type: 'button', 'data-try': i, onclick: () => { if (!live()) return; Vt.loop = null; el.currentTime = Math.max(a, x); el._stopped = false; Vid.play(el); } }, icon('play'), 'Try it'), h('button', { class: 'iconbtn', type: 'button', 'aria-label': `Remove loop ${i + 1}`, onclick: () => { const l = all.filter((_, j) => j !== i); put({ loops: l.length ? l : null }); } }, icon('x')))),
             edge('Starts at', x, t => { t = Math.max(lo, t); if (t > y - .3) return toast('The start has to come before the end.'); to(t, y); }), edge('Ends at', y, t => { t = Math.min(hi, t); if (t < x + .3) return toast('The end has to come after the start.'); to(x, t); })); }),
-        h('div', {}, h('button', { class: 'btn small', type: 'button', id: 'vt-loop', onclick: () => { const t = +el.currentTime.toFixed(2), l = v.loops || [], next = Math.min(b || 1e9, ...l.map(x => x[0]).filter(x => x > t)); if (l.some(([x, y]) => t >= x && t < y)) return toast('There is a loop here already.'); if (next - t < .3) return toast('There is not enough room for a loop here.'); put({ loops: [...l, [t, +Math.min(next, t + 2).toFixed(2)]].sort((x, y) => x[0] - y[0]) }); } }, icon('loop'), 'Add a loop from here')),
+        h('div', {}, h('button', { class: 'btn small', type: 'button', id: 'vt-loop', onclick: () => { const t = vtHere(el.currentTime), l = v.loops || [], next = Math.min(b || 1e9, ...l.map(x => x[0]).filter(x => x > t)); if (l.some(([x, y]) => t >= x && t < y)) return toast('There is a loop here already.'); if (next - t < .3) return toast('There is not enough room for a loop here.'); put({ loops: [...l, [t, vtMs(Math.min(next, t + 2))]].sort((x, y) => x[0] - y[0]) }); } }, icon('loop'), 'Add a loop from here')),
         h('p', { class: 'hint' }, 'When the video gets to a loop, that part goes round. Tap the screen, or press Space, and it goes on after that round.')),
       row('Still picture', h('div', {}, h('button', { class: 'btn small', type: 'button', id: 'vt-still', onclick: still }, icon('image'), `Keep this picture as a page`)), h('p', { class: 'hint' }, 'What the video shows now becomes the page after it.')),
       h('div', { class: 'setrow', style: 'display:flex;align-items:center;gap:12px' }, h('span', { style: 'flex:1' }, 'Go on where I stopped', h('small', { class: 'hint', style: 'display:block' }, 'For videos of a minute or more')), h('button', { class: 'switch', type: 'button', role: 'switch', id: 'vt-at', 'aria-label': 'Go on where I stopped', 'aria-checked': String(UI.vidAt !== false), onclick: () => { UI.vidAt = UI.vidAt === false; saveMeta(); draw(); } })));
@@ -118,7 +175,7 @@ Parts.add('video', {
   videoButtons: () => { const b = (cls, ic, l, fn) => h('button', { class: 'iconbtn ' + cls, type: 'button', 'aria-label': l, title: l, onclick: fn }, ic); return [b('wide', '−10', '10 seconds back', () => vtSkip(-10)), b('wide', '+10', '10 seconds on', () => vtSkip(10)), h('span', { class: 'rate' }, (Vrec.of(R.g, Vt.pid).rate || '') + (Vrec.of(R.g, Vt.pid).rate ? '×' : '')), b('vttools', icon('tune'), 'Video tools', vtSheet)]; },
   screenTapped: vtTapped,
   videoKey: k => { if (k === ' ') return vtTapped(); if (k === 'j') vtSkip(-10); else if (k === 'k') vtSkip(10); else if (k === ',') vtStep(-1 / 30); else if (k === '.') vtStep(1 / 30); else return false; return true; },
-  readerLeft: () => { clearTimeout(Vt.cut); clearTimeout(Vt.round); Vt.loop = null; vtSub(''); Vt.el = Vt.pid = Vt.cues = null; },
-  turnedOff: () => { clearTimeout(Vt.round); Vt.loop = null; if (Vt.el) { Vt.el._span = null; Vt.el.playbackRate = 1; } vtSub(''); Vt.el = Vt.pid = Vt.cues = null; setTimeout(() => { Vid.fill = true; Vid.draw(); }); }, // (it is off a moment later)
+  readerLeft: () => { fineClose(); clearTimeout(Vt.cut); clearTimeout(Vt.round); Vt.loop = null; vtSub(''); Vt.el = Vt.pid = Vt.cues = null; },
+  turnedOff: () => { fineClose(); clearTimeout(Vt.round); Vt.loop = null; if (Vt.el) { Vt.el._span = null; Vt.el.playbackRate = 1; } vtSub(''); Vt.el = Vt.pid = Vt.cues = null; setTimeout(() => { Vid.fill = true; Vid.draw(); }); }, // (it is off a moment later)
   addonTutorial: vtTutorial,
 });

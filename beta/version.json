@@ -68,12 +68,12 @@
    "sha256": "65ddcbf8c893ef030ec71b589056ffd584739d44bbcea7b3186c825114abd506"
   },
   "video": {
-   "v": 2,
-   "app": 177,
-   "new": "Loops: a part of a video that goes round until you tap the screen, and then plays on.",
+   "v": 3,
+   "app": 180,
+   "new": "Loops start exactly where you set them. The bar is longer, and holding its knob opens a finer one with a preview",
    "file": "addon-video.js",
-   "size": 19376,
-   "sha256": "fa151e15ac25746f27ffe190eee24d18f57447404b081b07bd228272d2469acf"
+   "size": 27115,
+   "sha256": "c825f3380794dec6be7dfe41b6b20563046648bc8000b89417cfea8f535c56f8"
   },
   "buttons": {
    "v": 1,
