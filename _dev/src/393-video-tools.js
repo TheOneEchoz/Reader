@@ -23,17 +23,17 @@ function fineOpen(x) {
   const el = Vt.el, bar = Vid.bar; if (!el || !bar || !el.videoWidth) return; fineClose(); const [a, z] = Vid.span(el); if (!(z - a > .5)) return;
   const played = !el.paused; el._stopped = true; el.pause(); Fine.used = false; Fine.on = false;
   const r = bar.getBoundingClientRect(), w = Math.min(340, innerWidth - 32), left = clamp(x - w / 2, 16, innerWidth - 16 - w), k = Math.min(200 / el.videoWidth, 120 / el.videoHeight), c = h('canvas', { width: Math.round(el.videoWidth * k * 2), height: Math.round(el.videoHeight * k * 2), style: `width:${Math.round(el.videoWidth * k)}px;height:${Math.round(el.videoHeight * k)}px` });
-  // where a time is on the long bar: the window's point goes along with its knob, and two lines show where the small bar starts and stops
+  // where a time is on the long bar: two lines show where the small bar starts and stops, and the window's point stays at the middle of them
   const q0 = $('#vidbar > input').getBoundingClientRect(), onBar = t => q0.left + 8 + (t - a) / (z - a) * (q0.width - 16), tip = t => clamp(onBar(t), left + 20, left + w - 20) - left + 'px';
   // the seconds it shows: what is shown now stays under the finger, so nothing jumps when it gets there
   const len = Math.min(z - a, clamp((z - a) / 5, 1.5, VT_FINE)), t0 = el.currentTime, from = clamp(t0 - clamp((x - left - 14) / (w - 28), 0, 1) * len, a, z - len), to = from + len, num = h('b', {}), bit = t => vtTime(t - a, 2);
   const range = h('input', { type: 'range', min: from, max: to, step: 'any', value: t0, 'aria-label': 'Exact place in the video', oninput: () => box.go(+range.value) });
-  const box = h('div', { id: 'vtfine', role: 'group', 'aria-label': 'Exact place', style: `left:${left - r.left}px;--tip:${tip(t0)}` }, c, num, range, h('div', { class: 'ends' }, h('span', {}, vtTime(from - a)), h('span', {}, vtTime(to - a))));
+  const box = h('div', { id: 'vtfine', role: 'group', 'aria-label': 'Exact place', style: `left:${left - r.left}px;--tip:${tip((from + to) / 2)}` }, c, num, range, h('div', { class: 'ends' }, h('span', {}, vtTime(from - a)), h('span', {}, vtTime(to - a))));
   const marks = [from, to].map(t => h('i', { class: 'vtmark', 'aria-hidden': 'true', style: `left:${onBar(t) - r.left}px;top:${q0.top + q0.height / 2 - r.top}px` }));
   let want = null; const draw = () => { try { c.getContext('2d').drawImage(el, 0, 0, c.width, c.height); } catch (e) { } };
   // (one place after another: a new one is only asked for when the last one is there)
   const seeked = () => { if (want != null) { const t = want; want = null; el.currentTime = t; } else draw(); }, play = () => fineClose();
-  Object.assign(box, { el, played, go: t => { Fine.used = true; t = clamp(t, from, Math.min(to, z - .02)); range.value = t; num.textContent = bit(t); box.style.setProperty('--tip', tip(t)); const m = $('#vidbar > input'); if (m) m.value = (t - a) / (z - a) * 1000; if (el.seeking) want = t; else el.currentTime = t; },
+  Object.assign(box, { el, played, go: t => { Fine.used = true; t = clamp(t, from, Math.min(to, z - .02)); range.value = t; num.textContent = bit(t); const m = $('#vidbar > input'); if (m) m.value = (t - a) / (z - a) * 1000; if (el.seeking) want = t; else el.currentTime = t; },
     at: x => { const q = range.getBoundingClientRect(), n = 10; box.go(from + clamp((x - q.left - n) / (q.width - 2 * n), 0, 1) * len); },
     off: () => { marks.forEach(m => m.remove()); if (want != null) el.currentTime = want; want = null; el.removeEventListener('seeked', seeked); el.removeEventListener('play', play); } });
   num.textContent = bit(t0); el.addEventListener('seeked', seeked); el.addEventListener('play', play); draw(); bar.append(...marks, box); Fine.box = box; Vid.wake();

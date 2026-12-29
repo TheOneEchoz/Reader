@@ -68,12 +68,12 @@
    "sha256": "65ddcbf8c893ef030ec71b589056ffd584739d44bbcea7b3186c825114abd506"
   },
   "video": {
-   "v": 3,
+   "v": 4,
    "app": 180,
-   "new": "Loops start exactly where you set them. The bar is longer, and holding its knob opens a finer one with a preview",
+   "new": "The point of the finer bar’s window stays at the middle of the part it shows",
    "file": "addon-video.js",
-   "size": 27115,
-   "sha256": "c825f3380794dec6be7dfe41b6b20563046648bc8000b89417cfea8f535c56f8"
+   "size": 27091,
+   "sha256": "de7018a017833adf8ded728f5302aa58c8df1cb255b8269e433bff6a41b2e2b2"
   },
   "buttons": {
    "v": 1,

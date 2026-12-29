@@ -30,11 +30,11 @@
    "sha": "4df40d1e27723b29045a81eff0599b4d9c59add2fc39f5e9ea23b4b729858840"
   },
   "video": {
-   "v": 3,
+   "v": 4,
    "base": 2,
    "app": 180,
-   "sha": "66ae2eee60ced7b159c02df28599e1314cc5e8c36e172a30a4de9307b84d6a9c",
-   "new": "Loops start exactly where you set them. The bar is longer, and holding its knob opens a finer one with a preview"
+   "sha": "ebfec66474c9fdcb86e5bc496d72b90f123de6442da2923f08d90e07bb82ba4c",
+   "new": "The point of the finer bar’s window stays at the middle of the part it shows"
   },
   "buttons": {
    "v": 1,
