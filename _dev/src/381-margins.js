@@ -24,7 +24,7 @@ const Trim = {
   },
   /* measured once for each page */
   look(img, key) { if (!this.boxes.has(key)) { let b = null; try { b = this.measure(img); } catch (e) { } this.boxes.set(key, b); } return this.boxes.get(key); },
-  show(img, b) { img.style.objectViewBox = b && b.some(Boolean) ? `inset(${b.map(x => (x * 100).toFixed(2) + '%').join(' ')})` : ''; },
+  show(img, b) { img._cut = b && b.some(Boolean) ? b : null; img.style.objectViewBox = b && b.some(Boolean) ? `inset(${b.map(x => (x * 100).toFixed(2) + '%').join(' ')})` : ''; },
   /* the pages shown side by side stay equally high: only what both have empty goes at the top and the bottom */
   dress(imgs) {
     const l = imgs.filter(i => i && i.tagName === 'IMG'); if (!l.some(i => i._trim !== undefined)) return;

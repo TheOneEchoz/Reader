@@ -11,7 +11,7 @@ const Book = {
   still: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   /* a page as it is shown: its element, how large it is, and what is cut off its margins */
   part(n, idx) {
-    const m = /inset\(([^)]*)\)/.exec(n.style.objectViewBox || ''), c = m ? m[1].split(' ').map(x => parseFloat(x) / 100) : [0, 0, 0, 0], q = n.tagName === 'VIDEO' ? [n.videoWidth, n.videoHeight] : n.tagName === 'IMG' && !n.classList.contains('ph') ? [n.naturalWidth, n.naturalHeight] : dims(R.pages[idx].id);
+    const c = n._cut || [0, 0, 0, 0], q = n.tagName === 'VIDEO' ? [n.videoWidth, n.videoHeight] : n.tagName === 'IMG' && !n.classList.contains('ph') ? [n.naturalWidth, n.naturalHeight] : dims(R.pages[idx].id);
     const [w, hh] = q[0] && q[1] ? q : dims(R.pages[idx].id); return { n, c, w: w * (1 - c[1] - c[3]), h: hh * (1 - c[0] - c[2]) };
   },
   /* where everything of pair k goes. nodes: its pages, in reading order */
@@ -84,7 +84,8 @@ const Book = {
   /* the reader shows pair k: called with its pages before they are put on the screen */
   show(nodes, turning) {
     const P = this.plan(R.spreadOf[R.pos], nodes), A = this.now, from = this.from; this.from = null;
-    if (turning && from && A && A.k === from.k && Math.abs(P.k - A.k) === 1 && A.W === P.W && A.H === P.H && !this.still() && !document.hidden) { this.end(); const T = this.make(A, P, from.d); if (T) { this.turn = T; this.run(T, 1, this.fast ? 260 : 620, q => q < .5 ? 2 * q * q : 1 - (2 - 2 * q) ** 2 / 2); } }
+    if (turning && from && A && A.k === from.k && Math.abs(P.k - A.k) === 1 && A.W === P.W && A.H === P.H && !this.still() && !document.hidden) { this.end(); let T = null; try { T = this.make(A, P, from.d); } catch (e) { console.error(e); } if (T) { // (without a leaf the page is simply there)
+      this.turn = T; this.run(T, 1, this.fast ? 260 : 620, q => q < .5 ? 2 * q * q : 1 - (2 - 2 * q) ** 2 / 2); } }
     this.now = P; this.nodes = nodes; this.place(P, nodes); return [this.under(P), ...nodes, this.shade(P), ...(this.turn ? [this.turn.el] : [])];
   },
   relay() { if (this.on() && this.nodes && this.now) { this.end(); const P = this.now = this.plan(this.now.k, this.nodes); this.place(P, this.nodes); const a = $('.bkback', spread), b = $('.bkshade', spread); if (a) a.replaceWith(this.under(P)); if (b) b.replaceWith(this.shade(P)); } },

@@ -1,5 +1,14 @@
 [
  {
+  "v": 184,
+  "name": "1.24.0-beta.30",
+  "date": "2026-12-29",
+  "beta": true,
+  "items": [
+   "Fixed: in Book with “Cut off empty margins” on, some pages were not turned to, or opened far too large and out of place."
+  ]
+ },
+ {
   "v": 183,
   "name": "1.24.0-beta.29",
   "date": "2026-12-29",

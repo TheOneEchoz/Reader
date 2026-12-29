@@ -1,0 +1,22 @@
+// The Book layout with "Cut off empty margins": pages with every kind of border, the same on two sides, on all, or different, are each turned to, opened, and in their place.
+const { start, run } = require('./_lib');
+run(async () => {
+  const { p, ok, end } = await start('bookmargins'), wait = ms => p.waitForTimeout(ms);
+  const id = await p.evaluate(async () => {
+    const cuts = [[0, 0, 0, 0], [40, 40, 40, 40], [40, 30, 40, 30], [40, 30, 60, 30], [0, 30, 0, 30], [40, 0, 40, 0], [10, 20, 30, 40], [0, 0, 60, 0], [0, 50, 0, 0], [40, 40, 40, 40], [40, 40, 40, 40], [50, 20, 50, 20]]; // top, right, bottom, left
+    const page = (n, [t, r, b, l]) => new Promise(res => { const c = document.createElement('canvas'); c.width = 500; c.height = 720; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 500, 720); for (let i = 0; i < 40; i++) for (let j = 0; j < 40; j++) { x.fillStyle = `hsl(${(i * 47 + j * 31 + n * 60) % 360} 80% ${(i + j) % 2 ? 30 : 60}%)`; const w = (500 - l - r) / 40, h = (720 - t - b) / 40; x.fillRect(l + i * w, t + j * h, w + 1, h + 1); } x.fillStyle = '#fff'; x.fillRect(0, 720 - b, 500, b); x.fillRect(500 - r, 0, r, 720); c.toBlob(res, 'image/png'); });
+    const g = newGallery('Margins'); Tree.ensureRoot(g); await saveGallery(g); const items = []; for (const [i, c] of cuts.entries()) { const b = await page(i + 1, c); items.push({ name: `p${String(i + 1).padStart(2, '0')}.png`, get: async () => b }); } await importInto(g, [{ title: 'One', path: ['One'], items }], () => { }, () => false); return g.id;
+  });
+  // what is on the screen: the pages the number says, each on its side of the spine, equally high, inside the window
+  const right = () => p.evaluate(() => { const s = stage.getBoundingClientRect(), mid = s.left + s.width / 2, l = [...document.querySelectorAll('#spread>img')], want = R.spreads[R.spreadOf[R.pos]], got = l.map(i => +i.dataset.pg).sort((a, b) => a - b), r = l.map(i => i.getBoundingClientRect()); const good = got.join() === want.join() && r.every(q => (Math.abs(q.right - mid) < 1.5 || Math.abs(q.left - mid) < 1.5) && q.top >= s.top - 1 && q.bottom <= s.bottom + 1 && q.width > 60) && (r.length < 2 || (Math.abs(r[0].height - r[1].height) < 1 && Math.abs(r[0].left - r[1].left) > 60)); return good ? '' : JSON.stringify([want, got, r.map(q => [q.left, q.top, q.width, q.height].map(Math.round))]); });
+  for (const dir of ['ltr', 'rtl']) {
+    const open = async page => { await p.evaluate(async ([id, dir, page]) => { const g = await S.gal(id); g.prefs = { mode: 'book', dir, trim: true }; await saveGallery(g); go('reader', { id, ch: g.chapters.findIndex(c => c.title === 'One'), page }); }, [id, dir, page]); await p.waitForFunction(() => CUR.view === 'reader' && R.pages.length && document.querySelector('#spread>img')); await wait(700); };
+    await open(0); const bad = [], turned = []; let b = await right(); if (b) bad.push(b); const n = await p.evaluate(() => R.spreads.length);
+    for (const d of [1, -1]) for (let i = 1; i < n; i++) { turned.push(await p.evaluate(async d => { step(d); const t0 = performance.now(); while (performance.now() - t0 < 500) { if (Book.turn) return 1; await new Promise(r => setTimeout(r, 10)); } return 0; }, d)); await p.waitForFunction(() => !Book.turn); await wait(60); b = await right(); if (b) bad.push(b); }
+    ok(`${dir}: every pair is turned to, both ways, and in its place`, !bad.length, bad.slice(0, 3)); ok(`${dir}: with the leaf`, turned.every(Boolean), turned);
+    const bad2 = []; for (const q of [2, 4, 9, 11]) { await p.evaluate(() => go('library')); await wait(250); await open(q); b = await right(); if (b) bad2.push(b); } ok(`${dir}: so is one that is opened`, !bad2.length, bad2.slice(0, 3)); await p.evaluate(() => go('library')); await wait(250);
+  }
+  // and if a leaf could not be made, the page is there all the same
+  await p.evaluate(async id => { const g = await S.gal(id); go('reader', { id, ch: g.chapters.findIndex(c => c.title === 'One'), page: 0 }); }, id); await wait(900); const r = await p.evaluate(async () => { const m = Book.make; Book.make = () => { throw new Error('made up'); }; step(1); await new Promise(r => setTimeout(r, 500)); Book.make = m; return [...document.querySelectorAll('#spread>img')].map(i => +i.dataset.pg).sort().join(); }); ok('a leaf that cannot be made does not keep the page back', r === '1,2', r);
+  await end();
+});
