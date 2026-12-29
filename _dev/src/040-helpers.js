@@ -30,8 +30,22 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 const natural = (a, b) => collator.compare(a, b);
 const IMG_EXT = /\.(jpe?g|png|webp|gif|avif|bmp|jfif)$/i;
-const VID_EXT = /\.(mp4|m4v|webm|mov)$/i; // videos can be pages too: g.meta[id] = [w, h, name, 'v', seconds]
-const isPageName = n => IMG_EXT.test(n) || VID_EXT.test(n);
+/* The reader itself knows only pictures. An add-on can bring another kind of page: Parts.add(id, { pages: {
+     k: the letter that says so in g.meta[page id] = [w, h, name, k, …]; name: 'video'; icon; ext, type: what its files are called; accept: the same for choosing files; max: its largest size
+     look(file) → { pic, more }: a picture of it (a Blob), for the small copy, and what else is noted in g.meta
+     make(address) → the element that is shown as the page (an img, or something of its kind), with _size: [w, h], and _gone() for when it is not needed any more } })
+   Without its add-on such a page is kept, shows its small copy, and says what it needs (needBar in 390). */
+const PageKinds = {
+  known: { v: { addon: 'video', name: 'video', icon: 'play' } }, // (what is said of them without the add-on)
+  here: () => Parts.offers('pages').map(p => p.pages),
+  of: (g, id) => ((g && g.meta && g.meta[id]) || [])[3] || '',
+  how(k) { return this.here().find(x => x.k === k); },
+  say(k) { return this.how(k) || this.known[k] || { name: 'file of another kind', icon: 'plus' }; },
+  file(name, type) { return this.here().find(x => x.ext.test(name || '') || (!!type && x.type.test(type))); },
+};
+const notPicture = (g, id) => !!PageKinds.of(g, id);
+const isVideo = (g, id) => PageKinds.of(g, id) === 'v'; // (the add-on Image editing asks for it)
+const isPageName = n => IMG_EXT.test(n) || !!PageKinds.file(n);
 const ZIP_EXT = /\.(zip|cbz|cbr|cb7|cbt|rar|7z|pdf)$/i; // (files whose pages are read out of them: archives, and PDF documents)
 const PDF_EXT = /\.pdf$/i;
 const MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', bmp: 'image/bmp', mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/mp4', webm: 'video/webm' };
@@ -129,7 +143,7 @@ const Small = {
     for (const e of [t, u, b]) if (e) { e.style.removeProperty('--up'); e.style.removeProperty('--down'); }
     if ($('#imged,#modder')) { if (says && seen(u)) { const r = u.getBoundingClientRect(), q = t.getBoundingClientRect(); if (q.top < r.bottom + 8 && q.bottom > r.top - 8) t.style.setProperty('--down', r.bottom + 8 + 'px'); } return; }
     const bar = $$('.selbar').find(seen); let y = bar ? innerHeight - bar.getBoundingClientRect().top + 10 : 0;
-    if (document.body.classList.contains('reading')) { const ui = $('#reader').classList.contains('ui'), v = $('#vidbar'); y = ui ? $('#rbot').offsetHeight + 10 : 0; if (seen(v)) y = (ui ? y + 2 : 44) + v.offsetHeight + 8; } // (its menu, and the bar of a video)
+    if (document.body.classList.contains('reading')) { const ui = $('#reader').classList.contains('ui'), v = $$('.pagebar').find(seen); y = ui ? $('#rbot').offsetHeight + 10 : 0; if (seen(v)) y = (ui ? y + 2 : 44) + v.offsetHeight + 8; } // (its menu, and a page's own bar)
     for (const e of [b, u, says && $('#sheet').hidden ? t : null]) if (seen(e)) { const own = parseFloat(getComputedStyle(e).bottom) || 0; if (y > own) e.style.setProperty('--up', y + 'px'); y = Math.max(y, own) + e.offsetHeight + 8; }
   },
 };

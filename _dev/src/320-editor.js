@@ -221,7 +221,7 @@ function pictureSearch({ title, g, folder, file, pick, back }) { // (back: a but
       if (noHid && c.hide) return; const path = []; for (let k = ci; k > 0; k = Tree.parent(x.chapters, k)) if (!x.chapters[k].root) path.unshift(x.chapters[k].title);
       const from = [x.title, ...path].join(' › '), words = from + ' ' + allTagsOf(x, 'c:' + c.id).join(' ');
       (c.games || []).forEach(i => games.has(i) && game(games.get(i), x, ci, from));
-      c.pages.forEach((pid, i) => { const m = x.meta[pid]; if (!m || isVideo(x, pid) || (noHid && x.hid && x.hid[pid])) return; put.push({ g: x, pid, in: x, ci, label: 'Page ' + (i + 1), from, text: `${words} ${m[2] || ''} page ${i + 1} ${tagsOf(x, 'p:' + pid).join(' ')}` }); });
+      c.pages.forEach((pid, i) => { const m = x.meta[pid]; if (!m || notPicture(x, pid) || (noHid && x.hid && x.hid[pid])) return; put.push({ g: x, pid, in: x, ci, label: 'Page ' + (i + 1), from, text: `${words} ${m[2] || ''} page ${i + 1} ${tagsOf(x, 'p:' + pid).join(' ')}` }); });
     });
     [...games.values()].forEach(x => game(x, null, 0, 'Library')); put.forEach(x => { x.text = x.text.toLowerCase(); }); all = put;
   };

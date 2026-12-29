@@ -1,5 +1,18 @@
 [
  {
+  "v": 187,
+  "name": "1.24.0-beta.33",
+  "date": "2026-12-29",
+  "beta": true,
+  "items": [
+   "A folder that you have read to the end says “Read again”: it now starts over from its first page and forgets how far you had read, so Continue follows you through it once more.",
+   "While you read, the menus at the top and bottom go away by themselves after a few seconds. They stay while you use them.",
+   "The reading settings of a gallery are now each device's own: changing them on one no longer changes them on the others.",
+   "The app itself is only for pictures now, and add-ons can bring other kinds of pages. Videos are in the add-on Video (it was Video tools). If you have videos in your library, it is added by itself.",
+   "Without the add-on, a video's page is kept, and says what it needs."
+  ]
+ },
+ {
   "v": 186,
   "name": "1.24.0-beta.32",
   "date": "2026-12-29",

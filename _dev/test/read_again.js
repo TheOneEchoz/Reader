@@ -1,0 +1,29 @@
+// A folder read to its end starts over when its button is pressed; the reader's menus go away by themselves; reading settings are each device's own. PHONE=1 a phone's size.
+const { start, run } = require('./_lib');
+run(async () => {
+  const { p, ok, shot, end } = await start('again'), PH = !!process.env.PHONE, wait = ms => p.waitForTimeout(ms);
+  const id = await p.evaluate(async () => { const g = await T.make('Harbour', '#a33', [['One', ['a1', 'a2', 'a3']], ['Two', ['b1', 'b2', 'b3']], ['Three', ['c1', 'c2']]]); return Object.fromEntries([['g', g.id], ...g.chapters.map(c => [c.title, c.id])]); });
+  const read = async (ch, page) => { await p.evaluate(async ([g, c, page]) => { const G = await S.gal(g); go('reader', { id: g, ch: G.chapters.findIndex(x => x.id === c), page }); }, [id.g, ch, page]); await p.waitForFunction(page => CUR.view === 'reader' && R.pages[R.pos] && R.pages[R.pos].i === page, page); await wait(250); }, home = async () => { await p.evaluate(() => go('library')); await p.waitForFunction(() => CUR.view === 'library'); await wait(300); };
+  const label = async f => { await p.evaluate(([g, f]) => go('detail', { id: g, folder: f }), [id.g, f]); await p.waitForFunction(f => CUR.view === 'detail' && (CUR.params.folder || null) === (f || null) && document.querySelector('#v-detail .readbtn'), f); await wait(120); return p.$eval('#v-detail .readbtn > span:last-child', e => [...e.childNodes].map(n => n.textContent).join('|')); };
+  const tap = async () => { await p.click('#v-detail .readbtn'); await p.waitForFunction(() => CUR.view === 'reader' && R.g && R.pages.length); await wait(300); return p.evaluate(() => R.g.meta[R.pages[R.pos].id][2]); }, whole = async ch => { const n = ch === id.Three ? 2 : 3; await read(ch, n - 2); await p.evaluate(() => step(1)); await wait(500); };
+  for (const c of [id.One, id.Two, id.Three]) await whole(c); await home();
+  ok('all read: Read again', await label(id.Two) === 'Read again' && await label(undefined) === 'Read again');
+  let at = await label(id.Two) && await tap(); ok('it opens at the first page', at === 'b1.png', at); await p.evaluate(() => step(1)); await wait(500); await home();
+  let l = await label(id.Two); ok('from then on it goes on as the first time', l === 'Continue · p. 2', l); l = await label(id.One); ok('the others stay read', l === 'Read again', l); l = await label(undefined); ok('the gallery goes on in the one that is read again', l === 'Continue · p. 2|Two', l); at = await tap(); ok('and opens there', at === 'b2.png', at);
+  await p.evaluate(() => step(1)); await wait(500); await home(); l = await label(id.Two); ok('read to its end once more', l === 'Read again', l); l = await label(undefined); ok('and so the gallery is read again', l === 'Read again', l);
+  // the whole gallery, from the library
+  await home(); await p.click('#v-library .readbtn'); await p.waitForFunction(() => CUR.view === 'reader'); await wait(400); at = await p.evaluate(() => R.g.meta[R.pages[R.pos].id][2]); await home(); const g1 = await p.evaluate(async i => { const g = await S.gal(i); return [g.read.length, Object.keys(g.places).length]; }, id.g); ok('the whole gallery starts over from the library', at === 'a1.png' && g1.join() === '0,1', at + ' ' + g1); l = await label(id.Three); ok('with every folder in it', l === 'Start reading', l);
+  // one that is being read again, left for something later on: the gallery goes on at the later one
+  for (const c of [id.One, id.Two]) await whole(c); await home(); await label(id.One); await tap(); await home(); await read(id.Three, 0); await home(); l = await label(undefined); ok('left for a later folder, the gallery goes on there', l === 'Continue · p. 1|Three', l);
+  // between devices
+  const j = await p.evaluate(() => { const old = { read: ['x', 'y'], places: { x: { page: 9, at: 5 }, y: { page: 3, at: 4 } } }, neu = { again: { x: 10 }, read: ['y'], places: { x: { page: 1, at: 11 }, y: { page: 2, at: 6 } } }; return [Places.join(old, neu), Places.join(neu, old), Places.join(neu, neu).read.join()]; });
+  ok('another device that does not know yet cannot bring the old place back', j.slice(0, 2).every(o => o.read.join() === 'y' && o.places.x.page === 1 && !o.places.x.far && o.places.y.page === 2 && o.places.y.far === 3 && o.again.x === 10) && j[2] === 'y', j);
+  // the menus go away by themselves
+  await read(id.One, 0); const ui = () => p.evaluate(() => reader.classList.contains('ui')); if (!PH) await p.mouse.move(600, 400); const open = async () => { await p.mouse.click(PH ? 195 : 600, 420); await wait(500); };
+  await open(); ok('the middle opens the menus', await ui()); await wait(2500); ok('they stay for a moment', await ui()); await wait(1800); ok('and go away by themselves', !(await ui()));
+  await open(); await p.evaluate(() => document.querySelector('#rLayout').click()); await wait(200); await wait(4300); ok('with the layouts open too', !(await ui()) && await p.evaluate(() => rModes.hidden));
+  if (!PH) { await open(); const b = await (await p.$('#rRange')).boundingBox(); await p.mouse.move(b.x + 40, b.y - 14); await wait(4800); ok('not while the mouse is on them', await ui()); await p.mouse.move(600, 400); await wait(4600); ok('but once it left', !(await ui()));
+    await open(); await p.mouse.move(b.x + 60, b.y + b.height / 2); await p.mouse.down(); await p.mouse.move(600, 300); await wait(4800); ok('not while the slider is held', await ui()); await p.mouse.up(); await wait(4600); ok('let go, they go', !(await ui())); }
+  await open(); await p.click('#rSettings'); await wait(4800); const sh = await p.evaluate(() => !document.querySelector('#sheet').hidden); ok('not under the settings', sh && await ui()); await p.evaluate(() => closeSheet()); await p.mouse.move(PH ? 195 : 600, 420); await wait(8300); ok('after them, they go', !(await ui())); await shot('again');
+  await end();
+});

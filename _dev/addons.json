@@ -1,5 +1,5 @@
 {
- "main": 186,
+ "main": 187,
  "addons": {
   "games": {
    "v": 5,
@@ -30,11 +30,24 @@
    "sha": "4df40d1e27723b29045a81eff0599b4d9c59add2fc39f5e9ea23b4b729858840"
   },
   "video": {
-   "v": 5,
-   "base": 5,
-   "app": 180,
-   "sha": "314f1ba0d28b4e335a8df811e2d3171e790f1b3c79a10ce6616e2ef7e2408df7",
-   "new": "Loops no longer show the picture before their start for a moment"
+   "v": 6,
+   "base": 6,
+   "app": 187,
+   "sha": "a560a18972ac8e65f898785d4631f489c62983cf5296018568f5a3539997d769",
+   "new": "Everything about video is in this add-on now. The volume can be set, the video waits where you hold its bar, the finer bar opens as soon as you take the knob, and Space stops the video or, held down, plays it twice as fast",
+   "name": "Video",
+   "about": "Videos as pages, between your pictures or in a gallery of their own. They play when you get to them, and you can set their speed, add subtitles, cut the start or the end, and make parts go round until you tap.",
+   "adds": "MP4, WebM and MOV files wherever you add pictures, and the controls of a video while you read.",
+   "opens": {
+    "what": "a video",
+    "ext": [
+     "mp4",
+     "m4v",
+     "webm",
+     "mov"
+    ],
+    "inside": "\\.(mp4|m4v|webm|mov)(?![a-z0-9])"
+   }
   },
   "buttons": {
    "v": 1,

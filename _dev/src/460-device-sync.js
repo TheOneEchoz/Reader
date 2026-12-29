@@ -262,8 +262,10 @@ const Sync = (() => {
       const P = (R.progressAt || 0) > (L.progressAt || 0) ? R : L;
       M.progress = P.progress; M.progressAt = P.progressAt || 0;
       M.lastReadAt = Math.max(R.lastReadAt || 0, L.lastReadAt || 0);
-      M.read = [...new Set([...(L.read || []), ...(R.read || [])])];
-      M.places = Places.merge(L.places, R.places); M.marks = Marks.merge(L.marks, R.marks); M.marksAt = Math.max(L.marksAt || 0, R.marksAt || 0); Places.prune(M);
+      Object.assign(M, Places.join(L, R)); if (!M.again) delete M.again;
+      // how it is shown is each device's own: a phone and a computer want it differently. (Until something was chosen here, only which way it is read comes along)
+      M.prefs = Object.keys(L.prefs || {}).length ? L.prefs : (R.prefs || {}).dir ? { dir: R.prefs.dir } : {};
+      M.marks = Marks.merge(L.marks, R.marks); M.marksAt = Math.max(L.marksAt || 0, R.marksAt || 0); Places.prune(M);
     }
     await S.putGal(M);
     if (M.kind === 'layerlib') LayLib.cache = null;

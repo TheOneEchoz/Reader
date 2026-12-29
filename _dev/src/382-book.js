@@ -11,7 +11,7 @@ const Book = {
   still: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   /* a page as it is shown: its element, how large it is, and what is cut off its margins */
   part(n, idx) {
-    const c = n._cut || [0, 0, 0, 0], q = n.tagName === 'VIDEO' ? [n.videoWidth, n.videoHeight] : n.tagName === 'IMG' && !n.classList.contains('ph') ? [n.naturalWidth, n.naturalHeight] : dims(R.pages[idx].id);
+    const c = n._cut || [0, 0, 0, 0], q = n._size ? n._size : n.tagName === 'IMG' && !n.classList.contains('ph') ? [n.naturalWidth, n.naturalHeight] : dims(R.pages[idx].id);
     const [w, hh] = q[0] && q[1] ? q : dims(R.pages[idx].id); return { n, c, w: w * (1 - c[1] - c[3]), h: hh * (1 - c[0] - c[2]) };
   },
   /* where everything of pair k goes. nodes: its pages, in reading order */
@@ -46,7 +46,7 @@ const Book = {
   /* one side as a picture, with the shade towards the spine on it */
   face(P, s) {
     const f = P[s]; if (!f) return null; const k = Math.min(2, devicePixelRatio || 1), c = document.createElement('canvas'), W = c.width = Math.max(1, Math.round(f.w * k)), H = c.height = Math.max(1, Math.round(P.h * k)), x = c.getContext('2d'); x.fillStyle = this.PAPER; x.fillRect(0, 0, W, H);
-    if (f.p && f.p.n.tagName !== 'DIV') { const { n, c: cut } = f.p, nw = n.videoWidth || n.naturalWidth, nh = n.videoHeight || n.naturalHeight, sw = nw * (1 - cut[1] - cut[3]), sh = nh * (1 - cut[0] - cut[2]), half = f.half != null; x.imageSmoothingQuality = 'high'; try { x.drawImage(n, nw * cut[3] + (half ? f.half * sw / 2 : 0), nh * cut[0], half ? sw / 2 : sw, sh, 0, 0, W, H); } catch (e) { } }
+    if (f.p && f.p.n.tagName !== 'DIV') { const { n, c: cut } = f.p, [nw, nh] = n._size || [n.naturalWidth, n.naturalHeight], sw = nw * (1 - cut[1] - cut[3]), sh = nh * (1 - cut[0] - cut[2]), half = f.half != null; x.imageSmoothingQuality = 'high'; try { x.drawImage(n, nw * cut[3] + (half ? f.half * sw / 2 : 0), nh * cut[0], half ? sw / 2 : sw, sh, 0, 0, W, H); } catch (e) { } }
     const g = x.createLinearGradient(s === 'L' ? W : 0, 0, s === 'L' ? 0 : W, 0); for (const [at, a] of [[0, .42], [.025, .2], [.07, .08], [.16, 0], [1, 0]]) g.addColorStop(at, `rgba(0,0,0,${a})`); x.fillStyle = g; x.fillRect(0, 0, W, H); return c;
   },
   /* a leaf from pair A to pair B; d: 1 on, -1 back */

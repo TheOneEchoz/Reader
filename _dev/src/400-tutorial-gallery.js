@@ -226,7 +226,7 @@ function tutorialPages(way) {
     }),
     /* ---------- 8: adding ---------- */
     page('add', C, 900, () => {
-      let s = head(3, 'ADD YOUR OWN'); const L = [['folder', 'A folder', 'of pictures: a whole book at once'], ['archive', 'ZIP, CBZ or PDF', 'one file or many'], ['image', 'Pictures and videos', 'just the ones you pick']];
+      let s = head(3, 'ADD YOUR OWN'); const L = [['folder', 'A folder', 'of pictures: a whole book at once'], ['archive', 'ZIP, CBZ or PDF', 'one file or many'], ['image', 'Pictures', 'just the ones you pick']];
       s += panel(50, 238, 800, 372, rays(450, 424, 80, 250, 700, '#c9c9c4') + rect(232, 330, 436, 150, INK, 'rx="75" transform="translate(9 12)"') + rect(232, 330, 436, 150, RED, `rx="75" ${line(9)}`) + pic('plus', 290, 367, 76, '#fff', 3) + point(touch ? 640 : 606, touch ? 444 : 424, -12)); say(390, 430, 400, 74, 'Add', { col: '#fff' });
       say(450, 288, 780, 36, 'Press this in your library, then choose:', { c: 1, edge: '#fff' });
       L.forEach(([k, a, b], i) => { const y = 634 + i * 226; s += panel(50, y, 800, 204, rect(50, y, 204, 204, i % 2 ? INK : RED) + pic(k, 98, y + 48, 108, '#fff')); say(294, y + 92, 540, 44, a, { t: 1 }); say(294, y + 144, 540, 34, b); });

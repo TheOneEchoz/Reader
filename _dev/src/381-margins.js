@@ -1,10 +1,10 @@
 /* ================= empty margins =================
    With “Cut off empty margins” on, a page is shown without the plain border around it. The picture itself is not changed: only the part with something on it
-   is drawn (object-view-box). Not for videos, and not for pages with buttons, which have their places on the whole page. */
+   is drawn (object-view-box). Not for pages that are no pictures, and not for pages with buttons, which have their places on the whole page. */
 const Trim = {
   can: !!(window.CSS && CSS.supports && CSS.supports('object-view-box', 'inset(1% 1% 1% 1%)')), MOST: .22,
   boxes: new Map(), // page -> [top, right, bottom, left] as parts of the page, or null
-  on(pid) { return !!(R.p && R.p.trim) && this.can && !isVideo(R.g, pid) && !Btn.of(R.g, pid) && !(R.p.mode === 'vertical' && (() => { const m = R.g.meta[pid]; return m && m[1] > m[0] * 1.9; })()); }, // (slices of a webtoon keep their width, and the space between them is meant)
+  on(pid) { return !!(R.p && R.p.trim) && this.can && !notPicture(R.g, pid) && !Btn.of(R.g, pid) && !(R.p.mode === 'vertical' && (() => { const m = R.g.meta[pid]; return m && m[1] > m[0] * 1.9; })()); }, // (slices of a webtoon keep their width, and the space between them is meant)
   /* how much of each side is one plain colour. A line counts as plain if nearly all of it is the colour of that edge */
   measure(img) {
     const W = img.naturalWidth, H = img.naturalHeight; if (!W || !H) return null;

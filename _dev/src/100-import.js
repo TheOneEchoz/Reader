@@ -225,23 +225,8 @@ function groupChapters(entries, rootTitle) {
   const dirs = [...map.keys()].sort((a, b) => a === '' ? -1 : b === '' ? 1 : cmp(a, b));
   return dirs.map(d => ({ title: d ? d.split('/').pop() : rootTitle, path: d ? d.split('/') : [], items: map.get(d).sort((a, b) => natural(a.name, b.name)) }));
 }
-/* A video's first real picture (a little way in, as many start black), its size and length. */
-async function videoFrame(blob) {
-  const u = URL.createObjectURL(blob), v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
-  const on = (ev, ms) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('video ' + ev)), ms); v.addEventListener(ev, () => { clearTimeout(t); res(); }, { once: true }); v.addEventListener('error', () => { clearTimeout(t); rej(new Error('unreadable video')); }, { once: true }); });
-  try {
-    const ready = on('loadeddata', 20000); v.src = u; await ready;
-    if (!v.videoWidth) throw new Error('no picture in the video');
-    const sec = isFinite(v.duration) ? v.duration : 0, seeked = on('seeked', 8000); v.currentTime = Math.min(1, sec / 4); await seeked.catch(() => { });
-    const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
-    return { c, sec };
-  } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(u); }
-}
 async function makeThumb(blob) {
-  if ((blob.type || '').startsWith('video/')) {
-    const { c, sec } = await videoFrame(blob), t = await makeThumb(await new Promise(r => c.toBlob(r, 'image/jpeg', .9)));
-    return { ...t, sec };
-  }
+  const kind = PageKinds.file('', blob.type); if (kind) { const { pic, more } = await kind.look(blob); return { ...await makeThumb(pic), more }; } // (a page that is not a picture)
   let src, w, hgt;
   try { src = await createImageBitmap(blob); w = src.width; hgt = src.height; }
   catch (e) {
@@ -258,12 +243,11 @@ async function makeThumb(blob) {
   const thumb = await new Promise(r => c.toBlob(r, 'image/jpeg', .72));
   return { w, h: hgt, thumb };
 }
-/* a page is encrypted and read as one piece, so a very big video would not fit in memory */
-const MAX_VIDEO = 700 * 1024 * 1024;
 /* Import into a new or existing gallery. onProgress(done,total). Returns gallery. */
 async function importInto(g, groups, onProgress, cancelled) {
   Tree.ensureRoot(g);
-  const total = groups.reduce((n, c) => n + c.items.length, 0), rooms = new Map(), made = []; let done = 0, skipped = 0, full = null, huge = null;
+  const total = groups.reduce((n, c) => n + c.items.length, 0), rooms = new Map(), made = [], odd = groups.flatMap(c => c.items).filter(e => extOf(e.name || '') && !isPageName(e.name)).map(e => ({ name: e.name })); let done = 0, skipped = 0, full = null, huge = null;
+  if (odd.length) { await AddonList.ready(); const a = await Addons.knows(odd); if (a) await Addons.offer(a.id, `There is ${a.opens.what} among these files.`); }
   for (const grp of groups) {
     const baseIdx = grp.baseId ? Math.max(0, g.chapters.findIndex(c => c.id === grp.baseId)) : 0;
     let ch = grp.chId ? g.chapters.find(c => c.id === grp.chId) : Tree.ensurePath(g.chapters, grp.path || [grp.title], baseIdx);
@@ -275,14 +259,14 @@ async function importInto(g, groups, onProgress, cancelled) {
         if (cancelled() || full) return;
         const i = k++; const e = queue[i];
         try {
-          let blob = await e.get(); const vid = VID_EXT.test(e.name) || (blob.type || '').startsWith('video/');
-          if (vid) { if (blob.size > MAX_VIDEO) throw new Error('video too big'); blob = blob.slice(0, blob.size, MIME[(e.name.split('.').pop() || '').toLowerCase()] || blob.type.replace('quicktime', 'mp4')); }
+          let blob = await e.get(); const kind = PageKinds.file(e.name, blob.type);
+          if (kind) { if (blob.size > kind.max) throw new Error('too big'); blob = blob.slice(0, blob.size, MIME[extOf(e.name)] || blob.type.replace('quicktime', 'mp4')); }
           if (e.zip) { if (!rooms.has(e.zip)) rooms.set(e.zip, zipRoom(e.zip)); await rooms.get(e.zip)(blob.size); }
-          const sz = vid ? null : await imgDims(blob);
+          const sz = kind ? null : await imgDims(blob);
           if (sz && sz[0] * sz[1] > HUGE_PIC && !(await (huge = huge || askYes('A picture of enormous size', `“${e.name}” says it is ${sz[0].toLocaleString()} × ${sz[1].toLocaleString()} dots. Opening it could use up the memory of this device. Real pictures are rarely this big, though some very long pages are. (The answer counts for all such pictures now.)`, 'Add it anyway', 'Skip it')))) throw new Error('too big');
           const t = await makeThumb(blob); const id = uid(); made.push(id);
           await S.putBlob('images', id, blob); await S.putBlob('thumbs', id, t.thumb);
-          g.meta[id] = vid ? [t.w, t.h, e.name, 'v', +(t.sec || 0).toFixed(1)] : [t.w, t.h, e.name]; results[i] = id;
+          g.meta[id] = kind ? [t.w, t.h, e.name, kind.k, ...(t.more || [])] : [t.w, t.h, e.name]; results[i] = id;
           if (e.sounds && e.sounds.length) { const aids = []; for (const sd of e.sounds) { try { aids.push(await keepSound(g, sd.name, await sd.get())); } catch (x) { } } if (aids.length) { g.audio = g.audio || {}; g.audio[id] = [...new Set(aids)]; } }
         } catch (err) { if (err.said) { full = err; return; } skipped++; }
         done++; onProgress(done, total);
@@ -427,8 +411,8 @@ function dropTarget() {
   return ['detail', 'editor'].includes(CUR.view) && p.id ? { id: p.id, folder: p.folder || null } : null;
 }
 const isImgFile = f => IMG_EXT.test(f.name) || (f.type || '').startsWith('image/');
-/* what can be a page: a picture, or a video the app can play */
-const isPageFile = f => isImgFile(f) || VID_EXT.test(f.name) || /^video\/(mp4|webm|quicktime)/.test(f.type || '');
+/* what can be a page: a picture, or what an add-on makes a page of */
+const isPageFile = f => isImgFile(f) || !!PageKinds.file(f.name, f.type);
 const isZipFile = f => ZIP_EXT.test(f.name) || /zip|cbz|cbr|cb7|comicbook|x-rar|vnd\.rar|x-7z|pdf/i.test(f.type || '');
 /* dropped files as import entries; folders keep their structure (dir is relative to the drop) */
 async function dropEntries(files) {
@@ -456,8 +440,8 @@ async function handleDrop(files) {
   if (!g) return newGalleries();
   Tree.ensureRoot(g);
   const F = (t.folder && g.chapters.find(c => c.id === t.folder)) || g.chapters[0], where = F.root ? g.title : F.title;
-  const vids = files.filter(f => !f.relPath && isPageFile(f) && !isImgFile(f)).length, imgs = files.filter(f => !f.relPath && isImgFile(f)).length, pdfs = files.filter(f => !f.relPath && isZipFile(f) && PDF_EXT.test(f.name)).length, zips = files.filter(f => !f.relPath && isZipFile(f)).length - pdfs;
-  const what = [imgs ? plural(imgs, 'image') : '', vids ? plural(vids, 'video') : '', zips ? plural(zips, 'ZIP file') : '', pdfs ? plural(pdfs, 'PDF file') : '', tops.length ? plural(tops.length, 'folder') : ''].filter(Boolean).join(', ');
+  const others = PageKinds.here().map(k => [k.name, files.filter(f => !f.relPath && !isImgFile(f) && PageKinds.file(f.name, f.type) === k).length]), imgs = files.filter(f => !f.relPath && isImgFile(f)).length, pdfs = files.filter(f => !f.relPath && isZipFile(f) && PDF_EXT.test(f.name)).length, zips = files.filter(f => !f.relPath && isZipFile(f)).length - pdfs;
+  const what = [imgs ? plural(imgs, 'image') : '', ...others.map(([k, n]) => n ? plural(n, k) : ''), zips ? plural(zips, 'ZIP file') : '', pdfs ? plural(pdfs, 'PDF file') : '', tops.length ? plural(tops.length, 'folder') : ''].filter(Boolean).join(', ');
   const status = h('div', { class: 'progress', hidden: true }), lbl = h('div', { class: 'num' }), bar = h('div', { class: 'bar' }, h('i', { style: 'width:0%' }));
   status.append(lbl, bar);
   let cancel = false;
@@ -520,7 +504,7 @@ function showDropHint() {
   if (dropSeen === key) return; dropSeen = key;
   const [b, s] = [$('b', dropHint), $('.hint', dropHint)];
   if (key.startsWith('lay:')) { b.textContent = LAYDROP.label; s.textContent = 'Full-size images, transparent where they add nothing'; return; }
-  if (!t) { b.textContent = 'Drop to make a new gallery'; s.textContent = 'Images, videos, comic, ZIP or PDF files, folders, and what your add-ons open'; return; }
+  if (!t) { b.textContent = 'Drop to make a new gallery'; s.textContent = 'Images, comic, ZIP or PDF files, folders, and what your add-ons open'; return; }
   b.textContent = 'Drop to add here'; s.textContent = '';
   S.gal(t.id).then(g => { if (!g || dropSeen !== key) return; const F = t.folder && g.chapters.find(c => c.id === t.folder); b.textContent = `Drop to add to “${F ? F.title : g.title}”`; s.textContent = 'You can still choose to make a new gallery instead'; });
 }
@@ -530,7 +514,7 @@ function openAddSheet(existing, folder) {
   const opts = h('div', { class: 'stack' });
   const folderOK = NATIVE || 'webkitdirectory' in document.createElement('input');
   const choose = async kind => {
-    const files = kind === 'folder' ? await pickFiles({ folder: true }) : kind === 'images' ? await pickFiles({ accept: 'image/*,video/mp4,video/webm,.mp4,.m4v,.webm,.mov' }) : await pickFiles();
+    const files = kind === 'folder' ? await pickFiles({ folder: true }) : kind === 'images' ? await pickFiles({ accept: ['image/*', ...PageKinds.here().map(k => k.accept)].join() }) : await pickFiles();
     if (!files.length) return;
     if (kind !== 'images') {
       const usable = l => l.some(f => isPageFile(f) || isZipFile(f)), { open, rest } = await addonsFor(files, { to: existing ? { id: existing.id, folder: folder ? folder.id : null } : null });

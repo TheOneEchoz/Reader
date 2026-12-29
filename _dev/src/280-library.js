@@ -44,7 +44,7 @@ async function renderLibrary() {
       h('div', { class: 'row', style: 'justify-content:center' }, h('button', { class: 'btn primary', onclick: () => openAddSheet() }, icon('plus'), 'Add a gallery'), h('button', { class: 'btn ghost', onclick: addTutorial }, 'Add the tutorial'))),
     none: h('p', { class: 'hint' }, 'Everything here is hidden. Show it from the ⋯ menu.'),
     hero: last ? { cover: coverId(last), title: last.title, sub: `${ago(last.lastReadAt)} · ${plural(totalPages(last), 'page')}` } : null,
-    now: last ? { cover: coverId(last), full: isVideo(last, coverId(last)) ? null : coverId(last), title: last.title, page: lp.flat, pages: totalPages(last), at: lp.page + 1, label: on.label, way: on.way, done: on.done } : null,
+    now: last ? { cover: coverId(last), full: notPicture(last, coverId(last)) ? null : coverId(last), title: last.title, page: lp.flat, pages: totalPages(last), at: lp.page + 1, label: on.label, way: on.way, done: on.done } : null,
     read: last ? { label: on.label, way: on.way, go: on.go || (() => go('reader', { id: last.id, start: true })) } : null,
     searchBox: (input, draw) => tagPicker({ id: 'lib-search', input, allowNew: false, refocus: true, showEmpty: true, onPick: t => { if (!tqModeOf(LIBTAGS, t)) LIBTAGS = tqSet(LIBTAGS, t, 'must'); SH.q = ''; draw(); P.drawChips(); }, exclude: n => !!tqModeOf(LIBTAGS, n) }),
     chips: draw => {

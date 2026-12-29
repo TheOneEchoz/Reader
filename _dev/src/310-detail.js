@@ -22,7 +22,7 @@ async function renderDetail(id, folderId, tq) {
   };
   const pageItem = (it, no) => { const pid = it.id, m = g.meta[pid] || [], cur = pi && pi.ci === it.ci && pi.page === it.i, off = hid[pid] || hiddenHere;
     return { k: 'p:' + pid, kind: 'page', name: `${no}`, long: `Page ${no}`, more: m[2] || '', thumb: pid, current: cur, off, chip: [cur ? 'You are here' : null, (atRoot ? g.cover : F.cover) === pid ? 'Cover' : null], tags: allTagsOf(g, 'p:' + pid), label: `Page ${no}${off ? ', hidden from reading' : ''}${cur ? ', where you stopped' : ''}`,
-      marks: [isVideo(g, pid) ? h('span', { class: 'vidmark', title: 'Video' }, icon('play')) : null, Marks.on(g, pid) ? h('span', { class: 'bmark', title: 'Bookmark' }, icon('bookmark')) : null, layMark(g, pid), Btn.of(g, pid) ? h('span', { class: 'laymark', title: 'Has buttons' }, icon('hand')) : null, hid0[pid] || inHidden ? h('span', { class: 'offmark' }, icon('eyeoff')) : g.audio && g.audio[pid] && g.audio[pid].length ? h('span', { class: 'sndmark', title: 'Has sound' }, icon('music')) : null],
+      marks: [notPicture(g, pid) ? h('span', { class: 'vidmark', title: (n => n[0].toUpperCase() + n.slice(1))(PageKinds.say(PageKinds.of(g, pid)).name) }, icon(PageKinds.say(PageKinds.of(g, pid)).icon)) : null, Marks.on(g, pid) ? h('span', { class: 'bmark', title: 'Bookmark' }, icon('bookmark')) : null, layMark(g, pid), Btn.of(g, pid) ? h('span', { class: 'laymark', title: 'Has buttons' }, icon('hand')) : null, hid0[pid] || inHidden ? h('span', { class: 'offmark' }, icon('eyeoff')) : g.audio && g.audio[pid] && g.audio[pid].length ? h('span', { class: 'sndmark', title: 'Has sound' }, icon('music')) : null],
       open: () => go('reader', off ? { id, scope: F.id, only: hiddenHere ? undefined : 1, ch: it.ci, page: it.i } : { id, ch: it.ci, page: it.i }) }; };
   const inside = ks => { const out = []; for (const k of ks) if (k[0] === 'p') out.push(k.slice(2)); else if (k[0] === 'c') Tree.orderIn(chs, chs.indexOf(chOf(k)), null).forEach(o => out.push(o.id)); return [...new Set(out)]; };
   const setCover = async (pid, whole, done) => { if (whole) { await dropCustomCover(g); g.cover = pid; } else { await dropFolderCover(g, F); F.cover = pid; } await saveGallery(g); await done(whole ? 'Gallery cover updated' : 'Folder cover updated'); };
@@ -98,7 +98,7 @@ async function askDelete(g, F) {
   await (F.root ? go('library', {}, true) : go('detail', { id: g.id, folder: up }, true)); Bin.said([went], () => render(CUR.view, CUR.params));
 }
 function openLayoutSheet(g, after) {
-  const p = effPrefs(g), body = h('div', { class: 'stack' }), set = async (k, v) => { g.prefs = { ...(g.prefs || {}), [k]: v }; p[k] = v; draw(); await saveGallery(g); after(); };
+  const p = effPrefs(g), body = h('div', { class: 'stack' }), set = async (k, v) => { g.prefs = { ...(g.prefs || {}), [k]: v }; p[k] = v; draw(); await S.putGal(g); after(); };
   const draw = () => body.replaceChildren(h('div', { class: 'modes', role: 'group', 'aria-label': 'Page layout' }, ['single', 'double', 'book', 'vertical', 'horizontal'].map(m => h('button', { 'aria-pressed': String(p.mode === m), onclick: () => set('mode', m) }, icon(m), MODE_LABEL[m]))),
     p.mode === 'vertical' ? '' : h('div', { class: 'seg', role: 'group', 'aria-label': 'Reading direction' }, [['ltr', 'Left to right'], ['rtl', 'Right to left']].map(([k, l]) => h('button', { 'aria-pressed': String(p.dir === k), onclick: () => set('dir', k) }, l))));
   draw(); openSheet('How pages appear', body);

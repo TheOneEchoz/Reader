@@ -43,7 +43,7 @@ const make = async () => {
   // the Windows app: a gallery with pictures, a video, a GIF and a sound; a game, played into its story
   const W = await device('winbk', 'winbkpass1', true); ok('(one device is the Windows app)', await W.evaluate(() => DESK));
   await W.evaluate(`(${make})().then(r => { window.__v = r; })`);
-  await W.evaluate(() => handleDrop(window.__v.files)); await W.waitForSelector('#sheet button:has-text("Make the gallery")', { timeout: 30000 }); await W.click('#sheet button:has-text("Make the gallery")'); await W.waitForFunction(() => CUR.view === 'detail', null, { timeout: 60000 });
+  await W.evaluate(() => Addons.turnOn("video")); await W.evaluate(() => handleDrop(window.__v.files)); await W.waitForSelector('#sheet button:has-text("Make the gallery")', { timeout: 30000 }); await W.click('#sheet button:has-text("Make the gallery")'); await W.waitForFunction(() => CUR.view === 'detail', null, { timeout: 60000 });
   const id = await W.evaluate(() => CUR.params.id); await W.evaluate(id => go('reader', { id, start: 0 }), id); await W.waitForTimeout(1200);
   await W.evaluate(() => Addons.turnOn('sounds').then(() => $('#rSound').click())); await W.waitForSelector('#snd-add'); const [fc] = await Promise.all([W.waitForEvent('filechooser'), W.click('#snd-add')]); await fc.setFiles('/tmp/claude-0/snd/rain.ogg'); await W.waitForTimeout(1800);
   await W.evaluate(() => { closeSheet(); go('library'); }); await W.waitForTimeout(800);

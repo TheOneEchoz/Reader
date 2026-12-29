@@ -15,10 +15,6 @@ const ADDONS = [
     about: 'Put buttons on your pages: any picture you like, a box with words, or a hidden place to tap. They lead to other pages, so a story can have choices.',
     adds: 'A “Buttons” button when you select a page in a gallery.',
     uses: g => Btn.any(g), reading: true },
-  { id: 'video', name: 'Video tools', beta: true, file: 'addon-video.js', icon: 'film',
-    about: 'More for the videos on your pages: speed, subtitles, going on where you stopped, cutting off the start or the end, parts that go round until you tap, and keeping a still picture as a page.',
-    adds: 'A button with these tools next to a video\'s sound button while you read.',
-    uses: g => Vrec.any(g), reading: true },
   { id: 'images', name: 'Image editing', beta: true, file: 'addon-images.js', icon: 'brush',
     about: 'Edit your pictures: brush, eraser and colours, pictures made of layers, and finding what is different between versions of the same picture.',
     adds: 'An “Editing tools” button when you select pages in the editor, and the layer library in Settings.',
@@ -27,6 +23,10 @@ const ADDONS = [
     about: 'Keep and play games. The games and their saves are encrypted like the rest of your library.',
     adds: 'An “Add a game” button where you add things, and each game\'s own page.',
     uses: g => isGame(g), reading: true },
+  { id: 'video', name: 'Video', beta: true, file: 'addon-video.js', icon: 'film', // (after the games: their files may have videos among them)
+    about: 'Videos as pages, between your pictures or in a gallery of their own. They play when you get to them, and you can set their speed, add subtitles, cut the start or the end, and make parts go round until you tap.',
+    adds: 'MP4, WebM and MOV files wherever you add pictures, and the controls of a video while you read.',
+    uses: g => Vrec.any(g) || Object.values(g.meta || {}).some(m => m[3] === 'v'), reading: true },
   { id: 'site', name: 'Images from a site', beta: true, file: 'addon-site.js', icon: 'image', desk: true, // (desk: only the Windows app can open other websites)
     about: 'Paste the address of a web page and choose which of its images and videos to add. They are encrypted like the rest of your library.',
     adds: 'A “From a web page” button where you add things.',
@@ -197,7 +197,7 @@ function addonPicture(a) {
 function openAddons() {
   const box = h('div', { class: 'stack', id: 'apps-list' }), open = new Set(), getting = new Set(), names = a => a.map(x => x.name).join(' and '); let q = '';
   const text = t => h('p', { class: 'hint' }, t);
-  const changed = () => { draw(); if (CUR.view === 'reader') sheetOnClose = () => { if (CUR.view !== 'reader' || !R.g) return; Vid.stop(); layout(); }; else if (CUR.view !== 'game' || !Parts.has('games')) sheetOnClose = () => render(CUR.view, CUR.params); };
+  const changed = () => { draw(); if (CUR.view === 'reader') sheetOnClose = () => { if (CUR.view !== 'reader' || !R.g) return; PRE.clear(); READY.clear(); layout(); }; else if (CUR.view !== 'game' || !Parts.has('games')) sheetOnClose = () => render(CUR.view, CUR.params); };
   const one = a => {
     const has = Addons.has(a.id), on = has && hasApp(a.id) && (!a.file || Parts.has(a.id)), shown = open.has(a.id), also = on ? Addons.needing(a.id) : (a.needs || []).filter(n => !hasApp(n)).map(n => Addons.get(n));
     const turn = async () => {

@@ -1,13 +1,26 @@
 /* ================= where you stopped, and bookmarks =================
    g.progress is the one place where the whole gallery goes on. Besides it every folder remembers its own: g.places = { folder id: { page, at, frac, anchor, far } }.
    A folder goes on at the furthest page reached in it, in reading order. g.marks = { page id: { t: when, off: taken away } }: the ones taken away stay
-   noted, so that another device does not bring them back. Both are merged piece by piece between devices, and do not count as a change of the gallery. */
+   noted, so that another device does not bring them back. Both are merged piece by piece between devices, and do not count as a change of the gallery.
+   g.again = { folder id: when }: a folder that was read to its end and is being read again since then. What was noted of it before that does not count any more. */
 const newest = (a, b, t) => { const out = { ...(a || {}) }; for (const [k, v] of Object.entries(b || {})) if (!out[k] || (v[t] || 0) > (out[k][t] || 0)) out[k] = v; return Object.keys(out).length ? out : undefined; };
 const Places = {
   /* `far`: the furthest page reached there, kept when an earlier one is looked at again */
   far: p => p ? Math.max(p.far || 0, p.page || 0) : 0,
   note(g, chId, p) { const P = g.places = g.places || {}, f = Places.far(P[chId]); P[chId] = { ...p, ...(f > p.page ? { far: f } : {}), at: Date.now() }; },
   merge(a, b) { const out = newest(a, b, 'at'); if (out) for (const k of Object.keys(out)) { const f = Math.max(Places.far(a && a[k]), Places.far(b && b[k])); if (f > Places.far(out[k])) out[k] = { ...out[k], far: f }; } return out; },
+  /* what was read, of two copies of a gallery: of a folder that was started again, only what the copies that know of it say */
+  join(a, b) {
+    const again = { ...(a.again || {}) }; for (const [k, t] of Object.entries(b.again || {})) again[k] = Math.max(again[k] || 0, t);
+    const ok = (x, id) => ((x.again || {})[id] || 0) === (again[id] || 0), pl = x => Object.fromEntries(Object.entries(x.places || {}).filter(([id]) => ok(x, id)));
+    return { read: [...new Set([a, b].flatMap(x => (x.read || []).filter(id => ok(x, id))))], places: Places.merge(pl(a), pl(b)), again: Object.keys(again).length ? again : undefined };
+  },
+  /* folder fi is read again from its first page: what was read in it is forgotten */
+  async restart(id, folder, hid) {
+    const g = await S.gal(id), fi = g ? Math.max(0, g.chapters.findIndex(c => c.id === folder)) : 0; if (!g) return null; const e = Tree.end(g.chapters, fi), o = Tree.order(g.chapters, hid).find(o => o.ch >= fi && o.ch < e); if (!o) return null;
+    const t = Date.now(), ids = new Set(g.chapters.slice(fi, e).map(c => c.id)); g.again = g.again || {}; for (const c of ids) { g.again[c] = t; if (g.places) delete g.places[c]; } g.read = (g.read || []).filter(c => !ids.has(c));
+    g.progress = { chapterId: g.chapters[o.ch].id, page: o.i }; g.progressAt = g.lastReadAt = t; Places.note(g, g.progress.chapterId, { page: o.i }); await S.putGal(g); Sync.touched(id); return o;
+  },
   /* what is noted for one folder itself */
   own(g, ci) { const c = g.chapters[ci], P = (g.places || {})[c.id], l = g.progress; return l && l.chapterId === c.id && (!P || (g.progressAt || 0) > P.at) ? { ...l, far: Math.max(Places.far(l), Places.far(P)), at: g.progressAt || 0 } : P; },
   /* where to go on inside folder fi, the furthest page reached in reading order: { ci, page, frac, anchor, at }, or null (at: when something in it was read last) */
@@ -15,23 +28,27 @@ const Places = {
     const chs = g.chapters, e = fi > 0 ? Tree.end(chs, fi) : chs.length, read = new Set(g.read || []), lim = new Map(); let at = 0;
     for (let i = fi; i < e; i++) { const p = Places.own(g, i), n = chs[i].pages.length; if (p) at = Math.max(at, p.at || 0); if (n && (p || read.has(chs[i].id))) lim.set(i, read.has(chs[i].id) ? n - 1 : Math.min(Places.far(p), n - 1)); }
     if (!lim.size) return null;
-    const ord = Tree.order(chs, effPrefs(g).showHidden ? null : g.hid || {}); let k = ord.length - 1; while (k >= 0 && !(lim.has(ord[k].ch) && ord[k].i <= lim.get(ord[k].ch))) k--;
+    const ord = Tree.order(chs, effPrefs(g).showHidden ? null : g.hid || {});
+    // what was read last in here belongs to a folder that is being read again: it goes on there, not at the furthest page of all, until that is read
+    const A = g.again || {}, when = i => (Places.own(g, i) || {}).at || 0, last = [...lim.keys()].reduce((a, b) => when(b) > when(a) ? b : a), t = A[chs[last].id];
+    if (t && ord.some(o => A[chs[o.ch].id] === t && o.ch >= fi && o.ch < e && !read.has(chs[o.ch].id))) for (const i of [...lim.keys()]) if (A[chs[i].id] !== t) lim.delete(i);
+    let k = ord.length - 1; while (k >= 0 && !(lim.has(ord[k].ch) && ord[k].i <= lim.get(ord[k].ch))) k--;
     if (k < 0) return null; const { ch: ci, i: page } = ord[k], p = Places.own(g, ci), here = p && p.page === page; let flat = page + 1; for (let i = 0; i < ci; i++) flat += chs[i].pages.length;
     return { ci, page, flat, frac: here ? p.frac : undefined, anchor: here ? p.anchor : undefined, at };
   },
   /* what the Continue button of folder fi says and does (0: the whole gallery): the same everywhere */
   resume(g, fi, hid) {
     const pl = Places.of(g, fi), done = !!pl && Places.done(g, fi, pl, hid);
-    return { pl, done, label: !pl ? 'Start reading' : done ? 'Read again' : `Continue · p. ${pl.page + 1}`, way: pl && !done ? placeWay(g, fi, pl.ci) : '', go: pl && !done ? () => go('reader', { id: g.id, ch: pl.ci, page: pl.page, place: 1 }) : null };
+    return { pl, done, label: !pl ? 'Start reading' : done ? 'Read again' : `Continue · p. ${pl.page + 1}`, way: pl && !done ? placeWay(g, fi, pl.ci) : '', go: !pl ? null : done ? async () => { const o = await Places.restart(g.id, g.chapters[fi].id, hid); if (o) go('reader', { id: g.id, ch: o.ch, page: o.i }); } : () => go('reader', { id: g.id, ch: pl.ci, page: pl.page, place: 1 }) };
   },
   /* was it read to the last page of the folder? (with two pages at a time the last but one is noted) */
   done(g, fi, p, hid) {
     const e = Tree.end(g.chapters, fi), last = Tree.order(g.chapters, hid || null).filter(o => o.ch >= fi && o.ch < e).pop();
     return !!(p && last && last.ch === p.ci && p.page >= last.i - 1 && (g.read || []).includes(g.chapters[p.ci].id));
   },
-  carry(src, dst, chIds) { for (const id of chIds) if (src.places && src.places[id]) { (dst.places = dst.places || {})[id] = src.places[id]; delete src.places[id]; } },
+  carry(src, dst, chIds) { for (const k of ['places', 'again']) for (const id of chIds) if (src[k] && src[k][id]) { (dst[k] = dst[k] || {})[id] = src[k][id]; delete src[k][id]; } },
   prune(g) {
-    if (g.places) { const ok = new Set(g.chapters.map(c => c.id)); for (const k of Object.keys(g.places)) if (!ok.has(k)) delete g.places[k]; if (!Object.keys(g.places).length) delete g.places; }
+    const ok = new Set(g.chapters.map(c => c.id)); for (const w of ['places', 'again']) if (g[w]) { for (const k of Object.keys(g[w])) if (!ok.has(k)) delete g[w][k]; if (!Object.keys(g[w]).length) delete g[w]; }
     if (g.marks) { for (const k of Object.keys(g.marks)) if (!(g.meta || {})[k]) delete g.marks[k]; if (!Object.keys(g.marks).length) delete g.marks; }
   },
 };
