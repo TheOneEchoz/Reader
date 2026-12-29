@@ -1,5 +1,15 @@
 [
  {
+  "v": 183,
+  "name": "1.24.0-beta.29",
+  "date": "2026-12-29",
+  "beta": true,
+  "items": [
+   "Fixed: pages that showed as a broken picture. It happened to pages you opened or jumped to after scrolling past hundreds of covers and previews; the pages themselves were never damaged.",
+   "A page that does not load is tried once more by itself, and is no longer kept broken until you leave."
+  ]
+ },
+ {
   "v": 182,
   "name": "1.24.0-beta.28",
   "date": "2026-12-29",

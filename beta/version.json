@@ -1,6 +1,6 @@
 {
- "version": 182,
- "name": "1.24.0-beta.28",
+ "version": 183,
+ "name": "1.24.0-beta.29",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
@@ -106,7 +106,7 @@
   }
  },
  "notes": [
-  "The name of the folder you come into while reading is one small line in the bottom corner, no longer a box in the middle of the page.",
-  "Book: the empty page beside a chapter's first page no longer has a dashed line around it."
+  "Fixed: pages that showed as a broken picture. It happened to pages you opened or jumped to after scrolling past hundreds of covers and previews; the pages themselves were never damaged.",
+  "A page that does not load is tried once more by itself, and is no longer kept broken until you leave."
  ]
 }

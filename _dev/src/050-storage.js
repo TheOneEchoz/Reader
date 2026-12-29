@@ -201,10 +201,12 @@ function imgURL(id, store = 'images') {
     if (!b) return null;
     const u = URL.createObjectURL(b); URLS.set(key, u);
     const max = 420; // keep thumbnails and nearby pages alive
-    if (URLS.size > max) for (const [k, v] of URLS) { if (URLS.size <= max - 40) break; if (k[0] === 'i' && !PIN.has(k.slice(1))) { URLS.delete(k); URL.revokeObjectURL(v); } }
+    // (the pages used last stay: one that was made just now is still on its way to the screen)
+    if (URLS.size > max) { const old = [...URLS.keys()].filter(k => k[0] === 'i').slice(0, -40); for (const k of old) { if (URLS.size <= max - 40) break; if (!PIN.has(k.slice(1))) dropURL(k); } }
     return u;
   }).catch(() => { PENDING.delete(key); return null; });
   PENDING.set(key, p); return p;
 }
+function dropURL(k) { if (URLS.has(k)) { URL.revokeObjectURL(URLS.get(k)); URLS.delete(k); } }
 function forgetURL(id) { for (const s of ['i', 't']) { const k = s + id; if (URLS.has(k)) { URL.revokeObjectURL(URLS.get(k)); URLS.delete(k); } } }
 

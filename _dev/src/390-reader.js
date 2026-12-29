@@ -140,11 +140,15 @@ function getPage(key) {
   const id = key;
   if (PRE.has(key)) return PRE.get(key);
   const [pid, v] = key.split('#');
-  const p = Lay.url(R.g, pid, v == null ? null : +v).then(async u => {
-    if (!u) return null;
+  const g = R.g, p = Lay.url(g, pid, v == null ? null : +v).then(async u => {
+    if (!u) { if (PRE.get(key) === p) PRE.delete(key); return null; } // (looked for again the next time: it may have arrived by then)
     if (isVideo(R.g, pid)) { const v = await Vid.make(u); READY.add(id); return v; }
-    const img = new Image(); img.decoding = 'async'; img.draggable = false; img.src = u;
-    try { await img.decode(); } catch (e) { }
+    const make = async u => { const img = new Image(); img.decoding = 'async'; img.draggable = false; img.src = u; try { await img.decode(); } catch (e) { } return img; };
+    let img = await make(u);
+    if (!img.naturalWidth && PRE.get(key) === p) { // it did not load: made anew once, and never kept broken
+      Lay.anew(pid, v); u = await Lay.url(g, pid, v == null ? null : +v); if (u) img = await make(u);
+      if (!img.naturalWidth) { if (PRE.get(key) === p) PRE.delete(key); return null; }
+    }
     if (Trim.on(pid)) img._trim = Trim.look(img, key);
     READY.add(id);
     return img;
@@ -203,7 +207,7 @@ async function renderPaged() {
   }
   const nodes = await Promise.all(idxs.map(async idx => {
     const img = await getPage(R.pages[idx].k);
-    return img ? label(img, idx) : h('div', { class: 'missing' }, 'Page missing');
+    return img ? label(img, idx) : h('div', { class: 'missing' }, 'This page could not be opened');
   }));
   if (tok !== R.tok) return;
   showSpread(nodes, !shown);
@@ -445,7 +449,8 @@ function loadPg(el) {
   el.append(img);
   const pg = R.pages[+el.dataset.i]; Parts.all('stripPage', el, pg);
   if (Trim.on(pg.id)) { if (Trim.boxes.has(pg.k)) Trim.show(img, Trim.boxes.get(pg.k)); else img.addEventListener('load', () => { const b = Trim.look(img, pg.k); if (!b || !img.isConnected) return; Trim.show(img, b); stripSize(el, pg); }, { once: true }); }
-  Lay.url(R.g, pg.id, pg.v).then(u => { if (u && el._want && img.isConnected) img.src = u; });
+  const g = R.g, put = () => Lay.url(g, pg.id, pg.v).then(u => { if (u && el._want && img.isConnected) img.src = u; });
+  img.addEventListener('error', () => { if (img.isConnected) { Lay.anew(pg.id, pg.v); put(); } }, { once: true }); put(); // (one that did not load is made anew, once)
 }
 /* a page takes its real place once its margins are known; what is on the screen stays where it is */
 function stripSize(el, pg) {

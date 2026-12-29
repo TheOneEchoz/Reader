@@ -58,6 +58,8 @@ const Lay = {
     return url;
   },
   drop(id) { const c = this.cache.get(id); if (c) { this.cache.delete(id); setTimeout(() => c.url.then(u => u && URL.revokeObjectURL(u)), 4000); } },
+  /* a picture that did not load: its address is made again */
+  anew(id, v) { this.drop(v != null ? id + '#' + v : id); dropURL('i' + id); },
   /* after a change: forget the old picture (fast) … */
   forget(id) {
     for (const k of [...this.cache.keys()]) if (k === id || k.startsWith(id + '#')) this.drop(k);
