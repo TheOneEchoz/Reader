@@ -1,4 +1,4 @@
-/* add-on video 4 */
+/* add-on video 5 */
 /* ================= video tools ================= */
 const VT_RATES = [.5, .75, 1, 1.25, 1.5, 2], VT_LONG = 60; // (videos of a minute or more go on where one stopped)
 const Vt = { el: null, pid: null, cues: null, subOf: null, box: null, cut: 0, loop: null, round: 0, own: false, told: false };
@@ -74,13 +74,14 @@ function vtApply() {
 }
 /* ---- loops: a part goes round until the screen is tapped; then it is played to its end once more, and goes on ----
    Vt.loop: the one it is in { i, out: tapped }. Seeking somewhere else leaves it, and it starts anew when it is reached again */
+const VT_IN = .001; // (a start that is right where one picture ends and the next begins showed the one before it for a moment: so much further in, it is always the right one)
 const vtLoops = el => { const [a, z] = Vid.span(el); return (Vrec.of(R.g, Vt.pid).loops || []).map(([x, y]) => [Math.max(x, a), z ? Math.min(y, z - .04) : y]); };
 function vtRound(el) {
   clearTimeout(Vt.round); if (el !== Vt.el || !R.g) return; const t = el.currentTime, L = vtLoops(el), now = Vt.loop && L[Vt.loop.i];
   if (Vt.loop && (!now || t < now[0] - .2 || t >= now[1] + 1 || (Vt.loop.out && t >= now[1] - .005))) Vt.loop = null;
   if (!Vt.loop) { const i = L.findIndex(([a, b]) => b - a > .15 && t >= a && t < b - .03); if (i < 0) { const next = Math.min(...L.map(l => l[0]).filter(a => a > t)); if (!el.paused && next - t < .5) Vt.round = setTimeout(() => vtRound(el), (next - t) * 1000 / el.playbackRate + 5); return; } Vt.loop = { i, out: false }; if (!Vt.told && !el.paused) { Vt.told = true; rToast('', 'Tap to go on'); } }
   const [a, b] = L[Vt.loop.i]; if (el.paused || el.seeking) return;
-  if (!Vt.loop.out && t >= b - .015) { Vt.own = true; el.currentTime = a; return; }
+  if (!Vt.loop.out && t >= b - .015) { Vt.own = true; el.currentTime = a + VT_IN; return; }
   if (b - t < .5) Vt.round = setTimeout(() => vtRound(el), Math.max(4, (b - t) * 1000 / el.playbackRate));
 }
 /* the screen was tapped: true if that was for the loop */
@@ -148,7 +149,7 @@ function vtSheet() {
       row('Cut', cut('a', 'Starts at', a), cut('b', 'Ends at', b), v.a || v.b ? h('div', {}, h('button', { class: 'btn small', type: 'button', id: 'vt-whole', onclick: () => put({ a: null, b: null }) }, icon('undo'), 'Use the whole video')) : null, h('p', { class: 'hint' }, 'For the exact place, hold the knob of the video’s bar: a finer one opens. Only what is played changes. The video itself stays whole, so you can always undo this.')),
       row('Loops', ...(v.loops || []).map(([x, y], i, all) => { const lo = i ? all[i - 1][1] : a, hi = all[i + 1] ? all[i + 1][0] : b || 1e9, to = (p, q) => put({ loops: all.map((l, j) => j === i ? [vtMs(p), vtMs(q)] : l) });
           const edge = (l, at, set) => h('div', { class: 'vtcut' }, h('b', {}, l), h('span', { class: 'num' }, vtTime(at, 2)), h('button', { class: 'btn small', type: 'button', onclick: () => set(vtHere(el.currentTime)) }, 'Set to here'), ...[-.1, .1].map(s => h('button', { class: 'iconbtn', type: 'button', 'aria-label': `Loop ${i + 1}: ${l.toLowerCase()} a little ${s < 0 ? 'earlier' : 'later'}`, onclick: () => { set(at + s); seek(at + s); } }, s < 0 ? '−' : '+')));
-          return h('div', { class: 'stack', 'data-loop': i, style: 'gap:4px;margin-bottom:10px' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', {}, `Loop ${i + 1}`), h('span', { class: 'row' }, h('button', { class: 'btn small ghost', type: 'button', 'data-try': i, onclick: () => { if (!live()) return; Vt.loop = null; el.currentTime = Math.max(a, x); el._stopped = false; Vid.play(el); } }, icon('play'), 'Try it'), h('button', { class: 'iconbtn', type: 'button', 'aria-label': `Remove loop ${i + 1}`, onclick: () => { const l = all.filter((_, j) => j !== i); put({ loops: l.length ? l : null }); } }, icon('x')))),
+          return h('div', { class: 'stack', 'data-loop': i, style: 'gap:4px;margin-bottom:10px' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', {}, `Loop ${i + 1}`), h('span', { class: 'row' }, h('button', { class: 'btn small ghost', type: 'button', 'data-try': i, onclick: () => { if (!live()) return; Vt.loop = null; el.currentTime = Math.max(a, x) + VT_IN; el._stopped = false; Vid.play(el); } }, icon('play'), 'Try it'), h('button', { class: 'iconbtn', type: 'button', 'aria-label': `Remove loop ${i + 1}`, onclick: () => { const l = all.filter((_, j) => j !== i); put({ loops: l.length ? l : null }); } }, icon('x')))),
             edge('Starts at', x, t => { t = Math.max(lo, t); if (t > y - .3) return toast('The start has to come before the end.'); to(t, y); }), edge('Ends at', y, t => { t = Math.min(hi, t); if (t < x + .3) return toast('The end has to come after the start.'); to(x, t); })); }),
         h('div', {}, h('button', { class: 'btn small', type: 'button', id: 'vt-loop', onclick: () => { const t = vtHere(el.currentTime), l = v.loops || [], next = Math.min(b || 1e9, ...l.map(x => x[0]).filter(x => x > t)); if (l.some(([x, y]) => t >= x && t < y)) return toast('There is a loop here already.'); if (next - t < .3) return toast('There is not enough room for a loop here.'); put({ loops: [...l, [t, vtMs(Math.min(next, t + 2))]].sort((x, y) => x[0] - y[0]) }); } }, icon('loop'), 'Add a loop from here')),
         h('p', { class: 'hint' }, 'When the video gets to a loop, that part goes round. Tap the screen, or press Space, and it goes on after that round.')),

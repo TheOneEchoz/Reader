@@ -68,12 +68,12 @@
    "sha256": "65ddcbf8c893ef030ec71b589056ffd584739d44bbcea7b3186c825114abd506"
   },
   "video": {
-   "v": 4,
+   "v": 5,
    "app": 180,
-   "new": "The point of the finer bar’s window stays at the middle of the part it shows",
+   "new": "Loops no longer show the picture before their start for a moment",
    "file": "addon-video.js",
-   "size": 27091,
-   "sha256": "de7018a017833adf8ded728f5302aa58c8df1cb255b8269e433bff6a41b2e2b2"
+   "size": 27283,
+   "sha256": "e6908baa1a7db6db0b83f37be940d945c46cd998cf0a12a39a50321bbc55a67f"
   },
   "buttons": {
    "v": 1,

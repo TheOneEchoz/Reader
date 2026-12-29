@@ -30,11 +30,11 @@
    "sha": "4df40d1e27723b29045a81eff0599b4d9c59add2fc39f5e9ea23b4b729858840"
   },
   "video": {
-   "v": 4,
+   "v": 5,
    "base": 2,
    "app": 180,
-   "sha": "ebfec66474c9fdcb86e5bc496d72b90f123de6442da2923f08d90e07bb82ba4c",
-   "new": "The point of the finer bar’s window stays at the middle of the part it shows"
+   "sha": "314f1ba0d28b4e335a8df811e2d3171e790f1b3c79a10ce6616e2ef7e2408df7",
+   "new": "Loops no longer show the picture before their start for a moment"
   },
   "buttons": {
    "v": 1,
