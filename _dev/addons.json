@@ -50,6 +50,17 @@
    "name": "From a web page",
    "about": "Paste the address of a web page and choose which of its images, videos and files to add, or paste the address of a file itself. Files are those that you or your add-ons can open, like ZIP, PDF or games. All of it is encrypted like the rest of your library.",
    "new": "Shows what the page says about itself, like the series, who made it and its tags, and adds it with the images. Streamed videos without copy protection are put together into ordinary ones (this needs the newest app file)."
+  },
+  "notes": {
+   "v": 1,
+   "base": 0,
+   "name": "Notes",
+   "about": "A small notepad you can open over a game while you play it, or over a page while you read. Each game and gallery has its own notes, and there is one for everything else. They are encrypted like the rest of your library.",
+   "adds": "A notepad button in games and in the reader's top bar.",
+   "icon": "list",
+   "new": "The first version.",
+   "app": 178,
+   "sha": "a4a9786be299d670563504b11a5c72dc5e579546d9414f278b1f9c3eea5d46d8"
   }
  }
 }

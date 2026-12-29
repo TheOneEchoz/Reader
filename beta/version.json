@@ -82,6 +82,18 @@
    "file": "addon-site.js",
    "size": 24253,
    "sha256": "545ca5b3f04e4c0a4e143e129c1c822014b8ca2363a145a76f7a30438a90a1dd"
+  },
+  "notes": {
+   "v": 1,
+   "app": 178,
+   "name": "Notes",
+   "about": "A small notepad you can open over a game while you play it, or over a page while you read. Each game and gallery has its own notes, and there is one for everything else. They are encrypted like the rest of your library.",
+   "adds": "A notepad button in games and in the reader's top bar.",
+   "icon": "list",
+   "new": "The first version.",
+   "file": "addon-notes.js",
+   "size": 11296,
+   "sha256": "1bb84fe832862debe7cd9bbebc905c1a72c8244098235b94477365567ecaa988"
   }
  },
  "notes": [

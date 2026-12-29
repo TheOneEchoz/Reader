@@ -64,7 +64,7 @@ for p, x in parts.items():
     body = f'/* add-on {p} {a["v"]} */\n' + code(p)
     open(os.path.join(out, x['file']), 'w', encoding='utf-8', newline='\n').write(body)
     raw = body.encode('utf-8'); addons[p] = {'v': a['v'], 'app': a['app'], **{k: a[k] for k in ('name', 'about', 'adds', 'icon', 'desk', 'opens', 'new') if k in a}, 'file': x['file'], 'size': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
-rep(r"const ADDON_BASE = \{\}; // replaced[^\n]*", "const ADDON_BASE = " + json.dumps({p: a['base'] for p, a in listed['addons'].items()}) + ';')
+rep(r"const ADDON_BASE = \{\}; // replaced[^\n]*", "const ADDON_BASE = " + json.dumps({p: a['base'] for p, a in listed['addons'].items() if a['base']}) + ';')
 json.dump({'addons': addons}, open(os.path.join(out, 'addons.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8', newline='\n').write(src)
 pics = os.path.join(here, 'addon-pictures')  # what the store shows of each
