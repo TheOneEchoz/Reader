@@ -262,7 +262,6 @@ function inheritedTags(g, key) {
 /* Own tags first, then inherited ones. */
 function allTagsOf(g, key) { const own = tagsOf(g, key); return own.concat(inheritedTags(g, key).map(e => e.t).filter(t => !own.some(o => tagEq(o, t)))); }
 function layMark(g, id) { const L = Lay.of(g, id); return L ? h('span', { class: 'laymark', title: plural(L.list.length, 'layer') }, icon('layers'), h('span', { class: 'num' }, L.list.length)) : null; }
-function tagMark(list) { return list.length ? h('span', { class: 'tagmark', title: list.map(t => '#' + t).join(' ') }, icon('tag'), h('span', {}, list[0] + (list.length > 1 ? ` +${list.length - 1}` : ''))) : null; }
 /* A text box with a dropdown of the tags that already exist and fit what was typed. */
 function tagPicker({ id, input, placeholder, onPick, exclude = () => false, allowNew = true, refocus = true, showEmpty = true }) {
   const inp = input || h('input', { class: 'text', type: 'search', placeholder });

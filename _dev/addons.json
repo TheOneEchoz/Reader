@@ -1,5 +1,5 @@
 {
- "main": 178,
+ "main": 179,
  "addons": {
   "games": {
    "v": 4,
@@ -53,7 +53,7 @@
   },
   "notes": {
    "v": 1,
-   "base": 0,
+   "base": 1,
    "name": "Notes",
    "about": "A small notepad you can open over a game while you play it, or over a page while you read. Each game and gallery has its own notes, and there is one for everything else. They are encrypted like the rest of your library.",
    "adds": "A notepad button in games and in the reader's top bar.",

@@ -1,5 +1,17 @@
 [
  {
+  "v": 179,
+  "name": "1.24.0-beta.25",
+  "date": "2026-12-29",
+  "beta": true,
+  "items": [
+   "The library starts with what you read last: its picture, with a paper band around it like the ones on Japanese books. Tap it to go on.",
+   "Nothing lies on the covers any more. Tags, and what is read, are written under them. A book has an edge, and one with folders inside looks like a stack.",
+   "While you read, the menu covers much less of the page. Layout, Zoom, Chapters and Settings are at the bottom; the bookmark moved to the top.",
+   "Red now means the main thing to do, or how far you have read. Switches, tags and links are no longer red."
+  ]
+ },
+ {
   "v": 178,
   "name": "1.24.0-beta.24",
   "date": "2026-12-28",

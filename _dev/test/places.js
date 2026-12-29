@@ -28,7 +28,11 @@ run(async () => {
   // bookmarks
   await p.evaluate(async i => { const g = await S.gal(i.g); g.prefs = {}; await saveGallery(g); }, id); await stay(id.One, 1);
   const ui = async () => { if (!(await p.evaluate(() => reader.classList.contains('ui')))) { await p.keyboard.press('m'); await p.waitForTimeout(350); } };
-  await ui(); ok('not marked yet', await p.getAttribute('#rMark', 'aria-pressed') === 'false'); await p.click('#rMark'); await p.waitForFunction(() => document.querySelector('#rMark').getAttribute('aria-pressed') === 'true'); ok('a tap marks the page', true); await shot('mark-reader');
+  await ui(); const hid = async () => p.evaluate(() => [rModes.hidden, rZoomBar.hidden, rbot.offsetHeight]), low = await hid();
+  await p.click('#rLayout'); const lay = await hid(); await p.click('#rZoom'); const zo = await hid(); await p.click('#rZoom'); const shut = await hid();
+  ok('layout and zoom open from their buttons, one at a time', low[0] && low[1] && !lay[0] && lay[1] && zo[0] && !zo[1] && shut[0] && shut[1], { low, lay, zo, shut });
+  await p.click('#rLayout'); await p.evaluate(() => { toggleUI(false); }); await p.waitForTimeout(150); await ui(); ok('closed again when the menu comes back', (await hid())[0] && (await hid())[2] === low[2], await hid());
+  ok('not marked yet', await p.getAttribute('#rMark', 'aria-pressed') === 'false'); await p.click('#rMark'); await p.waitForFunction(() => document.querySelector('#rMark').getAttribute('aria-pressed') === 'true'); ok('a tap marks the page', true); await shot('mark-reader');
   await p.evaluate(() => step(1)); await p.waitForTimeout(200); ok('the next page is not', await p.getAttribute('#rMark', 'aria-pressed') === 'false'); await p.evaluate(() => step(1)); await p.waitForTimeout(100); await p.keyboard.press('b'); await p.waitForTimeout(500);
   const marks = () => p.evaluate(async i => { const g = await S.gal(i); return Marks.list(g).map(o => g.meta[o.id][2]).join(); }, id.g); ok('B marks too', await marks() === 'a2.png,a4.png', await marks());
   await ui(); await p.click('#rChapters'); await p.waitForSelector('#rMarks'); ok('the list of chapters leads to them', await text('#rMarks') === 'Bookmarks (2)'); await p.click('#rMarks'); await p.waitForSelector('#mark-list .markrow'); await p.waitForTimeout(300); await shot('mark-list');

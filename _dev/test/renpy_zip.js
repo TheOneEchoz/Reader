@@ -34,7 +34,7 @@ let fails = 0; const ok = (n, c, x = '') => { if (!c) fails++; console.log((c ? 
   // library card
   await p.evaluate(() => go('library')); await p.waitForTimeout(800);
   const card = await p.$$eval('#v-library .btile', a => a.map(e => e.innerText.replace(/\s+/g, ' ')).join(' | '));
-  ok('the library shows it as a game', /GAME the question Ren'Py game · 14 MB/.test(card), card);
+  ok('the library shows it as a game', /the question Ren'Py game · 14 MB/.test(card), card);
   // delete it: everything it stored goes
   const before = await p.evaluate(async () => (await ST.keys('images')).length);
   await p.evaluate(async () => { const g = (await S.gals()).find(x => x.game); go('detail', { id: g.id }); }); await p.waitForTimeout(800);

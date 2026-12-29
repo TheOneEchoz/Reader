@@ -223,7 +223,7 @@ function openAddons() {
         h('button', { class: 'addonname', type: 'button', 'data-f': 'n:' + a.id, 'aria-expanded': String(shown), 'aria-controls': 'about-' + a.id, onclick: () => { shown ? open.delete(a.id) : open.add(a.id); draw(); } },
           icon(a.icon), h('b', {}, a.name), a.beta ? h('span', { class: 'appbeta' }, 'Beta') : null, nw ? h('span', { class: 'appbeta appnew' }, 'Update') : null, icon('chevr')),
         has ? h('button', { class: 'switch', type: 'button', role: 'switch', id: `app-${on ? 'remove' : 'get'}-${a.id}`, 'data-f': 's:' + a.id, 'aria-checked': String(on), 'aria-label': a.name, disabled: wait, onclick: turn })
-          : h('button', { class: 'btn small primary addonget', type: 'button', id: `app-get-${a.id}`, 'data-f': 's:' + a.id, 'aria-label': `Get ${a.name}`, disabled: wait, onclick: turn }, wait ? 'Getting…' : 'Get')),
+          : h('button', { class: 'btn small addonget', type: 'button', id: `app-get-${a.id}`, 'data-f': 's:' + a.id, 'aria-label': `Get ${a.name}`, disabled: wait, onclick: turn }, wait ? 'Getting…' : 'Get')),
       h('div', { class: 'addonabout', id: 'about-' + a.id, hidden: !shown }, shown ? addonPicture(a) : null, text(a.about), text((on ? 'Adds ' : 'It adds ') + a.adds.charAt(0).toLowerCase() + a.adds.slice(1)),
         a.beta ? text('In beta: it is still being developed, and may not work well everywhere yet.') : null,
         a.needs || also.length ? text([a.needs ? `It needs ${names(a.needs.map(n => Addons.get(n)))}.` : '', also.length ? `${names(also)} ${also.length > 1 ? 'are' : 'is'} turned ${on ? 'off' : 'on'} with it.` : ''].filter(Boolean).join(' ')) : null,

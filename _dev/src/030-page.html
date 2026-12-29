@@ -23,25 +23,29 @@
     <div class="tt"><b id="rTitle"></b><span id="rChap"></span></div>
     <button class="iconbtn" id="rLayers" aria-label="Layers" hidden></button>
     <button class="iconbtn" id="rSound" aria-label="Sounds for this page"></button>
-    <button class="iconbtn" id="rChapters" aria-label="Chapters"></button>
+    <button class="iconbtn" id="rMark" aria-label="Bookmark this page" aria-pressed="false"></button>
     <button class="iconbtn" id="rFull" aria-label="Full screen"></button>
     <button class="iconbtn" id="rLock" aria-label="Lock"></button>
-    <button class="iconbtn" id="rSettings" aria-label="Settings"></button>
   </header>
   <footer id="rbot" class="rbar">
+    <div class="rb-panel rb-modes" id="rModes" role="group" aria-label="Page layout" hidden></div>
+    <div class="rb-panel rb-zoom" id="rZoomBar" role="group" aria-label="Zoom" hidden>
+      <button class="iconbtn" id="rZoomOut" aria-label="Zoom out"></button>
+      <button class="zlbl" id="rZoomLbl">100%</button>
+      <button class="iconbtn" id="rZoomIn" aria-label="Zoom in"></button>
+      <button class="zopt" id="rZoomOpts" aria-label="Zoom options">Fit screen</button>
+    </div>
     <div class="rb-row">
       <button class="iconbtn" id="rPrevCh" aria-label="Previous chapter"></button>
       <div class="rb-slider"><span class="lbl" id="rLabel"></span><input type="range" id="rRange" min="1" max="1" value="1" aria-label="Page in chapter"></div>
       <button class="iconbtn" id="rNextCh" aria-label="Next chapter"></button>
     </div>
-    <div class="rb-zoom">
-      <button class="iconbtn" id="rZoomOut" aria-label="Zoom out"></button>
-      <button class="zlbl" id="rZoomLbl">100%</button>
-      <button class="iconbtn" id="rZoomIn" aria-label="Zoom in"></button>
-      <button class="zopt" id="rZoomOpts" aria-label="Zoom options">Fit screen</button>
-      <button class="iconbtn" id="rMark" aria-label="Bookmark this page" aria-pressed="false"></button>
+    <div class="rb-tools">
+      <button id="rLayout" aria-expanded="false" aria-controls="rModes"></button>
+      <button id="rZoom" aria-expanded="false" aria-controls="rZoomBar"></button>
+      <button id="rChapters"></button>
+      <button id="rSettings"></button>
     </div>
-    <div class="rb-modes" id="rModes"></div>
   </footer>
 </section>
 

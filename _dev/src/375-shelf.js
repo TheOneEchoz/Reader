@@ -13,6 +13,13 @@ function menuSheet(title, items) {
 }
 /* a long path starts at its end: the nearest folder is the one to go to */
 const crumbsEnd = v => requestAnimationFrame(() => { const c = $('.appbar .crumbs', v); if (c) c.scrollLeft = c.scrollWidth; });
+/* the last thing read, with a paper band around it like the obi of a Japanese book: the whole of it goes on reading.
+   Its picture is shown larger than a tile, so the page itself follows the small one. */
+function nowBand(n, go) {
+  const img = thumbImg(n.cover); if (n.full) imgURL(n.full).then(async u => { if (!u) return; const big = new Image(); big.src = u; await big.decode(); img.src = u; }).catch(() => { });
+  return h('button', { class: 'now readbtn', onclick: go, 'aria-label': `Continue ${n.title}, page ${n.page} of ${n.pages}` }, h('span', { class: 'nowpic' }, img),
+    h('span', { class: 'obi' }, h('span', { class: 'obitext' }, h('b', {}, n.title), h('span', { class: 'num' }, `Continue on page ${n.page} of ${n.pages}`)), h('span', { class: 'obigo' }, icon('play')), h('i', { style: `width:${clamp(100 * n.page / n.pages, 2, 100).toFixed(1)}%` })));
+}
 function shelfPage(v, P) {
   if (SH.at !== P.at) { shelfForget(); SH.at = P.at; }
   if (SH.off) SH.off.abort(); SH.off = new AbortController(); const signal = SH.off.signal;
@@ -24,11 +31,13 @@ function shelfPage(v, P) {
   const act = async fn => { if (undoBox) undoBox.finish(false); await fn(); };
   /* after a change: draw the place again, and offer to take it back */
   const done = async (text, undo) => { sel.clear(); SH.on = false; await P.redraw(); if (undo) undoToast(text, async () => { await undo(); await P.redraw(); }); else if (text) toast(text, 3000); };
+  /* what else there is to say goes under the picture, not on it */
+  const notes = it => { const says = [it.chip].flat().filter(Boolean), tags = it.tags || []; return !says.length && !tags.length ? null : h('span', { class: 'bnote', title: tags.map(t => '#' + t).join(' ') || null }, says.length ? h('strong', {}, says.join(', ')) : null, tags.length ? h('span', {}, '#' + tags[0] + (tags.length > 1 ? ` +${tags.length - 1}` : '')) : null); };
   const tile = it => {
-    const el = h('button', { class: `btile ${it.kind}` + (it.current ? ' current' : '') + (it.off ? ' off' : ''), 'aria-label': it.label, onclick: e => {
+    const el = h('button', { class: `btile ${it.kind}` + (it.many ? ' many' : '') + (it.current ? ' current' : '') + (it.off ? ' off' : ''), 'aria-label': it.label, onclick: e => {
       if (it.k && (selecting() || e.shiftKey)) return toggle(it.k, e); it.open(); } },
-      h('span', { class: 'bthumb' }, pic(it.thumb), it.kind === 'folder' ? h('span', { class: 'bfold' }, icon('folder')) : null, it.marks || null, it.chip ? h('span', { class: 'bchip' + (it.dim ? ' done' : '') }, it.chip) : null, it.bar ? h('span', { class: 'bar' }, h('i', { style: `width:${Math.max(4, it.bar).toFixed(1)}%` })) : null),
-      h('span', { class: 'bcap' }, h('b', { class: it.kind === 'page' ? 'num' : null }, look === 'list' && it.long || it.name), it.sub ? h('span', { class: 'num' }, it.sub) : null, look === 'list' && it.more ? h('span', {}, it.more) : null));
+      h('span', { class: 'bthumb' }, pic(it.thumb), it.marks || null, it.bar ? h('span', { class: 'bar' }, h('i', { style: `width:${Math.max(4, it.bar).toFixed(1)}%` })) : null),
+      h('span', { class: 'bcap' }, h('b', { class: it.kind === 'page' ? 'num' : null }, look === 'list' && it.long || it.name), it.sub ? h('span', { class: 'num' }, it.sub) : null, look === 'list' && it.more ? h('span', {}, it.more) : null, notes(it)));
     if (it.k) { el.dataset.k = it.k; el.dataset[{ G: 'gid', g: 'gid', c: 'cid', p: 'id' }[it.k[0]]] = it.k.slice(2); }
     return el;
   };
@@ -76,13 +85,13 @@ function shelfPage(v, P) {
   if (finding) findBox.append(...[P.searchBox ? P.searchBox(search, drawGrid) : search, P.chips(drawGrid)].flat().filter(Boolean));
   const findBtn = tool('search', 'Search', async () => { SH.find = !SH.find; SH.q = ''; if (!SH.find && P.lib) LIBTAGS = tqNew(); await P.redraw(); if (SH.find) { const i = $('.findbox input', v); if (i) i.focus(); } }, { 'aria-pressed': String(finding), 'data-act': 'search' });
   const none = h('div', { hidden: true }, P.none), hero = look === 'cover' && P.hero;
-  const title = P.lib ? h('h2', {}, P.title) : h('h1', {}, P.title), read = P.read ? h('div', { class: 'row readrow' }, h('button', { class: 'btn primary readbtn', onclick: P.read.go }, icon('play'), h('span', {}, P.read.label)), P.read.start ? h('button', { class: 'btn ghost', onclick: P.read.start }, 'From the start') : null) : null;
+  const title = P.lib ? h('h2', {}, P.title) : h('h1', {}, P.title), read = P.now && !hero ? nowBand(P.now, P.read.go) : P.read ? h('div', { class: 'row readrow' }, h('button', { class: 'btn primary readbtn', onclick: P.read.go }, icon('play'), h('span', {}, P.read.label)), P.read.start ? h('button', { class: 'btn ghost', onclick: P.read.start }, 'From the start') : null) : null;
   v.replaceChildren(h('div', { class: 'wrap' },
     h('header', { class: 'appbar' }, P.back ? tool('back', P.backLabel || 'Back', P.back) : null, h('div', { class: 'grow' }, P.top), P.bar || null,
       tool('lock', 'Lock', lockNow), tool('tune', 'Settings', () => openGlobalSettings())),
     P.banners || null,
-    P.empty ? P.empty : [h('div', { class: 'shead' }, h('div', { class: 'grow' }, hero ? null : title, h('div', { class: 'sub num' }, P.count)), h('div', { class: 'stools' }, findBtn, lookBtn, selBtn, tool('more', 'More', () => menuSheet(P.title, P.menu(done)), { 'data-act': 'more' }))),
-      findBox, hero ? h('div', { class: 'hero' }, h('div', { class: 'cover' }, pic(P.hero.cover)), h('div', {}, h('h1', {}, P.hero.title), h('div', { class: 'sub num' }, P.hero.sub), read)) : read,
+    P.empty ? P.empty : [P.now && !hero ? read : null, h('div', { class: 'shead' }, h('div', { class: 'grow' }, hero ? null : title, h('div', { class: 'sub num' }, P.count)), h('div', { class: 'stools' }, findBtn, lookBtn, selBtn, tool('more', 'More', () => menuSheet(P.title, P.menu(done)), { 'data-act': 'more' }))),
+      findBox, hero ? h('div', { class: 'hero' }, h('div', { class: 'cover' }, pic(P.hero.cover)), h('div', {}, h('h1', {}, P.hero.title), h('div', { class: 'sub num' }, P.hero.sub), read)) : P.now ? null : read,
       P.about || null, P.note || null, info, grid, none]),
     P.empty ? '' : h('button', { class: 'btn primary fab', onclick: P.add }, icon('plus'), 'Add'), selbar);
   crumbsEnd(v);

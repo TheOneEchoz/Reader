@@ -340,7 +340,7 @@ function updateUI() {
   if (!c) { $('#rChap').textContent = ''; $('#rLabel').textContent = ''; $('#pnum').hidden = true; return; }
   const list = R.chPages[c.ch], n = list.length, posIn = k => list.indexOf(k) + 1;
   const L0 = c.v != null && Lay.of(g, c.id), comb = L0 && L0.presets[c.v] ? ` · ${L0.presets[c.v].name}` : '';
-  $('#rChap').textContent = (R.nums[c.ch] ? R.nums[c.ch] + ' · ' : '') + Tree.crumb(g.chapters, c.ch) + comb;
+  const where = Tree.crumb(g.chapters, c.ch); $('#rChap').textContent = !R.nums[c.ch] && !comb && where === g.title ? '' : (R.nums[c.ch] ? R.nums[c.ch] + ' · ' : '') + where + comb;
   const shown = paged(R.p.mode) ? currentIdx().map(posIn) : [posIn(R.pos)];
   const pageTxt = shown.length > 1 ? `${shown[0]}–${shown[1]}` : shown[0];
   $('#rLabel').textContent = `Page ${pageTxt} of ${n}`;
@@ -355,6 +355,7 @@ function updateUI() {
   $(pb).setAttribute('aria-label', 'Previous chapter'); $(nb).setAttribute('aria-label', 'Next chapter');
 }
 function drawModeButtons() {
+  $('#rLayout').replaceChildren(icon(R.p.mode), h('span', {}, 'Layout'));
   $('#rModes').replaceChildren(...['single', 'double', 'vertical', 'horizontal'].map(m => h('button', { 'aria-pressed': String(R.p.mode === m), onclick: () => setReaderPref('mode', m) }, icon(m), MODE_LABEL[m])),
     R.p.mode === 'double' ? h('button', { 'aria-label': 'Shift the page pairs of this chapter by one', onclick: () => {
       const c = R.pages[R.pos]; if (!c) return; const id = R.g.chapters[c.ch].id, cur = R.p.shift || [];
@@ -400,7 +401,12 @@ function rToast(small, big) {
   const t = $('#rtoast'); t.replaceChildren(small ? h('small', {}, small) : '', h('b', {}, big));
   t.style.opacity = 1; clearTimeout(rToastT); rToastT = setTimeout(() => t.style.opacity = 0, 1500);
 }
-const toggleUI = force => reader.classList.toggle('ui', force);
+const toggleUI = force => { const on = reader.classList.toggle('ui', force); if (!on) barPanel(); return on; };
+/* the page layouts, or the zoom, above the reader's four buttons: one at a time, and only when asked for, so that little of the page is covered */
+function barPanel(which) {
+  for (const [b, p] of [['#rLayout', '#rModes'], ['#rZoom', '#rZoomBar']]) { const on = p === which && $(p).hidden; $(p).hidden = !on; $(b).setAttribute('aria-expanded', String(on)); }
+  Vid.wake(); // (a video's own buttons stay above it)
+}
 
 /* ---- strip modes ---- */
 function teardownStrip() { if (R.io) { R.io.disconnect(); R.io = null; } strip.replaceChildren(); }
@@ -582,6 +588,7 @@ const FIT_LABEL = { screen: 'Whole page', width: 'Screen width', height: 'Screen
 function updateZoomUI() {
   if (!R.p) return;
   const z = curZoom(), [a, b] = zRange();
+  $('#rZoom').replaceChildren(icon('zoomin'), h('span', {}, Math.abs(z - 1) < .01 ? 'Zoom' : Math.round(z * 100) + '%')); $('#rZoom').setAttribute('aria-label', `Zoom, ${Math.round(z * 100)}%`);
   $('#rZoomLbl').textContent = Math.abs(z - 1) < .01 ? '100%' : Math.round(z * 100) + '%';
   $('#rZoomLbl').setAttribute('aria-label', `Zoom ${Math.round(z * 100)}%. Tap to reset`);
   $('#rZoomOut').disabled = z <= a + .001; $('#rZoomIn').disabled = z >= b - .001;
@@ -823,7 +830,8 @@ $('#rLayers').addEventListener('click', () => {
     onPick: k => { const at = R.pages.findIndex(x => x.id === id && x.v === k); if (at >= 0) { closeSheet(); goToIdx(at); } },
     onPresets: () => readerRebuild(id) });
 });
-$('#rBack').append(icon('back')); $('#rChapters').append(icon('list')); $('#rSettings').append(icon('tune')); $('#rFull').append(icon('full'));
+$('#rBack').append(icon('back')); $('#rChapters').append(icon('list'), h('span', {}, 'Chapters')); $('#rSettings').append(icon('tune'), h('span', {}, 'Settings'));
+$('#rLayout').addEventListener('click', () => barPanel('#rModes')); $('#rZoom').addEventListener('click', () => barPanel('#rZoomBar')); $('#rFull').append(icon('full'));
 $('#rBack').addEventListener('click', () => back());
 $('#rFull').addEventListener('click', async () => {
   if (ANDROID) { UI.fullscreen = UI.fullscreen === false; saveMeta(); return nativeScreen(); }

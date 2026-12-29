@@ -38,7 +38,7 @@ const PW = 'tutorialpass1', W = 390, H = 844;
       ok('manga: the tutorial is on the shelf', /How to use/.test(g.title) && g.n === 13 && g.ch.length === 4, g.ch.join(', '));
       ok('manga: one page at a time, from right to left', g.prefs.mode === 'single' && g.prefs.dir === 'rtl');
       ok('one page is two pages wide', g.size.filter(s => s === '2700x2025').length === 1 && g.size.filter(s => s === '1350x2025').length === 12, [...new Set(g.size)].join(' '));
-      ok('the shelf says what it is', await p.evaluate(() => /TUTORIAL/.test(document.querySelector('#v-library .btile').textContent)));
+      ok('the shelf says what it is', await p.evaluate(() => /Tutorial/.test(document.querySelector('#v-library .btile').textContent)));
       for (const w of [360, 390, 412]) { await p.setViewportSize({ width: w, height: H }); await p.waitForTimeout(200); const cut = await p.evaluate(() => { const m = document.querySelector('#v-library .wordmark'), r = document.createRange(); r.selectNodeContents(m); return r.getBoundingClientRect().right - m.parentElement.getBoundingClientRect().right; }); ok(`the app's name fits a screen ${w} wide`, cut <= 1, cut.toFixed(1)); }
       await p.setViewportSize({ width: W, height: H }); await p.waitForTimeout(200);
       const c = await choose(p, 'Manga'); ok('manga: its pages were drawn for it already', c.h0 === c.h1); await click(p, .08, .5); ok('manga: the left side turns the page', await turned(p, 4), String(await pos(p))); await click(p, .92, .5); ok('manga: the right side goes back', await turned(p, 3), String(await pos(p)));

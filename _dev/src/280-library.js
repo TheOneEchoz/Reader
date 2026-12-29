@@ -33,7 +33,7 @@ async function renderLibrary() {
     count: every ? `${galleriesN(every)} · ${plural(gals.reduce((n, g) => n + totalPages(g), 0), 'page')}${nHid && UI.showHid === false ? ` · ${nHid} hidden` : ''}` : 'Getting ready…',
     top: [h('div', { class: 'wordmark' }, h('span', { class: 'hanko' }, '本'), 'TANKŌBON'), APP_CHANNEL === 'beta' ? h('span', { class: 'betachip' }, 'EXPERIMENTAL') : null],
     bar: [Sync.st.enabled ? h('button', { class: 'syncpill', id: 'syncpill', onclick: openDevices, 'aria-label': 'Devices and sync' }, h('span', { class: 'sdot ' + Sync.status }), h('span', {}, pillText())) : null,
-      isStandalone() ? null : h('button', { class: 'btn small ' + (installEvt ? 'primary' : 'ghost'), onclick: doInstall }, installEvt ? 'Install app' : 'Install')],
+      isStandalone() ? null : h('button', { class: 'btn small ghost', onclick: doInstall }, installEvt ? 'Install app' : 'Install')],
     banners: [NATIVE ? h('div', { class: 'banner updbanner', id: 'updbanner', hidden: true }) : null,
       ST.folder ? h('div', { class: 'banner' }, h('p', { style: 'margin:0 0 8px' }, 'Your library is still in a phone folder, which is slow. Move it back into the app; nothing is lost.'),
         h('button', { class: 'btn small primary', onclick: () => moveStorage('app', () => renderLibrary()) }, 'Move back into the app')) : null,
@@ -44,6 +44,7 @@ async function renderLibrary() {
       h('div', { class: 'row', style: 'justify-content:center' }, h('button', { class: 'btn primary', onclick: () => openAddSheet() }, icon('plus'), 'Add a gallery'), h('button', { class: 'btn ghost', onclick: addTutorial }, 'Add the tutorial'))),
     none: h('p', { class: 'hint' }, 'Everything here is hidden. Show it from the ⋯ menu.'),
     hero: last ? { cover: coverId(last), title: last.title, sub: `${ago(last.lastReadAt)} · ${plural(totalPages(last), 'page')}` } : null,
+    now: last ? { cover: coverId(last), full: isVideo(last, coverId(last)) ? null : coverId(last), title: last.title, page: lp.flat, pages: totalPages(last) } : null,
     read: last ? { label: lookNow() === 'cover' ? `Continue · p. ${lp.page + 1}` : `Continue · ${last.title}`, go: () => go('reader', { id: last.id }) } : null,
     searchBox: (input, draw) => tagPicker({ id: 'lib-search', input, allowNew: false, refocus: true, showEmpty: true, onPick: t => { if (!tqModeOf(LIBTAGS, t)) LIBTAGS = tqSet(LIBTAGS, t, 'must'); SH.q = ''; draw(); P.drawChips(); }, exclude: n => !!tqModeOf(LIBTAGS, n) }),
     chips: draw => {
@@ -99,16 +100,16 @@ const kidsIn = (chs, i) => chs.slice(i + 1, Tree.end(chs, i)).filter(x => Tree.d
 const insideText = (chs, i, n) => { const f = kidsIn(chs, i); return `${f ? plural(f, 'folder') + ' · ' : ''}${plural(n, 'page')}`; };
 function galleryItem(g, tq) {
   const pi = progressInfo(g), tp = totalPages(g), done = pi && pi.flat >= tp, own = tagsOf(g, 'c:' + ((g.chapters[0] || {}).id));
-  return { k: 'G:' + g.id, kind: 'folder', name: g.title, sub: g.chapters[0] && g.chapters[0].root ? insideText(g.chapters, 0, tp) : plural(tp, 'page'), more: ago(g.lastReadAt), thumb: coverId(g), off: g.hide, bar: pi ? 100 * pi.flat / tp : 0,
-    marks: [tagMark(own), g.hide ? h('span', { class: 'offmark' }, icon('eyeoff')) : null], chip: g.sample ? (String(g.sample).startsWith('tut') ? 'TUTORIAL' : 'SAMPLE') : done ? 'READ' : null, dim: done && !g.sample,
+  return { k: 'G:' + g.id, kind: 'folder', name: g.title, sub: g.chapters[0] && g.chapters[0].root ? insideText(g.chapters, 0, tp) : plural(tp, 'page'), more: ago(g.lastReadAt), thumb: coverId(g), off: g.hide, bar: pi ? 100 * pi.flat / tp : 0, many: !!g.chapters[0] && kidsIn(g.chapters, 0) > 0, tags: own,
+    marks: [g.hide ? h('span', { class: 'offmark' }, icon('eyeoff')) : null], chip: g.sample ? (String(g.sample).startsWith('tut') ? 'Tutorial' : 'Sample') : done ? 'Read' : null,
     label: tq ? `Pages tagged ${tagLabel(tq)} in ${g.title}` : `Folder ${g.title}, ${plural(tp, 'page')}${g.hide ? ', hidden' : ''}`, open: () => go('detail', { id: g.id, ...tqParams(tq) }) };
 }
-const gameItem = g => ({ k: 'g:' + g.id, kind: 'game', name: g.title, sub: `${gameKind(g)} · ${mb(g.game.size)}`, thumb: coverId(g), chip: 'GAME', marks: null, off: g.hide, label: `Game ${g.title}`, open: () => go('detail', { id: g.id }) });
+const gameItem = g => ({ k: 'g:' + g.id, kind: 'game', name: g.title, sub: `${gameKind(g)} · ${mb(g.game.size)}`, thumb: coverId(g), marks: null, off: g.hide, label: `Game ${g.title}`, open: () => go('detail', { id: g.id }) });
 function folderItem(g, ci) {
   const chs = g.chapters, c = chs[ci], e = Tree.end(chs, ci), n = Tree.subtreePages(chs, ci), pi = progressInfo(g), cur = pi && pi.ci >= ci && pi.ci < e, done = !cur && (g.read || []).includes(c.id), pl = done ? null : Places.of(g, ci), has = !!pl;
   let at = 0; if (has) { for (let i = ci; i < pl.ci; i++) at += chs[i].pages.length; at += pl.page + 1; }
-  return { k: 'c:' + c.id, kind: 'folder', name: c.title, sub: insideText(chs, ci, n), thumb: folderThumb(g, ci), off: c.hide, bar: has ? 100 * at / Math.max(1, n) : done ? 100 : 0, chip: done ? 'READ' : null, dim: done,
-    marks: [tagMark(allTagsOf(g, 'c:' + c.id)), c.hide ? h('span', { class: 'offmark' }, icon('eyeoff')) : null], label: `Folder ${c.title}, ${plural(n, 'page')}${c.hide ? ', hidden' : ''}`, open: () => go('detail', { id: g.id, folder: c.id }) };
+  return { k: 'c:' + c.id, kind: 'folder', name: c.title, sub: insideText(chs, ci, n), thumb: folderThumb(g, ci), off: c.hide, bar: has ? 100 * at / Math.max(1, n) : done ? 100 : 0, chip: done ? 'Read' : null, many: kidsIn(chs, ci) > 0, tags: allTagsOf(g, 'c:' + c.id),
+    marks: [c.hide ? h('span', { class: 'offmark' }, icon('eyeoff')) : null], label: `Folder ${c.title}, ${plural(n, 'page')}${c.hide ? ', hidden' : ''}`, open: () => go('detail', { id: g.id, folder: c.id }) };
 }
 /* folders (below the one at `from`) with these words in their name; not to be selected, only opened */
 const foldersNamed = (g, from, q) => g.chapters.map((c, i) => i).filter(i => i > from && i < Tree.end(g.chapters, from) && !g.chapters[i].root && g.chapters[i].title.toLowerCase().includes(q) && !(UI.showHid === false && Tree.hiddenIn(g.chapters, i))).map(i => ({ ...folderItem(g, i), k: null }));
