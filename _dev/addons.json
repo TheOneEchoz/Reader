@@ -1,9 +1,9 @@
 {
- "main": 180,
+ "main": 181,
  "addons": {
   "games": {
    "v": 5,
-   "base": 4,
+   "base": 5,
    "app": 180,
    "sha": "302b4cfb5fc8f438e0cf7003ad3b000e333ff719edeed909fd5382e111938294",
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf). The games and their saves are encrypted like the rest of your library.",
@@ -31,7 +31,7 @@
   },
   "video": {
    "v": 5,
-   "base": 2,
+   "base": 5,
    "app": 180,
    "sha": "314f1ba0d28b4e335a8df811e2d3171e790f1b3c79a10ce6616e2ef7e2408df7",
    "new": "Loops no longer show the picture before their start for a moment"

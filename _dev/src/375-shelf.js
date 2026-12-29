@@ -17,8 +17,8 @@ const crumbsEnd = v => requestAnimationFrame(() => { const c = $('.appbar .crumb
    Its picture is shown larger than a tile, so the page itself follows the small one. */
 function nowBand(n, go) {
   const img = thumbImg(n.cover); if (n.full) imgURL(n.full).then(async u => { if (!u) return; const big = new Image(); big.src = u; await big.decode(); img.src = u; }).catch(() => { });
-  return h('button', { class: 'now readbtn', onclick: go, 'aria-label': `Continue ${n.title}, page ${n.page} of ${n.pages}` }, h('span', { class: 'nowpic' }, img),
-    h('span', { class: 'obi' }, h('span', { class: 'obitext' }, h('b', {}, n.title), h('span', { class: 'num' }, `Continue on page ${n.page} of ${n.pages}`)), h('span', { class: 'obigo' }, icon('play')), h('i', { style: `width:${clamp(100 * n.page / n.pages, 2, 100).toFixed(1)}%` })));
+  return h('button', { class: 'now readbtn', onclick: go, 'aria-label': n.done ? `Read ${n.title} again` : `Continue ${[n.title, n.way].filter(Boolean).join(', ')}, page ${n.at}` }, h('span', { class: 'nowpic' }, img),
+    h('span', { class: 'obi' }, h('span', { class: 'obitext' }, h('b', {}, n.title), h('span', { class: 'num' }, n.label), n.way ? h('span', { class: 'num way' }, n.way) : null), h('span', { class: 'obigo' }, icon('play')), h('i', { style: `width:${clamp(100 * n.page / n.pages, 2, 100).toFixed(1)}%` })));
 }
 function shelfPage(v, P) {
   if (SH.at !== P.at) { shelfForget(); SH.at = P.at; }
@@ -85,7 +85,7 @@ function shelfPage(v, P) {
   if (finding) findBox.append(...[P.searchBox ? P.searchBox(search, drawGrid) : search, P.chips(drawGrid)].flat().filter(Boolean));
   const findBtn = tool('search', 'Search', async () => { SH.find = !SH.find; SH.q = ''; if (!SH.find && P.lib) LIBTAGS = tqNew(); await P.redraw(); if (SH.find) { const i = $('.findbox input', v); if (i) i.focus(); } }, { 'aria-pressed': String(finding), 'data-act': 'search' });
   const none = h('div', { hidden: true }, P.none), hero = look === 'cover' && P.hero;
-  const title = P.lib ? h('h2', {}, P.title) : h('h1', {}, P.title), read = P.now && !hero ? nowBand(P.now, P.read.go) : P.read ? h('div', { class: 'row readrow' }, h('button', { class: 'btn primary readbtn', onclick: P.read.go }, icon('play'), h('span', {}, P.read.label)), P.read.start ? h('button', { class: 'btn ghost', onclick: P.read.start }, 'From the start') : null) : null;
+  const title = P.lib ? h('h2', {}, P.title) : h('h1', {}, P.title), read = P.now && !hero ? nowBand(P.now, P.read.go) : P.read ? h('div', { class: 'row readrow' }, h('button', { class: 'btn primary readbtn', onclick: P.read.go }, icon('play'), h('span', {}, P.read.label, P.read.way ? h('small', { class: 'way' }, P.read.way) : null)), P.read.start ? h('button', { class: 'btn ghost', onclick: P.read.start }, 'From the start') : null) : null;
   v.replaceChildren(h('div', { class: 'wrap' },
     h('header', { class: 'appbar' }, P.back ? tool('back', P.backLabel || 'Back', P.back) : null, h('div', { class: 'grow' }, P.top), P.bar || null,
       tool('lock', 'Lock', lockNow), tool('tune', 'Settings', () => openGlobalSettings())),

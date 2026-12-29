@@ -15,8 +15,8 @@ async function openReader(id, ch, page, start, scope, only, tq, place) {
   R.anchor = null;
   if (start) R.pos = 0;
   else if (ch != null && at(ch, page || 0) >= 0) {
-    R.pos = at(ch, page || 0); const q = place && Places.of(g, ch); // (where you stopped in a folder: also how far down the page)
-    if (q && q.ci === ch && q.page === page) { if (paged(R.p.mode)) R.startFrac = q.frac == null ? null : q.frac; else if (q.anchor && at(ch, q.anchor.page) >= 0) R.anchor = { idx: at(ch, q.anchor.page), frac: q.anchor.frac }; }
+    R.pos = at(ch, page || 0); const q = place && Places.own(g, ch); // (where you stopped in a folder: also how far down the page)
+    if (q && q.page === page) { if (paged(R.p.mode)) R.startFrac = q.frac == null ? null : q.frac; else if (q.anchor && at(ch, q.anchor.page) >= 0) R.anchor = { idx: at(ch, q.anchor.page), frac: q.anchor.frac }; }
   }
   else if (R.noProgress) R.pos = 0;
   else { const pi = progressInfo(g); R.pos = pi && at(pi.ci, pi.page) >= 0 ? at(pi.ci, pi.page) : 0; R.startFrac = pi && g.progress && g.progress.frac != null && paged(R.p.mode) ? g.progress.frac : null; if (pi && g.progress.anchor != null && at(pi.ci, g.progress.anchor.page) >= 0) R.anchor = { idx: at(pi.ci, g.progress.anchor.page), frac: g.progress.anchor.frac }; }
@@ -38,7 +38,7 @@ function leaveReader() {
   for (const [k, u] of [...URLS]) if (k[0] === 'i') { URLS.delete(k); URL.revokeObjectURL(u); }
   const saved = saveProgress(true); teardownStrip(); wakeOff(); clearTimeout(tapTimer);
   try { if (document.fullscreenElement && UI.fullscreen === false) exitFull(); } catch (e) { }
-  spread.replaceChildren(); return saved; // (once the page you were on is noted)
+  Book.forget(); spread.replaceChildren(); return saved; // (once the page you were on is noted)
 }
 function layout() {
   const p = R.p, pg = paged(p.mode);
@@ -48,11 +48,12 @@ function layout() {
   $('#rRange').style.direction = isRTL() ? 'rtl' : 'ltr';
   drawModeButtons();
   if (!R.pages.length) { spread.replaceChildren(); strip.replaceChildren(); updateUI(); return; }
+  if (!Book.on()) Book.forget();
   if (pg) {
     teardownStrip();
-    if (p.mode === 'double') buildSpreads(); else R.spreads = [];
-    if (p.mode === 'double') R.pos = R.spreads[R.spreadOf[R.pos]][0];
-    stage.className = { screen: '', width: 't-y', height: 't-x', original: 't-xy' }[p.fit] || '';
+    if (twoUp(p.mode)) buildSpreads(); else R.spreads = [];
+    if (twoUp(p.mode)) R.pos = R.spreads[R.spreadOf[R.pos]][0];
+    stage.className = { screen: '', width: 't-y', height: 't-x', original: 't-xy' }[fitNow()] || '';
     renderPaged();
   } else { $('#warmN').replaceChildren(); $('#warmP').replaceChildren(); buildStrip(); }
   updateUI();
@@ -151,7 +152,7 @@ function getPage(key) {
   PRE.set(id, p); return p;
 }
 function preloadAround() {
-  const ahead = R.p.mode === 'double' ? 10 : 6, behind = ahead;
+  const ahead = twoUp(R.p.mode) ? 10 : 6, behind = ahead;
   const want = [];
   for (let d = 1; d <= ahead; d++) want.push(R.pos + d);
   for (let d = 1; d <= behind; d++) want.push(R.pos - d);
@@ -176,7 +177,7 @@ function preloadAround() {
 /* The next and previous pages sit fully drawn behind the current one, so turning only swaps what is on top. */
 async function warmUp() {
   if (!R.g || !paged(R.p.mode) || !R.pages.length) return;
-  const pos = R.pos, single = R.p.mode !== 'double';
+  const pos = R.pos, single = !twoUp(R.p.mode);
   const k = single ? pos : R.spreadOf[pos];
   const pick = d => single ? ((pos + d >= 0 && pos + d < R.pages.length) ? [pos + d] : []) : (R.spreads[k + d] || []);
   for (const [box, d] of [[$('#warmN'), 1], [$('#warmP'), -1]]) {
@@ -185,12 +186,12 @@ async function warmUp() {
     if (R.pos !== pos || !paged(R.p.mode)) return;
     if (isRTL()) imgs.reverse();
     const free = imgs.filter(im => im.parentElement !== spread); if (free.length === imgs.length) Trim.dress(imgs);
-    box.className = `spread fit-${R.p.fit} n${imgs.length}`;
+    box.className = `spread fit-${fitNow()} n${imgs.length}`;
     box.style.width = stage.clientWidth + 'px'; box.style.minHeight = stage.clientHeight + 'px';
     box.replaceChildren(...free);
   }
 }
-const currentIdx = () => R.p.mode === 'double' ? R.spreads[R.spreadOf[R.pos]] : [R.pos];
+const currentIdx = () => twoUp(R.p.mode) ? R.spreads[R.spreadOf[R.pos]] : [R.pos];
 async function renderPaged() {
   const tok = ++R.tok, idxs = currentIdx(), n = idxs.length;
   let shown = false;
@@ -210,13 +211,14 @@ async function renderPaged() {
 }
 function label(img, idx) { img.dataset.pg = idx; const t = `Page ${R.pages[idx].i + 1}`; if (img.tagName === 'VIDEO') img.setAttribute('aria-label', t); else img.alt = t; return img; }
 function showSpread(nodes, newPage) {
+  const book = Book.on(), order = nodes; if (!book) Book.clean(nodes);
   if (isRTL()) nodes = [...nodes].reverse();
   const prev = { ...R.zoom }, keep = !newPage || (R.p.keepZoomPos && Math.abs(prev.s - 1) > .01 && spread.childElementCount > 0);
   // a very tall page (a webtoon strip) in "whole page" fit is shown at the screen's width, to scroll down
-  const ci = currentIdx(), one = ci.length === 1 && R.pages[ci[0]], tall = !!one && R.p.fit === 'screen' && (() => { const [w, hh] = dims(one.id); return hh > w * 2.2; })();
-  spread.className = `spread fit-${R.p.fit} n${nodes.length}` + (tall ? ' tallfit' : '');
-  if (R.p.fit === 'screen') stage.classList.toggle('t-y', tall);
-  Trim.dress(nodes); spread.replaceChildren(...nodes); Parts.all('spreadShown'); Vid.follow();
+  const ci = currentIdx(), one = ci.length === 1 && R.pages[ci[0]], tall = !!one && !book && fitNow() === 'screen' && (() => { const [w, hh] = dims(one.id); return hh > w * 2.2; })();
+  spread.className = `spread fit-${fitNow()} n${nodes.length}` + (tall ? ' tallfit' : '') + (book ? ' book' : '');
+  if (fitNow() === 'screen') stage.classList.toggle('t-y', tall);
+  Trim.dress(nodes); spread.replaceChildren(...(book ? Book.show(order, newPage) : nodes)); Parts.all('spreadShown'); Vid.follow();
   if (!keep) { stage.scrollTop = 0; stage.scrollLeft = isRTL() ? stage.scrollWidth : 0; }
   // coming back to a tall page: to where you were on it
   if (R.startFrac != null) { const f = R.startFrac; R.startFrac = null; const put = () => { if (stage.scrollHeight > stage.clientHeight + 2) stage.scrollTop = f * (stage.scrollHeight - stage.clientHeight); }; requestAnimationFrame(put); setTimeout(put, 250); }
@@ -228,7 +230,7 @@ async function preview(pg, n) {
   const [w, hh] = Trim.dims(pg), [w0, h0] = m; if (h0 > w0 * 2) return null; // very tall pages have a cropped small copy
   const u = await imgURL(id, 'thumbs'); if (!u) return null;
   const img = new Image(); img.src = u; img.draggable = false; img.className = 'ph'; if (Trim.on(id)) img._trim = Trim.boxes.get(pg.k);
-  const r = (w / hh).toFixed(5), fit = R.p.fit;
+  const r = (w / hh).toFixed(5), fit = fitNow();
   img.style.cssText = `aspect-ratio:${w}/${hh};` + (
     fit === 'width' ? `width:${100 / n}vw;height:auto` :
     fit === 'height' ? `height:100dvh;width:auto` :
@@ -237,12 +239,13 @@ async function preview(pg, n) {
   try { await Promise.race([img.decode(), sleep(80)]); } catch (e) { }
   return img;
 }
-function step(d) {
+function step(d, held) {
   if (!R.pages.length) return; if (Parts.ask('turning', d)) return; R.turnDir = d;
-  if (R.p.mode === 'double') {
+  if (twoUp(R.p.mode)) {
     const k = R.spreadOf[R.pos] + d;
     if (k < 0) return rToast('', 'This is the first page');
     if (k >= R.spreads.length) return endCard();
+    if (Book.on() && !held) { Book.fast = !!Book.turn; Book.end(); Book.from = { k: R.spreadOf[R.pos], d }; }
     R.pos = R.spreads[k][0];
   } else {
     const n = R.pos + d;
@@ -266,7 +269,7 @@ async function endCard() {
 }
 function goToIdx(idx, frac) {
   idx = clamp(idx, 0, R.pages.length - 1);
-  if (paged(R.p.mode)) { R.pos = R.p.mode === 'double' ? R.spreads[R.spreadOf[idx]][0] : idx; renderPaged(); posChanged(); }
+  if (paged(R.p.mode)) { R.pos = twoUp(R.p.mode) ? R.spreads[R.spreadOf[idx]][0] : idx; renderPaged(); posChanged(); }
   else { R.pos = idx; Parts.all('stripAt', idx); scrollToIdx(idx, frac || 0); posChanged(); }
 }
 const runOf = pos => { let r = 0; for (let k = 0; k < R.runs.length; k++) if (R.runs[k] <= pos) r = k; return r; };
@@ -356,8 +359,8 @@ function updateUI() {
 }
 function drawModeButtons() {
   $('#rLayout').replaceChildren(icon(R.p.mode), h('span', {}, 'Layout'));
-  $('#rModes').replaceChildren(...['single', 'double', 'vertical', 'horizontal'].map(m => h('button', { 'aria-pressed': String(R.p.mode === m), onclick: () => setReaderPref('mode', m) }, icon(m), MODE_LABEL[m])),
-    R.p.mode === 'double' ? h('button', { 'aria-label': 'Shift the page pairs of this chapter by one', onclick: () => {
+  $('#rModes').replaceChildren(...['single', 'double', 'book', 'vertical', 'horizontal'].map(m => h('button', { 'aria-pressed': String(R.p.mode === m), onclick: () => setReaderPref('mode', m) }, icon(m), MODE_LABEL[m])),
+    twoUp(R.p.mode) ? h('button', { 'aria-label': 'Shift the page pairs of this chapter by one', onclick: () => {
       const c = R.pages[R.pos]; if (!c) return; const id = R.g.chapters[c.ch].id, cur = R.p.shift || [];
       setReaderPref('shift', cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id]);
     } }, icon('sort'), 'Shift pairs') : '');
@@ -592,7 +595,7 @@ function updateZoomUI() {
   $('#rZoomLbl').textContent = Math.abs(z - 1) < .01 ? '100%' : Math.round(z * 100) + '%';
   $('#rZoomLbl').setAttribute('aria-label', `Zoom ${Math.round(z * 100)}%. Tap to reset`);
   $('#rZoomOut').disabled = z <= a + .001; $('#rZoomIn').disabled = z >= b - .001;
-  $('#rZoomOpts').textContent = paged(R.p.mode) ? FIT_LABEL[R.p.fit] : R.p.mode === 'vertical' ? `Width ${R.p.stripWidth}%` : 'Fit height';
+  $('#rZoomOpts').textContent = paged(R.p.mode) ? FIT_LABEL[fitNow()] : R.p.mode === 'vertical' ? `Width ${R.p.stripWidth}%` : 'Fit height';
 }
 function openZoomSheet() {
   const vals = { ...R.p };
@@ -662,6 +665,8 @@ stage.addEventListener('pointermove', e => {
     const dx = e.clientX - gest.x0, dy = e.clientY - gest.y0;
     if (Math.hypot(dx, dy) > 14) gest.moved = true;
     if (R.zoom.s > 1.01) setZoom(R.zoom.s, gest.zx + dx, gest.zy + dy);
+    else if (gest.book) Book.drag(dx);
+    else if (Book.on() && !Book.still()) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3) { gest.book = true; gest.moved = true; Book.grab(dx < 0 ? (isRTL() ? -1 : 1) : (isRTL() ? 1 : -1)); Book.drag(dx); } }
     else if (!gest.turned && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.3 && swipeAllowed(dx)) { gest.turned = true; step(dx < 0 ? (isRTL() ? -1 : 1) : (isRTL() ? 1 : -1)); }
   }
 });
@@ -674,7 +679,7 @@ function endPtr(e, cancelled) {
     else { gest = null; if (Math.abs(R.zoom.s - 1) < .05) resetZoom(true); rememberPaged(); }
     return;
   }
-  gest = null; if (cancelled) return;
+  gest = null; if (g.book && Book.drop(cancelled ? 0 : e.clientX - g.x0, performance.now() - g.t0 < 350)) return; if (cancelled) return;
   const dx = e.clientX - g.x0, dy = e.clientY - g.y0, dt = performance.now() - g.t0;
   if (!g.moved && dt < 400) return onTap(e.clientX, e.clientY);
   if (g.turned) return;
@@ -861,5 +866,5 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { if (CUR.view === 'reader') saveProgress(true); }
   else if (CUR.view === 'reader') wakeOn();
 });
-let resizeT; window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (CUR.view === 'reader' && paged(R.p.mode)) applyStartZoom(); }, 150); });
+let resizeT; window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (CUR.view === 'reader' && paged(R.p.mode)) { Book.relay(); applyStartZoom(); } }, 150); });
 

@@ -7,6 +7,11 @@ function progressInfo(g) {
   const page = clamp(p.page, 0, Math.max(0, g.chapters[ci].pages.length - 1));
   return { ci, page, flat: before + page + 1 };
 }
+/* "Volume 1" is "Vol. 1" where there is little room: only before a number, and only where it is shown */
+const SHORT = [['volume|vol', 'Vol.'], ['chapter|chap|ch', 'Ch.'], ['episode|ep', 'Ep.'], ['cap[ií]tulo|cap', 'Cap.']].map(([w, s]) => [new RegExp(`(?<![\\p{L}\\p{N}])(?:${w})\\.?[\\s_]*(?=\\d)`, 'giu'), s + ' ']);
+const shortName = t => SHORT.reduce((t, [w, s]) => t.replace(w, s), t);
+/* every folder from one place (`from`, itself not named) down to the one it goes on in: the same on every Continue button */
+const placeWay = (g, from, ci) => { const chs = g.chapters, out = []; for (let k = ci; k >= 0 && k !== from && !chs[k].root; k = Tree.parent(chs, k)) out.unshift(shortName(chs[k].title)); return out.join(' › '); };
 const coverId = g => g.cover && g.meta[g.cover] ? g.cover : (g.chapters.find(c => c.pages.length) || { pages: [] }).pages[0];
 function thumbImg(id, alt = '') {
   const img = h('img', { alt, loading: 'lazy', decoding: 'async' });

@@ -74,6 +74,7 @@ const ICONS = {
   prevch: '<path d="M6 5v14M18 5l-9 7 9 7z"/>', nextch: '<path d="M18 5v14M6 5l9 7-9 7z"/>',
   full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   single: '<rect x="7" y="3" width="10" height="18" rx="1.5"/>',
+  book: '<path d="M12 6.5C10 4.8 6.6 4.3 3 4.8v13.4c3.6-.5 7 0 9 1.7 2-1.7 5.4-2.2 9-1.7V4.8c-3.6-.5-7 0-9 1.7zM12 6.5v13.4"/>',
   double: '<rect x="2.5" y="4" width="9" height="16" rx="1.5"/><rect x="12.5" y="4" width="9" height="16" rx="1.5"/>',
   vertical: '<rect x="6.5" y="2" width="11" height="9" rx="1.5"/><rect x="6.5" y="13" width="11" height="9" rx="1.5"/>',
   horizontal: '<rect x="1.5" y="6" width="6" height="12" rx="1.2"/><rect x="9" y="6" width="6" height="12" rx="1.2"/><rect x="16.5" y="6" width="6" height="12" rx="1.2"/>',
@@ -106,7 +107,7 @@ const ICONS = {
   flow: '<rect x="3" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="15" width="8" height="6" rx="1.5"/><path d="M7 9v3a3 3 0 003 3h3"/>'
 };
 const icon = (n, label) => h('span', { class: 'ic', 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24">${ICONS[n]}</svg>` });
-const MODE_LABEL = { single: 'One page', double: 'Two pages', vertical: 'Vertical', horizontal: 'Horizontal' };
+const MODE_LABEL = { single: 'One page', double: 'Two pages', book: 'Book', vertical: 'Vertical', horizontal: 'Horizontal' };
 const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? '' : 's'}`;
 function ago(t) {
   if (!t) return 'Not started';

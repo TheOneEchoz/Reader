@@ -1,6 +1,6 @@
 {
- "version": 180,
- "name": "1.24.0-beta.26",
+ "version": 181,
+ "name": "1.24.0-beta.27",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
@@ -106,10 +106,8 @@
   }
  },
  "notes": [
-  "Choose light or dark colours yourself: Settings → Privacy and screen → Colours of the app. It is set for each account; until you choose, the app follows the device.",
-  "The app brings its own fonts. It no longer asks Google for them, and looks right without internet from the first start.",
-  "Easier to read and to tap: the smallest letters are larger, text has six sizes instead of fourteen, and small buttons are higher.",
-  "Every add-on has a picture of its own in the list, and the 本 in the logo can be read when it is small.",
-  "The box you type in is no longer outlined in red, which looked like a mistake."
+  "Book, a new page layout: two pages lie open like a printed book, and the page bends as it turns, with the next one on its back. Tap, use the keys, or drag the page yourself; let go early and it falls back.",
+  "Continue goes on from the furthest page you reached in a folder, also when you went back to look at something.",
+  "Every Continue button now says the same thing: the page, and below it every folder on the way there, like “Vol. 1 › Ch. 3 - Diamond”. Volume, Chapter and Episode are shortened there when a number follows; your folders keep their names."
  ]
 }

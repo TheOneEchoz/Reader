@@ -1,5 +1,16 @@
 [
  {
+  "v": 181,
+  "name": "1.24.0-beta.27",
+  "date": "2026-12-29",
+  "beta": true,
+  "items": [
+   "Book, a new page layout: two pages lie open like a printed book, and the page bends as it turns, with the next one on its back. Tap, use the keys, or drag the page yourself; let go early and it falls back.",
+   "Continue goes on from the furthest page you reached in a folder, also when you went back to look at something.",
+   "Every Continue button now says the same thing: the page, and below it every folder on the way there, like “Vol. 1 › Ch. 3 - Diamond”. Volume, Chapter and Episode are shortened there when a number follows; your folders keep their names."
+  ]
+ },
+ {
   "v": 180,
   "name": "1.24.0-beta.26",
   "date": "2026-12-29",

@@ -1,19 +1,28 @@
 /* ================= where you stopped, and bookmarks =================
-   g.progress is the one place where the whole gallery goes on. Besides it every folder remembers its own: g.places = { folder id: { page, at, frac, anchor } }.
-   A folder with folders in it goes on at the newest of the places inside it. g.marks = { page id: { t: when, off: taken away } }: the ones taken away stay
+   g.progress is the one place where the whole gallery goes on. Besides it every folder remembers its own: g.places = { folder id: { page, at, frac, anchor, far } }.
+   A folder goes on at the furthest page reached in it, in reading order. g.marks = { page id: { t: when, off: taken away } }: the ones taken away stay
    noted, so that another device does not bring them back. Both are merged piece by piece between devices, and do not count as a change of the gallery. */
 const newest = (a, b, t) => { const out = { ...(a || {}) }; for (const [k, v] of Object.entries(b || {})) if (!out[k] || (v[t] || 0) > (out[k][t] || 0)) out[k] = v; return Object.keys(out).length ? out : undefined; };
 const Places = {
-  note(g, chId, p) { (g.places = g.places || {})[chId] = { ...p, at: Date.now() }; },
-  merge: (a, b) => newest(a, b, 'at'),
-  /* where to go on inside folder fi: { ci, page, frac, anchor, at }, or null */
+  /* `far`: the furthest page reached there, kept when an earlier one is looked at again */
+  far: p => p ? Math.max(p.far || 0, p.page || 0) : 0,
+  note(g, chId, p) { const P = g.places = g.places || {}, f = Places.far(P[chId]); P[chId] = { ...p, ...(f > p.page ? { far: f } : {}), at: Date.now() }; },
+  merge(a, b) { const out = newest(a, b, 'at'); if (out) for (const k of Object.keys(out)) { const f = Math.max(Places.far(a && a[k]), Places.far(b && b[k])); if (f > Places.far(out[k])) out[k] = { ...out[k], far: f }; } return out; },
+  /* what is noted for one folder itself */
+  own(g, ci) { const c = g.chapters[ci], P = (g.places || {})[c.id], l = g.progress; return l && l.chapterId === c.id && (!P || (g.progressAt || 0) > P.at) ? { ...l, far: Math.max(Places.far(l), Places.far(P)), at: g.progressAt || 0 } : P; },
+  /* where to go on inside folder fi, the furthest page reached in reading order: { ci, page, frac, anchor, at }, or null (at: when something in it was read last) */
   of(g, fi) {
-    const chs = g.chapters, e = Tree.end(chs, fi), P = g.places || {}, last = g.progress; let best = null;
-    for (let i = fi; i < e; i++) {
-      const c = chs[i], p = last && last.chapterId === c.id && (!P[c.id] || (g.progressAt || 0) > P[c.id].at) ? { ...last, at: g.progressAt || 0 } : P[c.id];
-      if (p && c.pages.length && (!best || p.at > best.at)) best = { ci: i, page: clamp(p.page || 0, 0, c.pages.length - 1), frac: p.frac, anchor: p.anchor, at: p.at };
-    }
-    return best;
+    const chs = g.chapters, e = fi > 0 ? Tree.end(chs, fi) : chs.length, read = new Set(g.read || []), lim = new Map(); let at = 0;
+    for (let i = fi; i < e; i++) { const p = Places.own(g, i), n = chs[i].pages.length; if (p) at = Math.max(at, p.at || 0); if (n && (p || read.has(chs[i].id))) lim.set(i, read.has(chs[i].id) ? n - 1 : Math.min(Places.far(p), n - 1)); }
+    if (!lim.size) return null;
+    const ord = Tree.order(chs, effPrefs(g).showHidden ? null : g.hid || {}); let k = ord.length - 1; while (k >= 0 && !(lim.has(ord[k].ch) && ord[k].i <= lim.get(ord[k].ch))) k--;
+    if (k < 0) return null; const { ch: ci, i: page } = ord[k], p = Places.own(g, ci), here = p && p.page === page; let flat = page + 1; for (let i = 0; i < ci; i++) flat += chs[i].pages.length;
+    return { ci, page, flat, frac: here ? p.frac : undefined, anchor: here ? p.anchor : undefined, at };
+  },
+  /* what the Continue button of folder fi says and does (0: the whole gallery): the same everywhere */
+  resume(g, fi, hid) {
+    const pl = Places.of(g, fi), done = !!pl && Places.done(g, fi, pl, hid);
+    return { pl, done, label: !pl ? 'Start reading' : done ? 'Read again' : `Continue · p. ${pl.page + 1}`, way: pl && !done ? placeWay(g, fi, pl.ci) : '', go: pl && !done ? () => go('reader', { id: g.id, ch: pl.ci, page: pl.page, place: 1 }) : null };
   },
   /* was it read to the last page of the folder? (with two pages at a time the last but one is noted) */
   done(g, fi, p, hid) {

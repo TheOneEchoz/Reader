@@ -28,7 +28,7 @@ async function renderLibrary() {
   const byKey = new Map(gals.map(g => [(isGame(g) ? 'g:' : 'G:') + g.id, g])), of = ks => ks.map(k => byKey.get(k)).filter(Boolean);
   const fresh = async ks => (await Promise.all(of(ks).map(g => S.gal(g.id)))).filter(Boolean);
   let accTags = await accountTagNames(), counts = null;
-  const last = gals.filter(g => !isGame(g) && !g.hide && g.lastReadAt && progressInfo(g)).sort((a, b) => b.lastReadAt - a.lastReadAt)[0], lp = last && progressInfo(last);
+  const last = gals.filter(g => !isGame(g) && !g.hide && g.lastReadAt && progressInfo(g)).sort((a, b) => b.lastReadAt - a.lastReadAt)[0], on = last && Places.resume(last, 0, effPrefs(last).showHidden ? {} : last.hid || {}), lp = on && (on.pl || progressInfo(last));
   const P = { lib: true, at: 'lib', from: {}, title: 'Library', redraw: renderLibrary,
     count: every ? `${galleriesN(every)} · ${plural(gals.reduce((n, g) => n + totalPages(g), 0), 'page')}${nHid && UI.showHid === false ? ` · ${nHid} hidden` : ''}` : 'Getting ready…',
     top: [h('div', { class: 'wordmark' }, h('span', { class: 'hanko' }, icon('stamp')), 'TANKŌBON'), APP_CHANNEL === 'beta' ? h('span', { class: 'betachip' }, 'EXPERIMENTAL') : null],
@@ -44,8 +44,8 @@ async function renderLibrary() {
       h('div', { class: 'row', style: 'justify-content:center' }, h('button', { class: 'btn primary', onclick: () => openAddSheet() }, icon('plus'), 'Add a gallery'), h('button', { class: 'btn ghost', onclick: addTutorial }, 'Add the tutorial'))),
     none: h('p', { class: 'hint' }, 'Everything here is hidden. Show it from the ⋯ menu.'),
     hero: last ? { cover: coverId(last), title: last.title, sub: `${ago(last.lastReadAt)} · ${plural(totalPages(last), 'page')}` } : null,
-    now: last ? { cover: coverId(last), full: isVideo(last, coverId(last)) ? null : coverId(last), title: last.title, page: lp.flat, pages: totalPages(last) } : null,
-    read: last ? { label: lookNow() === 'cover' ? `Continue · p. ${lp.page + 1}` : `Continue · ${last.title}`, go: () => go('reader', { id: last.id }) } : null,
+    now: last ? { cover: coverId(last), full: isVideo(last, coverId(last)) ? null : coverId(last), title: last.title, page: lp.flat, pages: totalPages(last), at: lp.page + 1, label: on.label, way: on.way, done: on.done } : null,
+    read: last ? { label: on.label, way: on.way, go: on.go || (() => go('reader', { id: last.id, start: true })) } : null,
     searchBox: (input, draw) => tagPicker({ id: 'lib-search', input, allowNew: false, refocus: true, showEmpty: true, onPick: t => { if (!tqModeOf(LIBTAGS, t)) LIBTAGS = tqSet(LIBTAGS, t, 'must'); SH.q = ''; draw(); P.drawChips(); }, exclude: n => !!tqModeOf(LIBTAGS, n) }),
     chips: draw => {
       const row = h('div', { class: 'tagsel' });
@@ -99,7 +99,7 @@ async function deleteGallery(g) { await purgeGallery(g); if (g.sample) await DB.
 const kidsIn = (chs, i) => chs.slice(i + 1, Tree.end(chs, i)).filter(x => Tree.dep(x) === Tree.dep(chs[i]) + 1).length;
 const insideText = (chs, i, n) => { const f = kidsIn(chs, i); return `${f ? plural(f, 'folder') + ' · ' : ''}${plural(n, 'page')}`; };
 function galleryItem(g, tq) {
-  const pi = progressInfo(g), tp = totalPages(g), done = pi && pi.flat >= tp, own = tagsOf(g, 'c:' + ((g.chapters[0] || {}).id));
+  const pi = progressInfo(g) && (Places.of(g, 0) || progressInfo(g)), tp = totalPages(g), done = pi && pi.flat >= tp, own = tagsOf(g, 'c:' + ((g.chapters[0] || {}).id));
   return { k: 'G:' + g.id, kind: 'folder', name: g.title, sub: g.chapters[0] && g.chapters[0].root ? insideText(g.chapters, 0, tp) : plural(tp, 'page'), more: ago(g.lastReadAt), thumb: coverId(g), off: g.hide, bar: pi ? 100 * pi.flat / tp : 0, many: !!g.chapters[0] && kidsIn(g.chapters, 0) > 0, tags: own,
     marks: [g.hide ? h('span', { class: 'offmark' }, icon('eyeoff')) : null], chip: g.sample ? (String(g.sample).startsWith('tut') ? 'Tutorial' : 'Sample') : done ? 'Read' : null,
     label: tq ? `Pages tagged ${tagLabel(tq)} in ${g.title}` : `Folder ${g.title}, ${plural(tp, 'page')}${g.hide ? ', hidden' : ''}`, open: () => go('detail', { id: g.id, ...tqParams(tq) }) };

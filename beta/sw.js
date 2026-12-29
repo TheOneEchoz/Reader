@@ -1,5 +1,5 @@
 // Tankōbon Reader service worker: keeps the app working offline.
-const CACHE = 'tankobon-beta-v180';
+const CACHE = 'tankobon-beta-v181';
 const SHELL = ['./', './index.html', './Sortable.min.js', './addon-buttons.js', './addons.json', './apple-touch-icon.png', './capacitor.js', './font-dela-ext.woff2', './font-dela.woff2', './font-licence.txt', './font-zen-400-ext.woff2', './font-zen-400.woff2', './font-zen-500-ext.woff2', './font-zen-500.woff2', './font-zen-700-ext.woff2', './font-zen-700.woff2', './icon-192.png', './icon-512.png', './jbig2.wasm', './jsQR.js', './jszip.min.js', './libarchive.js', './libarchive.wasm', './manifest.webmanifest', './maskable-512.png', './openjpeg.wasm', './p2p.js', './pdf.min.js', './pdf.worker.min.js', './qcms_bg.wasm', './qrcode.js', './unpack.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

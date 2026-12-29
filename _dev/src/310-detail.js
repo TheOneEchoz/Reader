@@ -9,8 +9,8 @@ async function renderDetail(id, folderId, tq) {
   const pi = progressInfo(g), n = Tree.subtreePages(chs, fi), accTags = await accountTagNames(), redraw = () => renderDetail(id, folderId), folder = atRoot ? undefined : F.id;
   const trail = []; for (let k = fi; k > 0; k = Tree.parent(chs, k)) trail.unshift(k); // from the top down to here
   const hid0 = g.hid || {}, showH = !!effPrefs(g).showHidden, hid = showH ? {} : hid0, inHidden = Tree.hiddenIn(chs, fi), hiddenHere = !showH && inHidden;
-  // where it goes on: the gallery where you stopped last, a folder where you stopped last in it
-  const pl = atRoot ? pi && { ...pi, at: g.lastReadAt } : Places.of(g, fi), inHere = !!pl && !(!showH && (Tree.hiddenIn(chs, pl.ci) || hid0[chs[pl.ci].pages[pl.page]])), done = inHere && Places.done(g, fi, pl, hid);
+  // where it goes on: the furthest page reached in here
+  const on = Places.resume(g, fi, hid), { pl, done } = on, inHere = !!pl;
   const games = new Map(); for (const x of F.games || []) { const gg = await S.gal(x).catch(() => null); if (isGame(gg)) games.set(x, gg); }
   const first = hiddenHere ? -1 : Tree.firstFlat(chs, fi, hid), ord = first >= 0 ? Tree.order(chs, hid)[first] : null;
   const chOf = k => chs.find(c => c.id === k.slice(2)), its = ks => ks.filter(k => k[0] !== 'g'), tok = k => ({ t: k[0], id: k.slice(2) });
@@ -27,12 +27,12 @@ async function renderDetail(id, folderId, tq) {
     const by = t => all.filter(k => k[0] === t).sort((a, b) => how === 'asc' ? natural(nm(a), nm(b)) : natural(nm(b), nm(a))), p = by('p'), c = by('c'); // (folders stay where folders are, among the pages)
     Tree.setOrder(chs, fi, all.map(k => k[0] === 'p' ? p.shift() : c.shift()).map(tok));
   }, done);
-  const label = done ? 'Read again' : inHere ? `Continue · p. ${pl.page + 1}${pl.ci === fi || chs[pl.ci].root ? '' : ', ' + chs[pl.ci].title}` : 'Start reading', start = () => go('reader', atRoot ? { id, start: true } : { id, ch: ord.ch, page: ord.i });
+  const start = () => go('reader', atRoot ? { id, start: true } : { id, ch: ord.ch, page: ord.i });
   shelfPage(v, { at: id + '/' + F.id, from: { g, ch: F }, title: name, redraw, count: insideText(chs, fi, n) + (F.hide || g.hide ? ' · hidden' : ''),
     back: () => back(), backLabel: atRoot ? 'Back to library' : 'Back',
     top: h('nav', { class: 'crumbs', 'aria-label': 'Where you are' }, h('button', { onclick: () => go('library') }, 'Library'), (atRoot ? [] : [0, ...trail.slice(0, -1)]).map(k => [h('span', { 'aria-hidden': 'true' }, '›'), h('button', { onclick: () => go('detail', k ? { id, folder: chs[k].id } : { id }) }, k ? chs[k].title : g.title)])),
     hero: { cover: atRoot ? coverId(g) : folderThumb(g, fi), title: name, sub: ago(atRoot ? g.lastReadAt : pl ? pl.at : 0) },
-    read: !n ? null : ord ? { label, go: done ? start : () => go('reader', atRoot ? { id } : inHere ? { id, ch: pl.ci, page: pl.page, place: 1 } : { id, ch: ord.ch, page: ord.i }), start: inHere && !done ? start : null } : { label: 'View these extras', go: () => go('reader', { id, scope: F.id }) },
+    read: !n ? null : ord ? { label: on.label, way: on.way, go: on.go || start, start: inHere && !done ? start : null } : { label: 'View these extras', go: () => go('reader', { id, scope: F.id }) },
     about: About.view(g, F, redraw),
     note: hiddenHere ? h('div', { class: 'banner' }, 'This folder is hidden from reading. It is skipped when you read the gallery, but you can open its pages here.') : null,
     none: h('p', { class: 'hint' }, 'Nothing here yet. Tap Add to put pictures or folders in it.'),
@@ -90,7 +90,7 @@ async function askDelete(g, F) {
 }
 function openLayoutSheet(g, after) {
   const p = effPrefs(g), body = h('div', { class: 'stack' }), set = async (k, v) => { g.prefs = { ...(g.prefs || {}), [k]: v }; p[k] = v; draw(); await saveGallery(g); after(); };
-  const draw = () => body.replaceChildren(h('div', { class: 'modes', role: 'group', 'aria-label': 'Page layout' }, ['single', 'double', 'vertical', 'horizontal'].map(m => h('button', { 'aria-pressed': String(p.mode === m), onclick: () => set('mode', m) }, icon(m), MODE_LABEL[m]))),
+  const draw = () => body.replaceChildren(h('div', { class: 'modes', role: 'group', 'aria-label': 'Page layout' }, ['single', 'double', 'book', 'vertical', 'horizontal'].map(m => h('button', { 'aria-pressed': String(p.mode === m), onclick: () => set('mode', m) }, icon(m), MODE_LABEL[m]))),
     p.mode === 'vertical' ? '' : h('div', { class: 'seg', role: 'group', 'aria-label': 'Reading direction' }, [['ltr', 'Left to right'], ['rtl', 'Right to left']].map(([k, l]) => h('button', { 'aria-pressed': String(p.dir === k), onclick: () => set('dir', k) }, l))));
   draw(); openSheet('How pages appear', body);
 }
