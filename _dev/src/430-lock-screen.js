@@ -60,7 +60,7 @@ function lockShell(...kids) {
   for (const v of ['library', 'detail', 'editor', 'pages']) $('#v-' + v).hidden = true;
   $('#reader').hidden = true; document.body.classList.remove('reading');
   const v = $('#v-lock'); v.hidden = false;
-  v.replaceChildren(h('div', { class: 'lockbox' }, h('div', { class: 'wordmark' }, h('span', { class: 'hanko' }, '本'), 'TANKŌBON', APP_CHANNEL === 'beta' ? h('span', { class: 'betachip' }, 'EXPERIMENTAL') : null), ...kids));
+  v.replaceChildren(h('div', { class: 'lockbox' }, h('div', { class: 'wordmark' }, h('span', { class: 'hanko' }, icon('stamp')), 'TANKŌBON', APP_CHANNEL === 'beta' ? h('span', { class: 'betachip' }, 'EXPERIMENTAL') : null), ...kids));
 }
 /* the cursor starts in the username, unless someone is typing already: moving it then would put the password in the username */
 const lockCursor = id => setTimeout(() => { const f = $('#' + id), a = document.activeElement; if (f && !(a && a !== f && a.tagName === 'INPUT' && a.form === f.form)) f.focus(); }, 50);

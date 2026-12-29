@@ -31,7 +31,7 @@ async function renderLibrary() {
   const last = gals.filter(g => !isGame(g) && !g.hide && g.lastReadAt && progressInfo(g)).sort((a, b) => b.lastReadAt - a.lastReadAt)[0], lp = last && progressInfo(last);
   const P = { lib: true, at: 'lib', from: {}, title: 'Library', redraw: renderLibrary,
     count: every ? `${galleriesN(every)} · ${plural(gals.reduce((n, g) => n + totalPages(g), 0), 'page')}${nHid && UI.showHid === false ? ` · ${nHid} hidden` : ''}` : 'Getting ready…',
-    top: [h('div', { class: 'wordmark' }, h('span', { class: 'hanko' }, '本'), 'TANKŌBON'), APP_CHANNEL === 'beta' ? h('span', { class: 'betachip' }, 'EXPERIMENTAL') : null],
+    top: [h('div', { class: 'wordmark' }, h('span', { class: 'hanko' }, icon('stamp')), 'TANKŌBON'), APP_CHANNEL === 'beta' ? h('span', { class: 'betachip' }, 'EXPERIMENTAL') : null],
     bar: [Sync.st.enabled ? h('button', { class: 'syncpill', id: 'syncpill', onclick: openDevices, 'aria-label': 'Devices and sync' }, h('span', { class: 'sdot ' + Sync.status }), h('span', {}, pillText())) : null,
       isStandalone() ? null : h('button', { class: 'btn small ghost', onclick: doInstall }, installEvt ? 'Install app' : 'Install')],
     banners: [NATIVE ? h('div', { class: 'banner updbanner', id: 'updbanner', hidden: true }) : null,

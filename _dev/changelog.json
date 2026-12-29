@@ -1,5 +1,18 @@
 [
  {
+  "v": 180,
+  "name": "1.24.0-beta.26",
+  "date": "2026-12-29",
+  "beta": true,
+  "items": [
+   "Choose light or dark colours yourself: Settings → Privacy and screen → Colours of the app. It is set for each account; until you choose, the app follows the device.",
+   "The app brings its own fonts. It no longer asks Google for them, and looks right without internet from the first start.",
+   "Easier to read and to tap: the smallest letters are larger, text has six sizes instead of fourteen, and small buttons are higher.",
+   "Every add-on has a picture of its own in the list, and the 本 in the logo can be read when it is small.",
+   "The box you type in is no longer outlined in red, which looked like a mistake."
+  ]
+ },
+ {
   "v": 179,
   "name": "1.24.0-beta.25",
   "date": "2026-12-29",

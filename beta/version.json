@@ -1,6 +1,6 @@
 {
- "version": 179,
- "name": "1.24.0-beta.25",
+ "version": 180,
+ "name": "1.24.0-beta.26",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
@@ -8,6 +8,15 @@
   "addons.json",
   "apple-touch-icon.png",
   "capacitor.js",
+  "font-dela-ext.woff2",
+  "font-dela.woff2",
+  "font-licence.txt",
+  "font-zen-400-ext.woff2",
+  "font-zen-400.woff2",
+  "font-zen-500-ext.woff2",
+  "font-zen-500.woff2",
+  "font-zen-700-ext.woff2",
+  "font-zen-700.woff2",
   "icon-192.png",
   "icon-512.png",
   "index.html",
@@ -97,9 +106,10 @@
   }
  },
  "notes": [
-  "The library starts with what you read last: its picture, with a paper band around it like the ones on Japanese books. Tap it to go on.",
-  "Nothing lies on the covers any more. Tags, and what is read, are written under them. A book has an edge, and one with folders inside looks like a stack.",
-  "While you read, the menu covers much less of the page. Layout, Zoom, Chapters and Settings are at the bottom; the bookmark moved to the top.",
-  "Red now means the main thing to do, or how far you have read. Switches, tags and links are no longer red."
+  "Choose light or dark colours yourself: Settings → Privacy and screen → Colours of the app. It is set for each account; until you choose, the app follows the device.",
+  "The app brings its own fonts. It no longer asks Google for them, and looks right without internet from the first start.",
+  "Easier to read and to tap: the smallest letters are larger, text has six sizes instead of fourteen, and small buttons are higher.",
+  "Every add-on has a picture of its own in the list, and the 本 in the logo can be read when it is small.",
+  "The box you type in is no longer outlined in red, which looked like a mistake."
  ]
 }

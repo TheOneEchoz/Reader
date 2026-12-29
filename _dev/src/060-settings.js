@@ -40,7 +40,9 @@ async function loadUI() {
   UI = { ...UI_NEW, ...uiPart(UI_WAS, true) };
 }
 /* an account was opened: its own */
-function accountUI() { UI = { ...UI_NEW, ...uiPart(UI, true), ...uiPart(ACC.ui, false) }; ACC_OF = SLOT; try { nativeScreen(); } catch (e) { } }
+/* light, dark, or (nothing set) as the device has it. The lock screen keeps what the last account had until the app is started again */
+function showTheme() { if (UI.theme) document.documentElement.dataset.theme = UI.theme; else delete document.documentElement.dataset.theme; }
+function accountUI() { UI = { ...UI_NEW, ...uiPart(UI, true), ...uiPart(ACC.ui, false) }; ACC_OF = SLOT; showTheme(); try { nativeScreen(); } catch (e) { } }
 async function saveMeta() {
   try {
     await DB.put('meta', { id: Crypt.ready ? mk('defaults') : 'defaults', v: GLOBAL });

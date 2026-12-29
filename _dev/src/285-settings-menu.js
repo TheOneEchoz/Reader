@@ -10,6 +10,8 @@ function settingsRows() {
   const lockSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Lock the app' }, [[0, 'At once'], [60, '1 min'], [300, '5 min'], [1800, '30 min']].map(([v, l]) =>
     h('button', { 'aria-pressed': String(lockAfterSecs() === v), onclick: e => { ACC.lockAfter = v; saveAcc(); $$('button', lockSeg).forEach(b => b.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); lockSub.textContent = 'When the app has been in the background, it locks ' + lockLabel(v); } }, l)));
   const lockSub = h('small', {}, 'When the app has been in the background, it locks ' + lockLabel(lockAfterSecs()));
+  const themeSeg = h('div', { class: 'seg', id: 'set-theme', role: 'group', 'aria-label': 'Colours of the app' }, [['', 'As the device'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) =>
+    h('button', { 'aria-pressed': String((UI.theme || '') === v), onclick: e => { if (v) UI.theme = v; else delete UI.theme; saveMeta(); showTheme(); $$('button', themeSeg).forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, l)));
   const usage = h('span');
   if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e => usage.textContent = `${mb(e.usage || 0)} used by every account on this device`).catch(() => { });
   const syncSub = Sync.st.enabled ? `${SYNC_TEXT[Sync.status]}${Sync.peers.size ? ` · ${plural(Sync.peers.size, 'device')} connected` : ''}` : 'Off';
@@ -24,6 +26,7 @@ function settingsRows() {
       Parts.has('images') ? ['images pictures', setItem('layers', 'Layer library', 'Layer images to reuse on any layered image', out(() => Parts.ask('layerLibrary')))] : null,
       ['help how guide learn', setItem('plus', 'Add the tutorial', 'A short gallery that shows how the app works', out(() => { if (CUR.view !== 'library') go('library'); addTutorial(); }))]]],
     ['Privacy and screen', 'eyeoff', `Locks ${lockLabel(lockAfterSecs())}`, [
+      ['theme dark light night day mode white black colors look', h('div', { class: 'setitem tall' }, icon('sun'), h('span', {}, h('b', {}, 'Colours of the app'), h('small', {}, 'While reading, the page keeps the background you chose for it'), themeSeg), h('span'))],
       ['password time timeout background automatic', h('div', { class: 'setitem tall' }, icon('lock'), h('span', {}, h('b', {}, 'Lock the app'), lockSub, lockSeg), h('span'))],
       ['hide cover screenshot recent apps taskbar blank preview secret', setSwitch('eyeoff', ANDROID ? 'Hide in recent apps' : DESK ? 'Hide from screenshots' : 'Cover the screen when leaving',
         ANDROID ? 'Blanks the app in the recent apps list. This also blocks screenshots.' : DESK ? 'Hides the app from screenshots and screen sharing, and what is in it from the taskbar and Alt+Tab once you leave it' : 'Covers what is on screen before the recent apps list takes its picture',
