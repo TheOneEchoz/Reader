@@ -394,7 +394,7 @@ button.laythumb{padding:0;cursor:zoom-in;border:0}
 .pwsays[data-s="1"] .pwbar span{width:60%;background:#C98A1B}.pwsays[data-s="2"] .pwbar span{width:100%;background:var(--ok)}
 .err{color:var(--accent);font-size:14px;font-weight:500;min-height:1.2em;margin:0}
 .wordmark{white-space:nowrap;overflow:hidden}
-@media (max-width:440px){.wordmark{font-size:20px;font-size:min(20px,calc((100cqi - 33px)/7.5));gap:7px}.wordmark .hanko{width:24px;height:24px;font-size:14px}.appbar .btn.small{padding:0 10px}.syncpill+.btn,.appbar .roomy{display:none}}
+@media (max-width:440px){.wordmark{font-size:20px;font-size:min(20px,calc((100cqi - 33px)/8.2));gap:7px}.wordmark .hanko{width:24px;height:24px;font-size:14px}.appbar .btn.small{padding:0 10px}.syncpill+.btn,.appbar .roomy{display:none}}
 @container (max-width:112px){.wordmark{font-size:0}}
 .syncpill{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:999px;background:var(--surface2);font-size:12px;font-weight:700;white-space:nowrap}
 .sdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}

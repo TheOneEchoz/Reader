@@ -1,6 +1,6 @@
 // Tankōbon for Windows: an Electron window around the same web app.
 // The library lives in Documents\Tankobon as encrypted files; screen updates are downloaded only when asked.
-const { app, BrowserWindow, protocol, ipcMain, dialog, Notification, net, shell, session, Menu } = require('electron');
+const { app, BrowserWindow, protocol, ipcMain, dialog, Notification, net, shell, session, Menu, screen } = require('electron');
 const { spawn } = require('child_process');
 const crypto = require('crypto');
 const path = require('path'), fs = require('fs'), fsp = fs.promises, http = require('http'), os = require('os');
@@ -52,11 +52,12 @@ function createWindow() {
   });
   if (cfg.maximized) win.maximize();
   win.once('ready-to-show', () => win.show());
-  keepPicturesPrivate(win);
+  keepPicturesPrivate(win); panic.watch(win);
   win.on('close', () => { cfg.maximized = win.isMaximized(); if (!cfg.maximized && !win.isFullScreen()) cfg.win = win.getBounds(); saveCfg(); });
   // F11: full screen. Mouse back button and Alt+Left: go back inside the app.
   win.webContents.on('before-input-event', (e, i) => {
     if (i.type !== 'keyDown') return;
+    if (panic.key(win, i)) return e.preventDefault();
     if (i.key === 'F11') { e.preventDefault(); win.setFullScreen(!win.isFullScreen()); }
     if (i.key === 'F5' || (i.control && i.key.toLowerCase() === 'r')) { e.preventDefault(); win.webContents.reload(); }
     if (i.control && i.shift && i.key.toLowerCase() === 'i') { e.preventDefault(); win.webContents.toggleDevTools(); }
@@ -69,7 +70,7 @@ function createWindow() {
 }
 
 app.on('second-instance', (e, argv) => {
-  const got = addIncoming(argv);
+  const got = addIncoming(argv); if (panic.closing()) return;
   if (win) { if (win.isMinimized()) win.restore(); win.focus(); if (got) win.webContents.send('incoming'); }
 });
 app.on('window-all-closed', () => app.quit());
@@ -189,8 +190,8 @@ const coverPage = (w, ms) => new Promise(res => {
 });
 /* Windows keeps the last picture of a window that is minimized, and shows it on the taskbar and in Alt+Tab. The page only learns that it is hidden
    when it is too late to draw, so the window waits with minimizing until the page is covered (about a tenth of a second). */
+let going = false;
 function keepPicturesPrivate(w) {
-  let going = false;
   w.hookWindowMessage(0x0112, wp => { // WM_SYSCOMMAND, SC_MINIMIZE: the window's button, the taskbar, the window's menu
     if ((wp.readUInt32LE(0) & 0xfff0) !== 0xf020 || !secure || going || w.isMinimized()) return;
     going = true; w.setEnabled(false); // (Windows does not minimize a window that is switched off: this one time it is left out)
@@ -202,10 +203,13 @@ function keepPicturesPrivate(w) {
     going = true; const at = Date.now();
     try {
       const since = await coverPage(w, 400); if (since === null || (since && since < at) || !w.isMinimized()) return;
-      w.setOpacity(0); w.showInactive(); await coverPage(w, 400); await new Promise(r => setTimeout(r, 60)); w.minimize();
+      await coveredPicture(w);
     } catch (e) { } finally { if (!w.isDestroyed()) w.setOpacity(1); going = false; }
   });
 }
+
+const coveredPicture = async w => { try { w.setOpacity(0); w.showInactive(); await coverPage(w, 400); await new Promise(r => setTimeout(r, 60)); w.minimize(); } finally { if (!w.isDestroyed()) w.setOpacity(1); } };
+const panic = require('./panic.js')({ app, ipcMain, screen, cover: { page: coverPage, hold: on => { going = on; }, again: coveredPicture } });
 
 /* ---------- updates of the screens ---------- */
 ipcMain.handle('net:json', async (e, url) => {

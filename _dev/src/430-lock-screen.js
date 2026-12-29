@@ -45,7 +45,7 @@ function lockNow() {
   try { if (CUR.view === 'reader') saveProgress(true); OWN.flush(); } catch (e) { }
   // say goodbye to the other devices first, so they find this one again right after it is unlocked
   try { Sync.leave(); } catch (e) { }
-  setTimeout(() => location.reload(), 400);
+  setTimeout(() => PANIC.end ? PANIC.end() : location.reload(), 400);
 }
 window.addEventListener('pagehide', () => { try { Sync.leave(); } catch (e) { } });
 document.addEventListener('visibilitychange', () => {

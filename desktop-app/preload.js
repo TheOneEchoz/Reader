@@ -1,6 +1,8 @@
 // The small set of computer features the web app may use.
 const { contextBridge, ipcRenderer } = require('electron');
-let sitePart = null, siteProg = null, siteGot = null, progress = null, lanProg = null, appProg = null, onCover = null;
+let sitePart = null, siteProg = null, siteGot = null, progress = null, lanProg = null, appProg = null, onCover = null, onPanic = null;
+// the panic button was pressed and the window is out of sight: the page saves what is open and locks (or, before closing, says when it is done)
+ipcRenderer.on('panic', async (e, close) => { ipcRenderer.send('panic:heard'); try { if (onPanic) await onPanic(close); } catch (x) { } ipcRenderer.send('panic:done'); });
 // the window is about to be minimized: the page covers itself and says since when the cover is on the screen (pages made before this say nothing)
 ipcRenderer.on('win:cover', async (e, n) => { let since = null; try { if (onCover) since = await onCover(); } catch (x) { } ipcRenderer.send('win:covered', n, since); });
 ipcRenderer.on('site:progress', (e, n) => { if (siteProg) siteProg(n); });
@@ -37,6 +39,8 @@ contextBridge.exposeInMainWorld('TkbDesktop', {
   onIncoming: cb => ipcRenderer.on('incoming', () => cb()),
   focus: () => ipcRenderer.invoke('win:focus'),
   onCover: cb => { onCover = cb; },
+  setPanic: v => ipcRenderer.invoke('panic:set', v),
+  onPanic: cb => { onPanic = cb; }, // (close): save and lock; the answer is waited for
   appInfo: () => ipcRenderer.invoke('app:info'),
   async downloadAppUpdate(url, onProgress, want) { appProg = onProgress || null; try { return await ipcRenderer.invoke('app:download', url, want); } finally { appProg = null; } },
   installAppUpdate: now => ipcRenderer.invoke('app:install', now),

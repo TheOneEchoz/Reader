@@ -1,6 +1,6 @@
 {
- "version": 185,
- "name": "1.24.0-beta.31",
+ "version": 186,
+ "name": "1.24.0-beta.32",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
@@ -106,15 +106,8 @@
   }
  },
  "notes": [
-  "While you drag something, the back button lights up: drop it there to move it one level up, to the folder around this one or to the library.",
-  "Something dropped back in its own place is now always selected. With a mouse, holding still on it selects it too.",
-  "The page no longer moves sideways when the scroll bar comes or goes.",
-  "In the library, the name and the buttons are above the Continue bar, as in every folder.",
-  "In “Move to…”, folders are closed until you press their arrow; the rest of the row still picks the folder.",
-  "A folder with only folders inside no longer says “0 pages” in Details and in “Move to…”: the number counts everything inside it.",
-  "Moving one folder offers “The library” only, no longer also “A new gallery”, which did nearly the same.",
-  "Messages, the Undo bar, progress bars and the selection bar no longer cover each other: they stand one above the other.",
-  "Zooming with Ctrl and the mouse wheel always stops at 100% on its way in or out.",
-  "The button that changes between Tiles, Cover and List is now called Layout."
+  "Windows app: a panic button. Press Esc twice, quickly, and the app goes quiet, covers itself, minimizes and locks, and another window shows in its place. It works in games too.",
+  "The panic button's key can be changed, it can close the app instead of minimizing it, and it can be turned off: Settings, Privacy and screen.",
+  "When no other window is open, the panic button opens File Explorer, or a web page that you choose."
  ]
 }

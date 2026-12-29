@@ -783,7 +783,7 @@ const shield = $('#shield');
 let shieldAt = 0, shieldNo = 0, shieldHold = 0; // when the cover was on the screen, not only asked for (0: it is not)
 const frames = (n, f) => n ? requestAnimationFrame(() => frames(n - 1, f)) : f();
 const shieldOn = () => { if (!shield.hidden) return; const no = ++shieldNo; shield.hidden = false; frames(6, () => { if (no === shieldNo && !shield.hidden) shieldAt = Date.now(); }); }; // (what a page draws is on the screen a few frames later)
-const shieldOff = () => { if (locking) return; shieldNo++; shield.hidden = true; shieldAt = 0; }; // (while it locks, the cover stays until the unlock screen is there)
+const shieldOff = () => { if (locking || PANIC.now) return; shieldNo++; shield.hidden = true; shieldAt = 0; }; // (while it locks, the cover stays until the unlock screen is there)
 const cover = () => { if (UI.shield !== false && !((Parts.ask('gameFocused') || (document.activeElement && document.activeElement.id === 'modderframe')) && !document.hidden)) shieldOn(); }; // (a game being played, or the modder inside the window, has the focus: still this app)
 const uncover = () => { if (!document.hidden && document.hasFocus() && performance.now() > shieldHold) shieldOff(); };
 window.addEventListener('blur', cover);
@@ -798,6 +798,14 @@ if (DESK && TkbDesktop.onCover) TkbDesktop.onCover(() => new Promise(done => {
   shieldHold = performance.now() + 500; shieldOn();
   const end = () => done(shieldAt); if (shieldAt || document.hidden) return end();
   document.addEventListener('visibilitychange', end, { once: true }); frames(7, end);
+}));
+/* ---- the panic button (Windows app): a key pressed twice quickly takes the app off the screen, silent and covered. By then it is out of sight: what is open
+   is saved, and it locks (or is closed). It does not answer before that, and what is being added is finished first: until then the cover stays. ---- */
+if (PANIC.can) TkbDesktop.onPanic(close => new Promise(done => {
+  if (!Crypt.ready) return done();
+  PANIC.now = true; shield.hidden = false; PANIC.end = close ? done : null; // (when it is not closed, the page is loaded again, which ends it)
+  const go = () => { if (busy) return setTimeout(go, 250); const b = $('#gamebox .gamelock'); b ? b.click() : lockNow(); }; go(); // (a game's own Lock button saves the game first)
+  setTimeout(() => { if (!busy) lockNow(); }, 15000);
 }));
 /* ---- the phone's back button: in full screen Android uses it to leave full screen, so treat that as "back" ---- */
 let ownExit = 0;

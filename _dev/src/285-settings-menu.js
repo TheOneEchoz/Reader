@@ -3,6 +3,44 @@
    for this gallery or for all of them. */
 const SET = { open: new Set(), sub: new Set(), q: '', all: false };
 const READ_PARTS = [['page', 'Page'], ['look', 'Look'], ['turn', 'Turning pages'], ['zoom', 'Zoom'], ['other', 'Other']];
+/* the panic button's settings (only in the Windows app; the keys are the ones that nothing in the app or in writing presses twice) */
+const PANIC = {
+  can: DESK && !!TkbDesktop.setPanic, now: false, end: null, last: '', KEYS: /^(Escape|F([1-4]|[6-9]|10|12)|Insert|Pause|ScrollLock)$/,
+  get: () => ({ on: UI.panic !== false, key: PANIC.KEYS.test(UI.panicKey) ? UI.panicKey : 'Escape', close: !!UI.panicClose, page: UI.panicPage || '' }), // (page: what opens when no other window is there; '': File Explorer)
+  address: t => { t = t.trim(); try { const u = new URL(/^[a-z]+:\/\//i.test(t) ? t : 'https://' + t); return /^https?:$/.test(u.protocol) && !u.username && /\.[a-z]/i.test(u.hostname) && !/\s/.test(t) ? u.href : ''; } catch (e) { return ''; } },
+  name: k => ({ Escape: 'Esc', ScrollLock: 'Scroll Lock' })[k] || k,
+};
+function panicRow() {
+  const box = h('div', { id: 'set-panic' }); let stop = null;
+  const save = o => { Object.assign(UI, o); saveMeta(); nativeScreen(); draw(); };
+  const draw = () => {
+    const p = PANIC.get(), k = PANIC.name(p.key), key = h('button', { class: 'btn small', id: 'set-panickey', type: 'button', 'aria-label': `Key: ${k}. Change it` }, k), say = h('small', { role: 'status' }, 'The key that is pressed twice');
+    const wsay = h('small', { role: 'status' }, p.page ? 'This page opens in your browser, and stays in its history.' : 'A window that lists your drives, not your files.');
+    const page = h('input', { class: 'text', id: 'set-panicpage', type: 'text', inputmode: 'url', spellcheck: 'false', autocomplete: 'off', maxlength: 1500, 'aria-label': 'Address of the web page', style: 'margin-top:8px', value: p.page });
+    if (p.page) PANIC.last = p.page;
+    page.addEventListener('change', () => { const a = PANIC.address(page.value); if (!a) { wsay.textContent = 'That is not a web address. It is still ' + p.page; page.value = p.page; return; } save({ panicPage: a }); });
+    page.addEventListener('keydown', e => { if (e.key === 'Enter') page.blur(); });
+    key.addEventListener('click', () => {
+      if (stop) return stop(); key.textContent = 'Press a key'; say.textContent = 'Esc, F1 to F12 (not F5 and F11), Insert, Pause or Scroll Lock';
+      const on = e => {
+        e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; const c = PANIC.KEYS.test(e.key) ? e.key : e.code;
+        if (!PANIC.KEYS.test(c)) { say.textContent = 'That key is used for reading or writing. Take Esc, F1 to F12 (not F5 and F11), Insert, Pause or Scroll Lock.'; return; }
+        stop(); save({ panicKey: c }); const b = $('#set-panickey', box); if (b) b.focus();
+      }, off = e => { if (!key.contains(e.target)) stop(); };
+      stop = () => { stop = null; window.removeEventListener('keydown', on, true); window.removeEventListener('pointerdown', off, true); if (key.isConnected) draw(); };
+      window.addEventListener('keydown', on, true); window.addEventListener('pointerdown', off, true);
+    });
+    box.replaceChildren(
+      setSwitch('eyeoff', 'Panic button', `Press ${k} twice, quickly, to ${p.close ? 'close the app' : 'minimize and lock the app'}, without sound. Another window shows in its place. Also works in games.`, () => PANIC.get().on, v => save({ panic: v })),
+      ...(p.on ? [h('div', { class: 'setitem' }, icon('edit'), h('span', {}, h('b', {}, 'Its key'), say), key),
+        h('div', { class: 'setitem tall' }, icon('lock'), h('span', {}, h('b', {}, 'What it does'), h('small', {}, p.close ? 'Nothing of the app stays on the taskbar. What is open is saved first, out of sight.' : 'The app stays on the taskbar, and asks for the password when it is opened.'),
+          h('div', { class: 'seg', role: 'group', 'aria-label': 'What the panic button does' }, [[false, 'Minimize and lock'], [true, 'Close the app']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(p.close === v), onclick: () => save({ panicClose: v }) }, l)))), h('span')),
+        h('div', { class: 'setitem tall' }, icon('image'), h('span', {}, h('b', {}, 'If no other window is open'), wsay,
+          h('div', { class: 'seg', role: 'group', 'aria-label': 'What opens when no other window is open' }, [['', 'File Explorer'], [p.page || PANIC.last || 'https://www.youtube.com/', 'A web page']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(!!p.page === !!v), onclick: () => save({ panicPage: v }) }, l))),
+          ...(p.page ? [page] : [])), h('span'))] : []));
+  };
+  draw(); return box;
+}
 /* the rows of every section: [section, icon, one line about it, rows]; a row is [other words for it, element] */
 function settingsRows() {
   const go2 = fn => () => { closeSheet(); sheetBack = true; fn(); }, out = fn => () => { closeSheet(); fn(); };
@@ -31,6 +69,7 @@ function settingsRows() {
       ['hide cover screenshot recent apps taskbar blank preview secret', setSwitch('eyeoff', ANDROID ? 'Hide in recent apps' : DESK ? 'Hide from screenshots' : 'Cover the screen when leaving',
         ANDROID ? 'Blanks the app in the recent apps list. This also blocks screenshots.' : DESK ? 'Hides the app from screenshots and screen sharing, and what is in it from the taskbar and Alt+Tab once you leave it' : 'Covers what is on screen before the recent apps list takes its picture',
         () => UI.shield !== false, v => { UI.shield = v; saveMeta(); nativeScreen(); })],
+      PANIC.can ? ['boss key hide quick escape esc minimize close hurry emergency web page browser youtube explorer', panicRow()] : null,
       DESK ? null : ['bars fullscreen immersive', setSwitch('full', 'Full screen', ANDROID ? 'Hide the phone\'s bars. Swipe from an edge to see them.' : PHONE ? 'Hide the browser and phone bars' : 'Hide the browser\'s bars', () => UI.fullscreen !== false, v => {
         UI.fullscreen = v; saveMeta();
         if (ANDROID) return nativeScreen();

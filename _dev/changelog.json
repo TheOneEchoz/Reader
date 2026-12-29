@@ -1,5 +1,16 @@
 [
  {
+  "v": 186,
+  "name": "1.24.0-beta.32",
+  "date": "2026-12-29",
+  "beta": true,
+  "items": [
+   "Windows app: a panic button. Press Esc twice, quickly, and the app goes quiet, covers itself, minimizes and locks, and another window shows in its place. It works in games too.",
+   "The panic button's key can be changed, it can close the app instead of minimizing it, and it can be turned off: Settings, Privacy and screen.",
+   "When no other window is open, the panic button opens File Explorer, or a web page that you choose."
+  ]
+ },
+ {
   "v": 185,
   "name": "1.24.0-beta.31",
   "date": "2026-12-29",

@@ -18,6 +18,7 @@
       "preload.js",
       "site.js",
       "stream.js",
+      "panic.js",
       "icon.png",
       "www/**"
     ],

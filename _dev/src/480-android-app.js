@@ -1,6 +1,6 @@
 /* ================= Android app: screen, pause/resume, updates ================= */
 function nativeScreen() {
-  if (DESK) { TkbDesktop.setSecure(UI.shield !== false).catch(() => { }); return; }
+  if (DESK) { TkbDesktop.setSecure(UI.shield !== false).catch(() => { }); if (PANIC.can && Crypt.ready) TkbDesktop.setPanic(PANIC.get()).catch(() => { }); return; }
   if (!ANDROID) return;
   const T = Nat('Tankobon');
   T.setImmersive({ on: UI.fullscreen !== false }).catch(() => { });

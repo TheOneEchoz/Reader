@@ -55,7 +55,7 @@ async function main() {
   await p.click('#v-library button:has-text("Add")'); await p.fill('#add-name', M.gal);
   const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('.bigopt:has-text("Choose images")')]); await fc.setFiles(pics);
   for (let k = 0; k < 40 && !(await p.evaluate(async t => (await S.gals()).some(g => g.title === t), M.gal)); k++) await p.waitForTimeout(500);
-  await p.waitForTimeout(800); await p.evaluate(() => closeSheet());
+  await p.waitForFunction(() => CUR.view === 'detail' && !busy, null, { timeout: 60000 }); await p.waitForTimeout(800); await p.evaluate(() => closeSheet()); // (the gallery is stored first; the app opens it when its pictures are in)
   const id = await p.evaluate(async M => {
     const g = (await S.gals()).find(x => x.title === M.gal), ch = g.chapters[0]; ch.title = M.folder; g.tags = { ...(g.tags || {}), [ch.pages[0]]: [M.tag] };
     const n = 8000, u = new Uint8Array(44 + n), v = new DataView(u.buffer), w = (o, s) => [...s].forEach((c, i) => { u[o + i] = c.charCodeAt(0); }); w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); u.fill(128, 44); w(100, M.wav);
