@@ -58,13 +58,13 @@
    "new": "New icons where the old ones did not fit"
   },
   "site": {
-   "v": 4,
+   "v": 5,
    "base": 4,
-   "app": 188,
-   "sha": "c1b16dcdfdc6375d08168ef8753ac2a8185c0f5650390d8fe17ec18a47e7c79b",
+   "app": 189,
+   "sha": "f38b713f32cde4e7f73e6136a06013fc209c78ffbb72c6f43c748c50558d9ad2",
    "name": "From a web page",
    "about": "Paste the address of a web page and choose which of its images, videos and files to add, or paste the address of a file itself. Files are those that you or your add-ons can open, like ZIP, PDF or games. All of it is encrypted like the rest of your library.",
-   "new": "New icons where the old ones did not fit"
+   "new": "A page that keeps loading more no longer keeps it busy: after a few rounds it stops and asks whether to use what was found or keep looking. “That’s enough” ends the search at any time and keeps what was found, and suggestions under a chapter are left unticked. Needs the newest Windows app file."
   },
   "notes": {
    "v": 1,

@@ -52,8 +52,17 @@ function openSite(existing, folder, called) {
     const url = siteAddress(addr.value); if (!url) { say('That is not the address of a web page.'); return addr.focus(); }
     say(''); let stopped = false;
     const lbl = h('div', { class: 'num', role: 'status' }, 'Opening the page…');
-    box.replaceChildren(h('div', { class: 'progress busy' }, lbl, h('div', { class: 'bar' }, h('i', { style: 'width:0%' })), h('div', {}, h('button', { class: 'btn ghost small', id: 'site-stop', onclick: () => { stopped = true; D.siteClose(); ask(); } }, 'Stop'))));
-    let r; try { r = await D.siteLook(url, n => { lbl.textContent = `Scrolling through the page… ${n.toLocaleString()} found`; }, opens); } catch (e) { r = { failed: sayFailed('', e) }; }
+    // a page that adds more for as long as it is scrolled: “That's enough” at any time, and after a few rounds it waits and asks
+    const bar = h('div', { class: 'bar' }, h('i', { style: 'width:0%' })), prog = h('div', { class: 'progress busy' }), btn = (id, t, f, c) => h('button', { class: 'btn small ' + (c || 'ghost'), id, onclick: f }, t);
+    const cancelB = btn('site-stop', 'Cancel', () => { stopped = true; D.siteClose(); ask(); }), enough = () => { lbl.textContent = 'Putting together what was found…'; row.replaceChildren(cancelB); bar.hidden = false; D.siteOn(false); };
+    const enoughB = btn('site-enough', 'That’s enough', enough), row = h('div', { class: 'row' }, cancelB); prog.append(lbl, bar, row); box.replaceChildren(prog); let done = false;
+    const found = (n, asks) => {
+      if (done) return; if (!asks) { lbl.textContent = `Scrolling through the page… ${n.toLocaleString()} found`; if (D.siteOn && n && !enoughB.isConnected) row.replaceChildren(enoughB, cancelB); return; }
+      lbl.textContent = `This page keeps loading more. ${n.toLocaleString()} found so far.`; bar.hidden = true;
+      row.replaceChildren(btn('site-use', 'Use these', () => { done = true; enough(); }, 'primary'), btn('site-on', 'Keep looking', () => { bar.hidden = false; found(n); D.siteOn(true); }), cancelB); row.firstChild.focus();
+    };
+    enoughB.addEventListener('click', () => { done = true; });
+    let r; try { r = await D.siteLook(url, found, opens, true); } catch (e) { r = { failed: sayFailed('', e) }; }
     if (gone || stopped || r.stopped) { if (!gone && !stopped) ask(); return; }
     const all = (r.list || []).filter(x => !x.streamed), list = all.filter(x => x.kind !== 'file'), files = all.filter(x => x.kind === 'file'), streamed = (r.list || []).filter(x => x.streamed && x.kind === 'video').length;
     if (r.failed || !all.length) {
@@ -73,7 +82,9 @@ function openSite(existing, folder, called) {
     }
     const fbox = F1.length ? h('div', { id: 'site-files' }, h('h3', { style: 'margin:0' }, `Files (${F1.length.toLocaleString()})`), ...F1.map(f => f.el)) : null;
     const sizes = [...F1]; const sizeNext = async () => { for (let f; !gone && !adding && (f = sizes.shift());) { try { const z = await D.siteSize(f.x.i); if (opens.includes(extOf(z.name))) f.name = z.name; f.size = z.size || f.size; if (!z.ok) { f.bad = z.status >= 400 ? `The site does not give it (it answered ${z.status})` : 'It leads to a page, not to a file'; f.on = false; } } catch (e) { } if (!gone) { fdraw(f); bar(); } } };
-    const S1 = new Map(list.map(x => [x.i, { x, on: !siteAside(x), out: siteAside(x), touched: false, state: '', blob: null }])), all = [...S1.values()]; let kept = 0, showOut = false, adding = false;
+    // what the page added under its own pictures and only leads to other pages: suggestions
+    const own = list.some(x => !x.late && !x.link && x.kind !== 'video' && !siteAside(x)), more = new Set(list.filter(x => x.late && x.link).map(x => x.shown)), aside = x => siteAside(x) || (own && x.link && (x.late || more.has(x.shown))); // (the first of them were there from the start: they look the same)
+    const S1 = new Map(list.map(x => [x.i, { x, on: !aside(x), out: aside(x), touched: false, state: '', blob: null }])), all = [...S1.values()]; let kept = 0, showOut = false, adding = false;
     if (all.every(s => s.out)) all.forEach(s => { s.out = false; }); // (a page of only small ones: all are shown, none ticked)
     const name = h('input', { class: 'text', id: 'site-name', autocomplete: 'off', value: existing ? called || '' : called || r.title || new URL(r.url).hostname, placeholder: existing ? 'Leave empty to put them right here' : 'New gallery' });
     // what the page says about it: kept with the gallery, its words as tags. Each can be left out; nothing is used that is not shown here
@@ -163,7 +174,7 @@ function openSite(existing, folder, called) {
     box.replaceChildren(
       ...(all.length ? [h('div', { class: 'field' }, h('label', { class: 'label', for: 'site-name' }, existing ? 'Folder name' : 'Gallery name'), name), about,
         h('div', { class: 'row sitebar' }, count, allB), grid, h('div', {}, outB), outGrid] : []), ...(fbox ? [fbox] : []),
-      r.more ? h('p', { class: 'hint', id: 'site-long' }, 'The page goes on for longer than a minute of scrolling. These are the ones found until then.') : null,
+      r.more ? h('p', { class: 'hint', id: 'site-long' }, 'The page goes on for longer than this. These are the ones found until then.') : null,
       notVideo(r) || streamed ? h('p', { class: 'hint', id: 'site-not' }, notVideo(r) || `${plural(streamed, 'video')} on the page ${streamed === 1 ? 'is' : 'are'} streamed in pieces, which needs a newer app file: Settings → Updates.`) : null,
       h('div', { class: 'sitefoot' }, add));
     bar(); pump(); if (F1.length) for (let i = 0; i < 3; i++) sizeNext();

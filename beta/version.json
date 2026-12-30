@@ -98,14 +98,14 @@
    "sha256": "d9364ceca8a6278ff480a70dac388f16e49ad0e6ab352d21df7a3f31772c728e"
   },
   "site": {
-   "v": 4,
-   "app": 188,
+   "v": 5,
+   "app": 189,
    "name": "From a web page",
    "about": "Paste the address of a web page and choose which of its images, videos and files to add, or paste the address of a file itself. Files are those that you or your add-ons can open, like ZIP, PDF or games. All of it is encrypted like the rest of your library.",
-   "new": "New icons where the old ones did not fit",
+   "new": "A page that keeps loading more no longer keeps it busy: after a few rounds it stops and asks whether to use what was found or keep looking. “That’s enough” ends the search at any time and keeps what was found, and suggestions under a chapter are left unticked. Needs the newest Windows app file.",
    "file": "addon-site.js",
-   "size": 24250,
-   "sha256": "d3fe7396ed2f46f44e532d0a8c79ae7ed8290e1376de4da7a6c9f585a1988e15"
+   "size": 25705,
+   "sha256": "00526973d9da431746daf0b718687eb69906c084b1599f36593b66cf836eb276"
   },
   "notes": {
    "v": 1,

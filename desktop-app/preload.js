@@ -5,7 +5,7 @@ let sitePart = null, siteProg = null, siteGot = null, progress = null, lanProg =
 ipcRenderer.on('panic', async (e, close) => { ipcRenderer.send('panic:heard'); try { if (onPanic) await onPanic(close); } catch (x) { } ipcRenderer.send('panic:done'); });
 // the window is about to be minimized: the page covers itself and says since when the cover is on the screen (pages made before this say nothing)
 ipcRenderer.on('win:cover', async (e, n) => { let since = null; try { if (onCover) since = await onCover(); } catch (x) { } ipcRenderer.send('win:covered', n, since); });
-ipcRenderer.on('site:progress', (e, n) => { if (siteProg) siteProg(n); });
+ipcRenderer.on('site:progress', (e, n, ask) => { if (siteProg) siteProg(n, ask); });
 ipcRenderer.on('site:part', (e, i, n, of) => { if (sitePart) sitePart(i, n, of); });
 ipcRenderer.on('site:got', (e, n, of) => { if (siteGot) siteGot(n, of); });
 ipcRenderer.on('app:progress', (e, d, t) => { if (appProg) appProg(d, t); });
@@ -46,7 +46,9 @@ contextBridge.exposeInMainWorld('TkbDesktop', {
   async downloadAppUpdate(url, onProgress, want) { appProg = onProgress || null; try { return await ipcRenderer.invoke('app:download', url, want); } finally { appProg = null; } },
   installAppUpdate: now => ipcRenderer.invoke('app:install', now),
   // pictures, videos and files of a web page (site.js). files: the endings of the files that are wanted
-  async siteLook(url, onProgress, files) { siteProg = onProgress || null; try { return await ipcRenderer.invoke('site:look', url, files); } finally { siteProg = null; } },
+  // onProgress(n, ask): so many are found. ask: the page keeps adding more, and waits for siteOn(true: go on, false: that is enough). asks: the add-on can answer that
+  async siteLook(url, onProgress, files, asks) { siteProg = onProgress || null; try { return await ipcRenderer.invoke('site:look', url, files, !!asks); } finally { siteProg = null; } },
+  siteOn: go => ipcRenderer.invoke('site:on', !!go),
   siteGet: (i, poster) => ipcRenderer.invoke('site:get', i, !!poster),
   sitePieces: cb => { sitePart = cb; }, // (i, n, of): so many pieces of a streamed video are here
   siteSize: i => ipcRenderer.invoke('site:size', i),

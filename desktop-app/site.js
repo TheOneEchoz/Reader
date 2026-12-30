@@ -4,7 +4,7 @@
 // permissions, downloads, pop-ups or a way to reach the app. Only what was found on that page can be asked for afterwards.
 // Nothing here signs in, answers "are you human" checks, or takes copy-protected video. A streamed video without protection is put together from its pieces (stream.js).
 const stream = require('./stream.js');
-const LOOK_MS = 60000, OPEN_MS = 30000, MOST = 3000, IMG_MAX = 80e6, VID_MAX = 600e6, FILE_MAX = 600e6;
+const LOOK_MS = 60000, GROWS = 3, GROW_MS = 20000, GROW_N = 40, OPEN_MS = 30000, MOST = 3000, IMG_MAX = 80e6, VID_MAX = 600e6, FILE_MAX = 600e6;
 const web = u => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) && !x.username && !x.password ? x.href : ''; } catch (e) { return ''; } };
 /* what a file is, from its first bytes; anything else is not taken, whatever the site calls it */
 function kindOf(b) {
@@ -26,15 +26,16 @@ const program = b => b.length > 3 && ((b[0] === 0x4D && b[1] === 0x5A) || b.read
 /* runs inside the page, in a world of its own that the page's scripts cannot see. go: scroll on by one step. files: the endings that are wanted */
 const STEP = `((go, files) => {
   const W = globalThis, seen = W.__seen || (W.__seen = new Map()), D = document, big = D.scrollingElement || D.documentElement;
+  if (!W.__first) W.__first = { h: 0 };
   if (!W.__box || !W.__box.isConnected) { W.__box = big; if (big.scrollHeight <= innerHeight + 50) { let best = 0; for (const e of D.querySelectorAll('div,main,section,article')) if (e.scrollHeight > e.clientHeight + 200 && e.clientHeight > 200 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > best) { best = e.scrollHeight; W.__box = e; } } }
-  const box = W.__box, inBox = box === big ? 0 : 1, abs = u => { try { return u ? new URL(u, D.baseURI).href : ''; } catch (e) { return ''; } }, file = u => /\\.(jpe?g|png|webp|gif|avif|bmp)$/i.test((abs(u).split(/[?#]/)[0]));
+  const box = W.__box, inBox = box === big ? 0 : 1; if (!W.__first.h) W.__first.h = box.scrollHeight; const abs = u => { try { return u ? new URL(u, D.baseURI).href : ''; } catch (e) { return ''; } }, file = u => /\\.(jpe?g|png|webp|gif|avif|bmp)$/i.test((abs(u).split(/[?#]/)[0]));
   const largest = set => { let best = '', most = -1; for (const p of (set || '').split(/,\\s+/)) { const m = p.trim().split(/\\s+/), n = parseFloat(m[1]) || 1; if (m[0] && n > most) { most = n; best = m[0]; } } return best; };
   const put = (el, kind, urls, x) => { urls = [...new Set(urls.map(abs).filter(u => /^(https?|data:image\\/|blob):?/.test(u)))]; if (!urls.length || seen.size >= ${MOST}) return; const r = el.getBoundingClientRect(), key = urls[0];
-    const old = seen.get(key); seen.set(key, { el, kind, urls, top: r.top + (inBox ? box.scrollTop : scrollY), left: r.left, shown: Math.round(r.width) + 'x' + Math.round(r.height), aside: !!el.closest('header,nav,footer,aside,[role=banner],[role=navigation],[role=contentinfo]'), w: 0, h: 0, ...(old ? { w: old.w, h: old.h } : {}), ...Object.fromEntries(Object.entries(x).filter(([, v]) => v)) }); };
+    const old = seen.get(key), top = r.top + (inBox ? box.scrollTop : scrollY); seen.set(key, { el, kind, urls, top, left: r.left, late: old ? old.late : top >= W.__first.h, shown: Math.round(r.width) + 'x' + Math.round(r.height), aside: !!el.closest('header,nav,footer,aside,[role=banner],[role=navigation],[role=contentinfo]'), w: 0, h: 0, ...(old ? { w: old.w, h: old.h } : {}), ...Object.fromEntries(Object.entries(x).filter(([, v]) => v)) }); };
   for (const i of D.images) {
     const d = i.dataset, pic = i.parentElement && i.parentElement.tagName === 'PICTURE' ? [...i.parentElement.querySelectorAll('source')].filter(s => !s.media || matchMedia(s.media).matches).map(s => largest(s.srcset || s.dataset.srcset)) : [], a = i.closest('a[href]');
     const real = i.naturalWidth > 2 && !/^data:/.test(i.currentSrc) ? i.currentSrc : '', link = a && file(a.href) ? a.href : '', later = [d.full, d.original, d.src, d.lazySrc, d.lazy, d.url].filter(u => u && !/^data:/.test(u)), set = largest(i.srcset || d.srcset || d.lazySrcset);
-    put(i, 'image', [link, set, real ? '' : later[0], real, ...later, ...pic, i.src], { w: link || set || !real ? 0 : i.naturalWidth, h: link || set || !real ? 0 : i.naturalHeight, big: !!link, alt: (i.alt || '').slice(0, 120) });
+    put(i, 'image', [link, set, real ? '' : later[0], real, ...later, ...pic, i.src], { w: link || set || !real ? 0 : i.naturalWidth, h: link || set || !real ? 0 : i.naturalHeight, big: !!link, link: !!a && !link, alt: (i.alt || '').slice(0, 120) });
   }
   for (const v of D.querySelectorAll('video')) put(v, 'video', [v.currentSrc, v.src, ...[...v.querySelectorAll('source')].map(s => s.src)], { w: v.videoWidth, h: v.videoHeight, dur: isFinite(v.duration) ? v.duration : 0, poster: abs(v.getAttribute('poster')), alt: v.title || '' });
   // links to files, and what is put into the page itself (as Flash games were)
@@ -46,7 +47,7 @@ const STEP = `((go, files) => {
   }
   const h = box.scrollHeight, see = inBox ? box.clientHeight : innerHeight, at = box.scrollTop, end = at + see >= h - 4;
   if (go === 1) box.scrollTo({ top: at + see * .8, behavior: 'instant' }); // (a page that glides would never arrive)
-  return { n: seen.size, h, at, end, wait: [...D.images].some(i => { if (i.complete || !i.getClientRects().length) return false; const r = i.getBoundingClientRect(); return r.bottom > -innerHeight && r.top < innerHeight * 2; }) };
+  return { n: seen.size, h, at, end, see, els: D.getElementsByTagName('*').length, wait: [...D.images].some(i => { if (i.complete || !i.getClientRects().length) return false; const r = i.getBoundingClientRect(); return r.bottom > -innerHeight && r.top < innerHeight * 2; }) };
 })`;
 /* what the page says it shows: from what it tells search engines (JSON-LD, meta), then from lists like “Author: …, Genres: …”. Only short words are taken */
 const ABOUT = function () {
@@ -137,13 +138,13 @@ module.exports = ({ BrowserWindow, session, ipcMain }) => {
     }
     return { found: out, not };
   }
-  const said = (x, i) => ({ i, kind: x.kind, w: x.w || 0, h: x.h || 0, big: !!x.big, shown: x.shown, aside: x.aside, back: !!x.back, alt: x.alt || '', dur: x.dur || 0, poster: !!x.poster, host: (web(x.urls[0]) && new URL(x.urls[0]).hostname) || '', name: x.name || (web(x.urls[0]) ? new URL(x.urls[0]).pathname.split('/').pop().slice(0, 120) : ''), stream: !!x.stream, size: x.stream ? x.stream.st.size : 0, streamed: !x.stream && !x.urls.some(u => web(u) || /^data:/.test(u)) });
+  const said = (x, i) => ({ i, kind: x.kind, w: x.w || 0, h: x.h || 0, big: !!x.big, shown: x.shown, aside: x.aside, late: !!x.late, link: !!x.link, back: !!x.back, alt: x.alt || '', dur: x.dur || 0, poster: !!x.poster, host: (web(x.urls[0]) && new URL(x.urls[0]).hostname) || '', name: x.name || (web(x.urls[0]) ? new URL(x.urls[0]).pathname.split('/').pop().slice(0, 120) : ''), stream: !!x.stream, size: x.stream ? x.stream.st.size : 0, streamed: !x.stream && !x.urls.some(u => web(u) || /^data:/.test(u)) });
   const asVideo = o => ({ kind: 'video', stream: o, urls: [], w: o.st.w, h: o.st.h, dur: o.st.dur, shown: '0x0', aside: false, alt: '', name: (n => /^(index|master|playlist|manifest|video|chunklist|prog_index)?$/i.test(n) ? '' : n)(lastOf(o.url).replace(LIST, '')) });
 
-  ipcMain.handle('site:look', async (e, address, wanted) => {
+  ipcMain.handle('site:look', async (e, address, wanted, asks) => {
     const files = (Array.isArray(wanted) ? wanted : []).filter(x => /^[a-z0-9]{1,8}$/.test(x)).slice(0, 100);
     const url = web(address); if (!url) throw new Error('bad address');
-    const s = open(e.sender), tell = n => { if (!e.sender.isDestroyed()) e.sender.send('site:progress', n); };
+    const s = open(e.sender), tell = (n, ask) => { if (!e.sender.isDestroyed()) e.sender.send('site:progress', n, !!ask); };
     try {
       let failed = null; const shown = new Promise(r => s.wc.once('dom-ready', r)); // (a page is looked at once it is there, even if some file of it never comes)
       if (isList(url)) s.direct = { url, name: lastOf(url), size: 0 }; // (the list of a streamed video: no page to look at)
@@ -161,13 +162,24 @@ module.exports = ({ BrowserWindow, session, ipcMain }) => {
       }
       if (failed) return { failed: String(failed.code || failed.message) };
       await sleep(s, 700); s.reading = true;
-      const t0 = Date.now(); let still = 0, last = null, more = false, moved = t0;
+      /* A page may go on for ever: near its end it adds more, so that there is always something new. It is counted how often the place where it
+         ended before was passed and there was more; after a few times it is asked whether to go on (or, by an older add-on, simply stopped) */
+      let t0 = Date.now(), still = 0, last = null, more = false, moved = t0, grown = 0, mark = null, from = 0;
       for (; ;) {
         const r = await inPage(s, STEP + `(1,${JSON.stringify(files)})`); tell(r.n);
         if (s.closed) return { stopped: true };
+        if (s.enough) break;
+        if (!mark) mark = r; else if (r.at + r.see >= mark.h && r.h > mark.h + 4) { if (r.els > mark.els && r.n > mark.n) grown++; mark = r; }
         const same = r.end && last && last.h === r.h && last.n === r.n; if (!same) moved = Date.now(); still = same && !r.wait ? still + 1 : 0; last = r;
         if (still >= 4 || Date.now() - moved > 8000) break; // (a picture that never comes is not waited for)
-        if (Date.now() - t0 > LOOK_MS || r.n >= MOST) { more = !r.end || still === 0; break; }
+        if (r.n >= MOST) { more = !r.end || still === 0; break; }
+        const been = Date.now() - t0;
+        if (been > LOOK_MS || (grown >= GROWS && (been > GROW_MS || r.n - from >= GROW_N))) {
+          if (!asks) { more = !r.end || still === 0; break; }
+          const go = await new Promise(y => { s.answer = y; s.stop.signal.addEventListener('abort', () => y(false), { once: true }); tell(r.n, true); }); s.answer = null;
+          if (s.closed) return { stopped: true }; if (!go) break;
+          t0 = moved = Date.now(); grown = 0; from = r.n; still = 0;
+        }
         await sleep(s, r.end ? 350 : 220);
       }
       // videos: also those in frames (many players are one), and what they play
@@ -185,6 +197,8 @@ module.exports = ({ BrowserWindow, session, ipcMain }) => {
       return { title: r.title, url: r.url, streams: str.not, about: r.about || null, status: s.status, more, list: out };
     } catch (x) { const stopped = s.closed; close(s); if (stopped) return { stopped: true }; throw x; }
   });
+  /* while a page is scrolled through: go on (true), or what was found is enough (false) */
+  ipcMain.handle('site:on', async (e, go) => { const s = cur; if (!s) return; if (!go) s.enough = true; if (s.answer) s.answer(!!go); });
   /* one of the files found: { type, data }. poster: a video's picture instead of the video */
   ipcMain.handle('site:get', async (e, i, poster) => {
     const s = cur, x = s && s.list[Number(i)]; if (!x) throw new Error('stopped');
