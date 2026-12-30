@@ -1,6 +1,6 @@
 {
- "version": 188,
- "name": "1.24.0-beta.34",
+ "version": 189,
+ "name": "1.24.0-beta.35",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
@@ -37,8 +37,8 @@
  ],
  "addons": {
   "games": {
-   "v": 6,
-   "app": 188,
+   "v": 7,
+   "app": 189,
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf). The games and their saves are encrypted like the rest of your library.",
    "opens": {
     "what": "a game",
@@ -48,10 +48,10 @@
     ],
     "inside": "(^|[^a-z0-9])(renpy/(bootstrap|common)|game/[^/]+\\.(rpyc?|rpa)(?![a-z])|js/(rpg|rmmz)_core\\.js)"
    },
-   "new": "New icons where the old ones did not fit",
+   "new": "Your games can go to your other devices too: Settings, Sync, “Sync the games too”, on every device that should have them. They arrive whole, piece by piece, and go on where they stopped. Each device keeps its saves, which are shared as before, and a game deleted on one stays on the others.",
    "file": "addon-games.js",
-   "size": 292353,
-   "sha256": "0e51b38667cd8dd0284113d7745fcb168580f3b1ad2bca75c495791a3e5a1151"
+   "size": 296599,
+   "sha256": "921b0743762f3db94b6df8eae29425bf25fd2b25953ab1366690cea039dd8a3f"
   },
   "images": {
    "v": 2,
@@ -121,8 +121,12 @@
   }
  },
  "notes": [
-  "Continue goes to the furthest page again, also when you go back to an earlier folder that you had started over. Only when everything else is read does it follow what you are reading again.",
-  "Settings: Privacy and Appearance are sections of their own. Appearance has the colours of the app, and the layout of the library and the folders.",
-  "New icons where the old ones did not fit or were used for several things, such as passwords, accounts, storage, add-ons, covers, and moving things into folders."
+  "The tutorial follows the device: on a phone it shows a phone's screen and what a finger does, on a computer its window, the mouse and the keys. Its page about the menu shows the menu as it is now.",
+  "Six colour schemes, in Settings, Appearance: Vermilion (as before), Indigo, Matcha, Sakura, Old paper and Ink. Each has a light and a dark side, and each account its own.",
+  "Menus and sections open and close with a short movement, and when the layout or the order changes, everything glides to its new place. Not if your device asks for less motion.",
+  "Folders and galleries say what is in them by kind: pages, videos and games, not everything as pages.",
+  "Settings, Account: the username and Delete this account are there directly. A new account is made on the unlock screen.",
+  "Fingerprint or face, in Settings, Account: another way to open an account on this device, turned on with its password, which always keeps working. In the Windows app it is Windows Hello and needs the newest app file.",
+  "Games can go to your other devices too, with the Games add-on: Settings, Sync, “Sync the games too”, on each device that should have them. Each game says while it is still arriving, and one deleted on a device stays on the others."
  ]
 }

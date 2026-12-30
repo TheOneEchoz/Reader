@@ -4,7 +4,7 @@ let sheetScroll = null; // the menu that just closed and how far down it was, so
 function openSheet(title, body, onClose) {
   const sb = $('#sheetBody'), again = !$('#sheet').hidden && $('#sheetTitle').textContent === title ? sb.scrollTop
     : sheetScroll && sheetScroll.title === title && Date.now() - sheetScroll.at < 600 ? sheetScroll.top : 0;
-  sheetScroll = null;
+  sheetScroll = null; Motion.sheetIn();
   $('#sheetTitle').textContent = title;
   $('#sheetBack').hidden = !sheetBack; sheetBack = null;
   sb.replaceRaw(body); $('#sheet .sp').classList.remove('half');
@@ -14,7 +14,7 @@ function openSheet(title, body, onClose) {
 }
 function closeSheet() {
   if ($('#sheet').hidden) return;
-  sheetScroll = { title: $('#sheetTitle').textContent, top: $('#sheetBody').scrollTop, at: Date.now() };
+  sheetScroll = { title: $('#sheetTitle').textContent, top: $('#sheetBody').scrollTop, at: Date.now() }; Motion.sheetOut($('#sheet'));
   $('#sheet').hidden = true; $('#sheetBody').replaceChildren();
   const f = sheetOnClose; sheetOnClose = null; f && f();
 }

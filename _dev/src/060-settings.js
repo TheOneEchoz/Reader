@@ -41,7 +41,14 @@ async function loadUI() {
 }
 /* an account was opened: its own */
 /* light, dark, or (nothing set) as the device has it. The lock screen keeps what the last account had until the app is started again */
-function showTheme() { if (UI.theme) document.documentElement.dataset.theme = UI.theme; else delete document.documentElement.dataset.theme; }
+const SCHEMES = { red: 'Vermilion', indigo: 'Indigo', matcha: 'Matcha', sakura: 'Sakura', paper: 'Old paper', ink: 'Ink' }, schemeNow = () => SCHEMES[UI.scheme] ? UI.scheme : 'red', DARK = matchMedia('(prefers-color-scheme: dark)');
+const toneNow = () => UI.theme || (DARK.matches ? 'dark' : 'light');
+function showTheme() {
+  const d = document.documentElement.dataset, s = schemeNow(); if (UI.theme) d.theme = UI.theme; else delete d.theme;
+  if (s === 'red') { delete d.scheme; delete d.tone; } else { d.scheme = s; d.tone = toneNow(); }
+  $$('.swatch').forEach(e => { e.dataset.tone = toneNow(); }); // (the settings are open)
+}
+DARK.addEventListener('change', () => showTheme());
 function accountUI() { UI = { ...UI_NEW, ...uiPart(UI, true), ...uiPart(ACC.ui, false) }; ACC_OF = SLOT; showTheme(); try { nativeScreen(); } catch (e) { } }
 async function saveMeta() {
   try {

@@ -227,7 +227,7 @@ async function unlockUser(user, pw, folder) {
 function showUnlock(locks) {
   const err = h('p', { class: 'err', role: 'alert' });
   const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Unlock');
-  const clueBox = h('div');
+  const clueBox = h('div'), quickBox = h('div', { class: 'quickbox' }); setTimeout(() => Quick.button(quickBox, err).catch(e => console.warn('fingerprint', e)), 0);
   // the clue of the username typed, and only that one
   const showClue = async () => { const lk = await lockOfUser($('#user').value); clueBox.replaceChildren(lk && lk.hint ? clueButton([lk.hint]) : ''); };
   const forgot = h('div', { class: 'danger-zone', hidden: true },
@@ -256,7 +256,7 @@ function showUnlock(locks) {
       }
       afterUnlock(false, used.needsName);
     } }, userField('user'), pwField('pw', 'Password', 'current-password'), err, btn),
-    clueBox,
+    quickBox, clueBox,
     h('button', { class: 'btn ghost small', type: 'button', onclick: () => openNewAccount(true) }, icon('personadd'), 'New account on this device'),
     h('button', { class: 'btn ghost small', type: 'button', onclick: () => { forgot.hidden = !forgot.hidden; } }, 'Forgot your password?'), forgot, lockUpdates(), channelPanel(), changeLogPanel());
   lockCursor('user'); $('#user').addEventListener('change', showClue);
@@ -287,9 +287,9 @@ function eraseBox() {
     h('p', { class: 'hint', style: 'margin:0' }, 'Deletes every account on this device and all their galleries. To do it, type “erase everything”.'), inp, h('div', {}, b));
 }
 /* An account's password lock and all the notes kept beside it. (The first account's 'defaults' are the app's own, so they stay.) */
-const ACC_NOTES = ['sync', 'tombs', 'renpy', 'sampleGone', 'own', 'acc', 'sizes', 'adding', 'links', 'moving'];
+const ACC_NOTES = ['sync', 'tombs', 'renpy', 'sampleGone', 'own', 'acc', 'sizes', 'adding', 'links', 'moving', 'quick'];
 const notesOf = slot => [lockIdOf(slot), ...ACC_NOTES.concat(slot === '' ? [] : 'defaults').map(n => mkFor(slot, n))];
-async function dropNotes(slot) { for (const k of notesOf(slot)) await DB.del('meta', k).catch(() => { }); }
+async function dropNotes(slot) { await Quick.off(slot).catch(() => { }); for (const k of notesOf(slot)) await DB.del('meta', k).catch(() => { }); }
 /* the records the other accounts have on their lists */
 async function ownOfOthers(slot) {
   const out = new Set(); for (const l of await allLocks()) { const o = slotOf(l.id); if (o === slot) continue; const r = await DB.get('meta', mkFor(o, 'own')).catch(() => null); for (const id of (r && r.ids) || []) out.add(id); } return out;
@@ -316,12 +316,12 @@ async function deleteAccountOf(slot, onProg) {
 function askUsername(suggest) {
   const err = h('p', { class: 'err', role: 'alert' });
   const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Save');
-  openSheet('Choose a username', h('form', { class: 'stack', onsubmit: async e => {
+  openSheet(suggest ? 'Username' : 'Choose a username', h('form', { class: 'stack', onsubmit: async e => {
     e.preventDefault(); const name = $('#un-new').value, ue = checkUser(name); if (ue) { err.textContent = ue; return; }
     const other = await lockOfUser(name); if (other && other.id !== lockKey()) { err.textContent = 'Another account on this device already has that username.'; return; }
     btn.disabled = true; await keyTurn(async () => { const lk = await DB.get('meta', lockKey()); await nameFields(lk, name); await DB.put('meta', lk); }); await saveLockToFolder();
     USERNAME = name.trim(); closeSheet(); toast(`Your username is “${USERNAME}”. From now on, unlock with it and your password.`, 4500);
-  } }, h('p', { class: 'hint' }, 'Accounts now have a username. You will type it with your password to unlock, and if you ever forget the password, the username lets you delete this account from the device.'),
+  } }, h('p', { class: 'hint' }, 'You type it with your password to unlock. If you ever forget the password, the username lets you delete this account from the device.'),
     userField('un-new', (suggest || '').trim()), err, btn));
   setTimeout(() => { const f = $('#un-new'); if (f) f.focus(); }, 60);
 }
@@ -333,7 +333,7 @@ async function afterUnlock(fresh, needsName) {
   if (fresh || SLOT !== '') { try { needSample = tutSoon = !(await S.gals()).length && !(await DB.get('meta', mk('sampleGone'))); } catch (e) { } }
   if (!needSample) opened();
   await Sync.load();
-  await regsHome();
+  await regsHome(); await Quick.follow();
   await Addons.start();
   if (!(await keyOpensLibrary())) toast('Your galleries could not be decrypted with this key. Nothing was deleted.', 8000);
   // a new account opens with its tutorial on the shelf: the pages are drawn already, they only have to be put away. (When that takes long, it follows in the background.)
@@ -356,9 +356,9 @@ async function tidyReadable() {
   await modderLeft();
   if (UI.swept !== APP_VERSION) { await DB.sweep(['pendingJoin', lockKey()]); UI.swept = APP_VERSION; await saveMeta(); }
 }
-function askPassword(title, text, onOk) {
+function askPassword(title, text, onOk, yes) { // (yes: what the button says, for what cannot be undone)
   const err = h('p', { class: 'err', role: 'alert' });
-  const btn = h('button', { class: 'btn primary', type: 'submit' }, 'Continue');
+  const btn = h('button', { class: yes ? 'btn danger' : 'btn primary', type: 'submit' }, yes || 'Continue');
   openSheet(title, h('form', { class: 'stack', onsubmit: async e => {
     e.preventDefault(); btn.disabled = true;
     const pw = $('#ask-pw').value;
@@ -402,7 +402,7 @@ async function openChangePassword() {
     const saved = await DB.get('meta', lockKey());
     let ok = false; try { ok = sameBytes(await Crypt.unwrapRaw(saved, keep ? cur : a), Crypt.raw); } catch (x) { }
     if (!ok) { if (cur0) await DB.put('meta', cur0); err.textContent = 'Saving the new password failed, so your old password still works.'; btn.disabled = false; btn.textContent = 'Save'; return; }
-    await saveLockToFolder(); await DB.sweep([lockKey()]); // (what the old password opened is not left behind)
+    await Quick.follow(); await saveLockToFolder(); await DB.sweep([lockKey()]); // (what the old password opened is not left behind)
     if (ST.folder) { try { await FS.writeInfo(); } catch (x) { toast('Password changed, but the library folder could not be updated. Open Settings once more with the folder available.', 5000); closeSheet(); return; } }
     closeSheet(); toast(keep ? 'Clue saved.' : 'Password changed. From now on only the new password opens this account on this device.', 4500);
   }); } }, pwField('cp-old', 'Current password', 'current-password'), pwField('cp-new', 'New password (leave empty to keep it)', 'new-password', true, () => USERNAME), pwField('cp-new2', 'New password again', 'new-password', true), hintField(cur0 && cur0.hint), err, btn,
@@ -452,28 +452,15 @@ function openNewAccount(fromLock) {
   openSheet('New account', form);
   lockCursor('na-user');
 }
-function openAccounts() {
-  let armed = false;
+/* it says what goes, and the password is the yes */
+function askDeleteAccount() {
   const prog = h('p', { class: 'hint num' });
-  const del = h('button', { class: 'btn danger', onclick: () => {
-    if (!armed) { armed = true; del.replaceChildren(icon('trash'), 'Tap again to delete this account'); return; }
-    askPassword('Delete this account', 'Enter this account\'s password. Its galleries, pages and settings are deleted from this device. Other accounts are not touched. Paired devices keep their copies.', async () => {
-      const box = h('div', { class: 'stack' }, prog);
-      openSheet('Deleting this account', box);
-      await withBusy(() => deleteAccount((i, n) => prog.textContent = `Deleting: ${i} of ${n}`));
-      await DB.put('meta', { id: 'notice', v: 'The account was deleted from this device.' }).catch(() => { });
-      location.reload();
-    });
-  } }, icon('trash'), 'Delete this account');
-  openSheet('Accounts on this device', h('div', { class: 'stack' },
-    h('div', { class: 'row', style: 'align-items:center;flex-wrap:wrap' }, USERNAME ? h('p', { style: 'margin:0' }, 'Open now: ', h('b', {}, USERNAME)) : null,
-      h('button', { class: 'btn small', onclick: () => { closeSheet(); askUsername(USERNAME); } }, USERNAME ? 'Change username' : 'Choose a username for this account')),
-    h('p', { class: 'hint' }, 'Each account has its own username, password, galleries, settings and sync. Accounts cannot see or change each other\'s galleries. Anyone at this device can delete an account by typing its username on the unlock screen (for forgotten passwords), and can erase the whole device by typing “erase everything”. To open a different account, lock the app and unlock with that account\'s username and password.'),
-    h('div', { class: 'row' },
-      h('button', { class: 'btn primary', onclick: () => { closeSheet(); openNewAccount(false); } }, icon('personadd'), 'New account'),
-      h('button', { class: 'btn', onclick: lockNow }, icon('lock'), 'Lock to switch account'),
-      h('button', { class: 'btn', onclick: () => { closeSheet(); openChangePassword(); } }, 'Change this account\'s password or clue')),
-    h('div', { class: 'danger-zone' }, h('div', { class: 'label' }, 'Delete'), h('p', { class: 'hint' }, 'Removes the account that is open now and everything in it from this device.'), h('div', {}, del))));
+  askPassword('Delete this account', h('p', { class: 'hint' }, `Everything in ${USERNAME ? `“${USERNAME}”` : 'this account'} is deleted from this device: its galleries, pages and settings. This cannot be undone. Other accounts are not touched, and your other devices keep their copies.`), async () => {
+    openSheet('Deleting this account', h('div', { class: 'stack' }, prog));
+    await withBusy(() => deleteAccount((i, n) => prog.textContent = `Deleting: ${i} of ${n}`));
+    await DB.put('meta', { id: 'notice', v: 'The account was deleted from this device.' }).catch(() => { });
+    location.reload();
+  }, 'Delete everything in it');
 }
 /* Delete everything of the open account, then its password lock and settings. What belongs to it is known from its list and its galleries, so its pictures are not
    opened for that; only what is on nobody's list is (left by an old version, or stored in the last seconds). */

@@ -1,4 +1,4 @@
-/* add-on games 6 */
+/* add-on games 7 */
 /* ================= Ren'Py games =================
    A Ren'Py game (its folder, or a ZIP of it) dropped on the app becomes a game in the library. Only its game/ folder is
    kept, encrypted in pieces like the pages; the Windows/Mac/Linux launchers and the engine that came with it are left out.
@@ -640,9 +640,9 @@ async function gamePage(v, g, P) {
     P.zip ? ['fileout', 'Save as a ZIP', 'The game\'s own files, to play without Tankōbon', () => exportGameZip(id), 'game-zip'] : null,
     ['trash', 'Delete the game', 'With its saves', async () => {
       const bin = typeof Bin !== 'undefined'; // (an app from before the bin deletes for good)
-      if (!(await askYes(`Delete “${g.title}”?`, bin ? `The game and all its saves. ${BIN_SAYS} Until then it still takes up its space.` : 'The game and all its saves are removed from this device. This cannot be undone.', 'Delete the game'))) return;
+      if (!(await askYes(`Delete “${g.title}”?`, bin ? `The game and all its saves.${Sync.st.enabled && Sync.st.games ? ' It stays on your other devices.' : ''} ${BIN_SAYS} Until then it still takes up its space.` : 'The game and all its saves are removed from this device. This cannot be undone.', 'Delete the game'))) return;
       if (bin) { const was = await withBusy(() => withBusyGame(() => Bin.gallery(g))); await go('library', {}, true); return Bin.said([was], () => render(CUR.view, CUR.params)); }
-      await withBusy(() => withBusyGame(() => purgeGallery(g))); Sync.deleted(id); toast(`“${g.title}” deleted.`); go('library', {}, true);
+      await withBusy(() => withBusyGame(() => purgeGallery(g))); Sync.deleted(id, true); toast(`“${g.title}” deleted.`); go('library', {}, true);
     }, 'game-delete']]);
   v.replaceChildren(h('div', { class: 'wrap' },
     h('header', { class: 'appbar' }, tool('back', 'Back', () => back()), h('div', { class: 'grow' }, h('nav', { class: 'crumbs', 'aria-label': 'Where you are' }, h('button', { onclick: () => go('library') }, 'Library'),
@@ -651,9 +651,9 @@ async function gamePage(v, g, P) {
       h('div', {}, h('h1', {}, g.title), h('div', { class: 'sub num' }, P.sub), h('div', { class: 'sub' }, g.lastReadAt ? ago(g.lastReadAt).replace('Read', 'Played') : 'Not played yet')),
       tool('more', 'More', menu, { 'data-act': 'more' })),
     h('div', { class: 'stack' }, P.note || null,
-      h('div', { class: 'playrow' }, P.cont || null, h('button', { class: P.cont ? 'btn' : 'btn primary', id: 'game-play', onclick: () => go('game', { id }) }, icon('play'), P.play || 'Play')),
+      g.game.coming ? h('p', { class: 'banner', id: 'game-coming', role: 'status' }, 'This game is still arriving from your other device. It can be played once all of it is here; keep the app open on both.') : h('div', { class: 'playrow' }, P.cont || null, h('button', { class: P.cont ? 'btn' : 'btn primary', id: 'game-play', onclick: () => go('game', { id }) }, icon('play'), P.play || 'Play')),
       h('div', { class: 'folds' }, P.parts.filter(Boolean).map(part)),
-      h('p', { class: 'hint' }, `${plural(g.game.files, 'file')}. Games stay on this device: they are not sent to your other devices.`))));
+      h('p', { class: 'hint' }, `${plural(g.game.files, 'file')}. ${Sync.st.enabled && Sync.st.games ? 'This game is synced: your other devices that sync games get it too.' : 'Games stay on this device. To have them on your others too: Settings, Sync.'}`))));
   crumbsEnd(v);
 }
 async function renameGame(id) {
@@ -2190,6 +2190,7 @@ async function gsvMerge(k, files, gone = {}) {
 async function openGame(id, cont) {
   const g = await S.gal(id);
   if (!isGame(g)) return go('library', {}, true);
+  if (gameComing(g)) return back();
   if (g.game.engine === 'html') return openHtmlGame(id, g, cont);
   GAME.errors = []; GAME.errToastAt = 0;
   const v = g.game.rt;
@@ -2377,6 +2378,44 @@ async function openGame(id, cont) {
   frame.srcdoc = rpyDoc(html, rt.loader, g); box.prepend(frame);
 }
 
+/* ---------- a game itself, for your other devices ----------
+   The sync (460) carries it: the record first, then its pieces, which are as encrypted there as here. This says what goes with a game and what is each
+   device's own (its saves, which 200 shares, and what it only noted for itself). A game that is still coming has g.game.coming and is not played yet. */
+const GameCopy = {
+  OWN: ['sv', 'svGone', 'vfs', 'draft', 'ana', 'dims', 'vol', 'localSkip', 'coming'],
+  /* two copies of one game that was added on each device by itself: they are the same one, and only share their saves */
+  key: g => gsvKey(g),
+  ready: g => !g.game.coming,
+  out(g) { const r = structuredClone(g); for (const k of this.OWN) delete r.game[k]; delete r.prefs; return r; },
+  playing: g => !!(GAME.box && GAME.g && GAME.g.id === g.id),
+  /* their record R joined with ours (L, or none): what is stored now. Null: not while it is being played. more: ours has mods that they do not; drop: pieces to ask for again */
+  async join(L, R) {
+    if (!L) return { rec: { ...R, game: { ...R.game, sv: await rpyPutJSON({}), coming: { n: 0 } } } };
+    if (this.playing(L)) return null;
+    const newer = (R.updatedAt || 0) > (L.updatedAt || 0), A = newer ? R : L, own = Object.fromEntries(this.OWN.filter(k => k in L.game).map(k => [k, L.game[k]])), M = { ...A, prefs: L.prefs, lastReadAt: Math.max(L.lastReadAt || 0, R.lastReadAt || 0), game: { ...A.game, ...own } };
+    if (!M.prefs) delete M.prefs; const gone = { ...(L.game.modGone || {}) }; for (const [k, t] of Object.entries(R.game.modGone || {})) gone[k] = Math.max(gone[k] || 0, t);
+    const mods = [...(A.game.mods || [])]; for (const m of (newer ? L : R).game.mods || []) if (!mods.some(x => x.id === m.id)) mods.push(m);
+    const left = mods.filter(m => !gone[m.id]), ids = l => (l || []).map(m => m.id + m.list).sort().join(); if (left.length || M.game.mods) M.game.mods = left; if (Object.keys(gone).length) M.game.modGone = gone;
+    let drop = []; const base = M.game.list !== L.game.list || M.game.files !== L.game.files || M.game.size !== L.game.size; // (a list keeps its number when files of the game were made into a mod)
+    if (base || ids(left) !== ids(L.game.mods)) {
+      const was = await rpyIds(L), c = L.game.coming || {}; c.old = await rpyPutJSON([...new Set([...((await rpyGetJSON(c.old)) || []), ...was])], c.old); // (what it does not need any more goes when all of it is here)
+      M.game.coming = { ...c, n: 0 }; if (base) { delete M.game.ana; delete M.game.dims; if (M.game.list === L.game.list) drop = [M.game.list]; }
+    }
+    return { rec: M, drop, more: ids(left) !== ids(R.game.mods) };
+  },
+  /* the pieces that are not here yet; the lists come first, because they say what else there is */
+  async missing(g, have) {
+    const lists = [g.game.list, g.game.coverOrig, ...(g.game.mods || []).map(m => m.list)].filter(Boolean), no = lists.filter(id => !have.has(id)); if (no.length) return no;
+    const out = new Set(); for (const id of lists) if (id !== g.game.coverOrig) for (const f of (await rpyGetJSON(id)) || []) for (const c of f.c) if (!have.has(c)) out.add(c);
+    return [...out];
+  },
+  /* all of it is here */
+  async done(id) {
+    const g = await S.gal(id); if (!isGame(g) || !g.game.coming) return; const old = g.game.coming.old; delete g.game.coming; await S.putGal(g);
+    if (old) { const now = new Set(await rpyIds(g)); await ST.delMany('images', [old, ...((await rpyGetJSON(old)) || []).filter(x => !now.has(x))]); }
+  },
+};
+const gameComing = g => { if (!g.game.coming) return false; toast(`“${g.title}” is still arriving from your other device.`, 4000); return true; };
 /* ---------- playing an HTML game (RPG Maker MV/MZ, or any game made as a web page) ----------
    Sealed like Ren'Py: the page runs in a frame that cannot reach the network or this app's data. Every file it asks for
    (scripts, data, pictures, sounds) is answered from the encrypted copy; what it keeps in the browser (its saves) is kept
@@ -3633,7 +3672,7 @@ async function deleteMod(gid, mid) {
   const g = await S.gal(gid), m = (g.game.mods || []).find(x => x.id === mid); if (!m) return;
   const base = new Set(((await rpyGetJSON(g.game.list)) || []).flatMap(f => f.c)); // pieces moved from the game itself are kept with it
   const ids = ((await rpyGetJSON(m.list)) || []).flatMap(f => f.c).filter(id => !base.has(id));
-  g.game.mods = g.game.mods.filter(x => x.id !== mid); await saveGallery(g);
+  g.game.mods = g.game.mods.filter(x => x.id !== mid); g.game.modGone = { ...(g.game.modGone || {}), [mid]: Date.now() }; await saveGallery(g); // (your other devices drop it too)
   await ST.delMany('images', [...ids, m.list]).catch(() => { });
 }
 /* files already in the game folder (added before) made into a mod that can be switched off */
@@ -3749,5 +3788,6 @@ Parts.add('games', { addonTutorial: gamesTutorial, opens: gamesOpen, addOptions:
   gameDetail: (v, g) => (g.game.engine === 'html' ? renderHtmlGameDetail(v, g) : renderGameDetail(v, g)),
   openGame: (id, cont) => openGame(id, cont), closeGame: () => closeGame(), turnedOff: () => closeGame(), gameOpen: () => !!GAME.box, gameFocused: () => !!GAME.frame && document.activeElement === GAME.frame,
   gamePictures: (...a) => openAssets(...a), soundsInside: gameSounds,
+  gameCopy: () => GameCopy,
   saves: () => ({ listing: gsvListing, wanted: gsvWanted, of: gsvGameOf, read: gsvRead, merge: gsvMerge }),
 });

@@ -24,7 +24,7 @@ async function renderEditor(id, folderId) {
         kids ? h('button', { class: 'twisty' + (closed ? '' : ' open'), 'aria-expanded': String(!closed), 'aria-label': closed ? `Show what is inside ${c.title}` : `Hide what is inside ${c.title}`, onclick: () => { closed ? collapsed.delete(c.id) : collapsed.add(c.id); draw(); } }, icon('chevr')) : h('span'),
         h('span', { class: 'n' }, nums[i]),
         h('input', { value: c.title, 'aria-label': `Folder ${nums[i]} name`, id: 'ch-' + c.id, onchange: e => { c.title = e.target.value.trim() || c.title; saveGallery(g); } }),
-        h('button', { class: 'btn small', onclick: () => openFolder(c, 'folders') }, h('span', {}, kidsIn(chs, i) ? h('span', { class: 'edf' }, plural(kidsIn(chs, i), 'folder') + ' · ') : null, plural(Tree.subtreePages(chs, i), 'page'))),
+        h('button', { class: 'btn small', onclick: () => openFolder(c, 'folders') }, h('span', {}, kidsIn(chs, i) ? h('span', { class: 'edf' }, plural(kidsIn(chs, i), 'folder') + ' · ') : null, countIn(g, i, undefined, 'Empty'))),
         h('button', { class: 'iconbtn', 'aria-label': `More for ${c.title}`, onclick: () => menu(c) }, icon('more'))));
     }
     const n = inside().size;
@@ -40,12 +40,12 @@ async function renderEditor(id, folderId) {
     const item = (ic, label, sub, fn) => h('button', { class: 'bigopt', onclick: async () => { closeSheet(); await fn(); } }, icon(ic), h('div', {}, h('b', {}, label), sub ? h('span', {}, sub) : null));
     const del = h('button', { class: 'btn danger', onclick: async () => {
       closeSheet(); if (self) return askDelete(g, F);
-      if (!(await askYes(`Delete “${c.title}”?`, `${pagesIn ? `${plural(pagesIn, 'page')} will be deleted from this app. ` : ''}Your original files are not touched. This cannot be undone.`, 'Delete'))) return;
+      if (!(await askYes(`Delete “${c.title}”?`, `${pagesIn ? `${countIn(g, i, ' and ')} will be deleted from this app. ` : ''}Your original files are not touched. This cannot be undone.`, 'Delete'))) return;
       await deleteFolder(g, c); await commit('Deleted');
     } }, icon('trash'), subs ? 'Delete it with everything inside' : 'Delete it');
     openSheet(c.title, h('div', { class: 'stack' },
       self ? null : item('edit', 'Details', 'Its name, cover, pages and the folders inside', () => openFolder(c)),
-      self ? null : item('image', 'Open its pages', insideText(chs, i, pagesIn), () => openFolder(c, 'folders')),
+      self ? null : item('image', 'Open its pages', insideText(g, i), () => openFolder(c, 'folders')),
       item('folderadd', 'Add a folder inside', subs ? `It will go after the ${plural(direct, 'folder')} already inside` : 'Use it to group pages inside', async () => {
         const n = { id: uid(), title: `Folder ${direct + 1}`, pages: [], keep: true, d: d + 1 };
         g.chapters.splice(Tree.end(g.chapters, g.chapters.indexOf(c)), 0, n); collapsed.delete(c.id);

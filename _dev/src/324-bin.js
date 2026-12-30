@@ -5,19 +5,19 @@
 const Bin = {
   DAYS: 30,
   async list() { return (await S.gals(true)).filter(g => g.kind === 'bin').sort((a, b) => b.bin.at - a.bin.at); },
-  what: b => isGame(b) ? 'Game' : b.bin.whole ? `Gallery · ${plural(totalPages(b), 'page')}` : `${plural(totalPages(b), 'page')}${b.bin.from ? ` · from “${b.bin.from}”` : ''}`,
+  what: b => isGame(b) ? 'Game' : b.bin.whole ? `Gallery · ${countIn(b, 0, undefined, 'Empty')}` : `${countIn(b, 0, undefined, 'Empty')}${b.bin.from ? ` · from “${b.bin.from}”` : ''}`,
   left(b) { return Math.max(0, Math.ceil(this.DAYS - (Date.now() - b.bin.at) / 864e5)); },
   /* a whole gallery or a game: gives back what is needed to put it back */
   async gallery(g) {
     const cur = await S.gal(g.id); if (!cur) return null;
     if (cur.sample) { await deleteGallery(cur); return null; } // (the tutorial can be added again any time)
     const b = { ...cur, id: uid(), kind: 'bin', bin: { at: Date.now(), was: cur.id, whole: true, title: cur.title } };
-    await S.putGal(b); await ST.del('galleries', cur.id); await Sync.deleted(cur.id); return b.id;
+    await S.putGal(b); await ST.del('galleries', cur.id); await Sync.deleted(cur.id, isGame(cur)); return b.id;
   },
   /* pages and folders (keys) of folder F of gallery g, which is saved */
   async part(g, F, keys) {
     const chs = g.chapters, fi = chs.indexOf(F), fold = keys.filter(k => k[0] === 'c').map(k => chs.find(c => c.id === k.slice(2))).filter(Boolean), pages = keys.filter(k => k[0] === 'p').length; if (fi < 0 || !(fold.length + pages)) return null;
-    const title = fold.length === 1 && !pages ? fold[0].title : !fold.length && pages === 1 ? (g.meta[keys[0].slice(2)] || [])[2] || 'Page' : [fold.length ? plural(fold.length, 'folder') : '', pages ? plural(pages, 'page') : ''].filter(Boolean).join(' and ');
+    const title = fold.length === 1 && !pages ? fold[0].title : !fold.length && pages === 1 ? (g.meta[keys[0].slice(2)] || [])[2] || 'Page' : [fold.length ? plural(fold.length, 'folder') : '', pages ? countOf(g, keys.filter(k => k[0] === 'p').map(k => k.slice(2)), 0, ' and ') : ''].filter(Boolean).join(' and ');
     const b = newGallery(title), order = Tree.items(chs, fi).map(it => it.t === 'p' ? 'p:' + it.id : 'c:' + chs[it.ci].id), cover = g.cover, games = [];
     b.kind = 'bin'; b.bin = { at: Date.now(), was: g.id, ch: F.id, from: F.root ? g.title : `${g.title} › ${F.title}`, title, order };
     // (games in a folder are not deleted with it: they are in the library then. Put back, they go into the folder again)

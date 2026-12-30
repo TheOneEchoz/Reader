@@ -45,7 +45,7 @@ async function deleteMod(gid, mid) {
   const g = await S.gal(gid), m = (g.game.mods || []).find(x => x.id === mid); if (!m) return;
   const base = new Set(((await rpyGetJSON(g.game.list)) || []).flatMap(f => f.c)); // pieces moved from the game itself are kept with it
   const ids = ((await rpyGetJSON(m.list)) || []).flatMap(f => f.c).filter(id => !base.has(id));
-  g.game.mods = g.game.mods.filter(x => x.id !== mid); await saveGallery(g);
+  g.game.mods = g.game.mods.filter(x => x.id !== mid); g.game.modGone = { ...(g.game.modGone || {}), [mid]: Date.now() }; await saveGallery(g); // (your other devices drop it too)
   await ST.delMany('images', [...ids, m.list]).catch(() => { });
 }
 /* files already in the game folder (added before) made into a mod that can be switched off */

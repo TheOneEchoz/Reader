@@ -41,6 +41,7 @@ contextBridge.exposeInMainWorld('TkbDesktop', {
   onCover: cb => { onCover = cb; },
   setPanic: v => ipcRenderer.invoke('panic:set', v),
   onPanic: cb => { onPanic = cb; }, // (close): save and lock; the answer is waited for
+  hello: (op, name, words) => ipcRenderer.invoke('hello', op, name, words), // Windows Hello (hello.js)
   appInfo: () => ipcRenderer.invoke('app:info'),
   async downloadAppUpdate(url, onProgress, want) { appProg = onProgress || null; try { return await ipcRenderer.invoke('app:download', url, want); } finally { appProg = null; } },
   installAppUpdate: now => ipcRenderer.invoke('app:install', now),

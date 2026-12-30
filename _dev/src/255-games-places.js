@@ -45,5 +45,6 @@ Parts.add('games', { addonTutorial: gamesTutorial, opens: gamesOpen, addOptions:
   gameDetail: (v, g) => (g.game.engine === 'html' ? renderHtmlGameDetail(v, g) : renderGameDetail(v, g)),
   openGame: (id, cont) => openGame(id, cont), closeGame: () => closeGame(), turnedOff: () => closeGame(), gameOpen: () => !!GAME.box, gameFocused: () => !!GAME.frame && document.activeElement === GAME.frame,
   gamePictures: (...a) => openAssets(...a), soundsInside: gameSounds,
+  gameCopy: () => GameCopy,
   saves: () => ({ listing: gsvListing, wanted: gsvWanted, of: gsvGameOf, read: gsvRead, merge: gsvMerge }),
 });

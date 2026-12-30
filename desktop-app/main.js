@@ -239,6 +239,7 @@ ipcMain.handle('upd:cleanup', async (e, keep) => {
 });
 /* the add-on that takes pictures and videos from a web page */
 require('./site.js')({ BrowserWindow, session, ipcMain });
+require('./hello.js')({ ipcMain });
 ipcMain.handle('notify', async (e, title, body) => {
   if (!Notification.isSupported()) return;
   const n = new Notification({ title, body, icon: path.join(__dirname, 'icon.png') });

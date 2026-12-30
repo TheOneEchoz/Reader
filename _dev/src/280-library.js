@@ -18,6 +18,9 @@ const LIB_SORTS = { recent: ['Recently read', (a, b) => (b.lastReadAt || b.creat
   pages: ['Most pages first', (a, b) => totalPages(b) - totalPages(a)], manual: ['My order', (a, b) => libPlace(a) - libPlace(b)] };
 /* where a gallery is in "My order": until you move it, by its age (newest first) */
 const libPlace = g => typeof g.ord === 'number' ? g.ord : -g.createdAt;
+/* what is in several galleries together, by kind */
+const libSum = (gals, sep = ' and ') => { const all = { meta: {} }, ids = []; let games = 0; for (const g of gals) if (isGame(g)) games++; else for (const c of g.chapters) { games += (c.games || []).length; for (const id of c.pages) { ids.push(id); all.meta[id] = (g.meta || {})[id]; } } return countOf(all, ids, games, sep); };
+const libCount = (gals, every) => { const n = every - gals.filter(isGame).length; return [n ? galleriesN(n) : '', libSum(gals, ' · ')].filter(Boolean).join(' · ') || galleriesN(0); };
 async function renderLibrary() {
   const v = $('#v-library');
   let gals = await S.gals();
@@ -30,7 +33,7 @@ async function renderLibrary() {
   let accTags = await accountTagNames(), counts = null;
   const last = gals.filter(g => !isGame(g) && !g.hide && g.lastReadAt && progressInfo(g)).sort((a, b) => b.lastReadAt - a.lastReadAt)[0], on = last && Places.resume(last, 0, effPrefs(last).showHidden ? {} : last.hid || {}), lp = on && (on.pl || progressInfo(last));
   const P = { lib: true, at: 'lib', from: {}, title: 'Library', redraw: renderLibrary,
-    count: every ? `${galleriesN(every)} · ${plural(gals.reduce((n, g) => n + totalPages(g), 0), 'page')}${nHid && UI.showHid === false ? ` · ${nHid} hidden` : ''}` : 'Getting ready…',
+    count: every ? `${libCount(gals, every)}${nHid && UI.showHid === false ? ` · ${nHid} hidden` : ''}` : 'Getting ready…',
     top: [h('div', { class: 'wordmark' }, h('span', { class: 'hanko' }, icon('stamp')), 'TANKŌBON'), APP_CHANNEL === 'beta' ? h('span', { class: 'betachip' }, 'EXPERIMENTAL') : null],
     bar: [Sync.st.enabled ? h('button', { class: 'syncpill', id: 'syncpill', onclick: openDevices, 'aria-label': 'Devices and sync' }, h('span', { class: 'sdot ' + Sync.status }), h('span', {}, pillText())) : null,
       isStandalone() ? null : h('button', { class: 'btn small ghost', onclick: doInstall }, installEvt ? 'Install app' : 'Install')],
@@ -43,7 +46,7 @@ async function renderLibrary() {
       h('p', { class: 'hint', style: 'max-width:40ch' }, 'Pick a folder of images. Every folder inside it stays a folder, and they all read as one continuous book.'),
       h('div', { class: 'row', style: 'justify-content:center' }, h('button', { class: 'btn primary', onclick: () => openAddSheet() }, icon('plus'), 'Add a gallery'), h('button', { class: 'btn ghost', onclick: addTutorial }, 'Add the tutorial'))),
     none: h('p', { class: 'hint' }, 'Everything here is hidden. Show it from the ⋯ menu.'),
-    hero: last ? { cover: coverId(last), title: last.title, sub: `${ago(last.lastReadAt)} · ${plural(totalPages(last), 'page')}` } : null,
+    hero: last ? { cover: coverId(last), title: last.title, sub: `${ago(last.lastReadAt)} · ${countIn(last)}` } : null,
     now: last ? { cover: coverId(last), full: notPicture(last, coverId(last)) ? null : coverId(last), title: last.title, page: lp.flat, pages: totalPages(last), at: lp.page + 1, label: on.label, way: on.way, done: on.done } : null,
     read: last ? { label: on.label, way: on.way, go: on.go || (() => go('reader', { id: last.id, start: true })) } : null,
     searchBox: (input, draw) => tagPicker({ id: 'lib-search', input, allowNew: false, refocus: true, showEmpty: true, onPick: t => { if (!tqModeOf(LIBTAGS, t)) LIBTAGS = tqSet(LIBTAGS, t, 'must'); SH.q = ''; draw(); P.drawChips(); }, exclude: n => !!tqModeOf(LIBTAGS, n) }),
@@ -85,7 +88,7 @@ async function renderLibrary() {
       await set(on); await done(on ? 'Hidden' : 'Shown again', () => set(!on));
     },
     del: async (ks, done) => {
-      const g1 = await fresh(ks), n = g1.reduce((n, g) => n + totalPages(g), 0); if (!(await askYes(`Delete ${g1.length === 1 ? `“${g1[0].title}”` : `${g1.length} items`}?`, `${n ? `${plural(n, 'page')} will be deleted from this app. ` : ''}${g1.every(g => g.sample) ? '' : binSays(g1.length) + ' '}Your original files are not touched.`, 'Delete'))) return;
+      const g1 = await fresh(ks), n = libSum(g1.filter(g => !isGame(g))); if (!(await askYes(`Delete ${g1.length === 1 ? `“${g1[0].title}”` : `${g1.length} items`}?`, `${n ? `${n} will be deleted from this app. ` : ''}${g1.every(g => g.sample) ? '' : binSays(g1.length) + ' '}Your original files are not touched.`, 'Delete'))) return;
       const went = []; await withBusy(async () => { for (const g of g1) went.push(await Bin.gallery(g)); }); await done(''); Bin.said(went, renderLibrary);
     },
     extra: ks => { const g = ks.length === 1 && byKey.get(ks[0]); return !g ? [] : isGame(g) ? [['play', 'Open its page', '', () => go('detail', { id: g.id })]] : [['edit', 'Details', 'Name, cover, tags and folders', () => go('editor', { id: g.id })], ['lock', 'Encrypted copy', 'A file only your account can open', () => exportOne(g)]]; },
@@ -94,22 +97,29 @@ async function renderLibrary() {
   shelfPage(v, P); drawUpdateBanner();
 }
 const hiddenItem = redraw => [UI.showHid === false ? 'eye' : 'eyeoff', UI.showHid === false ? 'Show hidden things' : 'Do not show hidden things', 'Here and in every gallery and folder', async () => { UI.showHid = UI.showHid === false; saveMeta(); await redraw(); }];
-async function deleteGallery(g) { await purgeGallery(g); if (g.sample) await DB.put('meta', { id: mk('sampleGone'), v: true }); else await Sync.deleted(g.id); }
+async function deleteGallery(g) { await purgeGallery(g); if (g.sample) await DB.put('meta', { id: mk('sampleGone'), v: true }); else await Sync.deleted(g.id, isGame(g)); }
 /* ---- what the tiles say ---- */
 const kidsIn = (chs, i) => chs.slice(i + 1, Tree.end(chs, i)).filter(x => Tree.dep(x) === Tree.dep(chs[i]) + 1).length;
-const insideText = (chs, i, n) => { const f = kidsIn(chs, i); return `${f ? plural(f, 'folder') + ' · ' : ''}${plural(n, 'page')}`; };
+/* what these pages (ids) and games are, by their kind: "12 pages · 2 videos · 1 game". Nothing at all: `none` */
+function countOf(g, ids, games = 0, sep = ' · ', none = '') {
+  const n = new Map(); for (const id of ids) { const k = PageKinds.of(g, id); n.set(k, (n.get(k) || 0) + 1); }
+  return [...[...n].sort(([a], [b]) => a < b ? -1 : 1).map(([k, x]) => plural(x, k ? PageKinds.say(k).name : 'page')), games ? plural(games, 'game') : ''].filter(Boolean).join(sep) || none;
+}
+/* the same for all of folder i, with the folders in it */
+const countIn = (g, i = 0, sep, none) => { const cs = g.chapters.slice(i, i ? Tree.end(g.chapters, i) : undefined); return countOf(g, cs.flatMap(c => c.pages), cs.reduce((n, c) => n + (c.games || []).length, 0), sep, none); };
+const insideText = (g, i) => { const f = kidsIn(g.chapters, i); return [f ? plural(f, 'folder') : '', countIn(g, i)].filter(Boolean).join(' · ') || 'Empty'; };
 function galleryItem(g, tq) {
   const pi = progressInfo(g) && (Places.of(g, 0) || progressInfo(g)), tp = totalPages(g), done = pi && pi.flat >= tp, own = tagsOf(g, 'c:' + ((g.chapters[0] || {}).id));
-  return { k: 'G:' + g.id, kind: 'folder', name: g.title, sub: g.chapters[0] && g.chapters[0].root ? insideText(g.chapters, 0, tp) : plural(tp, 'page'), more: ago(g.lastReadAt), thumb: coverId(g), off: g.hide, bar: pi ? 100 * pi.flat / tp : 0, many: !!g.chapters[0] && kidsIn(g.chapters, 0) > 0, tags: own,
+  return { k: 'G:' + g.id, kind: 'folder', name: g.title, sub: g.chapters[0] && g.chapters[0].root ? insideText(g, 0) : countIn(g, 0, undefined, 'Empty'), more: ago(g.lastReadAt), thumb: coverId(g), off: g.hide, bar: pi ? 100 * pi.flat / tp : 0, many: !!g.chapters[0] && kidsIn(g.chapters, 0) > 0, tags: own,
     marks: [g.hide ? h('span', { class: 'offmark' }, icon('eyeoff')) : null], chip: g.sample ? (String(g.sample).startsWith('tut') ? 'Tutorial' : 'Sample') : done ? 'Read' : null,
-    label: tq ? `Pages tagged ${tagLabel(tq)} in ${g.title}` : `Folder ${g.title}, ${plural(tp, 'page')}${g.hide ? ', hidden' : ''}`, open: () => go('detail', { id: g.id, ...tqParams(tq) }) };
+    label: tq ? `Pages tagged ${tagLabel(tq)} in ${g.title}` : `Folder ${g.title}, ${countIn(g, 0, ', ', 'empty')}${g.hide ? ', hidden' : ''}`, open: () => go('detail', { id: g.id, ...tqParams(tq) }) };
 }
-const gameItem = g => ({ k: 'g:' + g.id, kind: 'game', name: g.title, sub: `${gameKind(g)} · ${mb(g.game.size)}`, thumb: coverId(g), marks: null, off: g.hide, label: `Game ${g.title}`, open: () => go('detail', { id: g.id }) });
+const gameItem = g => ({ k: 'g:' + g.id, kind: 'game', name: g.title, sub: g.game.coming ? 'Still arriving' : `${gameKind(g)} · ${mb(g.game.size)}`, thumb: coverId(g), marks: null, off: g.hide, label: `Game ${g.title}`, open: () => go('detail', { id: g.id }) });
 function folderItem(g, ci) {
   const chs = g.chapters, c = chs[ci], e = Tree.end(chs, ci), n = Tree.subtreePages(chs, ci), pi = progressInfo(g), cur = pi && pi.ci >= ci && pi.ci < e, done = !cur && (g.read || []).includes(c.id), pl = done ? null : Places.of(g, ci), has = !!pl;
   let at = 0; if (has) { for (let i = ci; i < pl.ci; i++) at += chs[i].pages.length; at += pl.page + 1; }
-  return { k: 'c:' + c.id, kind: 'folder', name: c.title, sub: insideText(chs, ci, n), thumb: folderThumb(g, ci), off: c.hide, bar: has ? 100 * at / Math.max(1, n) : done ? 100 : 0, chip: done ? 'Read' : null, many: kidsIn(chs, ci) > 0, tags: allTagsOf(g, 'c:' + c.id),
-    marks: [c.hide ? h('span', { class: 'offmark' }, icon('eyeoff')) : null], label: `Folder ${c.title}, ${plural(n, 'page')}${c.hide ? ', hidden' : ''}`, open: () => go('detail', { id: g.id, folder: c.id }) };
+  return { k: 'c:' + c.id, kind: 'folder', name: c.title, sub: insideText(g, ci), thumb: folderThumb(g, ci), off: c.hide, bar: has ? 100 * at / Math.max(1, n) : done ? 100 : 0, chip: done ? 'Read' : null, many: kidsIn(chs, ci) > 0, tags: allTagsOf(g, 'c:' + c.id),
+    marks: [c.hide ? h('span', { class: 'offmark' }, icon('eyeoff')) : null], label: `Folder ${c.title}, ${countIn(g, ci, ', ', 'empty')}${c.hide ? ', hidden' : ''}`, open: () => go('detail', { id: g.id, folder: c.id }) };
 }
 /* folders (below the one at `from`) with these words in their name; not to be selected, only opened */
 const foldersNamed = (g, from, q) => g.chapters.map((c, i) => i).filter(i => i > from && i < Tree.end(g.chapters, from) && !g.chapters[i].root && g.chapters[i].title.toLowerCase().includes(q) && !(UI.showHid === false && Tree.hiddenIn(g.chapters, i))).map(i => ({ ...folderItem(g, i), k: null }));

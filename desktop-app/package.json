@@ -19,6 +19,7 @@
       "site.js",
       "stream.js",
       "panic.js",
+      "hello.js",
       "icon.png",
       "www/**"
     ],

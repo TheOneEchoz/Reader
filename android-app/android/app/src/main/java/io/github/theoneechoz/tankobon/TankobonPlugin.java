@@ -515,6 +515,41 @@ public class TankobonPlugin extends Plugin {
         }).start();
     }
 
+    /* ---------- fingerprint or face (Biometric.java) ---------- */
+
+    @PluginMethod
+    public void bioInfo(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("ok", Biometric.available(getContext()));
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void bioMake(PluginCall call) { bio(call, false); }
+
+    @PluginMethod
+    public void bioAsk(PluginCall call) { bio(call, true); }
+
+    @PluginMethod
+    public void bioDrop(PluginCall call) {
+        String name = call.getString("name", "");
+        if (name.startsWith("tankobon-")) Biometric.drop(name);
+        call.resolve();
+    }
+
+    private void bio(PluginCall call, boolean open) {
+        String name = call.getString("name", "");
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || !name.startsWith("tankobon-")) { call.reject("failed", "failed"); return; }
+        getActivity().runOnUiThread(() -> {
+            try {
+                if (open) Biometric.open(getActivity(), call, name, call.getString("iv", ""), call.getString("data", ""));
+                else Biometric.make(getActivity(), call, name);
+            } catch (Exception e) {
+                call.reject("failed", "failed"); // (also when a finger was added since: the key is useless then)
+            }
+        });
+    }
+
     /** Hand the downloaded app file to Android's installer. The person confirms with Install. */
     @PluginMethod
     public void installApk(PluginCall call) {

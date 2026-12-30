@@ -48,8 +48,10 @@ function settingsRows() {
   const lockSeg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Lock the app' }, [[0, 'At once'], [60, '1 min'], [300, '5 min'], [1800, '30 min']].map(([v, l]) =>
     h('button', { 'aria-pressed': String(lockAfterSecs() === v), onclick: e => { ACC.lockAfter = v; saveAcc(); $$('button', lockSeg).forEach(b => b.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); lockSub.textContent = 'When the app has been in the background, it locks ' + lockLabel(v); } }, l)));
   const lockSub = h('small', {}, 'When the app has been in the background, it locks ' + lockLabel(lockAfterSecs()));
-  const themeSeg = h('div', { class: 'seg', id: 'set-theme', role: 'group', 'aria-label': 'Colours of the app' }, [['', 'As the device'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) =>
+  const themeSeg = h('div', { class: 'seg', id: 'set-theme', role: 'group', 'aria-label': 'Light or dark' }, [['', 'As the device'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) =>
     h('button', { 'aria-pressed': String((UI.theme || '') === v), onclick: e => { if (v) UI.theme = v; else delete UI.theme; saveMeta(); showTheme(); $$('button', themeSeg).forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, l)));
+  const schemes = h('div', { class: 'schemes', id: 'set-scheme', role: 'radiogroup', 'aria-label': 'Colour scheme' }, Object.entries(SCHEMES).map(([v, l]) =>
+    h('button', { type: 'button', role: 'radio', 'aria-checked': String(schemeNow() === v), onclick: e => { if (v === 'red') delete UI.scheme; else UI.scheme = v; saveMeta(); showTheme(); $$('button', schemes).forEach(b => b.setAttribute('aria-checked', String(b === e.currentTarget))); } }, h('span', { class: 'swatch', 'data-scheme': v, 'data-tone': toneNow() }), l)));
   const lookSeg = h('div', { class: 'seg', id: 'set-look', role: 'group', 'aria-label': 'Layout' }, Object.entries(LOOKS).map(([v, [, l]]) =>
     h('button', { 'aria-pressed': String(lookNow() === v), onclick: e => { UI.look = v; saveMeta(); $$('button', lookSeg).forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); if (CUR.view === 'library') renderLibrary(); else if (CUR.view === 'detail') renderDetail(CUR.params.id, CUR.params.folder); } }, l)));
   const usage = h('span');
@@ -71,8 +73,9 @@ function settingsRows() {
         ANDROID ? 'Blanks the app in the recent apps list. This also blocks screenshots.' : DESK ? 'Hides the app from screenshots and screen sharing, and what is in it from the taskbar and Alt+Tab once you leave it' : 'Covers what is on screen before the recent apps list takes its picture',
         () => UI.shield !== false, v => { UI.shield = v; saveMeta(); nativeScreen(); })],
       PANIC.can ? ['boss key hide quick escape esc minimize close hurry emergency web page browser youtube explorer', panicRow()] : null]],
-    ['Appearance', 'palette', { light: 'Light colours', dark: 'Dark colours' }[UI.theme] || 'Colours as the device', [
-      ['theme dark light night day mode white black colors look', h('div', { class: 'setitem tall' }, icon('contrast'), h('span', {}, h('b', {}, 'Colours of the app'), h('small', {}, 'While reading, the page keeps the background you chose for it'), themeSeg), h('span'))],
+    ['Appearance', 'palette', `${SCHEMES[schemeNow()]} · ${{ light: 'light', dark: 'dark' }[UI.theme] || 'light or dark as the device'}`, [
+      ['theme dark light night day mode white black colors look', h('div', { class: 'setitem tall' }, icon('contrast'), h('span', {}, h('b', {}, 'Light or dark'), h('small', {}, 'While reading, the page keeps the background you chose for it'), themeSeg), h('span'))],
+      [`color scheme colour theme accent red blue green pink brown black white sepia ${Object.values(SCHEMES).join(' ')}`, h('div', { class: 'setitem tall' }, icon('palette'), h('span', {}, h('b', {}, 'Colour scheme'), h('small', {}, 'Each has a light and a dark side'), schemes), h('span'))],
       ['layout view tiles cover list grid big small library shelf', h('div', { class: 'setitem tall' }, icon('grid'), h('span', {}, h('b', {}, 'Layout'), h('small', {}, 'How the library and every folder show what is in them'), lookSeg), h('span'))],
       DESK ? null : ['bars fullscreen immersive', setSwitch('full', 'Full screen', ANDROID ? 'Hide the phone\'s bars. Swipe from an edge to see them.' : PHONE ? 'Hide the browser and phone bars' : 'Hide the browser\'s bars', () => UI.fullscreen !== false, v => {
         UI.fullscreen = v; saveMeta();
@@ -81,9 +84,11 @@ function settingsRows() {
         else if (v && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
       })]]],
     ['Account', 'person', USERNAME || 'Password and accounts', [
-      ['log out sign out switch user', setItem('lock', 'Lock now', 'Leave this account. Unlock with any account\'s password.', lockNow)],
+      ['log out sign out switch user new account', setItem('lock', 'Lock now', 'Leave this account. A new one is made on the unlock screen.', lockNow)],
+      ['name rename user login', setItem('person', 'Username', USERNAME || 'Choose one for this account', go2(() => askUsername(USERNAME)))],
       ['change hint security', setItem('key', 'Password and clue', 'Change this account\'s password or its clue', go2(openChangePassword))],
-      ['user new delete remove', setItem('people', 'Accounts on this device', 'Make a new account, or delete this one', go2(openAccounts))]]],
+      ['biometric finger touch id face id windows hello passkey login unlock', setItem('finger', 'Fingerprint or face', 'Another way to open this account on this device', go2(openQuick))],
+      ['remove erase', setItem('trash', 'Delete this account', 'Deletes its galleries, pages and settings from this device', go2(askDeleteAccount))]]],
     ['Sync', 'sync', syncSub, [
       ['phone computer wifi wi-fi pair connect share', setItem('devices', 'Devices and sync', syncSub, go2(openDevices))]]],
     ['App', 'window', (NATIVE && (upd || AppFile.latest) ? 'An update is available · ' : '') + `Add-ons · version ${APP_VNAME}`, [

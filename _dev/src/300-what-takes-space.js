@@ -67,7 +67,7 @@ function storageOverview() {
       const del = h('button', { class: 'btn ghost small', 'aria-label': `Delete ${title}`, onclick: async () => {
         if (x.s) { if (!(await askYes(`Delete the downloaded ${title}?`, x.s.note, 'Delete'))) return; await x.s.remove(); }
         else { if (!(await askYes(`Delete “${title}”?`, x.kind === 'game' ? 'To free the space at once, the game, its saves and its mods are deleted for good, and not put into the bin. This cannot be undone.' : 'To free the space at once, the gallery and all its pages are deleted for good, and not put into the bin. This cannot be undone.', 'Delete'))) return;
-          await withBusy(() => purgeGallery(x.g)); if (!x.g.sample) Sync.deleted(x.g.id); }
+          await withBusy(() => purgeGallery(x.g)); if (!x.g.sample) Sync.deleted(x.g.id, isGame(x.g)); }
         items = items.filter(y => y !== x); draw(items); toast(`${title} deleted.`);
       } }, icon('trash'));
       const open = x.g ? h('button', { class: 'btn ghost small', onclick: () => { closeSheet(); go('detail', { id: x.g.id }); } }, 'Open') : null;

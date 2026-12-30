@@ -49,7 +49,7 @@ const Ring = (() => {
       await DB.put('meta', lk); await Crypt.setRaw(raw); await Crypt.setOlds(olds); R = r;
       try { OTHER_TABS.postMessage(lockKey()); } catch (e) { }
       for (const id of gone) delete Sync.st.devices[id]; Sync.st.blocked = []; await Sync.saveSt(); await Links.without(gone);
-      await regsHome(); await DB.del('meta', mk('moving')).catch(() => { });
+      await regsHome(); await Quick.follow(); await DB.del('meta', mk('moving')).catch(() => { });
       if (ST.folder) await FS.writeInfo().catch(e => console.warn('folder lock', e)); await saveLockToFolder(); await DB.sweep([lockKey()]).catch(() => { });
     } finally { Sync.start(); Hand.start(); Move.start(); }
     return true;

@@ -25,7 +25,7 @@ function shelfPage(v, P) {
   if (SH.off) SH.off.abort(); SH.off = new AbortController(); const signal = SH.off.signal;
   const look = lookNow(), sel = SH.sel, had = new Map($$('img[data-tid]', v).filter(i => i.src).map(i => [i.dataset.tid, i]));
   const pic = id => { const o = had.get(id); if (o) { had.delete(id); return o; } return lazyThumb(id); }; // (pictures already there stay: no flicker)
-  let items = [];
+  let items = []; const old = SH.at === P.at && SH.drawn === P.at ? $('.shelf', v) : null, was = old ? Motion.places(old.children, e => e.dataset.k, '.bthumb') : new Map(); SH.drawn = P.at; // (the same place, drawn again: what is in another spot now goes there)
   const grid = h('div', { class: 'shelf ' + (look === 'list' ? 'aslist' : 'astiles') }), info = h('p', { class: 'hint', role: 'status', style: 'margin:0', hidden: true }), selbar = h('div', { class: 'selbar', hidden: true });
   const selecting = () => SH.on || sel.size > 0, keys = () => items.filter(i => i.k).map(i => i.k), chosen = () => keys().filter(k => sel.has(k));
   const act = async fn => { if (undoBox) undoBox.finish(false); await fn(); };
@@ -95,7 +95,7 @@ function shelfPage(v, P) {
       P.about || null, P.note || null, info, grid, none]),
     P.empty ? '' : h('button', { class: 'btn primary fab', onclick: P.add }, icon('plus'), 'Add'), selbar);
   crumbsEnd(v);
-  if (P.empty) return; drawGrid();
+  if (P.empty) return; drawGrid(); Motion.moved(was, grid.children, e => e.dataset.k, '.bthumb');
   document.addEventListener('keydown', e => {
     if (!grid.isConnected || v.hidden || !$('#sheet').hidden || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); keys().forEach(k => sel.add(k)); paint(); }

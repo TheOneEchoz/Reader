@@ -119,6 +119,7 @@ const ICONS = {
   hand: '<path d="M8 13V5.5a1.5 1.5 0 013 0V11M11 10.5v-6a1.5 1.5 0 013 0V11M14 6.5a1.5 1.5 0 013 0V12M17 9.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-1.5a6 6 0 01-4.6-2.2L4.4 15a1.5 1.5 0 012.3-1.9L8 14.5"/>',
   merge: '<path d="M6 3v4c0 4 6 5 6 9v5M18 3v4c0 4-6 5-6 9"/><path d="M9 18l3 3 3-3"/>',
   flow: '<rect x="3" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="15" width="8" height="6" rx="1.5"/><path d="M7 9v3a3 3 0 003 3h3"/>',
+  finger: '<path d="M5 10.5a7 7 0 0111.5-5.4M18.6 8.2c.3.8.4 1.5.4 2.3 0 2.6-.1 4.6-.6 6.5"/><path d="M5 14.8c.4-1.3.5-2.6.5-4.3"/><path d="M8.4 19c1-2.4 1.1-5 1.1-8.5a2.5 2.5 0 015 0c0 3.8-.3 6.7-1.4 9.5"/><path d="M12 10.5c0 4-.3 7-1.4 10M6.2 18c.5-1 .8-2 1-3.2"/>',
   shield: '<path d="M12 3l8 3v5.5c0 4.5-3.2 8-8 9.5-4.8-1.5-8-5-8-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
   palette: '<path d="M12 3a9 9 0 100 18c1.3 0 2-.8 2-1.9 0-1.2-1-1.6-1-2.7 0-.9.8-1.6 1.8-1.6H17a4 4 0 004-4C21 6.3 17 3 12 3z"/><g stroke-width="2.8"><path d="M7.5 12.5h.01M9 8h.01M13.8 6.9h.01M17.3 9.8h.01"/></g>',
   contrast: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor"/>',
@@ -178,7 +179,7 @@ const Small = {
     const t = $('#toast'), b = $('.bgprog'), u = undoBox && undoBox.el, seen = e => !!e && !e.hidden && e.getClientRects().length > 0, says = t.style.opacity !== '0';
     for (const e of [t, u, b]) if (e) { e.style.removeProperty('--up'); e.style.removeProperty('--down'); }
     if ($('#imged,#modder')) { if (says && seen(u)) { const r = u.getBoundingClientRect(), q = t.getBoundingClientRect(); if (q.top < r.bottom + 8 && q.bottom > r.top - 8) t.style.setProperty('--down', r.bottom + 8 + 'px'); } return; }
-    const bar = $$('.selbar').find(seen); let y = bar ? innerHeight - bar.getBoundingClientRect().top + 10 : 0;
+    const bar = $$('.selbar').find(seen); let y = bar ? innerHeight - bar.offsetTop + 10 : 0; // (offsetTop: where it comes to rest, also while it is still rising)
     if (document.body.classList.contains('reading')) { const ui = $('#reader').classList.contains('ui'), v = $$('.pagebar').find(seen); y = ui ? $('#rbot').offsetHeight + 10 : 0; if (seen(v)) y = (ui ? y + 2 : 44) + v.offsetHeight + 8; } // (its menu, and a page's own bar)
     for (const e of [b, u, says && $('#sheet').hidden ? t : null]) if (seen(e)) { const own = parseFloat(getComputedStyle(e).bottom) || 0; if (y > own) e.style.setProperty('--up', y + 'px'); y = Math.max(y, own) + e.offsetHeight + 8; }
   },

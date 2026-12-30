@@ -11,7 +11,7 @@ const Sync = (() => {
   const peerName = pid => { const p = peers.get(pid); return (p && p.name) || 'your other device'; };
   const progress = () => {
     const from = [...pend.keys()].map(peerName)[0] || [...peers.values()].map(p => p.name).filter(Boolean)[0] || 'your other device';
-    if (recv.want) { const r = speed.rate(recv.got); BG.set('sync-in', `Receiving pages from ${from} ${lanActive ? 'directly over Wi‑Fi' : '(normal connection)'}: ${recv.got.toLocaleString()} of ${recv.want.toLocaleString()}${r >= 0.5 ? ` · ${r >= 10 ? Math.round(r) : r.toFixed(1)} pages/s` : ''}`, recv.got, recv.want); }
+    if (recv.want) { const r = speed.rate(recv.got); BG.set('sync-in', `Receiving ${coming.size ? 'games and pages' : 'pages'} from ${from} ${lanActive ? 'directly over Wi‑Fi' : '(normal connection)'}: ${recv.got.toLocaleString()} of ${recv.want.toLocaleString()}${r >= 0.5 ? ` · ${r >= 10 ? Math.round(r) : r.toFixed(1)} pages/s` : ''}`, recv.got, recv.want); }
     else if (wanting.size) BG.set('sync-in', `Receiving ${plural(wanting.size, 'gallery').replace('gallerys', 'galleries')} from ${from}…`, 0, 0);
     else BG.clear('sync-in');
     if (sent.n && Date.now() - sent.t < 4000) BG.set('sync-out', `Sending pages to ${sent.to}: ${sent.n.toLocaleString()} sent`, 0, 0); else { BG.clear('sync-out'); sent.n = 0; }
@@ -31,10 +31,14 @@ const Sync = (() => {
   }
   const saveSt = () => DB.put('meta', { id: mk('sync'), v: st }).catch(() => { });
   const saveTombs = () => DB.put('meta', { id: mk('tombs'), v: tombs }).catch(() => { });
-  async function listing(ids) {
+  /* Games go to a device only when both want them (st.games), because they are big. One that was deleted here is not taken again by itself (st.skip): it stays on the others.
+     What a game's copy is, the games part knows. coming: the ones whose pieces are on their way here */
+  const copies = () => (st.games && Parts.ask('gameCopy')) || null, coming = new Map(), pieces = new Set();
+  async function listing(ids, games) {
     const gs = ids ? (await Promise.all(ids.map(S.gal))).filter(Boolean) : await S.gals();
     if (!ids) { for (const reg of [TagReg, LayLib]) { const r = await reg.get().catch(() => null); if (r && r.updatedAt) gs.push(r); } }
-    return gs.filter(g => !g.sample && !g.game).map(g => ({ id: g.id, u: g.updatedAt || 0, p: Math.max(g.progressAt || 0, g.marksAt || 0) }));
+    const C = games ? copies() : null;
+    return gs.filter(g => !g.sample && (!g.game || (C && C.ready(g)))).map(g => ({ id: g.id, u: g.updatedAt || 0, p: Math.max(g.progressAt || 0, g.marksAt || 0), ...(g.game ? { g: { k: C.key(g), t: g.title, s: g.game.size || 0 } } : {}) }));
   }
   async function send(m, target) { if (!act) return; const b = new Uint8Array(await Crypt.encJSON(m)); return act.send(b, target ? { target } : {}); }
   const cfgOf = async raw => { const c = { appId: 'tankobon-reader-sync-1', password: await Crypt.hash('signal', raw), relayConfig: { redundancy: 10 } }; if (st.lanOnly) c.rtcConfig = { iceServers: [] }; if (window.P2P_URLS) c.relayConfig = { urls: window.P2P_URLS }; return c; };
@@ -71,16 +75,16 @@ const Sync = (() => {
     setTimeout(() => { if (peers.has(pid)) send({ t: 'ask' }, pid).catch(console.error); }, 1500);
   }
   let rejoinT = 0;
-  function stop() { if (serving.on) { serving.on = false; serving.token = ''; LAN.stop(); } try { room && room.leave(); } catch (e) { } room = act = fact = null; peers.clear(); pend.clear(); queued.clear(); wanting.clear(); recv.got = recv.want = 0; sent.n = 0; status = 'off'; emit(); }
-  function dropPeer(pid) { retries.delete(pid); chains.delete(pid); if (serving.on && peers.size === 0) { serving.on = false; serving.token = ''; LAN.stop(); } const q = pend.get(pid); if (q) { q.queue.forEach(id => queued.delete(id)); (q.batch || []).forEach(id => queued.delete(id)); (q.nb || []).flat().forEach(id => queued.delete(id)); } pend.delete(pid); if (!pend.size) recv.got = recv.want = 0; }
-  const who = pid => { const p = peers.get(pid); return send({ t: 'who', dev: device, n: p.n || Links.newNonce(p), g: Ring.n }, pid); };
+  function stop() { if (serving.on) { serving.on = false; serving.token = ''; LAN.stop(); } try { room && room.leave(); } catch (e) { } room = act = fact = null; peers.clear(); pend.clear(); queued.clear(); wanting.clear(); coming.clear(); pieces.clear(); recv.got = recv.want = 0; sent.n = 0; status = 'off'; emit(); }
+  function dropPeer(pid) { for (const [id, c] of [...coming]) if (c.pid === pid) coming.delete(id); retries.delete(pid); chains.delete(pid); if (serving.on && peers.size === 0) { serving.on = false; serving.token = ''; LAN.stop(); } const q = pend.get(pid); if (q) { q.queue.forEach(id => queued.delete(id)); (q.batch || []).forEach(id => queued.delete(id)); (q.nb || []).flat().forEach(id => queued.delete(id)); } pend.delete(pid); if (!pend.size) recv.got = recv.want = 0; }
+  const who = pid => { const p = peers.get(pid); return send({ t: 'who', dev: device, n: p.n || Links.newNonce(p), g: Ring.n, games: !!copies() }, pid); };
   /* Is this one of the devices that were removed? Nothing is shared with it. */
   function known(m, pid) {
     if (!m.dev || !okId(m.dev.id)) return null; const p = peers.get(pid) || {}; if (p.dev && p.dev !== m.dev.id) return null; /* (nobody becomes another device on the way) */ p.name = String(m.dev.name || 'Another device').slice(0, 60); p.dev = m.dev.id; peers.set(pid, p);
     if ((st.blocked || []).includes(p.dev)) { if (!p.blocked) log(`${p.name} was removed from your devices, so nothing is shared with it`); p.blocked = true; return null; }
     return p;
   }
-  async function hello(pid) { const p = peers.get(pid); if (p) p.greeted = true; await send({ t: 'hello', dev: device, list: await listing(), tomb: tombs, lan: { serve: LAN.canServe() && !st.noLan, fetch: LAN.canFetch() && !st.noLan } }, pid); if (!st.noGameSaves) await send({ t: 'gsvlist', games: await GameSaves().listing() }, pid).catch(() => { }); }
+  async function hello(pid) { const p = peers.get(pid); if (p) p.greeted = true; await send({ t: 'hello', dev: device, games: !!copies(), list: await listing(null, p && p.games), tomb: tombs, lan: { serve: LAN.canServe() && !st.noLan, fetch: LAN.canFetch() && !st.noLan } }, pid); if (!st.noGameSaves) await send({ t: 'gsvlist', games: await GameSaves().listing() }, pid).catch(() => { }); }
   /* games' saves: compare lists, ask for the newer files, send them */
   async function onGsv(m, pid) {
     if (st.noGameSaves) return;
@@ -113,19 +117,19 @@ const Sync = (() => {
       await send({ t: 'gsvlist', games: await GameSaves().listing() }, pid);
     }
   }
-  const GSVIN = new Map(), GSVGONE = new Map(), GSVLATER = new Set(); let gsvT = 0;
+  const GSVIN = new Map(), GSVGONE = new Map(), GSVLATER = new Set(), GAMELATER = new Set(); let gsvT = 0;
   /* our saves changed (a game was played): tell the other devices */
   function savesChanged() {
     if (!act || !peers.size || st.noGameSaves) return;
     clearTimeout(gsvT); gsvT = setTimeout(async () => { await send({ t: 'gsvlist', games: await GameSaves().listing() }).catch(console.error); }, 1500);
   }
   /* a game was closed: ask for what could not be taken while it was played */
-  function gameClosed() { if (!act) return; for (const pid of GSVLATER) if (peers.has(pid)) send({ t: 'gsvask' }, pid).catch(() => { }); GSVLATER.clear(); }
+  function gameClosed() { if (!act) return; for (const pid of GSVLATER) if (peers.has(pid)) send({ t: 'gsvask' }, pid).catch(() => { }); GSVLATER.clear(); for (const pid of GAMELATER) if (peers.has(pid)) send({ t: 'ask' }, pid).catch(() => { }); GAMELATER.clear(); }
   async function handle(m, pid) {
     { const pp = peers.get(pid); if (pp && pp.blocked) return; } // a device you removed gets nothing and sends nothing
     if (m.t === 'who') {
       const p = known(m, pid); if (!p) return; if (p.theirN && p.theirN === m.n) return; // (said twice)
-      if (p.theirN || !p.n) await who(pid); // who we are comes before any answer, or the answer means nothing there (it can be heard before we noticed that it came, or that it left and came back)
+      p.games = !!m.games; if (p.theirN || !p.n) await who(pid); // who we are comes before any answer, or the answer means nothing there (it can be heard before we noticed that it came, or that it left and came back)
       await Links.met(p, m.n, x => send(x, pid));
       if (Number.isSafeInteger(m.g) && m.g > Ring.n && m.g <= 2 ** 50) await Ring.note(r => { r.n = m.g; }); // (a device that was paired does not know how many keys there were)
       Ring.here(p.dev).catch(console.error); return hello(pid);
@@ -135,19 +139,23 @@ const Sync = (() => {
     if (m.t !== 'hello' && !(peers.get(pid) || {}).dev) return; // (whoever does not say who it is gets nothing)
     if (/^gsv/.test(m.t)) return onGsv(m, pid);
     if (m.t === 'hello') {
-      const p = known(m, pid); if (!p) return; p.lan = m.lan || null;
-      st.devices[m.dev.id] = { name: p.name, seen: Date.now() }; saveSt(); log(`${p.name} has ${plural((m.list || []).filter(r => !String(r.id).startsWith('tags-')).length, 'gallery').replace('gallerys', 'galleries')}`);
+      const p = known(m, pid); if (!p) return; p.lan = m.lan || null; if (m.games && !p.games) p.greeted = false; p.games = !!m.games; p.has = new Map(); // (it wants games since a moment ago: our list again, with them)
+      st.devices[m.dev.id] = { name: p.name, seen: Date.now() }; saveSt(); log(`${p.name} has ${plural((m.list || []).filter(r => !String(r.id).startsWith('tags-') && !r.g).length, 'gallery').replace('gallerys', 'galleries')}`);
       if (!p.greeted) await hello(pid);
     }
     if (m.t === 'hello' || m.t === 'changed') {
       await applyTombs(m.tomb || {});
-      const have = new Set(await ST.keys('images')), want = [];
+      const have = new Set(await ST.keys('images')), want = [], C = copies(), pr = peers.get(pid), mine = C && (m.list || []).some(r => r.g) ? new Map((await S.gals()).filter(isGame).map(g => [C.key(g), g.id])) : null;
       for (const r of m.list || []) {
         if (tombs[r.id] && tombs[r.id] >= r.u) continue;
         if (wanting.has(r.id)) continue;
+        if (r.g) {
+          if (!C || !okId(r.id)) continue; const twin = mine.get(r.g.k); if (twin && twin !== r.id) continue; // (the same game is here already, added on this device)
+          if (pr) (pr.has = pr.has || new Map()).set(r.id, { t: String(r.g.t || 'Game').slice(0, 200), s: +r.g.s || 0 }); if (st.skip && st.skip[r.id]) continue;
+        }
         const g = await S.gal(r.id);
         if (!g || r.u > (g.updatedAt || 0) || r.p > Math.max(g.progressAt || 0, g.marksAt || 0)) want.push(r.id);
-        else if (r.u === (g.updatedAt || 0)) queueMissing(g, pid, have);
+        else if (r.u === (g.updatedAt || 0)) await queueMissing(g, pid, have);
       }
       if (want.length) {
         want.forEach(id => wanting.add(id)); setTimeout(() => { want.forEach(id => wanting.delete(id)); emit(); }, 30000); emit();
@@ -155,7 +163,7 @@ const Sync = (() => {
       }
       lastSync = Date.now(); emit();
     } else if (m.t === 'want') {
-      for (const id of m.ids) { const g = await S.gal(id); if (g && !g.sample && !g.game) await send({ t: 'gal', g }, pid); }
+      for (const id of m.ids) { const g = await S.gal(id); const C = g && g.game && (peers.get(pid) || {}).games ? copies() : null; if (g && !g.sample && (!g.game || (C && C.ready(g)))) await send({ t: 'gal', g: g.game ? C.out(g) : g }, pid); }
       log(`Sending ${plural(m.ids.length, 'gallery').replace('gallerys', 'galleries')}`);
     } else if (m.t === 'gal') {
       wanting.delete(m.g.id); emit();
@@ -187,8 +195,23 @@ const Sync = (() => {
       const q = pend.get(pid); if (q) { const b = (q.nb || []).shift(); (b || []).forEach(id => queued.delete(id)); pump(pid); }
     }
   }
-  function queueMissing(g, pid, have) {
-    const ids = Object.keys(g.meta || {}).filter(id => okId(id) && !have.has(id) && !queued.has(id));
+  async function queueMissing(g, pid, have) {
+    const all = Object.keys(g.meta || {});
+    if (isGame(g)) { const C = copies(); if (!C || !g.game.coming) return; coming.set(g.id, { pid, left: Infinity }); return nextPieces(pid); }
+    return queueIds(all, pid, have);
+  }
+  /* what is still missing of the games that are coming from there: their lists, then all that is in them. Asked for once more after each round, until nothing new comes */
+  async function nextPieces(pid) {
+    for (const [id, c] of [...coming]) {
+      if (c.pid !== pid) continue; const C = copies(), g = await S.gal(id); if (!C || !isGame(g) || !g.game.coming) { coming.delete(id); continue; }
+      const have = new Set(await ST.keys('images')), pics = Object.keys(g.meta || {}).filter(x => !have.has(x)), need = (await C.missing(g, have)).filter(okId), n = need.length + pics.length;
+      if (!n) { coming.delete(id); await C.done(id); log(`“${g.title}” is here`); if (!st.noGameSaves) send({ t: 'gsvask' }, pid).catch(() => { }); softRefresh(id); continue; }
+      const lists = need.length && c.lists !== need[0]; if (n >= c.left && !lists) { coming.delete(id); log(`“${g.title}” did not arrive whole; the rest is asked for the next time`); continue; }
+      c.left = n; c.lists = need[0]; need.forEach(x => pieces.add(x)); queueIds([...pics, ...need], pid, have);
+    }
+  }
+  function queueIds(all, pid, have) {
+    const ids = all.filter(id => okId(id) && !have.has(id) && !queued.has(id));
     if (!ids.length) return;
     let q = pend.get(pid); if (!q) { q = { queue: [], batch: null }; pend.set(pid, q); }
     ids.forEach(id => { queued.add(id); q.queue.push(id); }); recv.want += ids.length; emit(); pump(pid);
@@ -203,13 +226,13 @@ const Sync = (() => {
       setTimeout(() => { if (q.lanWait) { q.lanWait = false; p.lanOff = true; log('Direct Wi‑Fi transfer did not answer; using the normal connection'); pump(pid); } }, 10000);
       return;
     }
-    const ids = q.queue.splice(0, 400); q.batch = ids;
-    const rels = ids.flatMap(id => [NFS.rel('thumbs', id), NFS.rel('images', id)]);
+    const big = pieces.has(q.queue[0]), ids = q.queue.splice(0, big ? 60 : 400); q.batch = ids; // (a piece of a game is up to 4 MB, and has no small picture)
+    const rels = ids.flatMap(id => pieces.has(id) ? [NFS.rel('images', id)] : [NFS.rel('thumbs', id), NFS.rel('images', id)]), per = rels.length / ids.length;
     const base = recv.got, under = Crypt.raw; lanActive = true;
     try {
-      const r = await LAN.fetch(p.lanInfo.bases, p.lanInfo.token, rels, (d) => { if (recv.want) recv.got = Math.min(recv.want, base + Math.floor(d / 2)); emit(); });
+      const r = await LAN.fetch(p.lanInfo.bases, p.lanInfo.token, rels, (d) => { if (recv.want) recv.got = Math.min(recv.want, base + Math.floor(d / per)); emit(); });
       const bad = new Set((r.failed || []).map(x => x.split('/').pop().replace(/\.tkb$/, '')));
-      for (const id of ids) if (!bad.has(id)) { NFS.added('images', id); NFS.added('thumbs', id); }
+      for (const id of ids) if (!bad.has(id)) { NFS.added('images', id); if (!pieces.has(id)) NFS.added('thumbs', id); }
       if (under !== Crypt.raw) for (const s of ['images', 'thumbs']) Move.also(s, ids); // (the key changed meanwhile)
       recv.got = Math.min(recv.want, base + ids.length - bad.size);
       if (bad.size) { q.retry = (q.retry || []).concat(ids.filter(id => bad.has(id))); }
@@ -231,7 +254,7 @@ const Sync = (() => {
     q.nb = q.nb || [];
     if (q.queue.length && !q.nb.length && useLan(pid)) return lanPump(pid);
     if (!q.queue.length && !q.nb.length && q.retry && q.retry.length) { q.queue.push(...q.retry); q.retry = []; const p = peers.get(pid); if (p) p.lanOff = true; }
-    if (!q.queue.length && !q.nb.length) { pend.delete(pid); speed.reset(); if (!pend.size) { if (recv.want) log(`All ${recv.want} pages received`); recv.got = recv.want = 0; softRefresh(); } askAgain(pid); emit(); return; }
+    if (!q.queue.length && !q.nb.length) { pend.delete(pid); speed.reset(); if (!pend.size) { if (recv.want) log(`All ${recv.want} ${coming.size ? 'pieces' : 'pages'} received`); recv.got = recv.want = 0; pieces.clear(); softRefresh(); } nextPieces(pid).catch(e => { console.error(e); failed(pid, 'a game'); }).then(() => { if (!pend.get(pid)) askAgain(pid); }); emit(); return; }
     while (q.queue.length && q.nb.length < 3) {
       const b = q.queue.splice(0, 16); q.nb.push(b);
       send({ t: 'need', ids: b }, pid).catch(console.error);
@@ -249,6 +272,7 @@ const Sync = (() => {
   }
   async function merge(R, pid) {
     if (!R || !okId(R.id) || (tombs[R.id] && tombs[R.id] >= (R.updatedAt || 0))) return;
+    if (R.game) return mergeGame(R, pid);
     const L = await S.gal(R.id); let M;
     if (!L && await notOurs('galleries', R.id)) return; // (another account of this device has it: it is not written over)
     if (R.kind === 'tags') { // the account's tag list: keep every tag either device has
@@ -276,6 +300,14 @@ const Sync = (() => {
     queueMissing(M, pid, new Set(await ST.keys('images')));
     softRefresh(M.id);
   }
+  async function mergeGame(R, pid) {
+    const C = copies(); if (!C || (st.skip && st.skip[R.id]) || !R.game.list) return; const L = await S.gal(R.id); if ((L && !isGame(L)) || (!L && await notOurs('galleries', R.id))) return;
+    if (!L && !NATIVE && navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate().catch(() => null), room = e && e.quota ? e.quota - e.usage : Infinity; if (room < (R.game.size || 0) * 1.1 + 50e6) { (st.skip = st.skip || {})[R.id] = Date.now(); await saveSt(); log(`“${R.title}” does not fit in this device's memory`); return toast(`“${R.title}” (${mb(R.game.size)}) does not fit on this device, so it stays on ${peerName(pid)}.`, 6000); } }
+    const j = await C.join(L, R); if (!j) { GAMELATER.add(pid); return log(`“${L.title}” is updated once you stop playing it`); }
+    if (j.more) j.rec.updatedAt = Math.max((L && L.updatedAt) || 0, R.updatedAt || 0) + 1; // (what only this device had goes back)
+    await S.putGal(j.rec); if (j.drop && j.drop.length) await ST.delMany('images', j.drop); if (j.more) touched(R.id);
+    await queueMissing(j.rec, pid); softRefresh(R.id);
+  }
   /* Pictures no gallery here holds any more. They may only have moved: the gallery they moved to can still be on its way, so they go once it is here
      (this device may be the only one that has them). */
   const loose = new Set(); let looseT = 0;
@@ -290,7 +322,7 @@ const Sync = (() => {
     for (const [id, time] of Object.entries(t)) {
       if ((tombs[id] || 0) >= time) continue;
       tombs[id] = time; ch = true;
-      const g = await S.gal(id); if (g && (g.updatedAt || 0) <= time) await purgeGallery(g, dropLater);
+      const g = await S.gal(id); if (g && !isGame(g) && (g.updatedAt || 0) <= time) await purgeGallery(g, dropLater); // (a game is only deleted where it is deleted)
     }
     if (ch) { await saveTombs(); softRefresh(); }
   }
@@ -309,12 +341,15 @@ const Sync = (() => {
       else if (CUR.view === 'detail' && (!ids.size || ids.has(CUR.params.id))) renderDetail(CUR.params.id, CUR.params.folder, tagQuery(CUR.params)).then(done);
     }, 700);
   }
+  /* what changed, to each device the part that is for it */
+  async function tell(ids) { for (const [pid, p] of peers) if (!p.blocked) await send({ t: 'changed', list: await listing(ids, p.games), tomb: tombs }, pid).catch(console.error); }
   function touched(id) {
+    if (st.skip && st.skip[id]) { delete st.skip[id]; saveSt(); } // (it was put back)
     if (!act || !peers.size) return;
     changed.add(id); clearTimeout(changedT);
-    changedT = setTimeout(async () => { const ids = [...changed]; changed.clear(); await send({ t: 'changed', list: await listing(ids), tomb: tombs }).catch(console.error); }, 600);
+    changedT = setTimeout(() => { const ids = [...changed]; changed.clear(); tell(ids).catch(console.error); }, 600);
   }
-  async function deleted(id) { tombs[id] = Date.now(); await saveTombs(); if (!act || !peers.size) return; clearTimeout(changedT); const ids = [...changed]; changed.clear(); send({ t: 'changed', list: await listing(ids), tomb: tombs }).catch(console.error); }
+  async function deleted(id, game) { if (game) { if (st.enabled) { (st.skip = st.skip || {})[id] = Date.now(); await saveSt(); } return; } tombs[id] = Date.now(); await saveTombs(); if (!act || !peers.size) return; clearTimeout(changedT); const ids = [...changed]; changed.clear(); tell(ids).catch(console.error); }
   return {
     load, start, stop, touched, deleted, saveSt, st, subs, recv, savesChanged, gameClosed, log, cfg: cfgOf,
     get status() { return status; }, logs, get libId() { return libId; },
@@ -322,6 +357,10 @@ const Sync = (() => {
     async rename(n) { device.name = n || device.name; await DB.put('meta', { id: 'device', v: device }); if (act) peers.forEach((_, pid) => hello(pid)); },
     async setEnabled(v) { st.enabled = v; await saveSt(); if (v) { start(); Hand.start(); } else { stop(); Hand.stop(); } },
     async setLan(v) { st.lanOnly = v; await saveSt(); if (room) { stop(); start(); Hand.start(); } },
+    async setGames(v) { st.games = v; await saveSt(); if (!v) coming.clear(); if (act) for (const pid of peers.keys()) await hello(pid).catch(console.error); emit(); },
+    /* games the connected devices have and this one does not: [id, { t, s }] */
+    others() { const m = new Map(); if (copies()) for (const p of peers.values()) if (!p.blocked) for (const [id, x] of p.has || []) if (st.skip && st.skip[id]) m.set(id, x); return [...m]; },
+    async take(id) { if (st.skip) delete st.skip[id]; await saveSt(); for (const pid of peers.keys()) await send({ t: 'ask' }, pid).catch(console.error); emit(); },
     async restart() { stop(); await start(); },
     leave() { clearTimeout(rejoinT); stop(); Hand.stop(); },
     /* a device that lost its key (its account was made again): the reader says that it is theirs */
@@ -460,7 +499,7 @@ function openDevices() {
   const body = h('div', { class: 'stack' });
   const draw = () => {
     const known = Object.entries(Sync.st.devices).filter(([id]) => id !== Sync.device.id).sort((a, b) => b[1].seen - a[1].seen);
-    const online = new Set([...Sync.peers.values()].map(p => p.dev));
+    const online = new Set([...Sync.peers.values()].map(p => p.dev)), others = Sync.others();
     const nameIn = h('input', { class: 'text', id: 'dev-name', value: Sync.device.name, onchange: e => { Sync.rename(e.target.value.trim()); toast('Name saved'); } });
     body.replaceChildren(
       h('div', { class: 'panel', style: 'background:var(--surface2)' },
@@ -479,8 +518,12 @@ function openDevices() {
         h('button', { class: 'switch', id: 'sw-lan', role: 'switch', 'aria-checked': String(Sync.st.lanOnly), onclick: async () => { await Sync.setLan(!Sync.st.lanOnly); draw(); } })),
       NATIVE ? h('div', { class: 'setrow inline' }, h('label', { class: 'lab', for: 'sw-wifi' }, 'Fast direct Wi‑Fi transfer between the apps (Android and Windows apps on the same network; pages stay encrypted)'),
         h('button', { class: 'switch', id: 'sw-wifi', role: 'switch', 'aria-checked': String(!Sync.st.noLan && LAN.canFetch()), disabled: !LAN.canFetch(), onclick: async () => { Sync.st.noLan = !Sync.st.noLan; await Sync.saveSt(); draw(); } })) : null,
-      h('div', { class: 'setrow inline' }, h('label', { class: 'lab', for: 'sw-gamesaves' }, 'Share game saves with your other devices that have the same game (the games themselves stay on each device)'),
+      h('div', { class: 'setrow inline' }, h('label', { class: 'lab', for: 'sw-gamesaves' }, 'Share game saves with your other devices that have the same game'),
         h('button', { class: 'switch', id: 'sw-gamesaves', role: 'switch', 'aria-checked': String(!Sync.st.noGameSaves), onclick: async () => { Sync.st.noGameSaves = !Sync.st.noGameSaves; await Sync.saveSt(); draw(); } })),
+      Parts.offers('gameCopy').length ? h('div', { class: 'setrow inline' }, h('label', { class: 'lab', for: 'sw-games' }, 'Sync the games too (they can be big; each device that should have them needs this)'),
+        h('button', { class: 'switch', id: 'sw-games', role: 'switch', 'aria-checked': String(!!Sync.st.games), onclick: async () => { await Sync.setGames(!Sync.st.games); draw(); } })) : null,
+      others.length ? h('div', { class: 'stack', id: 'games-there' }, h('div', { class: 'label' }, 'Games only on your other devices'),
+        h('div', { class: 'chlist' }, others.map(([id, x]) => h('div', { class: 'chrow' }, h('span', { class: 't' }, x.t), h('span', { class: 's num' }, mb(x.s)), h('button', { class: 'btn small', 'aria-label': `Get ${x.t}`, onclick: async () => { await Sync.take(id); draw(); toast('It is on its way.'); } }, 'Get'))))) : null,
       NATIVE && !LAN.canFetch() ? h('p', { class: 'hint' }, 'Direct Wi‑Fi transfer needs the newest app file. Settings → App updates → Get the new app file.') : null,
       known.length ? h('div', { class: 'stack' }, h('div', { class: 'label' }, 'Your devices'),
         h('div', { class: 'chlist' }, known.map(([id, d]) => h('div', { class: 'chrow' }, h('span', { class: 'sdot ' + (online.has(id) ? 'connected' : 'off') }), h('span', { class: 't' }, d.name), h('span', { class: 's' }, Ring.waits(id) ? 'Waits for the new key' : online.has(id) ? 'Connected' : ago(d.seen).replace('Read ', 'Seen ')),

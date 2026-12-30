@@ -174,7 +174,7 @@ function chapterRows(g, { cur, read, onPick, show, has }) {
     return h('button', { class: 'chrow' + (isCur ? ' current' : '') + (read.has(c.id) && !isCur ? ' read' : '') + (own ? '' : ' group'), style: d ? `padding-left:${14 + Math.min(d, 8) * 18}px` : null, disabled: first < 0, onclick: () => onPick(first, i) },
       h('span', { class: 'n' }, nums[i] || '•'),
       h('span', { class: 't' }, chTitle(c)),
-      h('span', { class: 's num' }, isCur ? [h('span', { class: 'dot' }), `p. ${cur.page + 1}/${own}`] : own ? (read.has(c.id) ? 'Read' : plural(own, 'page')) : inside ? `${plural(inside, 'page')} inside` : 'Empty'));
+      h('span', { class: 's num' }, isCur ? [h('span', { class: 'dot' }), `p. ${cur.page + 1}/${own}`] : own ? (read.has(c.id) ? 'Read' : countOf(g, c.pages)) : inside ? `${countIn(g, i)} inside` : 'Empty'));
   }).filter(Boolean);
 }
 /* Thumbnails that load only when they scroll near the screen. */

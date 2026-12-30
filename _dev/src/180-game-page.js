@@ -29,9 +29,9 @@ async function gamePage(v, g, P) {
     P.zip ? ['fileout', 'Save as a ZIP', 'The game\'s own files, to play without Tankōbon', () => exportGameZip(id), 'game-zip'] : null,
     ['trash', 'Delete the game', 'With its saves', async () => {
       const bin = typeof Bin !== 'undefined'; // (an app from before the bin deletes for good)
-      if (!(await askYes(`Delete “${g.title}”?`, bin ? `The game and all its saves. ${BIN_SAYS} Until then it still takes up its space.` : 'The game and all its saves are removed from this device. This cannot be undone.', 'Delete the game'))) return;
+      if (!(await askYes(`Delete “${g.title}”?`, bin ? `The game and all its saves.${Sync.st.enabled && Sync.st.games ? ' It stays on your other devices.' : ''} ${BIN_SAYS} Until then it still takes up its space.` : 'The game and all its saves are removed from this device. This cannot be undone.', 'Delete the game'))) return;
       if (bin) { const was = await withBusy(() => withBusyGame(() => Bin.gallery(g))); await go('library', {}, true); return Bin.said([was], () => render(CUR.view, CUR.params)); }
-      await withBusy(() => withBusyGame(() => purgeGallery(g))); Sync.deleted(id); toast(`“${g.title}” deleted.`); go('library', {}, true);
+      await withBusy(() => withBusyGame(() => purgeGallery(g))); Sync.deleted(id, true); toast(`“${g.title}” deleted.`); go('library', {}, true);
     }, 'game-delete']]);
   v.replaceChildren(h('div', { class: 'wrap' },
     h('header', { class: 'appbar' }, tool('back', 'Back', () => back()), h('div', { class: 'grow' }, h('nav', { class: 'crumbs', 'aria-label': 'Where you are' }, h('button', { onclick: () => go('library') }, 'Library'),
@@ -40,9 +40,9 @@ async function gamePage(v, g, P) {
       h('div', {}, h('h1', {}, g.title), h('div', { class: 'sub num' }, P.sub), h('div', { class: 'sub' }, g.lastReadAt ? ago(g.lastReadAt).replace('Read', 'Played') : 'Not played yet')),
       tool('more', 'More', menu, { 'data-act': 'more' })),
     h('div', { class: 'stack' }, P.note || null,
-      h('div', { class: 'playrow' }, P.cont || null, h('button', { class: P.cont ? 'btn' : 'btn primary', id: 'game-play', onclick: () => go('game', { id }) }, icon('play'), P.play || 'Play')),
+      g.game.coming ? h('p', { class: 'banner', id: 'game-coming', role: 'status' }, 'This game is still arriving from your other device. It can be played once all of it is here; keep the app open on both.') : h('div', { class: 'playrow' }, P.cont || null, h('button', { class: P.cont ? 'btn' : 'btn primary', id: 'game-play', onclick: () => go('game', { id }) }, icon('play'), P.play || 'Play')),
       h('div', { class: 'folds' }, P.parts.filter(Boolean).map(part)),
-      h('p', { class: 'hint' }, `${plural(g.game.files, 'file')}. Games stay on this device: they are not sent to your other devices.`))));
+      h('p', { class: 'hint' }, `${plural(g.game.files, 'file')}. ${Sync.st.enabled && Sync.st.games ? 'This game is synced: your other devices that sync games get it too.' : 'Games stay on this device. To have them on your others too: Settings, Sync.'}`))));
   crumbsEnd(v);
 }
 async function renameGame(id) {

@@ -1,5 +1,20 @@
 [
  {
+  "v": 189,
+  "name": "1.24.0-beta.35",
+  "date": "2026-12-30",
+  "beta": true,
+  "items": [
+   "The tutorial follows the device: on a phone it shows a phone's screen and what a finger does, on a computer its window, the mouse and the keys. Its page about the menu shows the menu as it is now.",
+   "Six colour schemes, in Settings, Appearance: Vermilion (as before), Indigo, Matcha, Sakura, Old paper and Ink. Each has a light and a dark side, and each account its own.",
+   "Menus and sections open and close with a short movement, and when the layout or the order changes, everything glides to its new place. Not if your device asks for less motion.",
+   "Folders and galleries say what is in them by kind: pages, videos and games, not everything as pages.",
+   "Settings, Account: the username and Delete this account are there directly. A new account is made on the unlock screen.",
+   "Fingerprint or face, in Settings, Account: another way to open an account on this device, turned on with its password, which always keeps working. In the Windows app it is Windows Hello and needs the newest app file.",
+   "Games can go to your other devices too, with the Games add-on: Settings, Sync, “Sync the games too”, on each device that should have them. Each game says while it is still arriving, and one deleted on a device stays on the others."
+  ]
+ },
+ {
   "v": 188,
   "name": "1.24.0-beta.34",
   "date": "2026-12-30",

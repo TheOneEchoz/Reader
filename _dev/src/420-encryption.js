@@ -13,7 +13,7 @@ const Crypt = (() => {
   const importKey = u8 => crypto.subtle.importKey('raw', u8, 'AES-GCM', false, ['encrypt', 'decrypt']);
   async function kdf(pw, salt, iter) {
     const base = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
-    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']); // (it can be taken out for Quick, 432)
   }
   async function enc(buf, k = key) {
     const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -34,6 +34,8 @@ const Crypt = (() => {
     async setRaw(u8) { const k = await importKey(u8); raw = new Uint8Array(u8); key = k; },
     async setOlds(l) { const k = await Promise.all(l.map(importKey)); olds = l; oldKeys = k; },
     pwKeyOf: lk => pwKeys.get(lk.salt + lk.iter) || null,
+    async pwRaw(lk) { const k = pwKeys.get(lk.salt + lk.iter); return k ? new Uint8Array(await crypto.subtle.exportKey('raw', k)) : null; },
+    async pwPut(lk, u8) { pwKeys.set(lk.salt + lk.iter, await crypto.subtle.importKey('raw', u8, 'AES-GCM', true, ['encrypt', 'decrypt'])); },
     /* a record as it is sent to another device: under the newest key */
     async current(e, k = key) { if (!oldKeys.length) return e; try { await dec(e, k); return e; } catch (x) { return enc(await dec(e), k); } },
     fresh() { return this.setRaw(crypto.getRandomValues(new Uint8Array(32))); },
@@ -116,7 +118,7 @@ async function switchLibraryKey(raw, pw, onProg) {
   await Links.clear(); // (the other devices of the library before cannot open this one; those of the new one are linked when they meet)
   await moveKeyedMeta(oldK, newK);
   await reencrypt(oldK, newK, false, onProg);
-  await regsHome();
+  await regsHome(); await Quick.follow();
   const { old, ...clean } = lk; await DB.put('meta', clean);
   if (ST.folder) await FS.writeInfo().catch(() => { });
   await saveLockToFolder(); await DB.sweep([lockKey()]); // (the old key, locked with the password, is not left behind)

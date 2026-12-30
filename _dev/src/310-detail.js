@@ -33,7 +33,7 @@ async function renderDetail(id, folderId, tq) {
     Tree.setOrder(chs, fi, all.map(k => k[0] === 'p' ? p.shift() : c.shift()).map(tok));
   }, done);
   const start = () => go('reader', atRoot ? { id, start: true } : { id, ch: ord.ch, page: ord.i });
-  shelfPage(v, { at: id + '/' + F.id, from: { g, ch: F }, title: name, redraw, count: insideText(chs, fi, n) + (F.hide || g.hide ? ' · hidden' : ''),
+  shelfPage(v, { at: id + '/' + F.id, from: { g, ch: F }, title: name, redraw, count: insideText(g, fi) + (F.hide || g.hide ? ' · hidden' : ''),
     back: () => back(), backLabel: atRoot ? 'Back to library' : 'Back',
     top: h('nav', { class: 'crumbs', 'aria-label': 'Where you are' }, h('button', { onclick: () => go('library') }, 'Library'), (atRoot ? [] : [0, ...trail.slice(0, -1)]).map(k => [h('span', { 'aria-hidden': 'true' }, '›'), h('button', { onclick: () => go('detail', k ? { id, folder: chs[k].id } : { id }) }, k ? chs[k].title : g.title)])),
     hero: { cover: atRoot ? coverId(g) : folderThumb(g, fi), title: name, sub: ago(atRoot ? g.lastReadAt : pl ? pl.at : 0) },
@@ -63,8 +63,8 @@ async function renderDetail(id, folderId, tq) {
     tags: ks => openTagSheet(g, ks, ks.length > 1 ? `Tags for ${ks.length} items` : ks[0][0] === 'p' ? 'Tags for this page' : `Tags for ${chOf(ks[0]).title}`, redraw),
     hide: (ks, on, done) => change(on ? 'Hidden from reading' : 'Shown when reading again', async () => { for (const k of ks) if (k[0] === 'p') Hide.page(g, k.slice(2), on); else if (chOf(k)) Hide.folder(g, chs.indexOf(chOf(k)), on); }, done),
     del: async (ks, done) => {
-      const pages = its(ks).filter(k => k[0] === 'p').map(k => k.slice(2)), fold = ks.filter(k => k[0] === 'c').map(chOf), gm = ks.filter(k => k[0] === 'g').map(k => games.get(k.slice(2))), all = inside(ks).length;
-      if (!(await askYes(`Delete ${ks.length === 1 ? (ks[0][0] === 'p' ? 'this page' : `“${(fold[0] || gm[0]).title}”`) : `${ks.length} items`}?`, `${all ? `${plural(all, 'page')} will be deleted from this app. ` : ''}${gm.length ? 'A game goes with its saves. ' : ''}${binSays(ks.length)} Your original files are not touched.`, 'Delete'))) return;
+      const pages = its(ks).filter(k => k[0] === 'p').map(k => k.slice(2)), fold = ks.filter(k => k[0] === 'c').map(chOf), gm = ks.filter(k => k[0] === 'g').map(k => games.get(k.slice(2))), all = countOf(g, inside(ks), 0, ' and ');
+      if (!(await askYes(`Delete ${ks.length === 1 ? (ks[0][0] === 'p' ? 'this page' : `“${(fold[0] || gm[0]).title}”`) : `${ks.length} items`}?`, `${all ? `${all} will be deleted from this app. ` : ''}${gm.length ? 'A game goes with its saves. ' : ''}${binSays(ks.length)} Your original files are not touched.`, 'Delete'))) return;
       const went = []; await withBusy(async () => {
         for (const x of gm) went.push(await Bin.gallery(x)); if (gm.length) { F.games = (F.games || []).filter(x => !gm.some(y => y.id === x)); if (!F.games.length) delete F.games; await saveGallery(g); }
         went.push(await Bin.part(g, F, its(ks))); }); await done(''); Bin.said(went, redraw);
@@ -87,13 +87,13 @@ async function renderDetail(id, folderId, tq) {
       hiddenItem(redraw),
       [(atRoot ? g : F).hide ? 'eye' : 'eyeoff', (atRoot ? g : F).hide ? 'Show it again' : 'Hide it', atRoot ? 'In the library' : 'Skipped when you read the gallery', () => { const on = !(atRoot ? g : F).hide; return change(on ? 'Hidden' : 'Shown again', async () => { if (!atRoot) Hide.folder(g, fi, on); else if (on) g.hide = true; else delete g.hide; }, done); }],
       ['fileout', 'Save as ZIP', 'The whole gallery, not encrypted', () => exportZip(g)], ['lock', 'Encrypted copy', 'The whole gallery, in a file only your account can open', () => exportOne(g), 'export-one'],
-      ['trash', atRoot ? 'Delete this gallery' : 'Delete this folder', `With ${plural(n, 'page')}`, () => askDelete(g, F)]],
+      ['trash', atRoot ? 'Delete this gallery' : 'Delete this folder', `With ${countIn(g, fi, ' and ', 'nothing in it')}`, () => askDelete(g, F)]],
     add: () => openAddSheet(g, F) });
 }
 /* delete the gallery (F its main level) or one folder of it, after asking, and go to where it was */
 async function askDelete(g, F) {
-  const i = g.chapters.indexOf(F), n = Tree.subtreePages(g.chapters, i), t = F.root ? g.title : F.title, p = Tree.parent(g.chapters, i), up = p > 0 ? g.chapters[p].id : undefined;
-  if (!(await askYes(`Delete “${t}”?`, `${n ? `${plural(n, 'page')} will be deleted from this app. ` : ''}${F.root && g.sample ? '' : BIN_SAYS + ' '}Your original files are not touched.`, 'Delete'))) return;
+  const i = g.chapters.indexOf(F), n = countIn(g, i, ' and '), t = F.root ? g.title : F.title, p = Tree.parent(g.chapters, i), up = p > 0 ? g.chapters[p].id : undefined;
+  if (!(await askYes(`Delete “${t}”?`, `${n ? `${n} will be deleted from this app. ` : ''}${F.root && g.sample ? '' : BIN_SAYS + ' '}Your original files are not touched.`, 'Delete'))) return;
   const went = await withBusy(async () => F.root ? Bin.gallery(g) : Bin.part(g, g.chapters[Math.max(0, p)], ['c:' + F.id]));
   await (F.root ? go('library', {}, true) : go('detail', { id: g.id, folder: up }, true)); Bin.said([went], () => render(CUR.view, CUR.params));
 }
@@ -115,7 +115,7 @@ function renderTagged(v, g, tq, folderId, tags) {
   const folders = tq.must.length || tq.any.length ? chs.map((c, i) => i).filter(i => i > within && i < we && !chs[i].root && hasTag(i) && !(Tree.parent(chs, i) > within && hasTag(Tree.parent(chs, i)))) : [];
   const ftiles = folders.map(i => h('button', { class: 'btile folder', 'aria-label': `Folder ${chs[i].title}`, onclick: () => go('detail', { id, folder: chs[i].id }) },
     h('span', { class: 'bthumb' }, lazyThumb(folderThumb(g, i)), h('span', { class: 'bfold' }, icon('folder'))),
-    h('span', { class: 'bcap' }, h('b', {}, chs[i].title), h('span', { class: 'num' }, plural(Tree.subtreePages(chs, i), 'page')))));
+    h('span', { class: 'bcap' }, h('b', {}, chs[i].title), h('span', { class: 'num' }, countIn(g, i, undefined, 'Empty')))));
   const tiles = ord.map((o, k) => h('button', { class: 'btile' + ((g.hid || {})[o.id] || Tree.hiddenIn(g.chapters, o.ch) ? ' off' : ''), 'aria-label': `Page ${k + 1}, in ${Tree.crumb(g.chapters, o.ch)}`, onclick: () => go('reader', P({ ch: o.ch, page: o.i })) },
     h('span', { class: 'bthumb' }, lazyThumb(o.id)), h('span', { class: 'bcap' }, h('b', { class: 'num' }, `${k + 1}`), h('span', {}, Tree.crumb(g.chapters, o.ch)))));
   v.replaceChildren(h('div', { class: 'wrap' },

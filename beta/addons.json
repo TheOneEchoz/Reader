@@ -1,8 +1,8 @@
 {
  "addons": {
   "games": {
-   "v": 6,
-   "app": 188,
+   "v": 7,
+   "app": 189,
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf). The games and their saves are encrypted like the rest of your library.",
    "opens": {
     "what": "a game",
@@ -12,10 +12,10 @@
     ],
     "inside": "(^|[^a-z0-9])(renpy/(bootstrap|common)|game/[^/]+\\.(rpyc?|rpa)(?![a-z])|js/(rpg|rmmz)_core\\.js)"
    },
-   "new": "New icons where the old ones did not fit",
+   "new": "Your games can go to your other devices too: Settings, Sync, “Sync the games too”, on every device that should have them. They arrive whole, piece by piece, and go on where they stopped. Each device keeps its saves, which are shared as before, and a game deleted on one stays on the others.",
    "file": "addon-games.js",
-   "size": 292353,
-   "sha256": "0e51b38667cd8dd0284113d7745fcb168580f3b1ad2bca75c495791a3e5a1151"
+   "size": 296599,
+   "sha256": "921b0743762f3db94b6df8eae29425bf25fd2b25953ab1366690cea039dd8a3f"
   },
   "images": {
    "v": 2,

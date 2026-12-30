@@ -322,7 +322,7 @@ function setReaderPref(k, v, all) {
   const wasPaged = paged(R.p.mode);
   R.p[k] = v; R.g.prefs = { ...(R.g.prefs || {}), [k]: v };
   if (all) { delete R.g.prefs[k]; GLOBAL[k] = v; if (k === 'dblTapScale') { delete R.g.prefs.dblTapZoom; delete GLOBAL.dblTapZoom; } saveMeta(); }
-  saveProgress(true);
+  saveProgress(true); if (['mode', 'dir', 'fit', 'trim', 'coverAlone', 'gap', 'chapterBreaks', 'shift'].includes(k) && !Motion.off) for (const e of [$('#stage'), $('#strip')]) if (e) Motion.play(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
   if (k === 'dim') { $('#dim').style.opacity = v / 100; return; }
   if (k === 'pageNumber') return updateUI();
   if (k === 'keepAwake') return v ? wakeOn() : wakeOff();

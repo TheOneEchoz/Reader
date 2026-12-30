@@ -151,7 +151,7 @@ function drawKit({ rtl, down, touch }) {
   const steps = (key, ch, n, t, ic, list, more) => page(key, ch, 900, () => { let s = head(n, t); const h = (1300 - 238 - (list.length - 1) * 24) / list.length; list.forEach(([a, b, k], i) => { const y = 238 + i * (h + 24); s += panel(50, y, 800, h, rect(50, y, 180, h, i % 2 ? INK : RED) + dots(50, y, 180, h, 16, (u, v) => v * 5, i % 2 ? '#4a4a4a' : '#8E2015') + pic(k || ic, 85, y + h / 2 - 55, 110, '#fff', 1.8)) + num(230, y + 40, i + 1, 24); const y2 = say(280, y + 78, 540, 44, a, { t: 1, line: 1.15 }); say(280, y2 + 8, 540, 33, b); }); return s; }, more);
   return { INK, RED, PAPER, H, tap, touch, rtl, down, f, rnd, times, say, fit, rect, line, disc, dots, panel, rays, town, cat, point, bubble, pic, arrow, num, head, device, mini, seed: n => { sd = n; }, page, asset, board, title, steps };
 }
-/* the starting tutorial: only about reading */
+/* the starting tutorial: only about reading. What differs between a phone and a computer (their screens, a finger or a mouse and keys) follows `touch` */
 function tutorialPages(way) {
   const { rtl, down, touch } = way, { INK, RED, PAPER, H, tap, rnd, times, say, fit, rect, line, disc, dots, panel, rays, town, cat, point, bubble, pic, arrow, num, head, device, mini, seed, page, asset, board } = drawKit(way);
   const next = rtl ? 'left' : 'right', prev = rtl ? 'right' : 'left';
@@ -183,16 +183,28 @@ function tutorialPages(way) {
       const t = down ? ['Just *scroll.*', `${tap} near the *bottom* to jump a screen ahead, near the *top* to go back.`] : [`${tap} the *${next}* side for the next page.`, `The *${prev}* side goes back.`, touch ? 'Swiping works too.' : 'Arrow keys, Space and the wheel work too.'];
       let ty = 950; for (const l of t) ty = say(84, ty, 440, 42, l) + 20; return s;
     }),
-    /* ---------- 3: the menu ---------- */
+    /* ---------- 4: the menu, as it is on this kind of device ---------- */
     page('menu', A, 900, () => {
-      let s = head(1, 'THE MENU'); const x = 260, y = 376, w = 380, h = 530, bar = '#1d1f24';
-      const top = ['back', null, 'list', 'full', 'lock', 'tune'].map((k, i) => !k ? '' : pic(k, x + 14 + (i === 0 ? 0 : 98 + (i - 1) * 56), y + 22, 34, '#fff')).join('');
-      const seg = ['single', 'double', 'vertical', 'horizontal'].map((k, i) => rect(x + 16 + i * 88, y + h - 74, 82, 54, i ? '#33363d' : RED, 'rx="10"') + pic(k, x + 42 + i * 88, y + h - 62, 30, '#fff')).join('');
-      s += panel(50, 238, 800, 690, dots(50, 238, 800, 690, 16, (u, v) => v * 6, '#8a8a86') + device(x, y, w, h, mini(x, y, w, h, 12) + rect(x, y, w, 78, bar) + top + rect(x, y + h - 156, w, 156, bar) + pic('prevch', x + 14, y + h - 140, 32, '#fff') + pic('nextch', x + w - 46, y + h - 140, 32, '#fff') + rect(x + 64, y + h - 128, w - 128, 8, '#777', 'rx="4"') + disc(x + 170, y + h - 124, 15, RED) + seg) +
-        num(x + 31, y - 22, 1, 24) + num(x + 185, y - 22, 2, 24) + num(x + 297, y - 22, 3, 24) + num(x + 353, y - 22, 4, 24) + num(x + w + 26, y + h - 124, 5) + num(x + w + 26, y + h - 47, 6) + point(x + w * .52, y + h * .4, 64));
-      say(450, 296, 780, 34, `${tap} the *middle* of the page to see it.`, { c: 1, edge: '#fff' });
-      s += panel(50, 952, 800, 348, '');
-      ['Back to your library', 'Chapters', 'Lock the app', 'Reading settings', 'Jump to any page', 'One page, two pages, scrolling'].forEach((t, i) => { const X = 106 + (i > 2 ? 394 : 0), Y = 1022 + (i % 3) * 104; s += num(X, Y, i + 1); say(X + 44, Y + (i === 5 ? -8 : 12), 300, 33, t, { line: 1.15 }); });
+      const bar = '#15171b', W = '#fff', tools = [[down ? 'vertical' : 'single', 'Layout'], ['zoomin', 'Zoom'], ['list', 'Chapters'], ['tune', 'Settings']], word = (X, Y, z, t, o) => say(X, Y, 999, z, t, { col: '#d6d9df', ...o });
+      const slider = (X, Y, w) => rect(X, Y, w, 8, '#777', 'rx="4"') + (rtl ? rect(X + w * .7, Y, w * .3, 8, RED, 'rx="4"') + disc(X + w * .7, Y + 4, 13, RED) : rect(X, Y, w * .3, 8, RED, 'rx="4"') + disc(X + w * .3, Y + 4, 13, RED));
+      let s = head(1, 'THE MENU'), x, y, w, h;
+      if (touch) {
+        [x, y, w, h] = [250, 372, 400, 560]; const X = i => x + w - 150 + i * 48, by = y + h - 158;
+        word(x + 58, y + 46, 24, 'My comic', { col: W }); word(x + w / 2, by + 28, 17, 'Page 4 of 20', { c: 1 });
+        s += panel(50, 238, 800, 720, dots(50, 238, 800, 720, 16, (u, v) => v * 6, '#8a8a86') + device(x, y, w, h, mini(x, y, w, h, 12) + rect(x, y, w, 72, bar) + pic('back', x + 14, y + 20, 32, W) + ['bookmark', 'full', 'lock'].map((k, i) => pic(k, X(i), y + 20, 32, W)).join('') +
+          rect(x, by, w, 158, bar) + pic('prevch', x + 14, by + 30, 28, W) + pic('nextch', x + w - 42, by + 30, 28, W) + slider(x + 60, by + 42, w - 120) + tools.map(([k, t], i) => { word(x + 50 + i * 100, by + 142, 18, t, { c: 1 }); return pic(k, x + 34 + i * 100, by + 88, 32, W); }).join('')) +
+          num(x + 30, y - 26, 1, 24) + [2, 3, 4].map((n, i) => num(X(i) + 16, y - 26, n, 23)).join('') + num(x + w + 44, by + 46, 5, 24) + num(x + w + 44, by + 112, 6, 24) + point(x + w * .52, y + h * .38, 64));
+      } else {
+        [x, y, w, h] = [94, 372, 712, 400]; const X = i => x + w - 138 + i * 44, by = y + h - 68;
+        word(x + 58, y + 36, 21, 'My comic', { col: W }); word(x + 180, by + 24, 15, 'Page 4 of 20', { c: 1 });
+        s += panel(50, 238, 800, 640, dots(50, 238, 800, 640, 16, (u, v) => v * 6, '#8a8a86') + device(x, y, w, h, rect(x, y, w, h, '#000') + mini(x + w / 2 - 105, y + 58, 210, 272, 12) + rect(x, y, w, 56, bar) + pic('back', x + 14, y + 14, 28, W) + ['bookmark', 'full', 'lock'].map((k, i) => pic(k, X(i), y + 14, 28, W)).join('') +
+          rect(x, by, w, 68, bar) + pic('prevch', x + 12, by + 24, 24, W) + pic('nextch', x + 328, by + 24, 24, W) + slider(x + 50, by + 36, 266) + tools.map(([k, t], i) => { const tx = x + 366 + [0, 86, 160, 254][i]; word(tx + 26, by + 43, 15, t); return pic(k, tx, by + 26, 22, W); }).join(''), 1) +
+          num(x + 28, y - 26, 1, 22) + [2, 3, 4].map((n, i) => num(X(i) + 14, y - 26, n, 21)).join('') + num(x + 180, by - 22, 5, 22) + num(x + 530, by - 22, 6, 22) + point(x + w * .5, y + h * .4));
+      }
+      say(450, 296, 780, 34, touch ? `${tap} the *middle* of the page to see it.` : 'Click the *middle* of the page, or press *M.*', { c: 1, edge: '#fff' });
+      const y0 = touch ? 982 : 902, step = touch ? 96 : 84; s += panel(50, y0, 800, 1300 - y0, '');
+      ['Back to your library', 'Bookmark this page', 'Full screen', 'Lock the app', 'Jump to any page', 'Layout, zoom, chapters, settings'].forEach((t, i) => { const X = 106 + (i > 2 ? 394 : 0), Y = y0 + 58 + (i % 3) * step; s += num(X, Y, i + 1); say(X + 44, Y + (i === 5 ? -8 : 12), 300, i === 5 ? 30 : 33, t, { line: 1.15 }); });
+      if (!touch) say(84, 1268, 740, 31, 'Keys: *B* bookmarks, *L* locks, and *?* shows them all.');
       return s;
     }),
     /* ---------- 4: closer ---------- */
@@ -212,8 +224,8 @@ function tutorialPages(way) {
       let s = head(2, 'TWO PAGES');
       s += panel(50, 238, 800, 640, dots(50, 238, 800, 640, 16, (u, v) => (1 - v) * 6, '#999') + rect(50, 760, 800, 120, INK) + `<path d="M450 420 Q300 360 130 392 V790 Q300 760 450 812 Q600 760 770 790 V392 Q600 360 450 420 Z" fill="${RED}" ${line(9)}/><g transform="translate(150 380) skewY(3)">${mini(0, 0, 292, 386, 5)}</g><g transform="translate(458 395) skewY(-3)">${mini(0, 0, 292, 386, 31)}</g><path d="M450 420 V806" ${line(6)}/>` + cat(676, 400, 150, { happy: 1 }));
       s += panel(50, 902, 800, 398, '') + pic('double', 690, 936, 124, RED);
-      let y = say(84, 966, 570, 37, 'On a wide screen, choose *Two pages* in the menu: it reads like an open book.') + 22;
-      say(84, y, 730, 37, 'Changed your mind about how you read? Open the menu, then the *reading settings.* Each gallery remembers its own way.'); return s;
+      let y = say(84, 966, 570, 37, touch ? 'Turn your phone *sideways,* and choose *Layout, Two pages* in the menu. *Book* also turns them like paper.' : 'Open the menu and choose *Layout,* then *Two pages.* *Book* also turns them like paper.') + 22;
+      say(84, y, 730, 37, 'Changed your mind about how you read? Open the menu, then *Settings.* Each gallery has its own way.'); return s;
     }),
     /* ---------- 7: a wide picture ---------- */
     page('wide', B, 1800, () => {
@@ -226,9 +238,9 @@ function tutorialPages(way) {
     }),
     /* ---------- 8: adding ---------- */
     page('add', C, 900, () => {
-      let s = head(3, 'ADD YOUR OWN'); const L = [['folder', 'A folder', 'of pictures: a whole book at once'], ['archive', 'ZIP, CBZ or PDF', 'one file or many'], ['image', 'Pictures', 'just the ones you pick']];
+      let s = head(3, 'ADD YOUR OWN'); const L = [['folder', 'A folder', 'of pictures: a whole book at once'], ['file', 'ZIP, CBZ or CBR', 'or a PDF: one file, or many'], ['image', 'Pictures', 'just the ones you pick']];
       s += panel(50, 238, 800, 372, rays(450, 424, 80, 250, 700, '#c9c9c4') + rect(232, 330, 436, 150, INK, 'rx="75" transform="translate(9 12)"') + rect(232, 330, 436, 150, RED, `rx="75" ${line(9)}`) + pic('plus', 290, 367, 76, '#fff', 3) + point(touch ? 640 : 606, touch ? 444 : 424, -12)); say(390, 430, 400, 74, 'Add', { col: '#fff' });
-      say(450, 288, 780, 36, 'Press this in your library, then choose:', { c: 1, edge: '#fff' });
+      say(450, 288, 780, touch ? 36 : 32, touch ? 'Tap this in your library, then choose:' : 'Click this in your library, or *drag* files into the window:', { c: 1, edge: '#fff' });
       L.forEach(([k, a, b], i) => { const y = 634 + i * 226; s += panel(50, y, 800, 204, rect(50, y, 204, 204, i % 2 ? INK : RED) + pic(k, 98, y + 48, 108, '#fff')); say(294, y + 92, 540, 44, a, { t: 1 }); say(294, y + 144, 540, 34, b); });
       return s;
     }),
@@ -245,7 +257,7 @@ function tutorialPages(way) {
     /* ---------- 10: make it yours ---------- */
     page('yours', C, 900, () => {
       let s = head(3, 'MAKE IT YOURS');
-      [['select', 'Select', 'Hold a page or a folder, then move, tag, hide or delete it.'], ['tag', 'Tags', 'Give pages words like *#rain* or *#funny.* Search for them in your library.'], ['plus', 'Add-ons', 'Games, sounds, buttons on pages and more: Settings → *Add-ons.*']].forEach(([k, a, b], i) => {
+      [['select', 'Select', touch ? '*Hold* a page or a folder, then move, tag, hide or delete it. Keep holding to *drag* it.' : 'Hold *Shift* and click what you want, then move, tag, hide or delete it. Or just *drag* it elsewhere.'], ['tag', 'Tags', 'Give pages words like *#rain* or *#funny.* Search for them in your library.'], ['puzzle', 'Add-ons', 'Games, sounds, buttons on pages and more: Settings → *Add-ons.*']].forEach(([k, a, b], i) => {
         const y = 238 + i * 358, left = i % 2 === 0, X = left ? 50 : 570; s += panel(50, y, 800, 334, rect(X, y, 280, 334, i === 1 ? RED : INK) + dots(X, y, 280, 334, 16, (u, v) => v * 5, i === 1 ? '#8E2015' : '#4a4a4a') + pic(k, X + 60, y + 86, 160, '#fff', 1.7));
         const x = left ? 366 : 84; say(x, y + 92, 450, 56, a.toUpperCase(), { t: 1 }); say(x, y + 156, 450, 38, b); });
       return s;
@@ -257,13 +269,13 @@ function tutorialPages(way) {
       s += panel(50, 822, 800, 478, '');
       let y = say(84, 884, 730, 35, 'Everything in the app is encrypted with *your password.* Choose one you will remember, or keep it in a password manager. Never leave it written near your device.') + 18;
       y = say(84, y, 730, 35, 'Forgot it? Nobody can look it up, but *another device linked with this one* can help you set a new one.') + 18;
-      say(84, y, 620, 35, 'Leaving? This locks the app at once:'); return s + pic('lock', 724, 1184, 88, RED);
+      const pk = PANIC.can && PANIC.get(); say(84, y, 620, 35, pk && pk.on ? `In a hurry? *${PANIC.name(pk.key)} twice* locks it, or this:` : 'Leaving? This locks the app at once:'); return s + pic('lock', 724, 1184, 88, RED);
     }),
     /* ---------- 12: a copy ---------- */
     page('copy', D, 900, () => {
       let s = head(4, 'KEEP A COPY');
-      s += panel(50, 238, 800, 520, dots(50, 238, 800, 200, 15, (u, v) => (1 - v) * 6, '#999') + rect(110, 330, 200, 160, '#fff', `rx="12" ${line(9)}`) + `<path d="M110 372 H310" ${line(9)}/>` + pic('lock', 176, 392, 76, RED) + arrow(388, 410, 90, 0) + rect(470, 316, 320, 190, INK, 'rx="18"') + rect(494, 342, 200, 28, '#fff', 'rx="8"') + disc(748, 356, 13, RED)); say(494, 456, 300, 40, 'other disk', { col: '#fff' });
-      say(84, 588, 740, 48, 'BACKUP', { t: 1 }); say(84, 642, 740, 36, 'Settings, *Backup:* your whole library in one file, still encrypted. Keep it on another disk.');
+      s += panel(50, 238, 800, 520, dots(50, 238, 800, 200, 15, (u, v) => (1 - v) * 6, '#999') + rect(110, 330, 200, 160, '#fff', `rx="12" ${line(9)}`) + `<path d="M110 372 H310" ${line(9)}/>` + pic('lock', 176, 392, 76, RED) + arrow(388, 410, 90, 0) + rect(470, 316, 320, 190, INK, 'rx="18"') + rect(494, 342, 200, 28, '#fff', 'rx="8"') + disc(748, 356, 13, RED)); say(494, 456, 300, 40, touch ? 'computer' : 'other disk', { col: '#fff' });
+      say(84, 588, 740, 48, 'BACKUP', { t: 1 }); say(84, 642, 740, 36, 'Settings, *Backup:* your whole library in one file, still encrypted. Keep it on another ' + (touch ? 'device.' : 'disk.'));
       s += panel(50, 782, 800, 518, dots(50, 782, 800, 200, 15, (u, v) => (1 - v) * 6, '#999') + rect(120, 856, 250, 168, INK, 'rx="14"') + rect(136, 872, 218, 136, '#fff') + rect(210, 1024, 70, 26, INK) + rect(170, 1046, 150, 12, INK, 'rx="6"') + rect(640, 840, 126, 220, INK, 'rx="20"') + rect(652, 862, 102, 170, '#fff') + arrow(562, 926, 84, 0) + arrow(456, 976, 84, 180) + mini(200, 880, 88, 120, 9) + mini(659, 880, 88, 126, 9));
       say(84, 1120, 740, 48, 'ALL YOUR DEVICES', { t: 1 }); say(84, 1172, 740, 36, 'Settings, *Devices and sync:* the same library on your phone and your computer. They talk to each other directly.'); return s;
     }),
