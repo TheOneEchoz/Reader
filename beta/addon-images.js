@@ -1,4 +1,4 @@
-/* add-on images 1 */
+/* add-on images 2 */
 /* ================= find variants =================
    Several versions of the same picture (a hat added, another expression…) become one layered image:
    a base with what they all share, plus one layer per version with only what is different about it.
@@ -629,7 +629,7 @@ async function openVariantSheet(g, pages, done) {
       ...pr.parts.filter(pt => pt.choice).map(pt => h('p', { class: 'hint', style: 'margin:0' }, `${pt.opts.map(o => o.name).join(' and ')} are in the same place and never together, so they are one “one at a time” choice.`)),
       h('div', { class: 'label' }, 'Versions, rebuilt from the base and these layers'),
       h('div', { class: 'vargrid' }, res.variants.map((v, i) => tile(pr.parts.layersInOrder.filter(f => f.members.includes(i)).map(f => f.layer), v.name,
-        pr.missed[i] > Math.max(150, res.W * res.H * .0003) ? `⚠ A small change here was not captured · matches ${(100 * pr.match[i]).toFixed(1)}%` : `Matches ${(100 * pr.match[i]).toFixed(1)}%`)))] : null;
+        pr.missed[i] > Math.max(150, res.W * res.H * .0003) ? [icon('warn'), `A small change here was not captured · matches ${(100 * pr.match[i]).toFixed(1)}%`] : `Matches ${(100 * pr.match[i]).toFixed(1)}%`)))] : null;
     box.replaceChildren(
       h('div', { class: 'row', style: 'align-items:center' }, h('span', { class: 'varthumb' }, Variants.preview(res, [])),
         h('div', {}, h('b', {}, 'Base picture'), h('div', { class: 'sub' }, res.baseIdx >= 0 ? items[res.baseIdx].name : 'What all versions share'))),

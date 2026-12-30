@@ -11,7 +11,7 @@ const ADDONS = [
     about: 'Give a page, a folder or a whole gallery its own music and sounds. They play while you read.',
     adds: 'A “Sound” button when you select pages in the editor, and a music button while you read.',
     uses: g => Object.values(g.meta || {}).some(m => m[3] === 'a'), reading: true }, // (reading: a gallery that uses it needs it to be read as it is meant)
-  { id: 'buttons', name: 'Page buttons', beta: true, file: 'addon-buttons.js', icon: 'hand', comes: true, // (comes: it is in the app from the start, and on, because the tutorial uses it)
+  { id: 'buttons', name: 'Page buttons', beta: true, file: 'addon-buttons.js', icon: 'tap', comes: true, // (comes: it is in the app from the start, and on, because the tutorial uses it)
     about: 'Put buttons on your pages: any picture you like, a box with words, or a hidden place to tap. They lead to other pages, so a story can have choices.',
     adds: 'A “Buttons” button when you select a page in a gallery.',
     uses: g => Btn.any(g), reading: true },
@@ -27,7 +27,7 @@ const ADDONS = [
     about: 'Videos as pages, between your pictures or in a gallery of their own. They play when you get to them, and you can set their speed, add subtitles, cut the start or the end, and make parts go round until you tap.',
     adds: 'MP4, WebM and MOV files wherever you add pictures, and the controls of a video while you read.',
     uses: g => Vrec.any(g) || Object.values(g.meta || {}).some(m => m[3] === 'v'), reading: true },
-  { id: 'site', name: 'Images from a site', beta: true, file: 'addon-site.js', icon: 'image', desk: true, // (desk: only the Windows app can open other websites)
+  { id: 'site', name: 'Images from a site', beta: true, file: 'addon-site.js', icon: 'globe', desk: true, // (desk: only the Windows app can open other websites)
     about: 'Paste the address of a web page and choose which of its images and videos to add. They are encrypted like the rest of your library.',
     adds: 'A “From a web page” button where you add things.',
     uses: () => false },
@@ -230,7 +230,7 @@ function openAddons() {
         addonSize(a) ? text(`${mine ? `Version ${mine}. ` : ''}Size: ${addonSize(a)}`) : null,
         nw ? text(`Version ${nw.v} is ${nw.waits ? 'here, and used the next time the app opens' : 'available'}.${nw.new ? ` New in it: ${nw.new}` : ''}`) : null,
         has ? h('div', { class: 'row' }, nw ? h('button', { class: 'btn small primary', id: `app-update-${a.id}`, disabled: wait, onclick: update }, nw.waits ? 'Use it now' : 'Update') : null, on && a.path ? h('button', { class: 'btn small', id: `app-open-${a.id}`, onclick: () => { closeSheet(); Parts.ask('openModder', null); } }, 'Open') : null,
-          on && a.file && Parts.list.get(a.id).addonTutorial ? h('button', { class: 'btn small', id: `app-tut-${a.id}`, onclick: async e => { e.currentTarget.disabled = true; try { const g = await addonTutorial(a.id); closeSheet(); if (g) go('reader', { id: g.id, start: true }); } catch (x) { console.error(x); toast('Its tutorial could not be made.'); draw(); } } }, icon('image'), 'How to use it') : null,
+          on && a.file && Parts.list.get(a.id).addonTutorial ? h('button', { class: 'btn small', id: `app-tut-${a.id}`, onclick: async e => { e.currentTarget.disabled = true; try { const g = await addonTutorial(a.id); closeSheet(); if (g) go('reader', { id: g.id, start: true }); } catch (x) { console.error(x); toast('Its tutorial could not be made.'); draw(); } } }, icon('lesson'), 'How to use it') : null,
           h('button', { class: 'btn small', id: `app-delete-${a.id}`, disabled: wait, onclick: remove }, icon('trash'), 'Remove')) : null));
   };
   const list = (id, title, items) => items.length ? h('section', { class: 'addonset', 'aria-labelledby': id + '-t' }, h('h3', { id: id + '-t' }, title), h('div', { class: 'setlist', id }, ...items.map(one))) : null;

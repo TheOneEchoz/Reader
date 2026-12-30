@@ -81,7 +81,7 @@ function btnSheet(g, pid, done, sel = null) {
   const draw = () => { drawStage(); drawProps(); };
   stageBox.addEventListener('pointerdown', () => { if (sel) { sel = null; draw(); } });
   openSheet('Buttons on this page', h('div', { class: 'stack' }, h('div', { class: 'pbadd' },
-    h('button', { class: 'btn primary', id: 'pb-add-pic', type: 'button', onclick: () => picture(null) }, icon('image'), 'Picture'), h('button', { class: 'btn', id: 'pb-add-text', type: 'button', onclick: () => { add({ text: 'Button', look: 'light' }); draw(); const t = $('#pb-text'); if (t) { t.focus(); t.select(); } } }, icon('plus'), 'Box with words'), h('button', { class: 'btn', id: 'pb-add-area', type: 'button', onclick: () => { add({ w: .25, h: .15 }); draw(); } }, icon('hand'), 'Hidden')),
+    h('button', { class: 'btn primary', id: 'pb-add-pic', type: 'button', onclick: () => picture(null) }, icon('image'), 'Picture'), h('button', { class: 'btn', id: 'pb-add-text', type: 'button', onclick: () => { add({ text: 'Button', look: 'light' }); draw(); const t = $('#pb-text'); if (t) { t.focus(); t.select(); } } }, icon('textbox'), 'Box with words'), h('button', { class: 'btn', id: 'pb-add-area', type: 'button', onclick: () => { add({ w: .25, h: .15 }); draw(); } }, icon('area'), 'Hidden')),
     stageBox, props, h('div', { class: 'row' }, h('button', { class: 'btn', id: 'pb-try', type: 'button', onclick: async () => { dirty = true; await keep(); const ci = g.chapters.findIndex(c => c.pages.includes(pid)); closeSheet(); go('reader', { id: g.id, ch: ci, page: g.chapters[ci].pages.indexOf(pid) }); } }, icon('play'), 'Try it'), h('button', { class: 'btn ghost', type: 'button', onclick: closeSheet }, 'Done'))), closed);
   draw();
 }

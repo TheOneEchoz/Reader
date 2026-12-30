@@ -197,7 +197,7 @@ function openBackup() {
       renderLibrary();
     } catch (e) { toast(e.message === 'password' ? 'That password is not right for this backup.' : 'The backup could not be restored: ' + (e.message || e), 4500); }
     finally { busy = Math.max(0, busy - 1); if (prog.isConnected) closeSheet(); }
-  } }, icon('folder'), 'Restore a backup');
+  } }, icon('restore'), 'Restore a backup');
   subSheet('Backup', h('div', { class: 'stack' },
     h('p', { class: 'hint' }, 'A backup is one file (or a few, for a big library) with all of this account\'s galleries, pages, tags and games. It stays encrypted: without your password nobody can open it. Keep it on a USB drive, another computer or a cloud drive.'),
     when, info,

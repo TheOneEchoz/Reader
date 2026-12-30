@@ -152,7 +152,7 @@ function resetAsk(q, user, wrong) {
     h('p', { class: 'hint' }, 'Keep this open: the answer only fits the code shown now.')));
 }
 function resetChoose(q, got) {
-  const err = h('p', { class: 'err', role: 'alert' }), btn = h('button', { class: 'btn primary', type: 'submit' }, icon('lock'), 'Save the new password');
+  const err = h('p', { class: 'err', role: 'alert' }), btn = h('button', { class: 'btn primary', type: 'submit' }, icon('key'), 'Save the new password');
   openSheet('Choose a new password', h('form', { class: 'stack', onsubmit: async e => {
     e.preventDefault(); err.textContent = ''; const a = $('#rs-pw1').value, b = $('#rs-pw2').value, hint = ($('#pw-hint').value || '').trim();
     if (a.length < 6) { err.textContent = 'Use at least 6 characters for the password.'; return; }

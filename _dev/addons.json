@@ -1,11 +1,11 @@
 {
- "main": 187,
+ "main": 188,
  "addons": {
   "games": {
-   "v": 5,
-   "base": 5,
-   "app": 180,
-   "sha": "302b4cfb5fc8f438e0cf7003ad3b000e333ff719edeed909fd5382e111938294",
+   "v": 6,
+   "base": 6,
+   "app": 188,
+   "sha": "b91d28f71d165788782827fa83264e69e34a9645bfcabc4c42bae5b9e2a27b68",
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf). The games and their saves are encrypted like the rest of your library.",
    "opens": {
     "what": "a game",
@@ -15,13 +15,14 @@
     ],
     "inside": "(^|[^a-z0-9])(renpy/(bootstrap|common)|game/[^/]+\\.(rpyc?|rpa)(?![a-z])|js/(rpg|rmmz)_core\\.js)"
    },
-   "new": "A volume control for every game, also those that have none of their own"
+   "new": "New icons where the old ones did not fit"
   },
   "images": {
-   "v": 1,
-   "base": 1,
-   "app": 174,
-   "sha": "8f41a9f63ac5692162aa5a61189b4352e3230620e758acd318a25cf3b6426892"
+   "v": 2,
+   "base": 2,
+   "app": 188,
+   "sha": "d46ef01c883ee1ad9f90cf05cda49397023dd1873b615adc912e1843de4215c8",
+   "new": "New icons where the old ones did not fit"
   },
   "sounds": {
    "v": 1,
@@ -30,11 +31,11 @@
    "sha": "4df40d1e27723b29045a81eff0599b4d9c59add2fc39f5e9ea23b4b729858840"
   },
   "video": {
-   "v": 6,
-   "base": 6,
-   "app": 187,
-   "sha": "a560a18972ac8e65f898785d4631f489c62983cf5296018568f5a3539997d769",
-   "new": "Everything about video is in this add-on now. The volume can be set, the video waits where you hold its bar, the finer bar opens as soon as you take the knob, and Space stops the video or, held down, plays it twice as fast",
+   "v": 7,
+   "base": 7,
+   "app": 188,
+   "sha": "ead1ce8aa7ee24cf4464990dc54f571782fe63e0fad94f099191eb39056dd593",
+   "new": "New icons where the old ones did not fit",
    "name": "Video",
    "about": "Videos as pages, between your pictures or in a gallery of their own. They play when you get to them, and you can set their speed, add subtitles, cut the start or the end, and make parts go round until you tap.",
    "adds": "MP4, WebM and MOV files wherever you add pictures, and the controls of a video while you read.",
@@ -50,19 +51,20 @@
    }
   },
   "buttons": {
-   "v": 1,
-   "base": 1,
-   "app": 174,
-   "sha": "74b612af9696d2f6dc3bdff287f1423de757bff3543b50755e5fcb9fecbd5627"
+   "v": 2,
+   "base": 2,
+   "app": 188,
+   "sha": "e37b189999a9891f199b8fb2b5dabd9a69acedf8c3b26790fa805403f14f2932",
+   "new": "New icons where the old ones did not fit"
   },
   "site": {
-   "v": 3,
-   "base": 3,
-   "app": 177,
-   "sha": "5be147392ed34b5b2f1b69a3011e47bd114a675ccb7ef029de5a2488cf8d943a",
+   "v": 4,
+   "base": 4,
+   "app": 188,
+   "sha": "c1b16dcdfdc6375d08168ef8753ac2a8185c0f5650390d8fe17ec18a47e7c79b",
    "name": "From a web page",
    "about": "Paste the address of a web page and choose which of its images, videos and files to add, or paste the address of a file itself. Files are those that you or your add-ons can open, like ZIP, PDF or games. All of it is encrypted like the rest of your library.",
-   "new": "Shows what the page says about itself, like the series, who made it and its tags, and adds it with the images. Streamed videos without copy protection are put together into ordinary ones (this needs the newest app file)."
+   "new": "New icons where the old ones did not fit"
   },
   "notes": {
    "v": 1,

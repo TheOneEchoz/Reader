@@ -160,7 +160,7 @@ async function showSetup(joinRaw) {
   const legacy = (await DB.keys('galleries')).length;
   const err = h('p', { class: 'err', role: 'alert' });
   const prog = h('p', { class: 'hint num' }); let readAs = null;
-  const btn = h('button', { class: 'btn primary', type: 'submit' }, icon('lock'), 'Create password');
+  const btn = h('button', { class: 'btn primary', type: 'submit' }, icon('key'), 'Create password');
   const form = h('form', { class: 'stack', onsubmit: async e => {
     e.preventDefault();
     const a = $('#pw1').value, b = $('#pw2').value, user = $('#user1').value;
@@ -257,7 +257,7 @@ function showUnlock(locks) {
       afterUnlock(false, used.needsName);
     } }, userField('user'), pwField('pw', 'Password', 'current-password'), err, btn),
     clueBox,
-    h('button', { class: 'btn ghost small', type: 'button', onclick: () => openNewAccount(true) }, icon('plus'), 'New account on this device'),
+    h('button', { class: 'btn ghost small', type: 'button', onclick: () => openNewAccount(true) }, icon('personadd'), 'New account on this device'),
     h('button', { class: 'btn ghost small', type: 'button', onclick: () => { forgot.hidden = !forgot.hidden; } }, 'Forgot your password?'), forgot, lockUpdates(), channelPanel(), changeLogPanel());
   lockCursor('user'); $('#user').addEventListener('change', showClue);
 }
@@ -421,7 +421,7 @@ async function loadAccountSettings() {
 /* Make a new, independent account. From the lock screen it opens straight away. */
 function openNewAccount(fromLock) {
   const err = h('p', { class: 'err', role: 'alert' }), prog = h('p', { class: 'hint num' }); let readAs = null;
-  const btn = h('button', { class: 'btn primary', type: 'submit' }, icon('plus'), 'Create the account');
+  const btn = h('button', { class: 'btn primary', type: 'submit' }, icon('personadd'), 'Create the account');
   const form = h('form', { class: 'stack', onsubmit: async e => {
     e.preventDefault(); err.textContent = '';
     const a = $('#na-pw1').value, b = $('#na-pw2').value, hint = ($('#pw-hint').value || '').trim(), user = $('#na-user').value;
@@ -470,7 +470,7 @@ function openAccounts() {
       h('button', { class: 'btn small', onclick: () => { closeSheet(); askUsername(USERNAME); } }, USERNAME ? 'Change username' : 'Choose a username for this account')),
     h('p', { class: 'hint' }, 'Each account has its own username, password, galleries, settings and sync. Accounts cannot see or change each other\'s galleries. Anyone at this device can delete an account by typing its username on the unlock screen (for forgotten passwords), and can erase the whole device by typing “erase everything”. To open a different account, lock the app and unlock with that account\'s username and password.'),
     h('div', { class: 'row' },
-      h('button', { class: 'btn primary', onclick: () => { closeSheet(); openNewAccount(false); } }, icon('plus'), 'New account'),
+      h('button', { class: 'btn primary', onclick: () => { closeSheet(); openNewAccount(false); } }, icon('personadd'), 'New account'),
       h('button', { class: 'btn', onclick: lockNow }, icon('lock'), 'Lock to switch account'),
       h('button', { class: 'btn', onclick: () => { closeSheet(); openChangePassword(); } }, 'Change this account\'s password or clue')),
     h('div', { class: 'danger-zone' }, h('div', { class: 'label' }, 'Delete'), h('p', { class: 'hint' }, 'Removes the account that is open now and everything in it from this device.'), h('div', {}, del))));

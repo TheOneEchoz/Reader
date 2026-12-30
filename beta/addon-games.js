@@ -1,4 +1,4 @@
-/* add-on games 5 */
+/* add-on games 6 */
 /* ================= Ren'Py games =================
    A Ren'Py game (its folder, or a ZIP of it) dropped on the app becomes a game in the library. Only its game/ folder is
    kept, encrypted in pieces like the pages; the Windows/Mac/Linux launchers and the engine that came with it are left out.
@@ -628,7 +628,7 @@ async function gamePage(v, g, P) {
   };
   const menu = () => menuSheet(g.title, [
     ['edit', 'Rename', null, () => renameGame(id), 'game-rename'],
-    ['move', 'Move', 'Into a gallery or a folder, or on its own in the library', () => moveGameSheet(id), 'game-move'],
+    ['folderin', 'Move', 'Into a gallery or a folder, or on its own in the library', () => moveGameSheet(id), 'game-move'],
     ['image', 'Adjust the cover', null, () => adjustCover(id), 'game-adjust'],
     ['download', 'Update the game', P.pick ? 'Choose the file of a newer version; the saves stay' : 'Choose the folder of a newer version; the saves stay', async () => {
       const files = await pickFiles(P.pick || { folder: true }); if (!files.length) return;
@@ -637,7 +637,7 @@ async function gamePage(v, g, P) {
       rpyAddSheet(games, null, { update: id });
     }, 'game-update'],
     ['lock', 'Save an encrypted copy', 'To keep, or to open in Tankōbon on another device', async () => exportOne(await S.gal(id)), 'export-one'],
-    P.zip ? ['archive', 'Save as a ZIP', 'The game\'s own files, to play without Tankōbon', () => exportGameZip(id), 'game-zip'] : null,
+    P.zip ? ['fileout', 'Save as a ZIP', 'The game\'s own files, to play without Tankōbon', () => exportGameZip(id), 'game-zip'] : null,
     ['trash', 'Delete the game', 'With its saves', async () => {
       const bin = typeof Bin !== 'undefined'; // (an app from before the bin deletes for good)
       if (!(await askYes(`Delete “${g.title}”?`, bin ? `The game and all its saves. ${BIN_SAYS} Until then it still takes up its space.` : 'The game and all its saves are removed from this device. This cannot be undone.', 'Delete the game'))) return;
@@ -693,7 +693,7 @@ async function renderHtmlGameDetail(v, g) {
     const files2 = []; for (const [p, f] of Object.entries(idx)) files2.push({ p, buf: await rpyRead(f.c, f.s) });
     for (const [p, text] of Object.entries(got)) { const i = files2.findIndex(f => f.p === p); const f = { p, buf: Crypt.te.encode(text).buffer }; if (i >= 0) files2[i] = f; else files2.push(f); }
     await persistSaves(id, files2, { allowEmpty: true }); toast(`${plural(n, 'save')} imported.`); renderDetail(id);
-  } }, icon('download'), 'Import saves');
+  } }, icon('filein'), 'Import saves');
   const swf = G.kind === 'swf', rm = G.kind !== 'html' && !swf, own = swf ? await gameFileList(g, 'on').catch(() => []) : [], starts = own.map(f => f.p.slice(5)).filter(p => swfName(p) && !SWF_HELPER.test(p));
   await gamePage(v, g, {
     sub: `${gameKind(g)} · ${mb(G.size)}`, noGame: swf ? 'No Flash game was found in that file.' : 'No game was found in that folder.', pick: swf ? { accept: '.swf,.zip,application/x-shockwave-flash,application/vnd.adobe.flash.movie,application/zip' } : null, cont: nSaves && rm ? continueButton(id) : null,
@@ -731,14 +731,14 @@ async function renderGameDetail(v, g) {
     parts: [
       { k: 'saves', ic: 'list', t: 'Saves', sum: nSaves ? `${plural(nSaves, 'saved game')} · ${mb(svSize)}` : 'None yet', onopen: () => { if (nSaves) savesList(id, box); }, body: [ // (the list comes after the buttons: it fills in a moment later, and would push them away from a finger)
         h('p', { class: 'hint' }, 'Saves you make in the game are kept here, encrypted with it.' + (Sync.st.enabled && !Sync.st.noGameSaves ? ' With sync on, they are shared with your other devices that have this game too.' : '')),
-        h('div', { class: 'row', style: 'flex-wrap:wrap' }, h('button', { class: 'btn small', id: 'game-import-saves', onclick: () => importSaves(id) }, icon('download'), 'Import saves'),
-          Object.keys(saves).length ? h('button', { class: 'btn small', id: 'game-export-saves', onclick: () => exportSaves(id) }, icon('archive'), 'Export saves') : null,
+        h('div', { class: 'row', style: 'flex-wrap:wrap' }, h('button', { class: 'btn small', id: 'game-import-saves', onclick: () => importSaves(id) }, icon('filein'), 'Import saves'),
+          Object.keys(saves).length ? h('button', { class: 'btn small', id: 'game-export-saves', onclick: () => exportSaves(id) }, icon('fileout'), 'Export saves') : null,
           h('button', { class: 'btn small', id: 'game-lost-saves', onclick: () => findLostSaves(id) }, icon('search'), 'Look for lost saves'),
           Object.keys(saves).length ? deleteSavesButton(g, async () => { const cur = await S.gal(id), idx = (await rpyGetJSON(cur.game.sv)) || {}; await ST.delMany('images', Object.values(idx).flatMap(s => s.c)); await rpyPutJSON({}, cur.game.sv); }) : null),
         nSaves ? box : null,
         h('p', { class: 'hint' }, 'Saves from before the game was in the app: on Windows they are in %APPDATA%\\RenPy, in a folder named after the game. Pick that folder, or the whole RenPy folder.')] },
       { k: 'mods', ic: 'layers', t: 'Mods', sum: mods.length ? `${plural(mods.length, 'mod')}, ${onMods.length} on` : 'None', body: [modsPanel(id, G),
-        EXP && Parts.has('modder') && hasApp('modder') ? h('button', { class: 'btn small', id: 'game-mod', style: 'justify-self:start', onclick: () => Parts.ask('openModder', id) }, icon('edit'), 'Mod this game') : null] },
+        EXP && Parts.has('modder') && hasApp('modder') ? h('button', { class: 'btn small', id: 'game-mod', style: 'justify-self:start', onclick: () => Parts.ask('openModder', id) }, icon('flow'), 'Mod this game') : null] },
       { ic: 'image', t: 'Pictures', sum: 'See them, or make a gallery of them', id: 'game-assets', go: () => openAssets(id) },
       { k: 'how', ic: 'tune', t: 'How it runs', sum: `Ren'Py ${G.rt}${ready ? '' : ', not downloaded yet'} · errors ${G.errors === 'show' ? 'shown' : 'skipped'}`, body: [
         h('div', { class: 'stack', style: 'gap:8px' }, h('b', {}, 'Ren\'Py version'), pick, h('p', { class: 'hint' }, `${made}. ${ready ? `Ren'Py ${G.rt} is downloaded.` : `You will be asked before Ren'Py ${G.rt} is downloaded (about ${rpyRuntime(G.rt).mb} MB).`}`),
@@ -2248,7 +2248,7 @@ async function openGame(id, cont) {
       ['list', 'Saves', 'Go to a save, or save here', async () => { await gameAutosave(); savePicker(id); }, 'gm-saves'],
       ['image', 'Pictures on screen', 'Add them to a gallery', showPics, 'gm-pics'],
       mods.length ? ['layers', 'Mods', `${mods.filter(m => m.on).length} of ${mods.length} on`, () => liveMods(id), 'gm-mods'] : null,
-      n ? ['tools', 'Errors in the game', plural(n, 'error') + (g.game.errors === 'show' ? '' : ', skipped'), () => gameErrors(GAME.errors, g.title), 'gm-errors'] : null]);
+      n ? ['warn', 'Errors in the game', plural(n, 'error') + (g.game.errors === 'show' ? '' : ', skipped'), () => gameErrors(GAME.errors, g.title), 'gm-errors'] : null]);
   } }, icon('more'));
   const box = h('div', { id: 'gamebox' }, load, exit, lockB, moreB, gameVolButton(g, frame), quickB);
   Object.assign(GAME, { box, frame, g, loaded: false, loads: 0 });
@@ -2971,11 +2971,11 @@ async function openAssets(gid, opts = {}) {
   const soundsFor = () => [...sndOn].map(n => ({ name: n.split('/').pop(), get: async () => { gameFiles = gameFiles || await gameFileList(g0, 'on'); const r = await gameFileReader(gameFiles, n); if (!r) throw new Error('missing'); return new Blob([await r()]); } }));
   // what the actions use: the selected pictures, or (on screen, together) one picture of them drawn as they are in the game
   const chosenPics = () => { const c = pics.filter(p => sel.has(p)); if (!(together && c.length)) return c; const names = c.map(p => p.name); let got = null; return [{ name: 'scene.png', size: 0, together: true, read: () => (got = got || opts.compose(names)) }]; };
-  const count = h('b', { class: 'num' }), coverB = h('button', { class: 'btn small', id: 'asset-cover', onclick: () => useCover() }, icon('image'), 'Use as the cover');
+  const count = h('b', { class: 'num' }), coverB = h('button', { class: 'btn small', id: 'asset-cover', onclick: () => useCover() }, icon('cover'), 'Use as the cover');
   const togetherSeg = opts.compose ? h('div', { class: 'seg', role: 'group', id: 'asset-together', 'aria-label': 'Selected pictures' }, [[true, 'Together, as one picture'], [false, 'Each on its own']].map(([v, l]) =>
     h('button', { 'aria-pressed': String(v === together), onclick: e => { together = v; $$('button', togetherSeg).forEach(b => b.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); bar(); } }, l))) : null;
-  const galB = h('button', { class: 'btn primary small', id: 'asset-gallery', onclick: () => askName() }, icon('plus'), 'Make a gallery');
-  const addB = h('button', { class: 'btn small', id: 'asset-addto', onclick: () => askWhere() }, icon('folder'), 'Add to a gallery');
+  const galB = h('button', { class: 'btn primary small', id: 'asset-gallery', onclick: () => askName() }, icon('folderadd'), 'Make a gallery');
+  const addB = h('button', { class: 'btn small', id: 'asset-addto', onclick: () => askWhere() }, icon('folderin'), 'Add to a gallery');
   const tiles = new Map();
   const view = at => assetViewer(list, at, { isSel: p => sel.has(p), toggle: p => { if (sel.has(p)) sel.delete(p); else sel.add(p); const b = tiles.get(p); if (b) b.setAttribute('aria-pressed', String(sel.has(p))); bar(); }, cover: p => coverFrom(p) });
   const viewB = h('button', { class: 'btn ghost small', id: 'asset-view', onclick: () => {
@@ -3137,7 +3137,7 @@ async function openAssets(gid, opts = {}) {
     setTimeout(() => name.focus(), 30);
   }
   openSheet(opts.title || 'The game\'s pictures', h('div', { class: 'stack' },
-    opts.only ? null : h('button', { class: 'btn ghost small', style: 'justify-self:start', onclick: async () => { const g = await S.gal(gid); g.game.coverBy = 'auto'; await saveGallery(g); closeSheet(); toast('The main menu will be the cover after you play next time.', 3500); } }, icon('image'), 'Use the main menu as the cover'),
+    opts.only ? null : h('button', { class: 'btn ghost small', style: 'justify-self:start', onclick: async () => { const g = await S.gal(gid); g.game.coverBy = 'auto'; await saveGallery(g); closeSheet(); toast('The main menu will be the cover after you play next time.', 3500); } }, icon('cover'), 'Use the main menu as the cover'),
     opts.only ? null : find, opts.only ? null : sortSeg, togetherSeg, note, grid, sndBox, sentinel, barEl), () => {
     stopAlone(); if (opts.onCancel && !picked) setTimeout(opts.onCancel, 0); cancel = true; io.disconnect(); more.disconnect(); urls.forEach(u => URL.revokeObjectURL(u)); $('#sheetBody').style.overflowAnchor = ''; });
   $('#sheetBody').style.overflowAnchor = 'none'; // pictures arriving must not move the place you scrolled to
@@ -3159,7 +3159,7 @@ function assetViewer(pics, at, opts = {}) {
   const stage = h('div', { class: 'vwstage', onclick: () => { zoom = !zoom; el.classList.toggle('zoom', zoom); } }, img);
   const title = h('b', {}), pos = h('span', { class: 'num', style: 'opacity:.7' });
   const selB = h('button', { class: 'btn small', id: 'av-select', onclick: () => { opts.toggle(pics[cur]); paint(); } });
-  const covB = h('button', { class: 'btn small', id: 'av-cover', onclick: () => { const p = pics[cur]; close(); opts.cover(p); } }, icon('image'), 'Use as the cover');
+  const covB = h('button', { class: 'btn small', id: 'av-cover', onclick: () => { const p = pics[cur]; close(); opts.cover(p); } }, icon('cover'), 'Use as the cover');
   const prev = h('button', { class: 'iconbtn avnav', 'aria-label': 'Previous picture', onclick: e => { e.stopPropagation(); go1(-1); } }, icon('back'));
   const next = h('button', { class: 'iconbtn avnav next', 'aria-label': 'Next picture', onclick: e => { e.stopPropagation(); go1(1); } }, icon('chevr'));
   const close = () => { el.remove(); document.removeEventListener('keydown', key, true); urls.forEach(u => u && URL.revokeObjectURL(u)); opts.onClose && opts.onClose(); };
@@ -3671,7 +3671,7 @@ function modsPanel(id, G) {
         h('button', { class: 'iconbtn', 'aria-label': `Delete the mod ${m.name}`, onclick: async () => { if (await askYes(`Delete the mod “${m.name}”?`, 'Its files are removed from the app. Saves made while it was on may need it to load.', 'Delete')) { await deleteMod(id, m.id); render(CUR.view, CUR.params); } } }, icon('trash')));
     })) : h('p', { class: 'hint', style: 'margin:0' }, 'No mods. A mod is files you would put in the game\'s “game” folder.'),
     h('div', { class: 'row', style: 'flex-wrap:wrap' },
-      h('button', { class: 'btn small', id: 'mod-add-folder', onclick: async () => addModFrom(id, await pickFiles({ folder: true })) }, icon('folder'), 'Add a mod folder'),
+      h('button', { class: 'btn small', id: 'mod-add-folder', onclick: async () => addModFrom(id, await pickFiles({ folder: true })) }, icon('folderadd'), 'Add a mod folder'),
       h('button', { class: 'btn small', id: 'mod-add-files', onclick: async () => addModFrom(id, await pickFiles({})) }, icon('plus'), 'Add mod files or a ZIP'),
       h('button', { class: 'btn small', id: 'mod-from-game', onclick: () => modFromGameFiles(id) }, icon('tools'), 'Turn files into a mod')),
     mods.length ? h('p', { class: 'hint', style: 'margin:0' }, 'Switches take effect the next time the game starts. Saves made with a mod on may not load with it off.') : null);

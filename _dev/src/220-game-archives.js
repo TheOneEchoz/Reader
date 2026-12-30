@@ -278,11 +278,11 @@ async function openAssets(gid, opts = {}) {
   const soundsFor = () => [...sndOn].map(n => ({ name: n.split('/').pop(), get: async () => { gameFiles = gameFiles || await gameFileList(g0, 'on'); const r = await gameFileReader(gameFiles, n); if (!r) throw new Error('missing'); return new Blob([await r()]); } }));
   // what the actions use: the selected pictures, or (on screen, together) one picture of them drawn as they are in the game
   const chosenPics = () => { const c = pics.filter(p => sel.has(p)); if (!(together && c.length)) return c; const names = c.map(p => p.name); let got = null; return [{ name: 'scene.png', size: 0, together: true, read: () => (got = got || opts.compose(names)) }]; };
-  const count = h('b', { class: 'num' }), coverB = h('button', { class: 'btn small', id: 'asset-cover', onclick: () => useCover() }, icon('image'), 'Use as the cover');
+  const count = h('b', { class: 'num' }), coverB = h('button', { class: 'btn small', id: 'asset-cover', onclick: () => useCover() }, icon('cover'), 'Use as the cover');
   const togetherSeg = opts.compose ? h('div', { class: 'seg', role: 'group', id: 'asset-together', 'aria-label': 'Selected pictures' }, [[true, 'Together, as one picture'], [false, 'Each on its own']].map(([v, l]) =>
     h('button', { 'aria-pressed': String(v === together), onclick: e => { together = v; $$('button', togetherSeg).forEach(b => b.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); bar(); } }, l))) : null;
-  const galB = h('button', { class: 'btn primary small', id: 'asset-gallery', onclick: () => askName() }, icon('plus'), 'Make a gallery');
-  const addB = h('button', { class: 'btn small', id: 'asset-addto', onclick: () => askWhere() }, icon('folder'), 'Add to a gallery');
+  const galB = h('button', { class: 'btn primary small', id: 'asset-gallery', onclick: () => askName() }, icon('folderadd'), 'Make a gallery');
+  const addB = h('button', { class: 'btn small', id: 'asset-addto', onclick: () => askWhere() }, icon('folderin'), 'Add to a gallery');
   const tiles = new Map();
   const view = at => assetViewer(list, at, { isSel: p => sel.has(p), toggle: p => { if (sel.has(p)) sel.delete(p); else sel.add(p); const b = tiles.get(p); if (b) b.setAttribute('aria-pressed', String(sel.has(p))); bar(); }, cover: p => coverFrom(p) });
   const viewB = h('button', { class: 'btn ghost small', id: 'asset-view', onclick: () => {
@@ -444,7 +444,7 @@ async function openAssets(gid, opts = {}) {
     setTimeout(() => name.focus(), 30);
   }
   openSheet(opts.title || 'The game\'s pictures', h('div', { class: 'stack' },
-    opts.only ? null : h('button', { class: 'btn ghost small', style: 'justify-self:start', onclick: async () => { const g = await S.gal(gid); g.game.coverBy = 'auto'; await saveGallery(g); closeSheet(); toast('The main menu will be the cover after you play next time.', 3500); } }, icon('image'), 'Use the main menu as the cover'),
+    opts.only ? null : h('button', { class: 'btn ghost small', style: 'justify-self:start', onclick: async () => { const g = await S.gal(gid); g.game.coverBy = 'auto'; await saveGallery(g); closeSheet(); toast('The main menu will be the cover after you play next time.', 3500); } }, icon('cover'), 'Use the main menu as the cover'),
     opts.only ? null : find, opts.only ? null : sortSeg, togetherSeg, note, grid, sndBox, sentinel, barEl), () => {
     stopAlone(); if (opts.onCancel && !picked) setTimeout(opts.onCancel, 0); cancel = true; io.disconnect(); more.disconnect(); urls.forEach(u => URL.revokeObjectURL(u)); $('#sheetBody').style.overflowAnchor = ''; });
   $('#sheetBody').style.overflowAnchor = 'none'; // pictures arriving must not move the place you scrolled to
@@ -466,7 +466,7 @@ function assetViewer(pics, at, opts = {}) {
   const stage = h('div', { class: 'vwstage', onclick: () => { zoom = !zoom; el.classList.toggle('zoom', zoom); } }, img);
   const title = h('b', {}), pos = h('span', { class: 'num', style: 'opacity:.7' });
   const selB = h('button', { class: 'btn small', id: 'av-select', onclick: () => { opts.toggle(pics[cur]); paint(); } });
-  const covB = h('button', { class: 'btn small', id: 'av-cover', onclick: () => { const p = pics[cur]; close(); opts.cover(p); } }, icon('image'), 'Use as the cover');
+  const covB = h('button', { class: 'btn small', id: 'av-cover', onclick: () => { const p = pics[cur]; close(); opts.cover(p); } }, icon('cover'), 'Use as the cover');
   const prev = h('button', { class: 'iconbtn avnav', 'aria-label': 'Previous picture', onclick: e => { e.stopPropagation(); go1(-1); } }, icon('back'));
   const next = h('button', { class: 'iconbtn avnav next', 'aria-label': 'Next picture', onclick: e => { e.stopPropagation(); go1(1); } }, icon('chevr'));
   const close = () => { el.remove(); document.removeEventListener('keydown', key, true); urls.forEach(u => u && URL.revokeObjectURL(u)); opts.onClose && opts.onClose(); };

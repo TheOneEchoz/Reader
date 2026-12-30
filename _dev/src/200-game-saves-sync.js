@@ -117,7 +117,7 @@ async function openGame(id, cont) {
       ['list', 'Saves', 'Go to a save, or save here', async () => { await gameAutosave(); savePicker(id); }, 'gm-saves'],
       ['image', 'Pictures on screen', 'Add them to a gallery', showPics, 'gm-pics'],
       mods.length ? ['layers', 'Mods', `${mods.filter(m => m.on).length} of ${mods.length} on`, () => liveMods(id), 'gm-mods'] : null,
-      n ? ['tools', 'Errors in the game', plural(n, 'error') + (g.game.errors === 'show' ? '' : ', skipped'), () => gameErrors(GAME.errors, g.title), 'gm-errors'] : null]);
+      n ? ['warn', 'Errors in the game', plural(n, 'error') + (g.game.errors === 'show' ? '' : ', skipped'), () => gameErrors(GAME.errors, g.title), 'gm-errors'] : null]);
   } }, icon('more'));
   const box = h('div', { id: 'gamebox' }, load, exit, lockB, moreB, gameVolButton(g, frame), quickB);
   Object.assign(GAME, { box, frame, g, loaded: false, loads: 0 });

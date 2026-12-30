@@ -252,7 +252,7 @@ function openLayerSheet(g, id, opts = {}) {
                 if (r.items.some(i => i.from === l.id)) return toast(`${l.name} is already in the layer library.`);
                 await withBusy(async () => { await LayLib.put(r, b, (g.meta[l.id] || [])[2] || l.name + '.png', ''); const it = r.items[r.items.length - 1]; it.name = l.name; it.from = l.id; await LayLib.save(r); });
                 toast(`${l.name} saved to the layer library. Use it on any image with “Add from the layer library”.`, 4000);
-              } }, icon('bookmark')),
+              } }, icon('layersadd')),
               h('button', { class: 'iconbtn', 'aria-label': `Edit ${l.name}`, title: 'Edit: brush, eraser, colours, split in two', onclick: async () => { if (saveT) await flush(); Parts.ask('editImage', g, id, { target: l.id, done: nid => { changed && changed(); if (nid && nid !== id) { closeSheet(); openLayerSheet(g, nid, opts); } else if (box.isConnected) reopen(); } }); } }, icon('edit')),
               h('button', { class: 'iconbtn', 'aria-label': `Move ${l.name} up`, disabled: k === L.list.length - 1, onclick: () => { L.list.splice(k + 1, 0, ...L.list.splice(k, 1)); commit(); } }, icon('up')),
               h('button', { class: 'iconbtn', 'aria-label': `Move ${l.name} down`, disabled: !k, onclick: () => { L.list.splice(k - 1, 0, ...L.list.splice(k, 1)); commit(); } }, icon('down')),
@@ -281,7 +281,7 @@ function openLayerSheet(g, id, opts = {}) {
           }
           Lay.tidy(L2); commit(false); await withBusy(flush); reopen();
           toast(`${plural(items.length, 'layer')} added from the library${odd ? `. ${odd} had a different shape and ${odd === 1 ? 'is' : 'are'} stretched to fit` : ''}.`, 3500);
-        }, reopen) }, icon('bookmark'), 'Add from the layer library'),
+        }, reopen) }, icon('layers'), 'Add from the layer library'),
         L ? h('button', { class: 'btn ghost', onclick: split }, 'Turn layers into separate pages') : null));
     }
     box.replaceChildren(...rows.filter(Boolean));

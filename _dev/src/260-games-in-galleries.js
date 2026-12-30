@@ -21,7 +21,7 @@ async function moveGameSheet(gid) {
   const body = h('div', { class: 'stack' });
   const top = () => body.replaceChildren(
     h('button', { class: 'chrow', onclick: async () => { await placeGame(gid, null); closeSheet(); toast('The game is on its own in the library.'); render(CUR.view, CUR.params); } },
-      h('span', { class: 'n' }, icon('list')), h('span', { class: 't' }, 'In the library, on its own'), h('span', { class: 's' }, '')),
+      h('span', { class: 'n' }, icon('shelf')), h('span', { class: 't' }, 'In the library, on its own'), h('span', { class: 's' }, '')),
     h('div', { class: 'label' }, 'Or in a gallery'),
     gals.length ? h('div', { class: 'chlist' }, gals.map(x => h('button', { class: 'chrow', onclick: () => folders(x) }, h('span', { class: 'n' }, icon('folder')), h('span', { class: 't' }, x.title), h('span', { class: 's' }, plural(totalPages(x), 'page')))))
       : h('p', { class: 'hint' }, 'There are no galleries yet.'));

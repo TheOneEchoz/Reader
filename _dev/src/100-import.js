@@ -553,11 +553,11 @@ function openAddSheet(existing, folder) {
     go('detail', { id: g.id });
   };
   opts.append(
-    h('button', { class: 'bigopt', id: 'add-empty', onclick: createEmpty }, icon('plus'), h('div', {}, h('b', {}, existing ? 'New folder' : 'New gallery'), h('span', {}, 'Empty, to fill as you like.'))),
+    h('button', { class: 'bigopt', id: 'add-empty', onclick: createEmpty }, icon('folderadd'), h('div', {}, h('b', {}, existing ? 'New folder' : 'New gallery'), h('span', {}, 'Empty, to fill as you like.'))),
     h('button', { class: 'bigopt picks', onclick: () => choose('folder') }, icon('folder'), h('div', {}, h('b', {}, 'Choose a folder'), h('span', {}, folderOK ? 'With the folders inside it. Comic and ZIP files in it become folders.' : 'Your browser may not support picking folders. Try the options below.'))),
     h('button', { class: 'bigopt picks', onclick: () => choose('images') }, icon('image'), h('div', {}, h('b', {}, 'Choose images'), h('span', {}, 'Pick several pictures at once.'))),
     ...Parts.all('addOptions', { existing, folder, folderOK, name: () => name.value.trim() }).flat().filter(Boolean),
-    h('button', { class: 'bigopt picks', id: 'add-files', onclick: () => choose('files') }, icon('archive'), h('div', {}, h('b', {}, 'Choose files'), h('span', {}, 'ZIP, CBZ, CBR, PDF, or anything your add-ons open. Folders inside a ZIP stay folders. Several ZIPs or PDFs make one folder each.')))
+    h('button', { class: 'bigopt picks', id: 'add-files', onclick: () => choose('files') }, icon('file'), h('div', {}, h('b', {}, 'Choose files'), h('span', {}, 'ZIP, CBZ, CBR, PDF, or anything your add-ons open. Folders inside a ZIP stay folders. Several ZIPs or PDFs make one folder each.')))
   );
   openSheet(existing ? `Add to “${!folder || folder.root ? existing.title : folder.title}”` : 'Add a gallery', h('div', { class: 'stack' },
     h('div', { class: 'field' }, h('label', { class: 'label', for: 'add-name' }, existing ? 'Folder name' : 'Gallery name'), name),

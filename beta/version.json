@@ -1,6 +1,6 @@
 {
- "version": 187,
- "name": "1.24.0-beta.33",
+ "version": 188,
+ "name": "1.24.0-beta.34",
  "channel": "beta",
  "files": [
   "Sortable.min.js",
@@ -37,8 +37,8 @@
  ],
  "addons": {
   "games": {
-   "v": 5,
-   "app": 180,
+   "v": 6,
+   "app": 188,
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf). The games and their saves are encrypted like the rest of your library.",
    "opens": {
     "what": "a game",
@@ -48,17 +48,18 @@
     ],
     "inside": "(^|[^a-z0-9])(renpy/(bootstrap|common)|game/[^/]+\\.(rpyc?|rpa)(?![a-z])|js/(rpg|rmmz)_core\\.js)"
    },
-   "new": "A volume control for every game, also those that have none of their own",
+   "new": "New icons where the old ones did not fit",
    "file": "addon-games.js",
-   "size": 292344,
-   "sha256": "99907cfc39da7538eef7b7cb6e0c6b804e9a2eb94da9c8db6d5670f1d2555c8e"
+   "size": 292353,
+   "sha256": "0e51b38667cd8dd0284113d7745fcb168580f3b1ad2bca75c495791a3e5a1151"
   },
   "images": {
-   "v": 1,
-   "app": 174,
+   "v": 2,
+   "app": 188,
+   "new": "New icons where the old ones did not fit",
    "file": "addon-images.js",
-   "size": 150504,
-   "sha256": "21f0c73931df25e2462d44fc716744f260269edebca6c26c15f6fbf53117e921"
+   "size": 150516,
+   "sha256": "5877e6638762e272fb9cb01de3687c2744eba2140d6eee63a4788a198c3046ff"
   },
   "sounds": {
    "v": 1,
@@ -68,8 +69,8 @@
    "sha256": "65ddcbf8c893ef030ec71b589056ffd584739d44bbcea7b3186c825114abd506"
   },
   "video": {
-   "v": 6,
-   "app": 187,
+   "v": 7,
+   "app": 188,
    "name": "Video",
    "about": "Videos as pages, between your pictures or in a gallery of their own. They play when you get to them, and you can set their speed, add subtitles, cut the start or the end, and make parts go round until you tap.",
    "adds": "MP4, WebM and MOV files wherever you add pictures, and the controls of a video while you read.",
@@ -83,27 +84,28 @@
     ],
     "inside": "\\.(mp4|m4v|webm|mov)(?![a-z0-9])"
    },
-   "new": "Everything about video is in this add-on now. The volume can be set, the video waits where you hold its bar, the finer bar opens as soon as you take the knob, and Space stops the video or, held down, plays it twice as fast",
+   "new": "New icons where the old ones did not fit",
    "file": "addon-video.js",
-   "size": 42163,
-   "sha256": "04f6e76201096b61d7f9a842ed34763ad75c02542bc26b04161bd2ae57b89da4"
+   "size": 42164,
+   "sha256": "9782a5984135f6c328dfda929ebf2be2fbb26b2ccac37ba9e038c75e29ea3001"
   },
   "buttons": {
-   "v": 1,
-   "app": 174,
+   "v": 2,
+   "app": 188,
+   "new": "New icons where the old ones did not fit",
    "file": "addon-buttons.js",
-   "size": 31060,
-   "sha256": "4546409f648c4a4e15665c1483b953cb7f198142f9ce2b8d2a9e2da9e2fa4ef8"
+   "size": 31063,
+   "sha256": "d9364ceca8a6278ff480a70dac388f16e49ad0e6ab352d21df7a3f31772c728e"
   },
   "site": {
-   "v": 3,
-   "app": 177,
+   "v": 4,
+   "app": 188,
    "name": "From a web page",
    "about": "Paste the address of a web page and choose which of its images, videos and files to add, or paste the address of a file itself. Files are those that you or your add-ons can open, like ZIP, PDF or games. All of it is encrypted like the rest of your library.",
-   "new": "Shows what the page says about itself, like the series, who made it and its tags, and adds it with the images. Streamed videos without copy protection are put together into ordinary ones (this needs the newest app file).",
+   "new": "New icons where the old ones did not fit",
    "file": "addon-site.js",
-   "size": 24253,
-   "sha256": "545ca5b3f04e4c0a4e143e129c1c822014b8ca2363a145a76f7a30438a90a1dd"
+   "size": 24250,
+   "sha256": "d3fe7396ed2f46f44e532d0a8c79ae7ed8290e1376de4da7a6c9f585a1988e15"
   },
   "notes": {
    "v": 1,
@@ -119,10 +121,8 @@
   }
  },
  "notes": [
-  "A folder that you have read to the end says “Read again”: it now starts over from its first page and forgets how far you had read, so Continue follows you through it once more.",
-  "While you read, the menus at the top and bottom go away by themselves after a few seconds. They stay while you use them.",
-  "The reading settings of a gallery are now each device's own: changing them on one no longer changes them on the others.",
-  "The app itself is only for pictures now, and add-ons can bring other kinds of pages. Videos are in the add-on Video (it was Video tools). If you have videos in your library, it is added by itself.",
-  "Without the add-on, a video's page is kept, and says what it needs."
+  "Continue goes to the furthest page again, also when you go back to an earlier folder that you had started over. Only when everything else is read does it follow what you are reading again.",
+  "Settings: Privacy and Appearance are sections of their own. Appearance has the colours of the app, and the layout of the library and the folders.",
+  "New icons where the old ones did not fit or were used for several things, such as passwords, accounts, storage, add-ons, covers, and moving things into folders."
  ]
 }

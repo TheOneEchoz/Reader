@@ -83,7 +83,7 @@ function modsPanel(id, G) {
         h('button', { class: 'iconbtn', 'aria-label': `Delete the mod ${m.name}`, onclick: async () => { if (await askYes(`Delete the mod “${m.name}”?`, 'Its files are removed from the app. Saves made while it was on may need it to load.', 'Delete')) { await deleteMod(id, m.id); render(CUR.view, CUR.params); } } }, icon('trash')));
     })) : h('p', { class: 'hint', style: 'margin:0' }, 'No mods. A mod is files you would put in the game\'s “game” folder.'),
     h('div', { class: 'row', style: 'flex-wrap:wrap' },
-      h('button', { class: 'btn small', id: 'mod-add-folder', onclick: async () => addModFrom(id, await pickFiles({ folder: true })) }, icon('folder'), 'Add a mod folder'),
+      h('button', { class: 'btn small', id: 'mod-add-folder', onclick: async () => addModFrom(id, await pickFiles({ folder: true })) }, icon('folderadd'), 'Add a mod folder'),
       h('button', { class: 'btn small', id: 'mod-add-files', onclick: async () => addModFrom(id, await pickFiles({})) }, icon('plus'), 'Add mod files or a ZIP'),
       h('button', { class: 'btn small', id: 'mod-from-game', onclick: () => modFromGameFiles(id) }, icon('tools'), 'Turn files into a mod')),
     mods.length ? h('p', { class: 'hint', style: 'margin:0' }, 'Switches take effect the next time the game starts. Saves made with a mod on may not load with it off.') : null);

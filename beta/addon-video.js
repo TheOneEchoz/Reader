@@ -1,4 +1,4 @@
-/* add-on video 6 */
+/* add-on video 7 */
 /* ================= video =================
    Videos as pages. The reader knows only pictures (PageKinds in 040): here is all it takes to add a video, to show and play it, and its tools. */
 const VID_MAX = 700 * 1024 * 1024; // (a page is encrypted and read as one piece, so a very big one would not fit in memory)
@@ -286,7 +286,7 @@ function vtSheet() {
             edge('Starts at', x, t => { t = Math.max(lo, t); if (t > y - .3) return toast('The start has to come before the end.'); to(t, y); }), edge('Ends at', y, t => { t = Math.min(hi, t); if (t < x + .3) return toast('The end has to come after the start.'); to(x, t); })); }),
         h('div', {}, h('button', { class: 'btn small', type: 'button', id: 'vt-loop', onclick: () => { const t = vtHere(el.currentTime), l = v.loops || [], next = Math.min(b || 1e9, ...l.map(x => x[0]).filter(x => x > t)); if (l.some(([x, y]) => t >= x && t < y)) return toast('There is a loop here already.'); if (next - t < .3) return toast('There is not enough room for a loop here.'); put({ loops: [...l, [t, vtMs(Math.min(next, t + 2))]].sort((x, y) => x[0] - y[0]) }); } }, icon('loop'), 'Add a loop from here')),
         h('p', { class: 'hint' }, 'When the video gets to a loop, that part goes round. Tap the screen, or press N, and it goes on after that round.')),
-      row('Still picture', h('div', {}, h('button', { class: 'btn small', type: 'button', id: 'vt-still', onclick: still }, icon('image'), `Keep this picture as a page`)), h('p', { class: 'hint' }, 'What the video shows now becomes the page after it.')),
+      row('Still picture', h('div', {}, h('button', { class: 'btn small', type: 'button', id: 'vt-still', onclick: still }, icon('camera'), `Keep this picture as a page`)), h('p', { class: 'hint' }, 'What the video shows now becomes the page after it.')),
       h('div', { class: 'setrow', style: 'display:flex;align-items:center;gap:12px' }, h('span', { style: 'flex:1' }, 'Go on where I stopped', h('small', { class: 'hint', style: 'display:block' }, 'For videos of a minute or more')), h('button', { class: 'switch', type: 'button', role: 'switch', id: 'vt-at', 'aria-label': 'Go on where I stopped', 'aria-checked': String(UI.vidAt !== false), onclick: () => { UI.vidAt = UI.vidAt === false; saveMeta(); draw(); } })));
   };
   const dropFile = async id => { const g = R.g; delete g.meta[id]; const cur = await S.gal(g.id); if (cur) { delete cur.meta[id]; await saveGallery(cur); } await ST.del('images', id); };

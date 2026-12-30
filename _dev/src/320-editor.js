@@ -46,7 +46,7 @@ async function renderEditor(id, folderId) {
     openSheet(c.title, h('div', { class: 'stack' },
       self ? null : item('edit', 'Details', 'Its name, cover, pages and the folders inside', () => openFolder(c)),
       self ? null : item('image', 'Open its pages', insideText(chs, i, pagesIn), () => openFolder(c, 'folders')),
-      item('plus', 'Add a folder inside', subs ? `It will go after the ${plural(direct, 'folder')} already inside` : 'Use it to group pages inside', async () => {
+      item('folderadd', 'Add a folder inside', subs ? `It will go after the ${plural(direct, 'folder')} already inside` : 'Use it to group pages inside', async () => {
         const n = { id: uid(), title: `Folder ${direct + 1}`, pages: [], keep: true, d: d + 1 };
         g.chapters.splice(Tree.end(g.chapters, g.chapters.indexOf(c)), 0, n); collapsed.delete(c.id);
         await commit('Folder added. Type a name for it.');
@@ -54,10 +54,10 @@ async function renderEditor(id, folderId) {
       }),
       item('up', 'Move up', 'Swaps it with the one above at the same level', async () => { if (Tree.moveUp(g.chapters, g.chapters.indexOf(c))) await commit(); else toast('It is already first at this level'); }),
       item('down', 'Move down', 'Swaps it with the one below at the same level', async () => { if (Tree.moveDown(g.chapters, g.chapters.indexOf(c))) await commit(); else toast('It is already last at this level'); }),
-      item('move', 'Put it inside another folder…', 'Or move it back to the top level', () => pickParent(c)),
+      item('folderin', 'Put it inside another folder…', 'Or move it back to the top level', () => pickParent(c)),
       item('tag', 'Tags…', tagsOf(g, 'c:' + c.id).length ? tagsOf(g, 'c:' + c.id).map(t => '#' + t).join(' ') : 'Tags on a folder apply to everything inside it', () => openTagSheet(g, ['c:' + c.id], `Tags for ${c.title}`, () => { draw(); drawFolderTags(); })),
       item(c.hide ? 'eye' : 'eyeoff', c.hide ? 'Show it when reading' : 'Hide it from reading', c.hide ? 'Its pages go back into normal reading' : 'Skipped when reading, still opens from the gallery as extras', async () => { Hide.folder(g, g.chapters.indexOf(c), !c.hide); await commit(c.hide ? 'Hidden from reading, with everything inside' : 'Shown when reading, with everything inside'); drawFolderTags(); }),
-      d > 1 ? item('back', 'Move out one level', 'It goes right after the folder it is in now', async () => { Tree.outdent(g.chapters, g.chapters.indexOf(c)); await commit(); }) : null,
+      d > 1 ? item('folderup', 'Move out one level', 'It goes right after the folder it is in now', async () => { Tree.outdent(g.chapters, g.chapters.indexOf(c)); await commit(); }) : null,
       del));
   };
   const pickParent = c => {

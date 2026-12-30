@@ -17,7 +17,7 @@ async function gamePage(v, g, P) {
   };
   const menu = () => menuSheet(g.title, [
     ['edit', 'Rename', null, () => renameGame(id), 'game-rename'],
-    ['move', 'Move', 'Into a gallery or a folder, or on its own in the library', () => moveGameSheet(id), 'game-move'],
+    ['folderin', 'Move', 'Into a gallery or a folder, or on its own in the library', () => moveGameSheet(id), 'game-move'],
     ['image', 'Adjust the cover', null, () => adjustCover(id), 'game-adjust'],
     ['download', 'Update the game', P.pick ? 'Choose the file of a newer version; the saves stay' : 'Choose the folder of a newer version; the saves stay', async () => {
       const files = await pickFiles(P.pick || { folder: true }); if (!files.length) return;
@@ -26,7 +26,7 @@ async function gamePage(v, g, P) {
       rpyAddSheet(games, null, { update: id });
     }, 'game-update'],
     ['lock', 'Save an encrypted copy', 'To keep, or to open in Tankōbon on another device', async () => exportOne(await S.gal(id)), 'export-one'],
-    P.zip ? ['archive', 'Save as a ZIP', 'The game\'s own files, to play without Tankōbon', () => exportGameZip(id), 'game-zip'] : null,
+    P.zip ? ['fileout', 'Save as a ZIP', 'The game\'s own files, to play without Tankōbon', () => exportGameZip(id), 'game-zip'] : null,
     ['trash', 'Delete the game', 'With its saves', async () => {
       const bin = typeof Bin !== 'undefined'; // (an app from before the bin deletes for good)
       if (!(await askYes(`Delete “${g.title}”?`, bin ? `The game and all its saves. ${BIN_SAYS} Until then it still takes up its space.` : 'The game and all its saves are removed from this device. This cannot be undone.', 'Delete the game'))) return;
@@ -82,7 +82,7 @@ async function renderHtmlGameDetail(v, g) {
     const files2 = []; for (const [p, f] of Object.entries(idx)) files2.push({ p, buf: await rpyRead(f.c, f.s) });
     for (const [p, text] of Object.entries(got)) { const i = files2.findIndex(f => f.p === p); const f = { p, buf: Crypt.te.encode(text).buffer }; if (i >= 0) files2[i] = f; else files2.push(f); }
     await persistSaves(id, files2, { allowEmpty: true }); toast(`${plural(n, 'save')} imported.`); renderDetail(id);
-  } }, icon('download'), 'Import saves');
+  } }, icon('filein'), 'Import saves');
   const swf = G.kind === 'swf', rm = G.kind !== 'html' && !swf, own = swf ? await gameFileList(g, 'on').catch(() => []) : [], starts = own.map(f => f.p.slice(5)).filter(p => swfName(p) && !SWF_HELPER.test(p));
   await gamePage(v, g, {
     sub: `${gameKind(g)} · ${mb(G.size)}`, noGame: swf ? 'No Flash game was found in that file.' : 'No game was found in that folder.', pick: swf ? { accept: '.swf,.zip,application/x-shockwave-flash,application/vnd.adobe.flash.movie,application/zip' } : null, cont: nSaves && rm ? continueButton(id) : null,
@@ -120,14 +120,14 @@ async function renderGameDetail(v, g) {
     parts: [
       { k: 'saves', ic: 'list', t: 'Saves', sum: nSaves ? `${plural(nSaves, 'saved game')} · ${mb(svSize)}` : 'None yet', onopen: () => { if (nSaves) savesList(id, box); }, body: [ // (the list comes after the buttons: it fills in a moment later, and would push them away from a finger)
         h('p', { class: 'hint' }, 'Saves you make in the game are kept here, encrypted with it.' + (Sync.st.enabled && !Sync.st.noGameSaves ? ' With sync on, they are shared with your other devices that have this game too.' : '')),
-        h('div', { class: 'row', style: 'flex-wrap:wrap' }, h('button', { class: 'btn small', id: 'game-import-saves', onclick: () => importSaves(id) }, icon('download'), 'Import saves'),
-          Object.keys(saves).length ? h('button', { class: 'btn small', id: 'game-export-saves', onclick: () => exportSaves(id) }, icon('archive'), 'Export saves') : null,
+        h('div', { class: 'row', style: 'flex-wrap:wrap' }, h('button', { class: 'btn small', id: 'game-import-saves', onclick: () => importSaves(id) }, icon('filein'), 'Import saves'),
+          Object.keys(saves).length ? h('button', { class: 'btn small', id: 'game-export-saves', onclick: () => exportSaves(id) }, icon('fileout'), 'Export saves') : null,
           h('button', { class: 'btn small', id: 'game-lost-saves', onclick: () => findLostSaves(id) }, icon('search'), 'Look for lost saves'),
           Object.keys(saves).length ? deleteSavesButton(g, async () => { const cur = await S.gal(id), idx = (await rpyGetJSON(cur.game.sv)) || {}; await ST.delMany('images', Object.values(idx).flatMap(s => s.c)); await rpyPutJSON({}, cur.game.sv); }) : null),
         nSaves ? box : null,
         h('p', { class: 'hint' }, 'Saves from before the game was in the app: on Windows they are in %APPDATA%\\RenPy, in a folder named after the game. Pick that folder, or the whole RenPy folder.')] },
       { k: 'mods', ic: 'layers', t: 'Mods', sum: mods.length ? `${plural(mods.length, 'mod')}, ${onMods.length} on` : 'None', body: [modsPanel(id, G),
-        EXP && Parts.has('modder') && hasApp('modder') ? h('button', { class: 'btn small', id: 'game-mod', style: 'justify-self:start', onclick: () => Parts.ask('openModder', id) }, icon('edit'), 'Mod this game') : null] },
+        EXP && Parts.has('modder') && hasApp('modder') ? h('button', { class: 'btn small', id: 'game-mod', style: 'justify-self:start', onclick: () => Parts.ask('openModder', id) }, icon('flow'), 'Mod this game') : null] },
       { ic: 'image', t: 'Pictures', sum: 'See them, or make a gallery of them', id: 'game-assets', go: () => openAssets(id) },
       { k: 'how', ic: 'tune', t: 'How it runs', sum: `Ren'Py ${G.rt}${ready ? '' : ', not downloaded yet'} · errors ${G.errors === 'show' ? 'shown' : 'skipped'}`, body: [
         h('div', { class: 'stack', style: 'gap:8px' }, h('b', {}, 'Ren\'Py version'), pick, h('p', { class: 'hint' }, `${made}. ${ready ? `Ren'Py ${G.rt} is downloaded.` : `You will be asked before Ren'Py ${G.rt} is downloaded (about ${rpyRuntime(G.rt).mb} MB).`}`),

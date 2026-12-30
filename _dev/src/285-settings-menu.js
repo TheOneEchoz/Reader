@@ -31,11 +31,11 @@ function panicRow() {
       window.addEventListener('keydown', on, true); window.addEventListener('pointerdown', off, true);
     });
     box.replaceChildren(
-      setSwitch('eyeoff', 'Panic button', `Press ${k} twice, quickly, to ${p.close ? 'close the app' : 'minimize and lock the app'}, without sound. Another window shows in its place. Also works in games.`, () => PANIC.get().on, v => save({ panic: v })),
-      ...(p.on ? [h('div', { class: 'setitem' }, icon('edit'), h('span', {}, h('b', {}, 'Its key'), say), key),
-        h('div', { class: 'setitem tall' }, icon('lock'), h('span', {}, h('b', {}, 'What it does'), h('small', {}, p.close ? 'Nothing of the app stays on the taskbar. What is open is saved first, out of sight.' : 'The app stays on the taskbar, and asks for the password when it is opened.'),
+      setSwitch('alarm', 'Panic button', `Press ${k} twice, quickly, to ${p.close ? 'close the app' : 'minimize and lock the app'}, without sound. Another window shows in its place. Also works in games.`, () => PANIC.get().on, v => save({ panic: v })),
+      ...(p.on ? [h('div', { class: 'setitem' }, icon('keys'), h('span', {}, h('b', {}, 'Its key'), say), key),
+        h('div', { class: 'setitem tall' }, icon('minimize'), h('span', {}, h('b', {}, 'What it does'), h('small', {}, p.close ? 'Nothing of the app stays on the taskbar. What is open is saved first, out of sight.' : 'The app stays on the taskbar, and asks for the password when it is opened.'),
           h('div', { class: 'seg', role: 'group', 'aria-label': 'What the panic button does' }, [[false, 'Minimize and lock'], [true, 'Close the app']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(p.close === v), onclick: () => save({ panicClose: v }) }, l)))), h('span')),
-        h('div', { class: 'setitem tall' }, icon('image'), h('span', {}, h('b', {}, 'If no other window is open'), wsay,
+        h('div', { class: 'setitem tall' }, icon('globe'), h('span', {}, h('b', {}, 'If no other window is open'), wsay,
           h('div', { class: 'seg', role: 'group', 'aria-label': 'What opens when no other window is open' }, [['', 'File Explorer'], [p.page || PANIC.last || 'https://www.youtube.com/', 'A web page']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(!!p.page === !!v), onclick: () => save({ panicPage: v }) }, l))),
           ...(p.page ? [page] : [])), h('span'))] : []));
   };
@@ -50,43 +50,47 @@ function settingsRows() {
   const lockSub = h('small', {}, 'When the app has been in the background, it locks ' + lockLabel(lockAfterSecs()));
   const themeSeg = h('div', { class: 'seg', id: 'set-theme', role: 'group', 'aria-label': 'Colours of the app' }, [['', 'As the device'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) =>
     h('button', { 'aria-pressed': String((UI.theme || '') === v), onclick: e => { if (v) UI.theme = v; else delete UI.theme; saveMeta(); showTheme(); $$('button', themeSeg).forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, l)));
+  const lookSeg = h('div', { class: 'seg', id: 'set-look', role: 'group', 'aria-label': 'Layout' }, Object.entries(LOOKS).map(([v, [, l]]) =>
+    h('button', { 'aria-pressed': String(lookNow() === v), onclick: e => { UI.look = v; saveMeta(); $$('button', lookSeg).forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); if (CUR.view === 'library') renderLibrary(); else if (CUR.view === 'detail') renderDetail(CUR.params.id, CUR.params.folder); } }, l)));
   const usage = h('span');
   if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e => usage.textContent = `${mb(e.usage || 0)} used by every account on this device`).catch(() => { });
   const syncSub = Sync.st.enabled ? `${SYNC_TEXT[Sync.status]}${Sync.peers.size ? ` · ${plural(Sync.peers.size, 'device')} connected` : ''}` : 'Off';
   const upd = Upd.latest, addons = Addons.here().filter(a => hasApp(a.id)).map(a => a.name).join(', ');
   return [
-    ['Reading', 'single', `${MODE_LABEL[GLOBAL.mode] || GLOBAL.mode}${GLOBAL.mode !== 'vertical' ? ' · ' + (GLOBAL.dir === 'rtl' ? 'right to left' : 'left to right') : ''}`, null],
-    ['Library', 'archive', `Storage, backup, tags${Parts.has('images') ? ', layers' : ''}`, [
-      ['space disk memory size folder full free', setItem('archive', 'Storage', h('span', {}, NATIVE ? (DESK ? 'Documents › Tankobon' : 'The app\'s own storage') : ST.folder ? 'A phone folder' : 'This browser', ' · ', usage), out(openStorage))],
+    ['Reading', 'book', `${MODE_LABEL[GLOBAL.mode] || GLOBAL.mode}${GLOBAL.mode !== 'vertical' ? ' · ' + (GLOBAL.dir === 'rtl' ? 'right to left' : 'left to right') : ''}`, null],
+    ['Library', 'shelf', `Storage, backup, tags${Parts.has('images') ? ', layers' : ''}`, [
+      ['space disk memory size folder full free', setItem('drive', 'Storage', h('span', {}, NATIVE ? (DESK ? 'Documents › Tankobon' : 'The app\'s own storage') : ST.folder ? 'A phone folder' : 'This browser', ' · ', usage), out(openStorage))],
       ['save export import restore copy file remind reminder', setItem('archive', 'Backup', 'Save your whole library, still encrypted, as a file; or bring one back', out(openBackup))],
       ['bin trash deleted undo restore recover', setItem('trash', 'Bin', 'What you deleted in the last 30 days, to put back or delete for good', out(openBin))],
       ['label rename', setItem('tag', 'Tags', 'Rename, delete or add this account\'s tags', out(openTagManager))],
       Parts.has('images') ? ['images pictures', setItem('layers', 'Layer library', 'Layer images to reuse on any layered image', out(() => Parts.ask('layerLibrary')))] : null,
-      ['help how guide learn', setItem('plus', 'Add the tutorial', 'A short gallery that shows how the app works', out(() => { if (CUR.view !== 'library') go('library'); addTutorial(); }))]]],
-    ['Privacy and screen', 'eyeoff', `Locks ${lockLabel(lockAfterSecs())}`, [
-      ['theme dark light night day mode white black colors look', h('div', { class: 'setitem tall' }, icon('sun'), h('span', {}, h('b', {}, 'Colours of the app'), h('small', {}, 'While reading, the page keeps the background you chose for it'), themeSeg), h('span'))],
+      ['help how guide learn', setItem('lesson', 'Add the tutorial', 'A short gallery that shows how the app works', out(() => { if (CUR.view !== 'library') go('library'); addTutorial(); }))]]],
+    ['Privacy', 'shield', `Locks ${lockLabel(lockAfterSecs())}`, [
       ['password time timeout background automatic', h('div', { class: 'setitem tall' }, icon('lock'), h('span', {}, h('b', {}, 'Lock the app'), lockSub, lockSeg), h('span'))],
-      ['hide cover screenshot recent apps taskbar blank preview secret', setSwitch('eyeoff', ANDROID ? 'Hide in recent apps' : DESK ? 'Hide from screenshots' : 'Cover the screen when leaving',
+      ['hide cover screenshot recent apps taskbar blank preview secret', setSwitch('shotoff', ANDROID ? 'Hide in recent apps' : DESK ? 'Hide from screenshots' : 'Cover the screen when leaving',
         ANDROID ? 'Blanks the app in the recent apps list. This also blocks screenshots.' : DESK ? 'Hides the app from screenshots and screen sharing, and what is in it from the taskbar and Alt+Tab once you leave it' : 'Covers what is on screen before the recent apps list takes its picture',
         () => UI.shield !== false, v => { UI.shield = v; saveMeta(); nativeScreen(); })],
-      PANIC.can ? ['boss key hide quick escape esc minimize close hurry emergency web page browser youtube explorer', panicRow()] : null,
+      PANIC.can ? ['boss key hide quick escape esc minimize close hurry emergency web page browser youtube explorer', panicRow()] : null]],
+    ['Appearance', 'palette', { light: 'Light colours', dark: 'Dark colours' }[UI.theme] || 'Colours as the device', [
+      ['theme dark light night day mode white black colors look', h('div', { class: 'setitem tall' }, icon('contrast'), h('span', {}, h('b', {}, 'Colours of the app'), h('small', {}, 'While reading, the page keeps the background you chose for it'), themeSeg), h('span'))],
+      ['layout view tiles cover list grid big small library shelf', h('div', { class: 'setitem tall' }, icon('grid'), h('span', {}, h('b', {}, 'Layout'), h('small', {}, 'How the library and every folder show what is in them'), lookSeg), h('span'))],
       DESK ? null : ['bars fullscreen immersive', setSwitch('full', 'Full screen', ANDROID ? 'Hide the phone\'s bars. Swipe from an edge to see them.' : PHONE ? 'Hide the browser and phone bars' : 'Hide the browser\'s bars', () => UI.fullscreen !== false, v => {
         UI.fullscreen = v; saveMeta();
         if (ANDROID) return nativeScreen();
         if (!v && document.fullscreenElement) exitFull().catch(() => { });
         else if (v && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
       })]]],
-    ['Account', 'lock', USERNAME || 'Password and accounts', [
+    ['Account', 'person', USERNAME || 'Password and accounts', [
       ['log out sign out switch user', setItem('lock', 'Lock now', 'Leave this account. Unlock with any account\'s password.', lockNow)],
-      ['change hint security', setItem('edit', 'Password and clue', 'Change this account\'s password or its clue', go2(openChangePassword))],
-      ['user new delete remove', setItem('devices', 'Accounts on this device', 'Make a new account, or delete this one', go2(openAccounts))]]],
-    ['Sync', 'devices', syncSub, [
+      ['change hint security', setItem('key', 'Password and clue', 'Change this account\'s password or its clue', go2(openChangePassword))],
+      ['user new delete remove', setItem('people', 'Accounts on this device', 'Make a new account, or delete this one', go2(openAccounts))]]],
+    ['Sync', 'sync', syncSub, [
       ['phone computer wifi wi-fi pair connect share', setItem('devices', 'Devices and sync', syncSub, go2(openDevices))]]],
-    ['App', 'plus', (NATIVE && (upd || AppFile.latest) ? 'An update is available · ' : '') + `Add-ons · version ${APP_VNAME}`, [
-      ['extensions plugins games sounds music images editor modder extra', setItem('plus', 'Add-ons', addons || `Do more than read: ${Addons.here().map(a => a.name).join(', ')}`, out(openAddons))],
+    ['App', 'window', (NATIVE && (upd || AppFile.latest) ? 'An update is available · ' : '') + `Add-ons · version ${APP_VNAME}`, [
+      ['extensions plugins games sounds music images editor modder extra', setItem('puzzle', 'Add-ons', addons || `Do more than read: ${Addons.here().map(a => a.name).join(', ')}`, out(openAddons))],
       NATIVE ? ['version new download', setItem('download', 'App updates', upd ? `Version ${APP_VNAME} · version ${VNAME(upd.version, upd)} is available` : AppFile.latest ? `Version ${APP_VNAME} · a new app file is available` : `Version ${APP_VNAME}`, go2(openUpdates), upd || AppFile.latest ? h('span', { class: 'chip' }, 'NEW') : null)] : null,
-      !NATIVE && !isStandalone() ? ['icon home screen download', setItem('plus', 'Install the app', 'Open it from its own icon, full screen', go2(openInstallHelp))] : null,
-      !NATIVE ? ['update new', setItem('download', 'Version', `${APP_VNAME} · updates arrive by themselves`)] : null]],
+      !NATIVE && !isStandalone() ? ['icon home screen download', setItem('getapp', 'Install the app', 'Open it from its own icon, full screen', go2(openInstallHelp))] : null,
+      !NATIVE ? ['update new', setItem('info', 'Version', `${APP_VNAME} · updates arrive by themselves`)] : null]],
   ].map(([t, ic, sum, rows]) => ({ t, ic, sum, rows: rows && rows.filter(Boolean) }));
 }
 /* keep: coming back from one of its pages, so what was unfolded stays so */

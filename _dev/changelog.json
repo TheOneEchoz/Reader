@@ -1,5 +1,16 @@
 [
  {
+  "v": 188,
+  "name": "1.24.0-beta.34",
+  "date": "2026-12-30",
+  "beta": true,
+  "items": [
+   "Continue goes to the furthest page again, also when you go back to an earlier folder that you had started over. Only when everything else is read does it follow what you are reading again.",
+   "Settings: Privacy and Appearance are sections of their own. Appearance has the colours of the app, and the layout of the library and the folders.",
+   "New icons where the old ones did not fit or were used for several things, such as passwords, accounts, storage, add-ons, covers, and moving things into folders."
+  ]
+ },
+ {
   "v": 187,
   "name": "1.24.0-beta.33",
   "date": "2026-12-29",

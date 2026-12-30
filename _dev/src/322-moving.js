@@ -87,14 +87,14 @@ async function openMoveSheet({ g, ch, keys, done }) {
       return h('div', { class: 'mvrow', style: d > 1 ? `padding-left:${Math.min(d - 1, 7) * 20}px` : null }, sub ? h('button', { class: 'iconbtn mvopen', 'aria-expanded': String(on), 'aria-label': `${on ? 'Close' : 'Open'} ${name}`, onclick: () => { on ? open.delete(c.id) : open.add(c.id); draw(''); const b = list.querySelector(`[data-c="${c.id}"] .mvopen`); if (b) b.focus({ preventScroll: true }); } }, icon('chevr')) : h('span', { class: 'mvopen' }), r); };
     const walk = (k, d, out) => { const c = chs[k]; if (!(c.root && own && c === ch)) { const e = line(k, d); e.dataset.c = c.id; out.push(e); } if (open.has(c.id)) kids(k).forEach(n => walk(n, d + 1, out)); return out; };
     const draw = q => { const hit = q ? chs.filter(c => !(own && blocked.has(c.id)) && (c.root ? x.title : c.title).toLowerCase().includes(q)).map(c => { const k = chs.indexOf(c), p = Tree.parent(chs, k); return row('folder', c.root ? x.title : c.title, p > 0 ? `in ${chs[p].title}` : plural(Tree.subtreePages(chs, k), 'page'), toFolder(x, c)); }) : walk(0, 0, []);
-      list.replaceChildren(own && !q ? row('plus', 'A new folder here', '', newHere) : '', ...hit, hit.length ? '' : h('p', { class: 'hint', style: 'padding:12px 14px;margin:0' }, q ? 'No folder matches.' : 'There is no other folder here yet.')); };
+      list.replaceChildren(own && !q ? row('folderadd', 'A new folder here', '', newHere) : '', ...hit, hit.length ? '' : h('p', { class: 'hint', style: 'padding:12px 14px;margin:0' }, q ? 'No folder matches.' : 'There is no other folder here yet.')); };
     draw(''); $('#sheetBody') && ($('#sheetBody').scrollTop = 0);
     body.replaceChildren(own ? '' : h('button', { class: 'btn ghost small', style: 'justify-self:start', onclick: () => g ? inside(g) : top() }, icon('back'), 'Back'),
       x.chapters.length > 6 ? h('input', { class: 'search', id: 'move-find', type: 'search', placeholder: 'Find a folder', 'aria-label': 'Find a folder', autocomplete: 'off', oninput: e => draw(e.target.value.trim().toLowerCase()) }) : '', list,
       own ? h('div', { class: 'label' }, 'Somewhere else') : '', own ? h('div', { class: 'chlist' }, elsewhere()) : '');
   };
   /* (one folder in the library is a gallery already: a new one around it would be nearly the same) */
-  const elsewhere = () => [g && !pages.length ? row('list', 'The library', !folders.length ? '' : folders.length > 1 ? `as ${folders.length} galleries` : 'as a gallery', toLib) : null, g && folders.length === 1 && keys.length === 1 ? null : row('plus', 'A new gallery', keys.length > 1 ? 'all together in it' : '', newGal), ...others.map(x => row('folder', x.title, plural(totalPages(x), 'page'), () => inside(x)))].filter(Boolean);
+  const elsewhere = () => [g && !pages.length ? row('shelf', 'The library', !folders.length ? '' : folders.length > 1 ? `as ${folders.length} galleries` : 'as a gallery', toLib) : null, g && folders.length === 1 && keys.length === 1 ? null : row('folderadd', 'A new gallery', keys.length > 1 ? 'all together in it' : '', newGal), ...others.map(x => row('folder', x.title, plural(totalPages(x), 'page'), () => inside(x)))].filter(Boolean);
   const top = () => body.replaceChildren(h('div', { class: 'chlist' }, elsewhere()));
   g ? inside(g) : top();
   openSheet(`Move ${what} to…`, body);

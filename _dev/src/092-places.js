@@ -29,10 +29,11 @@ const Places = {
     for (let i = fi; i < e; i++) { const p = Places.own(g, i), n = chs[i].pages.length; if (p) at = Math.max(at, p.at || 0); if (n && (p || read.has(chs[i].id))) lim.set(i, read.has(chs[i].id) ? n - 1 : Math.min(Places.far(p), n - 1)); }
     if (!lim.size) return null;
     const ord = Tree.order(chs, effPrefs(g).showHidden ? null : g.hid || {});
-    // what was read last in here belongs to a folder that is being read again: it goes on there, not at the furthest page of all, until that is read
-    const A = g.again || {}, when = i => (Places.own(g, i) || {}).at || 0, last = [...lim.keys()].reduce((a, b) => when(b) > when(a) ? b : a), t = A[chs[last].id];
-    if (t && ord.some(o => A[chs[o.ch].id] === t && o.ch >= fi && o.ch < e && !read.has(chs[o.ch].id))) for (const i of [...lim.keys()]) if (A[chs[i].id] !== t) lim.delete(i);
-    let k = ord.length - 1; while (k >= 0 && !(lim.has(ord[k].ch) && ord[k].i <= lim.get(ord[k].ch))) k--;
+    const pick = () => { let k = ord.length - 1; while (k >= 0 && !(lim.has(ord[k].ch) && ord[k].i <= lim.get(ord[k].ch))) k--; return k; };
+    // all of it was read, and what was read last belongs to a folder in it that is being read again: it goes on there until that is read. With something left to read it is the furthest page, whatever is read again
+    let k = pick(); const A = g.again || {}, when = i => (Places.own(g, i) || {}).at || 0, last = [...lim.keys()].reduce((a, b) => when(b) > when(a) ? b : a), t = A[chs[last].id];
+    if (t && k >= 0 && Places.done(g, fi, { ci: ord[k].ch, page: ord[k].i }) && ord.some(o => A[chs[o.ch].id] === t && o.ch >= fi && o.ch < e && !read.has(chs[o.ch].id))) for (const i of [...lim.keys()]) if (A[chs[i].id] !== t) lim.delete(i);
+    k = pick();
     if (k < 0) return null; const { ch: ci, i: page } = ord[k], p = Places.own(g, ci), here = p && p.page === page; let flat = page + 1; for (let i = 0; i < ci; i++) flat += chs[i].pages.length;
     return { ci, page, flat, frac: here ? p.frac : undefined, anchor: here ? p.anchor : undefined, at };
   },
@@ -79,7 +80,7 @@ async function openMarks(g, fi, after) {
         return h('div', { class: 'markrow' }, h('button', { class: 'markgo', onclick: () => { closeSheet(); if (CUR.view === 'reader' && R.g && R.g.id === x.id && R.idx.has(o.ch + ':' + o.i)) { toggleUI(false); goToIdx(R.idx.get(o.ch + ':' + o.i)); } else go('reader', { id: x.id, ch: o.ch, page: o.i, ...((x.hid || {})[o.id] ? { scope: x.chapters[o.ch].id, only: 1 } : {}) }); } },
           h('span', { class: 'markpic' }, lazyThumb(o.id)), h('span', {}, h('b', {}, n), h('small', {}, where))),
           h('button', { class: 'iconbtn', 'aria-label': `Remove the bookmark of ${n}, ${where}`, title: 'Remove the bookmark', onclick: async () => { await Marks.set(x, [o.id], false); if (R.g && R.g.id === x.id && R.g !== x) R.g.marks = x.marks; draw(); if (CUR.view === 'reader') updateUI(); else if (after) after(); } }, icon('x'))); })]; });
-    box.replaceChildren(...rows.filter(Boolean)); if (!rows.length) box.append(h('p', { class: 'hint', style: 'margin:0' }, 'No bookmarks yet. While reading, open the menu with a tap in the middle and tap the bookmark at the bottom.'));
+    box.replaceChildren(...rows.filter(Boolean)); if (!rows.length) box.append(h('p', { class: 'hint', style: 'margin:0' }, 'No bookmarks yet. While reading, open the menu with a tap in the middle and tap the bookmark at the top.'));
   };
   draw(); openSheet('Bookmarks', box);
 }

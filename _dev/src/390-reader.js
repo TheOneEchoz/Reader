@@ -315,7 +315,7 @@ function drawModeButtons() {
     twoUp(R.p.mode) ? h('button', { 'aria-label': 'Shift the page pairs of this chapter by one', onclick: () => {
       const c = R.pages[R.pos]; if (!c) return; const id = R.g.chapters[c.ch].id, cur = R.p.shift || [];
       setReaderPref('shift', cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id]);
-    } }, icon('sort'), 'Shift pairs') : '');
+    } }, icon('swap'), 'Shift pairs') : '');
 }
 /* all: for every gallery without a choice of its own; this one goes back to following them */
 function setReaderPref(k, v, all) {

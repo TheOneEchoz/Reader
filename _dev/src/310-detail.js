@@ -22,7 +22,7 @@ async function renderDetail(id, folderId, tq) {
   };
   const pageItem = (it, no) => { const pid = it.id, m = g.meta[pid] || [], cur = pi && pi.ci === it.ci && pi.page === it.i, off = hid[pid] || hiddenHere;
     return { k: 'p:' + pid, kind: 'page', name: `${no}`, long: `Page ${no}`, more: m[2] || '', thumb: pid, current: cur, off, chip: [cur ? 'You are here' : null, (atRoot ? g.cover : F.cover) === pid ? 'Cover' : null], tags: allTagsOf(g, 'p:' + pid), label: `Page ${no}${off ? ', hidden from reading' : ''}${cur ? ', where you stopped' : ''}`,
-      marks: [notPicture(g, pid) ? h('span', { class: 'vidmark', title: (n => n[0].toUpperCase() + n.slice(1))(PageKinds.say(PageKinds.of(g, pid)).name) }, icon(PageKinds.say(PageKinds.of(g, pid)).icon)) : null, Marks.on(g, pid) ? h('span', { class: 'bmark', title: 'Bookmark' }, icon('bookmark')) : null, layMark(g, pid), Btn.of(g, pid) ? h('span', { class: 'laymark', title: 'Has buttons' }, icon('hand')) : null, hid0[pid] || inHidden ? h('span', { class: 'offmark' }, icon('eyeoff')) : g.audio && g.audio[pid] && g.audio[pid].length ? h('span', { class: 'sndmark', title: 'Has sound' }, icon('music')) : null],
+      marks: [notPicture(g, pid) ? h('span', { class: 'vidmark', title: (n => n[0].toUpperCase() + n.slice(1))(PageKinds.say(PageKinds.of(g, pid)).name) }, icon(PageKinds.say(PageKinds.of(g, pid)).icon)) : null, Marks.on(g, pid) ? h('span', { class: 'bmark', title: 'Bookmark' }, icon('bookmark')) : null, layMark(g, pid), Btn.of(g, pid) ? h('span', { class: 'laymark', title: 'Has buttons' }, icon('tap')) : null, hid0[pid] || inHidden ? h('span', { class: 'offmark' }, icon('eyeoff')) : g.audio && g.audio[pid] && g.audio[pid].length ? h('span', { class: 'sndmark', title: 'Has sound' }, icon('music')) : null],
       open: () => go('reader', off ? { id, scope: F.id, only: hiddenHere ? undefined : 1, ch: it.ci, page: it.i } : { id, ch: it.ci, page: it.i }) }; };
   const inside = ks => { const out = []; for (const k of ks) if (k[0] === 'p') out.push(k.slice(2)); else if (k[0] === 'c') Tree.orderIn(chs, chs.indexOf(chOf(k)), null).forEach(o => out.push(o.id)); return [...new Set(out)]; };
   const setCover = async (pid, whole, done) => { if (whole) { await dropCustomCover(g); g.cover = pid; } else { await dropFolderCover(g, F); F.cover = pid; } await saveGallery(g); await done(whole ? 'Gallery cover updated' : 'Folder cover updated'); };
@@ -73,20 +73,20 @@ async function renderDetail(id, folderId, tq) {
       const one = ks.length === 1 ? ks[0] : null, pages = ks.filter(k => k[0] === 'p').map(k => k.slice(2)), fold = ks.filter(k => k[0] === 'c').map(k => k.slice(2)), pics = pages.length + fold.length > 0 && pages.length + fold.length === ks.length, m = one && one[0] === 'p' ? g.meta[one.slice(2)] || [] : null;
       return [one && one[0] === 'c' ? ['edit', 'Details', 'Name, cover, tags and folders', () => go('editor', { id, folder: one.slice(2) })] : null,
         one && one[0] === 'g' ? ['play', 'Open its page', '', () => go('detail', { id: one.slice(2) })] : null,
-        m && !atRoot ? ['star', 'Use as this folder\'s cover', `${m[0]} × ${m[1]} px`, () => setCover(one.slice(2), false, done)] : null,
-        m ? ['star', 'Use as the gallery\'s cover', atRoot ? `${m[0]} × ${m[1]} px` : '', () => setCover(one.slice(2), true, done)] : null,
-        pics && Parts.has('images') ? ['tools', 'Editing tools', 'Edit, layers, find variants', () => Parts.ask('pageTools', { g, sel: SH.sel, selImages: () => inside(ks), draw: redraw, ch: F })] : null,
+        m && !atRoot ? ['cover', 'Use as this folder\'s cover', `${m[0]} × ${m[1]} px`, () => setCover(one.slice(2), false, done)] : null,
+        m ? ['cover', 'Use as the gallery\'s cover', atRoot ? `${m[0]} × ${m[1]} px` : '', () => setCover(one.slice(2), true, done)] : null,
+        pics && Parts.has('images') ? ['brush', 'Editing tools', 'Edit, layers, find variants', () => Parts.ask('pageTools', { g, sel: SH.sel, selImages: () => inside(ks), draw: redraw, ch: F })] : null,
         pics && Parts.has('sounds') ? ['music', 'Sound', 'What plays while reading them', () => pages.length ? Parts.ask('soundSheet', g, pages, redraw) : Parts.ask('soundSheet', g, [], redraw, false, fold), 'ed-sound'] : null,
         pages.length && pages.length === ks.length ? (all => ['bookmark', all ? 'Remove the bookmark' : 'Bookmark', all ? '' : 'To find it again in the list of bookmarks', async () => { await Marks.set(g, pages, !all); await done(all ? 'Bookmark removed' : 'Bookmarked'); }, 'ed-mark'])(pages.every(x => Marks.on(g, x))) : null,
-        pages.length === 1 && pages.length === ks.length && Parts.has('buttons') ? ['hand', 'Buttons', 'Put buttons on this page, and say where they lead', () => Parts.ask('buttonSheet', g, pages[0], redraw), 'ed-buttons'] : null];
+        pages.length === 1 && pages.length === ks.length && Parts.has('buttons') ? ['tap', 'Buttons', 'Put buttons on this page, and say where they lead', () => Parts.ask('buttonSheet', g, pages[0], redraw), 'ed-buttons'] : null];
     },
     menu: done => [['edit', 'Details', 'Name, cover, tags and folders', () => go('editor', { id, folder })],
       ['sort', 'Sort', 'Put what is in here in order', () => menuSheet('Sort what is in here', [['sort', 'Name, A to Z', 'Pages by their file name', () => sortBy('asc', done)], ['sort', 'Name, Z to A', '', () => sortBy('desc', done)], ['sort', 'The other way round', 'What is last comes first', () => sortBy('rev', done)]])],
-      ['single', 'How pages appear', `${MODE_LABEL[effPrefs(g).mode]} · for the whole gallery`, () => openLayoutSheet(g, redraw)],
+      [effPrefs(g).mode, 'How pages appear', `${MODE_LABEL[effPrefs(g).mode]} · for the whole gallery`, () => openLayoutSheet(g, redraw)],
       ['bookmark', 'Bookmarks', (k => k ? plural(k, 'page') : 'None in here yet')(Marks.list(g, fi).length), () => openMarks(g, fi, redraw), 'marks-open'],
       hiddenItem(redraw),
       [(atRoot ? g : F).hide ? 'eye' : 'eyeoff', (atRoot ? g : F).hide ? 'Show it again' : 'Hide it', atRoot ? 'In the library' : 'Skipped when you read the gallery', () => { const on = !(atRoot ? g : F).hide; return change(on ? 'Hidden' : 'Shown again', async () => { if (!atRoot) Hide.folder(g, fi, on); else if (on) g.hide = true; else delete g.hide; }, done); }],
-      ['download', 'Save as ZIP', 'The whole gallery, not encrypted', () => exportZip(g)], ['lock', 'Encrypted copy', 'The whole gallery, in a file only your account can open', () => exportOne(g), 'export-one'],
+      ['fileout', 'Save as ZIP', 'The whole gallery, not encrypted', () => exportZip(g)], ['lock', 'Encrypted copy', 'The whole gallery, in a file only your account can open', () => exportOne(g), 'export-one'],
       ['trash', atRoot ? 'Delete this gallery' : 'Delete this folder', `With ${plural(n, 'page')}`, () => askDelete(g, F)]],
     add: () => openAddSheet(g, F) });
 }

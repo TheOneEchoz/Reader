@@ -345,7 +345,7 @@ function scanPairCode(onCode, o = {}) {
   const input = h('input', { class: 'text', id: 'pair-code', placeholder: o.ph || 'Or paste the code here (starts with TKB1)', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   let stream = null, timer = 0, done = false, cams = [], camIdx = 0;
   const stopCam = () => { clearInterval(timer); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
-  const camBtn = h('button', { class: 'btn small', type: 'button', hidden: true, onclick: () => { if (cams.length < 2) return; camIdx = (camIdx + 1) % cams.length; UI.camId = cams[camIdx].deviceId; saveMeta(); startCam(cams[camIdx].deviceId); } }, icon('devices'), 'Switch camera');
+  const camBtn = h('button', { class: 'btn small', type: 'button', hidden: true, onclick: () => { if (cams.length < 2) return; camIdx = (camIdx + 1) % cams.length; UI.camId = cams[camIdx].deviceId; saveMeta(); startCam(cams[camIdx].deviceId); } }, icon('camera'), 'Switch camera');
   /* Read a QR code from a photo or screenshot, for phones whose camera will not focus on it */
   const fromPhoto = h('button', { class: 'btn small ghost', type: 'button', onclick: async () => {
     const [f] = await pickFiles({ accept: 'image/*', multiple: false }); if (!f) return;
@@ -488,7 +488,7 @@ function openDevices() {
         h('p', { class: 'hint', style: 'margin:0' }, 'Remove a device you lost, sold or no longer use: its key stops working, and the others get a new one by themselves.'),
         ...[...Sync.peers.values()].filter(p => p.again && !p.blocked).map(p => h('div', { class: 'banner' }, h('p', { style: 'margin:0 0 8px' }, `“${p.name}” was set up again since it was linked. Is it still yours? Until you say so, it cannot help you reset a password.`), h('button', { class: 'btn small', onclick: async () => { await Sync.trust(p.dev); draw(); } }, 'Yes, link it again'))),
         h('p', { class: 'hint', id: 'can-help', style: 'margin:0' }, (l => l.length ? `Forgot a password? These devices can help each other choose a new one: this one and ${l.join(', ')}.` : 'None of them can help you reset a forgotten password yet. That works once both devices have this version of Tankōbon, or a newer one, and are open and connected at the same time.')(known.filter(([id]) => Links.has(id)).map(x => x[1].name)))) : null,
-      h('div', {}, h('button', { class: 'btn ghost small', id: 'new-key', onclick: () => newLibraryKey() }, icon('lock'), 'Change the library key')),
+      h('div', {}, h('button', { class: 'btn ghost small', id: 'new-key', onclick: () => newLibraryKey() }, icon('key'), 'Change the library key')),
       h('p', { class: 'hint' }, 'Galleries, chapter order, settings and reading progress sync automatically while the app is open on both devices. Pages travel directly between your devices and are encrypted with your library key. The internet is only used for a moment so the devices can find each other.'));
   };
   let detailsOpen = false;

@@ -39,9 +39,9 @@ async function openInstallHelp() {
   const report = out.map(c => `${c.ok ? '✓' : '✗'} ${c.label}`).join('\n') + `\n${location.href}\n${ua}`;
   box.replaceChildren(...[
     isStandalone() ? h('div', { class: 'banner' }, 'You are already using the installed app.') : null,
-    h('ul', { class: 'checks' }, out.map(c => h('li', { class: c.ok ? 'ok' : 'bad' }, h('span', { class: 'mark', 'aria-hidden': 'true' }, c.ok ? '✓' : '✗'),
+    h('ul', { class: 'checks' }, out.map(c => h('li', { class: c.ok ? 'ok' : 'bad' }, h('span', { class: 'mark', 'aria-hidden': 'true' }, icon(c.ok ? 'check' : 'x')),
       h('div', {}, h('b', {}, c.label), c.ok ? null : h('p', { class: 'hint' }, c.fix))))),
-    installEvt ? h('button', { class: 'btn primary', onclick: () => { closeSheet(); doInstall(); } }, icon('plus'), 'Install now') : null,
+    installEvt ? h('button', { class: 'btn primary', onclick: () => { closeSheet(); doInstall(); } }, icon('getapp'), 'Install now') : null,
     h('p', { class: 'hint' }, 'If the first five lines are green, the app can be installed. Open Chrome\'s ⋮ menu and tap "Install and create shortcut" (older Chrome versions call it "Add to home screen" or "Install app"). If Tankōbon is already in your app drawer, it is already installed.'),
     h('div', { class: 'row' }, h('button', { class: 'btn ghost small', onclick: async () => {
       try { await navigator.clipboard.writeText(report); toast('Copied. Paste it in the chat with Claude.'); } catch (e) { pre.hidden = false; toast('Select the text below and copy it.'); }
