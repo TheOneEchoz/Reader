@@ -82,6 +82,18 @@
    "file": "addon-notes.js",
    "size": 11296,
    "sha256": "1bb84fe832862debe7cd9bbebc905c1a72c8244098235b94477365567ecaa988"
+  },
+  "cheats": {
+   "v": 1,
+   "app": 189,
+   "name": "Game variables",
+   "about": "Find and change the numbers of a Flash (.swf) game while it runs, like money, health or score. Needs the Games add-on.",
+   "adds": "A “Game variables” button in Flash games.",
+   "icon": "flow",
+   "new": "The first version.",
+   "file": "addon-cheats.js",
+   "size": 10865,
+   "sha256": "69320b7b148519a01bd66aa097b1bf264ba9364c39857c617a1f28076ad6dfa9"
   }
  }
 }

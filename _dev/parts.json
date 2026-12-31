@@ -6,5 +6,6 @@
  "video": {"files": ["393"], "file": "addon-video.js"},
  "buttons": {"files": ["389", "391", "392"], "file": "addon-buttons.js", "comes": true},
  "site": {"files": ["388"], "file": "addon-site.js"},
- "notes": {"files": ["394"], "file": "addon-notes.js"}
+ "notes": {"files": ["394"], "file": "addon-notes.js"},
+  "cheats": {"files": ["396"], "needs": ["games"], "file": "addon-cheats.js"}
 }
