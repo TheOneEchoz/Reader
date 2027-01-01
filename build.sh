@@ -6,7 +6,7 @@ C=c690edca39a092a2ed2222d040567093545a6858; here=$PWD; mkdir -p /result/logs
 say() { echo "::notice::$*"; }
 bad() { echo "::error::$(echo "$*" | tail -c 3000 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"; }
 apt-get -qq install -y --no-install-recommends wget gnupg build-essential make flex bison gettext pkg-config git python3 curl m4 autoconf automake libtool \
-  ninja-build gperf perl cmake file bzip2 unzip patch rsync bc gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 libegl-dev libgles-dev libexpat1-dev libffi-dev libxml2-dev util-linux procps cpio > /tmp/apt.log 2>&1 || { bad "tools: $(tail -5 /tmp/apt.log)"; exit 1; }
+  ninja-build gperf perl cmake file bzip2 unzip patch rsync bc gcc-multilib g++-multilib gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 gcc-mingw-w64-i686 g++-mingw-w64-i686 libfreetype-dev libegl-dev libgles-dev libexpat1-dev libffi-dev libxml2-dev util-linux procps cpio > /tmp/apt.log 2>&1 || { bad "tools: $(tail -5 /tmp/apt.log)"; exit 1; }
 wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor > /usr/share/keyrings/llvm.gpg
 echo "deb [signed-by=/usr/share/keyrings/llvm.gpg] https://apt.llvm.org/bookworm/ llvm-toolchain-bookworm-22 main" > /etc/apt/sources.list.d/llvm.list
 { apt-get -qq update && apt-get -qq install -y --no-install-recommends clang-22 lld-22 llvm-22 llvm-22-dev libclang-22-dev zlib1g-dev libzstd-dev; } > /tmp/apt.log 2>&1 || { bad "clang: $(tail -5 /tmp/apt.log)"; exit 1; }
