@@ -93,6 +93,21 @@ exports.lists = () => {
 // the trap is a minigame that takes one of three lives each time it goes wrong, and the code for that leads on when none is left.
 exports.chat = () => { // a talk that goes on through four scenes, each with its own button, all more or less in the same place; the last one is somewhere else
   const B = (id, l) => button(id, 1, GO(l)), at = [[50, 50], [70, 58], [40, 62], [66, 44], [400, 300]]; return pack(8, [shape(1, 60, 40, [230, 190, 60]), ...at.map((_, i) => B(10 + i, i < 4 ? 'talk' + (i + 1) : 'fin')), tag(9, Buffer.from([30, 40, 60])), ...at.flatMap(([x, y], i) => [label('talk' + i), code(STOP), i ? del(1) : [], put(10 + i, 1, x, y), show()]), label('fin'), code(STOP), del(1), show(), tag(0)], 6); };
+// Things that go on by themselves: a clock that counts all the time and that the game asks about, and a gate that opens for a moment every three seconds. Behind the first gate is a second one, open for a shorter time, after a walk of two seconds
+exports.timed = () => {
+  const B = (id, ...c) => button(id, 1, cat(...c)), root = l => cat(P('_root'), 0x20, GO(l, true), 0x8b, u16(1), 0), door = (id, b, from, to) => sprite(id, 90, ...Array.from({ length: 90 }, (_, i) => [i === from ? put(b, 1, 0, 0) : i === to ? del(1) : [], show()]));
+  return pack(8, [tag(69, u32(0)), shape(1, 90, 50, [230, 190, 60]), B(10, GO('gate')), B(11, IF(cat(ATLEAST('_root.clock', 100000), 0x12), root('walk'))), B(12, IF(ATLEAST('_root.clock', 1), root('prize'))), B(13, GO('side')), B(14, GO('start')), sprite(20, 2, tag(12, P('_root.clock', '_root.clock'), 0x1c, P(1), 0x47, 0x1d, 0), show(), show()), door(21, 11, 50, 80), door(22, 12, 30, 48), tag(9, Buffer.from([30, 40, 60])),
+    label('start'), code(SET('clock', P(0)), STOP), put(20, 9, 0, 0), put(10, 1, 50, 50), put(13, 2, 200, 50), show(), label('side'), code(STOP), del(1), del(2), put(14, 1, 50, 200), show(),
+    label('gate'), code(STOP), del(1), del(2), put(21, 1, 400, 300), show(), label('walk'), del(1), ...Array.from({ length: 60 }, show), label('inner'), code(STOP), put(22, 1, 60, 300), show(), label('prize'), code(STOP), del(1), show(), tag(0)], 65);
+};
+// Timed things that have nothing to do with the way: a prize that blinks, a clock, and a guard who throws you out of the hall after five seconds
+exports.busy = () => {
+  const B = (id, ...c) => button(id, 1, cat(...c)), root = l => cat(P('_root'), 0x20, GO(l), 0x8b, u16(1), 0);
+  return pack(8, [tag(69, u32(0)), shape(1, 90, 50, [230, 190, 60]), B(10, GO('hall')), B(11, GO('room')), B(12, P('_root.coins', '_root.coins'), 0x1c, P(1), 0x47, 0x1d), B(13, GO('end')), sprite(20, 2, tag(12, P('_root.clock', '_root.clock'), 0x1c, P(1), 0x47, 0x1d, 0), show(), show()),
+    sprite(21, 90, ...Array.from({ length: 90 }, (_, i) => [i === 40 ? put(12, 1, 0, 0) : i === 60 ? del(1) : [], show()])), sprite(22, 151, ...Array.from({ length: 150 }, show), tag(12, root('street'), 0), show()), tag(9, Buffer.from([30, 40, 60])),
+    label('start'), code(SET('clock', P(0)), SET('coins', P(0)), STOP), put(20, 9, 0, 0), put(10, 1, 50, 50), show(), label('hall'), code(STOP), del(1), put(11, 1, 250, 50), put(21, 2, 50, 300), put(22, 3, 0, 0), show(), label('street'), code(STOP), del(1), del(2), del(3), put(10, 1, 400, 300), show(),
+    label('room'), code(STOP), del(1), del(2), del(3), put(13, 1, 50, 180), put(21, 2, 300, 300), show(), label('end'), code(STOP), del(1), del(2), show(), tag(0)], 5);
+};
 exports.trials = () => {
   const B = (id, ...c) => button(id, 1, cat(...c)), ev = (f, ...c) => { c = cat(...c, 0); return cat(u16(0), u32(f), u32(f), u32(c.length), c, u32(0)); }, putEv = (id, d, x, y, e) => tag(26, 2 | 4 | 128, u16(d), u16(id), at(x, y), e), R = n => cat(P('_root'), 0x1c, P(n), 0x4e), RS = (n, v) => cat(P('_root'), 0x1c, P(n), v, 0x4f), see = v => cat(R('open'), P('_visible'), P(v), 0x4f), clear = [1, 2, 3, 4, 5, 11].map(del);
   const or = (a, b) => cat(a, 0x4c, 0x9d, u16(2), u16(b.length + 1), 0x17, b), fn = (name, ...body) => { body = cat(...body); return cat(0x9b, u16(z(name).length + 4), z(name), u16(0), u16(body.length), body); }, hit = cat(P('_root.wall', 1), V('this'), P('hitTest'), 0x52), low = cat(R('heat'), P(100), 0x48);
