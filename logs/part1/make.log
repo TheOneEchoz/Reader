@@ -1,10 +1,16 @@
 GEX_SRC_SEED= /src/scripts/fetch-pinned.sh --worktree https://github.com/MercuryWorkshop/wine-wasm.git da370414704fe2843da690f36706b898b61cc7e8 /root/.cache/gex/mirror/wine64.git /root/.cache/gex/src/wine64-da370414704f
-fetch-pinned: fetching da370414704fe2843da690f36706b898b61cc7e8 from https://github.com/MercuryWorkshop/wine-wasm.git
-fetch-pinned: /root/.cache/gex/src/wine64-da370414704f
 make -s musl64-src
-fetch-pinned: fetching d18ccf68d0027ba752071b109d5bd08d89a4f7aa from https://github.com/MercuryWorkshop/musl-wasm64.git
-fetch-pinned: /root/.cache/gex/src/musl64-d18ccf68d002
 mkdir -p /src/out && rm -rf /src/out/sysroot64-d18ccf68d002.tmp
 JOBS=4 nice -n 10 /src/toolchain/sysroot/build64.sh /src/out/sysroot64-d18ccf68d002.tmp /root/.cache/gex/src/musl64-d18ccf68d002 > /src/out/sysroot64-d18ccf68d002.log 2>&1 || { tail -5 /src/out/sysroot64-d18ccf68d002.log; exit 1; }
-cp: cannot stat '/usr/include/asm': No such file or directory
-make: *** [Makefile:193: /src/out/sysroot64-d18ccf68d002/.done] Error 1
+rm -rf /src/out/sysroot64-d18ccf68d002 && mv /src/out/sysroot64-d18ccf68d002.tmp /src/out/sysroot64-d18ccf68d002 && touch /src/out/sysroot64-d18ccf68d002/.done
+/src/out/sysroot64-d18ccf68d002/sysroot
+GEX_WASM64_SYSROOT=/src/out/sysroot64-d18ccf68d002/sysroot JOBS=4 \
+  /src/wine/dist.sh /root/.cache/gex/src/wine64-da370414704f /root/.cache/gex/wine64 > /src/out/wine-x64.env
+wine64-dist: no 32-bit sysroot or libraries: making them (make -C wine sysroot deps, log /root/.cache/gex/wine64/wine32-deps.log)
+wine64-dist: the 32-bit sysroot or libraries failed: /root/.cache/gex/wine64/wine32-deps.log
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+llvm-ar: error: absvdi2.o: No such file or directory
+make[1]: *** [Makefile:124: /root/.cache/gex/wine32/sysroot-694e1f95271a-3ecb139b5b/.done] Error 1
+make[1]: Leaving directory '/src/wine'
+make: *** [Makefile:221: wine-x64] Error 1

@@ -1,0 +1,12 @@
+make[1]: Entering directory '/src/wine'
+GEX_SRC_SEED= /src/wine/../scripts/fetch-pinned.sh https://github.com/MercuryWorkshop/musl-wasm.git 694e1f95271a7f9cc964998acf497978dcd77b03 /root/.cache/gex/wine32/mirror/musl.git /root/.cache/gex/wine32/src/musl-694e1f95271a
+fetch-pinned: fetching 694e1f95271a7f9cc964998acf497978dcd77b03 from https://github.com/MercuryWorkshop/musl-wasm.git
+fetch-pinned: /root/.cache/gex/wine32/src/musl-694e1f95271a
+JOBS=4 nice -n 19 /src/wine/../toolchain/sysroot/build32.sh /root/.cache/gex/wine32/sysroot-694e1f95271a-3ecb139b5b /root/.cache/gex/wine32/src/musl-694e1f95271a > /root/.cache/gex/wine32/sysroot-694e1f95271a-3ecb139b5b.log 2>&1 || { tail -5 /root/.cache/gex/wine32/sysroot-694e1f95271a-3ecb139b5b.log; exit 1; }
+/usr/include/limits.h:26:10: fatal error: 'bits/libc-header-start.h' file not found
+   26 | #include <bits/libc-header-start.h>
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+llvm-ar: error: absvdi2.o: No such file or directory
+make[1]: *** [Makefile:124: /root/.cache/gex/wine32/sysroot-694e1f95271a-3ecb139b5b/.done] Error 1
+make[1]: Leaving directory '/src/wine'
