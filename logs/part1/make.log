@@ -7,10 +7,11 @@ rm -rf /src/out/sysroot64-d18ccf68d002 && mv /src/out/sysroot64-d18ccf68d002.tmp
 GEX_WASM64_SYSROOT=/src/out/sysroot64-d18ccf68d002/sysroot JOBS=4 \
   /src/wine/dist.sh /root/.cache/gex/src/wine64-da370414704f /root/.cache/gex/wine64 > /src/out/wine-x64.env
 wine64-dist: no 32-bit sysroot or libraries: making them (make -C wine sysroot deps, log /root/.cache/gex/wine64/wine32-deps.log)
-wine64-dist: the 32-bit sysroot or libraries failed: /root/.cache/gex/wine64/wine32-deps.log
-      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~
-1 error generated.
-llvm-ar: error: absvdi2.o: No such file or directory
-make[1]: *** [Makefile:124: /root/.cache/gex/wine32/sysroot-694e1f95271a-3ecb139b5b/.done] Error 1
-make[1]: Leaving directory '/src/wine'
+wine64-dist: tools (88719486ead0)
+wine64-dist: tools-88719486ead0 failed: /root/.cache/gex/wine64/tools-88719486ead0.log
+checking whether gcc -m32 works... no
+configure: error: Cannot build a 32-bit program, you need to install 32-bit development libraries.
+make[1]: Entering directory '/root/.cache/gex/wine64/tools-88719486ead0'
+make[1]: *** No rule to make target '__tooldeps__'.  Stop.
+make[1]: Leaving directory '/root/.cache/gex/wine64/tools-88719486ead0'
 make: *** [Makefile:221: wine-x64] Error 1

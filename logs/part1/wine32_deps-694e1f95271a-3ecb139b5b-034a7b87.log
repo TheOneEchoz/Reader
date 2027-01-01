@@ -1,0 +1,9 @@
+wine32/dl: https://downloads.sourceforge.net/project/freetype/freetype2/2.13.3/freetype-2.13.3.tar.xz
+wine32/dl: https://gitlab.freedesktop.org/wayland/wayland/-/releases/1.23.1/downloads/wayland-1.23.1.tar.xz
+wine32/dl: https://download.gnome.org/sources/libxml2/2.12/libxml2-2.12.9.tar.xz
+wine32/dl: https://xkbcommon.org/download/libxkbcommon-1.7.0.tar.xz
+wine32/dl: https://files.pythonhosted.org/packages/py3/m/meson/meson-1.5.2-py3-none-any.whl
+wine32/dl: https://ftp.gnu.org/gnu/nettle/nettle-3.10.1.tar.gz
+wine32/dl: https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.9.tar.xz
+wine32/dl: https://curl.se/ca/cacert-2026-08-13.pem
+wine32/deps: /root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install

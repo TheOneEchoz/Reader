@@ -1,0 +1,22 @@
+checking build system type... x86_64-pc-linux-gnu
+checking host system type... x86_64-pc-linux-gnu
+checking for gcc... gcc
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... no
+checking for suffix of object files... o
+checking whether the compiler supports GNU C... yes
+checking whether gcc accepts -g... yes
+checking for gcc option to enable C23 features... unsupported
+checking for gcc option to enable C11 features... none needed
+checking for g++... g++
+checking whether the compiler supports GNU C++... yes
+checking whether g++ accepts -g... yes
+checking for cpp... cpp
+checking for ld... ld
+checking whether gcc -m32 works... no
+configure: error: Cannot build a 32-bit program, you need to install 32-bit development libraries.
+make[1]: Entering directory '/root/.cache/gex/wine64/tools-88719486ead0'
+make[1]: *** No rule to make target '__tooldeps__'.  Stop.
+make[1]: Leaving directory '/root/.cache/gex/wine64/tools-88719486ead0'

@@ -1,0 +1,123 @@
+checking build system type... x86_64-pc-linux-muslx32
+checking host system type... wasm32-unknown-linux-musl
+checking for -R flag... using -Wl,-rpath,
+Searching for libraries
+checking /root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/lib... added
+checking /usr/local/lib... added
+checking /sw/local/lib... not found
+checking /sw/lib... not found
+checking /usr/gnu/lib... not found
+checking /opt/gnu/lib... not found
+checking /sw/gnu/lib... not found
+checking /usr/freeware/lib... not found
+checking /usr/pkg/lib... not found
+checking for wasm32-unknown-linux-musl-gcc... /src/wine/wcc
+checking whether the C compiler works... yes
+checking for C compiler default output file name... a.out
+checking for suffix of executables... 
+checking whether we are cross compiling... yes
+checking for suffix of object files... o
+checking whether the compiler supports GNU C... yes
+checking whether /src/wine/wcc accepts -g... yes
+checking for /src/wine/wcc option to enable C11 features... none needed
+checking for ifunc support... no
+checking for wasm32-unknown-linux-musl-g++... no
+checking for wasm32-unknown-linux-musl-c++... no
+checking for wasm32-unknown-linux-musl-gpp... no
+checking for wasm32-unknown-linux-musl-aCC... no
+checking for wasm32-unknown-linux-musl-CC... no
+checking for wasm32-unknown-linux-musl-cxx... no
+checking for wasm32-unknown-linux-musl-cc++... no
+checking for wasm32-unknown-linux-musl-cl.exe... no
+checking for wasm32-unknown-linux-musl-FCC... no
+checking for wasm32-unknown-linux-musl-KCC... no
+checking for wasm32-unknown-linux-musl-RCC... no
+checking for wasm32-unknown-linux-musl-xlC_r... no
+checking for wasm32-unknown-linux-musl-xlC... no
+checking for wasm32-unknown-linux-musl-clang++... no
+checking for g++... g++
+configure: WARNING: using cross tools not prefixed with host triplet
+checking whether the compiler supports GNU C++... yes
+checking whether g++ accepts -g... yes
+checking for g++ option to enable C++11 features... none needed
+checking if LD -Wl,--version-script works... no
+checking whether make sets $(MAKE)... yes
+checking for wasm32-unknown-linux-musl-ranlib... no
+checking for ranlib... ranlib
+checking for wasm32-unknown-linux-musl-nm... no
+checking for nm... nm
+checking for wasm32-unknown-linux-musl-objdump... no
+checking for objdump... objdump
+checking for wasm32-unknown-linux-musl-ar... no
+checking for ar... ar
+checking for a BSD-compatible install... /usr/bin/install -c
+checking for a race-free mkdir -p... /usr/bin/mkdir -p
+checking whether ln -s works... yes
+checking build system compiler gcc... yes
+checking for build system executable suffix... 
+checking if valgrind is working... no
+checking for an ANSI C-conforming const... yes
+checking for inline... inline
+checking how to run the C preprocessor... /src/wine/wcc -E
+checking for grep that handles long lines and -e... /usr/bin/grep
+checking for egrep... /usr/bin/grep -E
+checking for uid_t in sys/types.h... yes
+checking for stdio.h... yes
+checking for stdlib.h... yes
+checking for string.h... yes
+checking for inttypes.h... yes
+checking for stdint.h... yes
+checking for strings.h... yes
+checking for sys/stat.h... yes
+checking for sys/types.h... yes
+checking for unistd.h... yes
+checking for size_t... yes
+checking size of long... 4
+checking size of size_t... 4
+checking for openssl/evp.h... no
+checking for valgrind/memcheck.h... no
+checking for dlfcn.h... yes
+checking for dlopen in -ldl... yes
+checking for working alloca.h... yes
+checking for alloca... yes
+checking for malloc.h... yes
+checking for secure_getenv... yes
+checking for getline... yes
+checking for elf_aux_info... no
+checking whether byte ordering is bigendian... no
+checking for __builtin_bswap64... yes
+checking for __attribute__... yes
+checking for fcntl file locking... yes
+checking for mini-gmp limb size... 32 bits
+checking CCPIC... -fpic
+checking if Intel CET is enabled... no
+checking for m4... /usr/bin/m4
+checking for library containing clock_gettime... none required
+configure: creating ./config.status
+config.status: creating config.make
+config.status: creating config.m4
+config.status: creating Makefile
+config.status: creating version.h
+config.status: creating tools/Makefile
+config.status: creating testsuite/Makefile
+config.status: creating examples/Makefile
+config.status: creating nettle.pc
+config.status: creating hogweed.pc
+config.status: creating libnettle.map
+config.status: creating libhogweed.map
+config.status: creating config.h
+configure: summary of build options:
+
+  Version:           nettle 3.10.1
+  Host type:         wasm32-unknown-linux-musl
+  ABI:               standard
+  Assembly files:    none
+  Install prefix:    /root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install
+  Library directory: /root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/lib
+  Compiler:          /src/wine/wcc
+  Static libraries:  yes
+  Shared libraries:  no
+  Public key crypto: yes
+  Using mini-gmp:    yes
+  Documentation:     no
+
