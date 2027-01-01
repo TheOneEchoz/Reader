@@ -1,0 +1,26 @@
+// The made-up Flash games of the variables' test, written by hand.
+// The later kind (ActionScript 3): class Main paints the screen in the colour of its private score. It also has a protected lives, an internal gold, a public title and static best, and a private hero with a private hp.
+const zlib = require('zlib'), u30 = n => { const o = []; n >>>= 0; do { let b = n & 127; n >>>= 7; if (n) b |= 128; o.push(b); } while (n); return o; };
+exports.game3 = ({ packed = true } = {}) => {
+  const S = [''], I = [0], N = [null], M = [null], str = s => { let i = S.indexOf(s, 1); return i > 0 ? i : S.push(s) - 1; }, int = v => { const i = I.indexOf(v, 1); return i > 0 ? i : I.push(v) - 1; }, nsp = (k, s, own) => { let i = own ? -1 : N.findIndex(x => x && x[0] === k && x[1] === s); return i > 0 ? i : N.push([k, s]) - 1; };
+  const Q = (n, name) => { const i = M.findIndex(x => x && x[0] === n && x[1] === name); return u30(i > 0 ? i : M.push([n, name]) - 1); }, pub = nsp(0x16, ''), pkg = nsp(0x16, 'game'), pM = nsp(5, 'game:Main'), pP = nsp(5, 'game:Player', true), prot = nsp(0x18, 'game:Main'), inn = nsp(0x17, 'game'), fd = nsp(0x16, 'flash.display'), P = n => Q(pub, n);
+  const Main = Q(pkg, 'Main'), Player = Q(pkg, 'Player'), score = Q(pM, 'score'), lives = Q(prot, 'lives'), gold = Q(inn, 'gold'), hero = Q(pM, 'hero'), bag = Q(pM, 'bag'), tick = Q(pM, 'tick'), info = Q(pM, 'info'), iT = P('int'), nT = P('Number'), sT = P('String'), bT = P('Boolean');
+  const slot = (n, t, v, k) => [...n, 0, 0, ...t, ...(v == null ? [0] : [...u30(v), k])], body = (m, c, l = 3) => [m, 8, l, 0, 8, ...u30(c.length), ...c, 0, 0], g = P('graphics');
+  const ctorM = [0xd0, 0x30, 0xd0, 0x49, 0, 0xd0, 0x5d, ...Player, 0x4a, ...Player, 0, 0x61, ...hero, 0xd0, 0x24, 5, 0x24, 6, 0x56, 2, 0x61, ...bag, 0xd0, 0x2c, ...u30(str('coins')), 0x24, 7, 0x55, 1, 0x61, ...info, 0xd0, 0x2c, ...u30(str('enterFrame')), 0xd0, 0x66, ...tick, 0x4f, ...P('addEventListener'), 2, 0x47];
+  const tickC = [0xd0, 0x30, 0xd0, 0x66, ...g, 0xd0, 0x66, ...score, 0x4f, ...P('beginFill'), 1, 0xd0, 0x66, ...g, 0x24, 0, 0x24, 0, 0x25, ...u30(550), 0x25, ...u30(400), 0x4f, ...P('drawRect'), 4, 0xd0, 0x66, ...g, 0x4f, ...P('endFill'), 0, 0x47];
+  const Spr = Q(fd, 'Sprite'), Obj = P('Object'), scr = [0xd0, 0x30, 0x5d, ...Player, 0x60, ...Obj, 0x30, 0x60, ...Obj, 0x58, 1, 0x1d, 0x68, ...Player, 0x5d, ...Main, 0x60, ...Spr, 0x30, 0x60, ...Spr, 0x58, 0, 0x1d, 0x68, ...Main, 0x47];
+  const inst = [2, ...Main, ...Spr, 1 | 2 | 8, ...u30(prot), 0, 0, 8, ...slot(score, iT, int(255), 3), ...slot(lives, iT, int(3), 3), ...slot(gold, nT), ...slot(P('title'), sT, str('Hero'), 1), ...slot(hero, [0]), ...slot(bag, [0]), ...slot(info, [0]), ...tick, 1, 0, 1,
+    ...Player, ...Obj, 1, 0, 2, 2, ...slot(Q(pP, 'hp'), iT, int(40), 3), ...slot(P('dead'), bT, 10, 10)], cls = [3, 1, ...slot(P('best'), iT, int(9000), 3), 5, 0];
+  const meth = [6, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], rest = [...meth, 0, ...inst, ...cls, 1, 4, 2, ...Main, 4, 0, 0, ...Player, 4, 0, 1, 6, ...body(5, [0x47]), ...body(0, ctorM), ...body(1, tickC), ...body(2, [0xd0, 0x30, 0xd0, 0x49, 0, 0x47]), ...body(3, [0x47]), ...body(4, scr)];
+  N.forEach(x => x && str(x[1])); M.forEach(x => x && str(x[1]));
+  const abc = [16, 0, 46, 0, ...u30(I.length), ...I.slice(1).flatMap(u30), 0, 0, ...u30(S.length), ...S.slice(1).flatMap(s => [...u30(Buffer.byteLength(s)), ...Buffer.from(s)]), ...u30(N.length), ...N.slice(1).flatMap(([k, s]) => [k, ...u30(str(s))]), 0, ...u30(M.length), ...M.slice(1).flatMap(([n, s]) => [7, ...u30(n), ...u30(str(s))]), ...rest];
+  const u16 = n => [n & 255, n >> 8 & 255], u32 = n => [...u16(n), ...u16(n >>> 16)], tag = (id, b) => [...u16(id << 6 | 63), ...u32(b.length), ...b];
+  const all = Buffer.from([0x78, 0, 5, 0x5f, 0, 0, 0x0f, 0xa0, 0, 0, 24, 1, 0, ...tag(69, [8, 0, 0, 0]), ...tag(82, [1, 0, 0, 0, 0, ...abc]), ...tag(76, [1, 0, 0, 0, ...Buffer.from('game.Main'), 0]), ...tag(1, []), ...tag(0, [])]);
+  return Buffer.concat([Buffer.from([packed ? 0x43 : 0x46, 0x57, 0x53, 15, ...u32(all.length + 8)]), packed ? zlib.deflateSync(all) : all]);
+};
+
+// The earlier kind (ActionScript 1): score, player, alive, and a hero with hp and a bag, on the main timeline.
+const b16 = n => Buffer.from([n & 255, n >> 8 & 255]), b32 = n => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; }, cat = (...a) => Buffer.concat(a.map(x => typeof x === 'number' ? Buffer.from([x]) : x)), str = s => cat(Buffer.from(s), 0);
+const push = v => { const d = typeof v === 'number' ? cat(7, b32(v)) : typeof v === 'boolean' ? cat(5, +v) : cat(0, str(v)); return cat(0x96, b16(d.length), d); }, get = n => cat(push(n), 0x1c), set = (n, v) => cat(push(n), v, 0x1d), tag = (id, b) => cat(b16(id << 6 | 63), b32(b.length), b);
+exports.game2 = (ver = 6) => { const code = cat(set('score', push(120)), set('player', push('Ann')), set('alive', push(true)), set('hero', cat(push('hp'), push(30), push('bag'), push(4), push(5), push(2), 0x42, push(2), 0x43)), 0);
+  const body = cat(Buffer.from([0x78, 0, 5, 0x5f, 0, 0, 0x0f, 0xa0, 0]), b16(24 << 8), b16(1), ver >= 8 ? tag(69, b32(0)) : Buffer.alloc(0), tag(9, Buffer.from([220, 40, 60])), tag(12, code), tag(1, Buffer.alloc(0)), tag(0, Buffer.alloc(0))); return cat(Buffer.from('FWS'), ver, b32(body.length + 8), body); };

@@ -84,16 +84,16 @@
    "sha256": "1bb84fe832862debe7cd9bbebc905c1a72c8244098235b94477365567ecaa988"
   },
   "cheats": {
-   "v": 1,
+   "v": 2,
    "app": 189,
    "name": "Game variables",
-   "about": "Find and change the numbers of a Flash (.swf) game while it runs, like money, health or score. Needs the Games add-on.",
-   "adds": "A “Game variables” button in Flash games.",
-   "icon": "flow",
-   "new": "The first version.",
+   "about": "See the variables of a game with their names, like money, health or score, and change them while you play. Works with Flash, RPG Maker, Ren'Py and games made as web pages. Needs the Games add-on.",
+   "adds": "A list button in games: a small window with every variable, a box to change it, a lock to keep it, and filters.",
+   "icon": "tune",
+   "new": "A list of the game's variables with their names, each with a box to change it, a lock and filters. Also for RPG Maker, Ren'Py and web games",
    "file": "addon-cheats.js",
-   "size": 10865,
-   "sha256": "69320b7b148519a01bd66aa097b1bf264ba9364c39857c617a1f28076ad6dfa9"
+   "size": 58363,
+   "sha256": "f9e67090ca7d712e462698bfdaeab987a270ea135823faeedca054eb53491309"
   }
  }
 }
