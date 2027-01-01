@@ -91,6 +91,8 @@ exports.lists = () => {
 };
 // What a guide could read wrongly. In the forge the heat creeps up in small parts, and a button is only to be seen at 100; the gate opens for 3, 4 or 5 people met (one "or" after the other), but not for more;
 // the trap is a minigame that takes one of three lives each time it goes wrong, and the code for that leads on when none is left.
+exports.chat = () => { // a talk that goes on through four scenes, each with its own button, all more or less in the same place; the last one is somewhere else
+  const B = (id, l) => button(id, 1, GO(l)), at = [[50, 50], [70, 58], [40, 62], [66, 44], [400, 300]]; return pack(8, [shape(1, 60, 40, [230, 190, 60]), ...at.map((_, i) => B(10 + i, i < 4 ? 'talk' + (i + 1) : 'fin')), tag(9, Buffer.from([30, 40, 60])), ...at.flatMap(([x, y], i) => [label('talk' + i), code(STOP), i ? del(1) : [], put(10 + i, 1, x, y), show()]), label('fin'), code(STOP), del(1), show(), tag(0)], 6); };
 exports.trials = () => {
   const B = (id, ...c) => button(id, 1, cat(...c)), ev = (f, ...c) => { c = cat(...c, 0); return cat(u16(0), u32(f), u32(f), u32(c.length), c, u32(0)); }, putEv = (id, d, x, y, e) => tag(26, 2 | 4 | 128, u16(d), u16(id), at(x, y), e), R = n => cat(P('_root'), 0x1c, P(n), 0x4e), RS = (n, v) => cat(P('_root'), 0x1c, P(n), v, 0x4f), see = v => cat(R('open'), P('_visible'), P(v), 0x4f), clear = [1, 2, 3, 4, 5, 11].map(del);
   const or = (a, b) => cat(a, 0x4c, 0x9d, u16(2), u16(b.length + 1), 0x17, b), fn = (name, ...body) => { body = cat(...body); return cat(0x9b, u16(z(name).length + 4), z(name), u16(0), u16(body.length), body); }, hit = cat(P('_root.wall', 1), V('this'), P('hitTest'), 0x52), low = cat(R('heat'), P(100), 0x48);
