@@ -90,15 +90,15 @@
    "sha": "1e4f225f5fe28f7cb66419e9411f564dc7b64fa447e63d6786fa2a32d103523b"
   },
   "guide": {
-   "v": 3,
+   "v": 4,
    "base": 0,
    "name": "Guide",
    "about": "For Flash games where you find your way by trial and error. Choose a scene, or let it pick a new one, and an arrow shows where to click, how long to wait and how much money or other things to collect. It reads the game and works out the way by itself. For now only for the earlier kind of Flash games. Needs the Games add-on.",
    "adds": "A signpost button in Flash games: a small window with pictures of the scenes you have seen, and an arrow that leads you to the one you choose.",
    "icon": "finger",
-   "new": "Works with Flash games made into an .exe, and keeps the scenes you have seen when you change the game for a newer version",
+   "new": "When there is no way to a scene, it says why: nothing leads there, a value that is not right, something to type, or not enough time. If there is a way from the beginning, one press restarts the game and goes there. Scenes without a picture say what the symbol means.",
    "app": 189,
-   "sha": "daab82e59210795ee68b4401b721e3630a6887d9cb35d1e6c8f42f9e74cbc3c9"
+   "sha": "24de8caec152dc782c3ccff69848ef09c2bf12d8ec761466b774ad9870adbd01"
   }
  }
 }

@@ -51,3 +51,11 @@ exports.awkward = (ver = 8) => {
     label('end'), code(STOP), del(1), del(2), show(), tag(0)], 6 + 241);
 };
 const SM_ = (o, k, v) => cat(V(o), P(k), v, 0x4f);
+// A game where scenes cannot be reached, each for its own reason: the gem has to be taken before going down the lane, from which nothing leads back; nothing changes "power"; "score" never gets to 100; "code" has to be typed; and nothing leads to "lost". endless: a value that goes down for ever, so that a search never comes to its end.
+exports.reasons = (endless, ver = 8) => {
+  const B = (id, ...c) => button(id, 1, cat(...c)), box = tag(37, u16(30), rect(90, 30), 0x04, 0, Buffer.from([255, 255, 255, 255]), z('code')), clear = [1, 2, 3, 4, 5, 6].map(del);
+  return pack(ver, [tag(69, u32(0)), shape(1, 90, 50, [230, 190, 60]), box, B(10, SET('gem', P(true))), B(11, GO('lane')), B(12, IF(IS('gem', true), GO('vault'))), B(13, IF(IS('power', 9), GO('attic'))), B(14, IF(ATLEAST('score', 100), GO('roof'))), B(15, IF(IS('code', 'owl'), GO('cell'))), B(16, ADD('score', -1)), tag(9, Buffer.from([30, 40, 60])),
+    label('one'), code(SET('gem', P(false)), SET('score', P(5)), STOP), put(10, 1, 50, 50), put(11, 2, 200, 50), show(),
+    label('lane'), code(STOP), clear, put(12, 1, 50, 50), put(13, 2, 200, 50), put(14, 3, 350, 50), put(15, 4, 50, 200), put(30, 5, 200, 200), endless ? put(16, 6, 350, 200) : [], show(),
+    ...['vault', 'attic', 'roof', 'cell', 'lost'].flatMap(l => [label(l), code(STOP), clear, show()]), tag(0)], 7);
+};
