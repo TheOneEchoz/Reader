@@ -108,6 +108,13 @@ exports.busy = () => {
     label('start'), code(SET('clock', P(0)), SET('coins', P(0)), STOP), put(20, 9, 0, 0), put(10, 1, 50, 50), show(), label('hall'), code(STOP), del(1), put(11, 1, 250, 50), put(21, 2, 50, 300), put(22, 3, 0, 0), show(), label('street'), code(STOP), del(1), del(2), del(3), put(10, 1, 400, 300), show(),
     label('room'), code(STOP), del(1), del(2), del(3), put(13, 1, 50, 180), put(21, 2, 300, 300), show(), label('end'), code(STOP), del(1), del(2), show(), tag(0)], 5);
 };
+// Things that take their time: a film of eight seconds in which nothing can be done, then a hall where a third button is only there after thirty seconds of looking on; leaving the hall starts that time again. Behind it a second film, in which a button to skip it comes after three seconds
+exports.late = () => {
+  const B = (id, l) => button(id, 1, cat(P('_root'), 0x20, GO(l, l.startsWith('film')), 0x8b, u16(1), 0)), film = n => Array.from({ length: n }, show);
+  return pack(8, [tag(69, u32(0)), shape(1, 90, 50, [230, 190, 60]), B(10, 'film1'), B(11, 'side'), B(12, 'hall'), B(13, 'garden'), B(14, 'film2'), B(15, 'end'), sprite(20, 901, ...film(900), put(14, 1, 0, 0), code(STOP), show()), tag(9, Buffer.from([30, 40, 60])),
+    label('start'), code(STOP), put(10, 1, 50, 50), show(), label('film1'), del(1), ...film(240), label('hall'), code(STOP), del(1), del(2), put(11, 1, 50, 50), put(13, 2, 200, 50), put(20, 3, 400, 300), show(),
+    label('side'), code(STOP), del(1), del(2), del(3), put(12, 1, 50, 200), show(), label('garden'), code(STOP), del(1), del(2), del(3), put(12, 1, 50, 200), show(), label('film2'), del(1), del(2), del(3), ...film(90), put(15, 1, 300, 100), ...film(200), label('over'), code(STOP), del(1), show(), label('end'), code(STOP), del(1), show(), tag(0)], 7);
+};
 exports.trials = () => {
   const B = (id, ...c) => button(id, 1, cat(...c)), ev = (f, ...c) => { c = cat(...c, 0); return cat(u16(0), u32(f), u32(f), u32(c.length), c, u32(0)); }, putEv = (id, d, x, y, e) => tag(26, 2 | 4 | 128, u16(d), u16(id), at(x, y), e), R = n => cat(P('_root'), 0x1c, P(n), 0x4e), RS = (n, v) => cat(P('_root'), 0x1c, P(n), v, 0x4f), see = v => cat(R('open'), P('_visible'), P(v), 0x4f), clear = [1, 2, 3, 4, 5, 11].map(del);
   const or = (a, b) => cat(a, 0x4c, 0x9d, u16(2), u16(b.length + 1), 0x17, b), fn = (name, ...body) => { body = cat(...body); return cat(0x9b, u16(z(name).length + 4), z(name), u16(0), u16(body.length), body); }, hit = cat(P('_root.wall', 1), V('this'), P('hitTest'), 0x52), low = cat(R('heat'), P(100), 0x48);
