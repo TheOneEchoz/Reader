@@ -1,0 +1,1 @@
+const z=require('zlib'),fs=require('fs');const [,,a,b,l]=process.argv;const t=Date.now(),o=z.zstdCompressSync(fs.readFileSync(a),{params:{[z.constants.ZSTD_c_compressionLevel]:+l||19,[z.constants.ZSTD_c_windowLog]:25,[z.constants.ZSTD_c_nbWorkers]:6}});fs.writeFileSync(b,o);console.log(b,(o.length/1e6).toFixed(1),'MB',Date.now()-t,'ms')

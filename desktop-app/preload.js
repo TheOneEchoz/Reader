@@ -12,6 +12,9 @@ ipcRenderer.on('app:progress', (e, d, t) => { if (appProg) appProg(d, t); });
 ipcRenderer.on('lan:progress', (e, d, t) => { if (lanProg) lanProg(d, t); });
 ipcRenderer.on('upd:progress', (e, i, n) => { if (progress) progress(i, n); });
 contextBridge.exposeInMainWorld('TkbDesktop', {
+  winPut: (name, data) => ipcRenderer.invoke('win:put', name, data), // the player of Windows games (see main.js)
+  winHas: () => ipcRenderer.invoke('win:has'),
+  winClear: () => ipcRenderer.invoke('win:clear'),
   libInfo: () => ipcRenderer.invoke('lib:info'),
   write: (rel, data) => ipcRenderer.invoke('lib:write', rel, data),
   mkdir: rel => ipcRenderer.invoke('lib:mkdir', rel),

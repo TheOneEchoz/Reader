@@ -1,5 +1,15 @@
 [
  {
+  "v": 190,
+  "name": "1.24.0-beta.36",
+  "date": "2027-01-01",
+  "beta": true,
+  "items": [
+   "Ready for the new add-on “Windows games”, which plays 64-bit Windows programs in the app for Windows. It needs the newest app file: Settings, Updates.",
+   "In the app for Windows, what games draw with is no longer left on the disk in any form."
+  ]
+ },
+ {
   "v": 189,
   "name": "1.24.0-beta.35",
   "date": "2026-12-30",

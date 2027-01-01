@@ -65,7 +65,7 @@ const deleteSavesButton = (g, fn) => h('button', { class: 'btn ghost small', onc
 async function renderHtmlGameDetail(v, g) {
   const id = g.id, G = g.game;
   const saves = (await rpyGetJSON(G.sv)) || {};
-  const slot = p => G.kind === 'swf' ? /^ls\/.*\.swf/i.test(p) : /^ls\/RPG%20File\d+$/.test(p) || /^lf\/rmmzsave\.[^/]*\.file\d+$/.test(p) || /^(ls|lf)\/.*save/i.test(p) && !/(global|config)/i.test(p);
+  const other = GKIND[G.kind] || null, slot = p => other ? other.slot(p) : G.kind === 'win' ? /^win\//.test(p) : G.kind === 'swf' ? /^ls\/.*\.swf/i.test(p) : /^ls\/RPG%20File\d+$/.test(p) || /^lf\/rmmzsave\.[^/]*\.file\d+$/.test(p) || /^(ls|lf)\/.*save/i.test(p) && !/(global|config)/i.test(p);
   const nSaves = Object.keys(saves).filter(slot).length, svSize = Object.values(saves).reduce((n, x) => n + x.s, 0);
   const importB = h('button', { class: 'btn small', id: 'game-import-saves', onclick: async () => {
     const files = await pickFiles({ folder: true }); if (!files.length) return;
@@ -83,16 +83,16 @@ async function renderHtmlGameDetail(v, g) {
     for (const [p, text] of Object.entries(got)) { const i = files2.findIndex(f => f.p === p); const f = { p, buf: Crypt.te.encode(text).buffer }; if (i >= 0) files2[i] = f; else files2.push(f); }
     await persistSaves(id, files2, { allowEmpty: true }); toast(`${plural(n, 'save')} imported.`); renderDetail(id);
   } }, icon('filein'), 'Import saves');
-  const swf = G.kind === 'swf', rm = G.kind !== 'html' && !swf, own = swf ? await gameFileList(g, 'on').catch(() => []) : [], starts = own.map(f => f.p.slice(5)).filter(p => swfName(p) && !SWF_HELPER.test(p));
+  const swf = G.kind === 'swf', rm = ['rmmv', 'rmmz'].includes(G.kind), own = swf || other ? await gameFileList(g, 'on').catch(() => []) : [], starts = own.map(f => f.p.slice(5)).filter(p => other ? EXE.test(p) && !EXE_HELPER.test(p) : swfName(p) && !SWF_HELPER.test(p));
   await gamePage(v, g, {
-    sub: `${gameKind(g)} · ${mb(G.size)}`, noGame: swf ? 'No Flash game was found in that file.' : 'No game was found in that folder.', pick: swf ? { accept: '.swf,.zip,.exe,application/vnd.microsoft.portable-executable,application/x-msdownload,application/x-shockwave-flash,application/vnd.adobe.flash.movie,application/zip' } : null, cont: nSaves && rm ? continueButton(id) : null,
+    sub: `${gameKind(g)} · ${mb(G.size)}`, noGame: other ? 'No Windows game was found there. ' + other.files : swf ? 'No Flash game was found in that file.' : 'No game was found in that folder.', pick: swf ? { accept: '.swf,.zip,.exe,application/vnd.microsoft.portable-executable,application/x-msdownload,application/x-shockwave-flash,application/vnd.adobe.flash.movie,application/zip' } : null, cont: nSaves && rm ? continueButton(id) : null,
     parts: [
-      { k: 'saves', ic: 'list', t: 'Saves', sum: nSaves ? `${plural(nSaves, 'saved game')} · ${mb(svSize)}` : 'None yet', body: [
+      { k: 'saves', ic: 'list', t: 'Saves', sum: nSaves ? `${plural(nSaves, G.kind === 'win' ? 'file' : 'saved game')} · ${mb(svSize)}` : 'None yet', body: [
         h('p', { class: 'hint' }, 'Saves you make in the game are kept here, encrypted with it.' + (rm ? ' Leaving the game (×, the lock, or switching away from the app) saves it in a slot of the app\'s own, while you are walking around; Continue starts from your newest save.' : '')),
         h('div', { class: 'row', style: 'flex-wrap:wrap' }, rm ? importB : null, Object.keys(saves).length ? deleteSavesButton(g, () => persistSaves(id, [], { allowEmpty: true })) : null),
         rm ? h('p', { class: 'hint' }, 'Saves from playing on a computer are in the game\'s save folder (www\\save for MV, save for MZ). Pick the game\'s folder to import them.') : null] },
       starts.length > 1 ? { k: 'start', ic: 'play', t: 'Starts with', sum: G.index, body: [flashStart(starts, G.index, async p => { const cur = await S.gal(id); cur.game.index = p; await saveGallery(cur); renderDetail(id); }), h('p', { class: 'hint' }, 'If the game does not start, another file may be the one to open. Each file has saves of its own.')] } : null,
-      swf && !own.some(f => RPY_PIC.test(f.p)) ? null : { ic: 'image', t: 'Pictures', sum: 'See them, or make a gallery of them', id: 'game-assets', go: () => openAssets(id) }] });
+      (swf || other) && !own.some(f => RPY_PIC.test(f.p)) ? null : { ic: 'image', t: 'Pictures', sum: 'See them, or make a gallery of them', id: 'game-assets', go: () => openAssets(id) }] });
 }
 async function renderGameDetail(v, g) {
   const id = g.id, G = g.game, reg = await RPY.reg(), ready = !!(reg[G.rt] && reg[G.rt].done);

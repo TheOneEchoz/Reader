@@ -1,5 +1,7 @@
 /* ---------- HTML games: RPG Maker MV and MZ, and other games made as a web page ----------
    Kept like a Ren'Py game (files encrypted in pieces), stored under "game/" + the path from the folder with index.html. */
+/* kinds of game that another add-on brings, like Windows games: {kind: {name, label, an, keep(path), find(items, name, alone), plays(reg), ready(g), open(id, g), slot(path)}} */
+const GKIND = {}, gkName = k => GKIND[k] ? GKIND[k].name : HTML_KIND[k];
 const HTML_KIND = { rmmv: 'RPG Maker MV', rmmz: 'RPG Maker MZ', html: 'a web page (HTML)', swf: 'Flash' };
 // what is left out of an HTML game: the Windows/Mac player (NW.js) that comes with it
 const htmlSkip = rel => /^(locales|swiftshader|lib|pnacl)\//i.test(rel) || /^[^/]+\.(exe|dll|pak|dat|bin|so|dylib|nexe)$/i.test(rel) || /^(credits\.html|natives_blob\.bin|snapshot_blob\.bin|v8_context_snapshot\.bin)$/i.test(rel) || hiddenPath(rel);
@@ -42,7 +44,7 @@ async function htmlLocalSaves(found, kind) {
 }
 async function htmlImport(found, title, kind, onProg = () => { }, cancelled = () => false, withSaves = true) {
   const rel = it => it.path.slice(found.root.length);
-  const files = found.items.filter(it => (kind === 'swf' ? !hiddenPath(rel(it)) : !htmlSkip(rel(it))) && !/^save\//i.test(rel(it)));
+  const files = found.items.filter(it => (GKIND[kind] ? GKIND[kind].keep(rel(it)) : kind === 'swf' ? !hiddenPath(rel(it)) : !htmlSkip(rel(it))) && !/^save\//i.test(rel(it)));
   const total = files.reduce((n, it) => n + it.size, 0) || 1; let done = 0;
   const g = newGallery(title); Tree.ensureRoot(g);
   const made = [], names = pieceNames();
@@ -56,7 +58,7 @@ async function htmlImport(found, title, kind, onProg = () => { }, cancelled = ()
       const rank = it => { const r = rel(it).toLowerCase(); return /^img\/titles1\//.test(r) ? 0 : /(title|cover|splash|key_?art|logo)[^/]*$/.test(r) ? 1 : /^img\/(pictures|parallaxes)\//.test(r) ? 2 : /^icon\//.test(r) ? 6 : 3; };
       let cov = null;
       for (const it of pics.sort((a, b) => rank(a) - rank(b) || b.size - a.size).slice(0, 6)) { try { const blob = await it.blob(), t = await makeThumb(blob); if (t.w >= 64) { cov = { blob, t, name: it.path.split('/').pop() }; break; } } catch (e) { } }
-      cov = cov || await drawnCover(title, HTML_KIND[kind]);
+      cov = cov || await drawnCover(title, GKIND[kind] ? GKIND[kind].label : HTML_KIND[kind]);
       const cid = uid(); await S.putBlob('images', cid, cov.blob); await S.putBlob('thumbs', cid, cov.t.thumb); made.push(cid);
       g.meta[cid] = [cov.t.w, cov.t.h, cov.name]; g.cover = cid; g.customCover = cid;
       const listId = await rpyPutJSON(list), svId = await rpyPutJSON(sv); made.push(listId, svId);

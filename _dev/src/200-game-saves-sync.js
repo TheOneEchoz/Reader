@@ -60,6 +60,7 @@ async function openGame(id, cont) {
   const g = await S.gal(id);
   if (!isGame(g)) return go('library', {}, true);
   if (gameComing(g)) return back();
+  if (GKIND[g.game.kind]) return GKIND[g.game.kind].open(id, g, cont); if (g.game.kind === 'win') { toast('This is a Windows game: add “Windows games” under Add-ons to play it.', 5000); return back(); }
   if (g.game.engine === 'html') return openHtmlGame(id, g, cont);
   GAME.errors = []; GAME.errToastAt = 0;
   const v = g.game.rt;

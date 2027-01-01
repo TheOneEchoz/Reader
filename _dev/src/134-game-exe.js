@@ -7,10 +7,10 @@ const EXE_MOST = 1.5e9; // (how far it is searched through)
 async function exeShape(blob) {
   const at = async (a, n) => new DataView(await blob.slice(a, a + n).arrayBuffer()), h = await at(0, 64); if (h.byteLength < 64 || h.getUint16(0) !== 0x4d5a) return null;
   const pe = h.getUint32(0x3c, true), d = await at(pe, 4096); if (d.byteLength < 120 || d.getUint32(0) !== 0x50450000) return { own: 64, end: blob.size }; // (a program from before Windows 95)
-  const n = d.getUint16(6, true), opt = d.getUint16(20, true), dirs = 24 + (d.getUint16(24, true) === 0x20b ? 112 : 96); let own = 0, end = blob.size;
+  const n = d.getUint16(6, true), opt = d.getUint16(20, true), dirs = 24 + (d.getUint16(24, true) === 0x20b ? 112 : 96); let own = 0, end = blob.size; const net = opt >= dirs - 24 + 15 * 8 && !!d.getUint32(dirs + 14 * 8, true); // (made with .NET: many others only mention it)
   for (let i = 0, p = 24 + opt; i < n && p + 40 <= d.byteLength; i++, p += 40) own = Math.max(own, d.getUint32(p + 20, true) + d.getUint32(p + 16, true));
   if (opt >= dirs - 24 + 40) { const a = d.getUint32(dirs + 32, true), s = d.getUint32(dirs + 36, true); if (a >= own && s && a + s <= blob.size && a + s + 16 >= blob.size) end = a; }
-  return { own: Math.min(own, blob.size), end };
+  return { own: Math.min(own, blob.size), end, net };
 }
 /* a .swf that begins at `at`, whole and by itself, or null when what stands there only looks like one */
 async function swfAt(blob, at, end, most = end - at) {
@@ -42,9 +42,9 @@ async function exeInside(file, name, whole = true) {
   { const t = await u8(end - 65577, end), v = new DataView(t.buffer); for (let i = t.length - 22; i >= 0; i--) if (v.getUint32(i, true) === 0x06054b50) {
     const cd = end - t.length + i - v.getUint32(i + 12, true), from = cd - v.getUint32(i + 16, true); if (cd < 0 || from < 0 || from >= end) break; // (not one, or one over 4 GB)
     const items = await zipItems(new File([file.slice(from, end)], name)).catch(() => []); if (items.length) return { items }; break; } }
-  const text = b => latin1(b).replace(/\0/g, ''), head = text(await u8(0, 12 << 20)) + text(await u8(own, own + (1 << 20))) + text(await u8(end - 65536, end)), over = latin1(await u8(own, own + 16)), kind = (EXE_KINDS.find(([re]) => re.test(head)) || [])[1];
-  if (/^7z\xbc\xaf/.test(over) || /^Rar!/.test(over) || /;!@Install@!UTF-8!/.test(head)) return { why: `“${name}” is an archive that unpacks itself. Unpack it on a computer first, and then add the folder that comes out.` };
-  if (kind === 'setup') return { why: `“${name}” installs a game, and is not the game yet. Install it on a computer, and then add the folder it makes.` };
+  const text = b => latin1(b).replace(/\0/g, ''), head = text(await u8(0, 12 << 20)) + text(await u8(own, own + (1 << 20))) + text(await u8(end - 65536, end)), over = latin1(await u8(own, own + 16)), kind = (EXE_KINDS.find(([re, k]) => re.test(head) && (k !== '.NET' || shape.net)) || [])[1];
+  if (/^7z\xbc\xaf/.test(over) || /^Rar!/.test(over) || /;!@Install@!UTF-8!/.test(head)) return { why: `“${name}” is an archive that unpacks itself. Unpack it on a computer first, and then add the folder that comes out.`, stop: true };
+  if (kind === 'setup') return { why: `“${name}” installs a game, and is not the game yet. Install it on a computer, and then add the folder it makes.`, stop: true };
   // others that put a Flash game in a program keep it somewhere in the middle: the biggest one that makes sense
   if (!kind || kind === '.NET' || kind === 'whole') { const s = await swfIn(file, end); if (s) return { swf: s }; }
   if (kind === 'whole') return { why: whole ? `“${name}” only starts the game, and the game is in the files beside it. Add its whole folder, or a ZIP of it.` : `The game that “${name}” starts was not found in its folder.` };
@@ -64,11 +64,11 @@ async function swfIn(file, end) {
 /* the programs of a folder or a ZIP, with what is inside them put in their place. { items } or { why } */
 async function exeTake(items, alone = false) {
   const depth = p => p.split('/').length, all = items.filter(it => EXE.test(it.path) && !hiddenPath(it.path) && !EXE_HELPER.test(it.path)); if (!all.length || items.filter(it => RPY_PIC.test(it.path)).length > 400) return {};
-  const top = Math.min(...all.map(it => depth(it.path))); let why = '', out = null;
+  const top = Math.min(...all.map(it => depth(it.path))); let why = '', out = null, stop = false;
   for (const it of all.filter(it => depth(it.path) === top).sort((a, b) => b.size - a.size).slice(0, 4)) {
     const name = it.path.split('/').pop(), r = await exeInside(await it.blob(), name, alone).catch(e => ({ why: sayFailed(`“${name}” could not be read`, e) })), base = it.path.replace(EXE, '');
-    if (r.why) { why = why || r.why; continue; } out = out || items.filter(x => !EXE.test(x.path));
+    if (r.why) { why = why || r.why; stop = stop || !!r.stop; continue; } out = out || items.filter(x => !EXE.test(x.path));
     if (r.swf) out = [...out.filter(x => x.path.toLowerCase() !== base.toLowerCase() + '.swf'), { path: base + '.swf', size: r.swf.size, mtime: it.mtime, blob: r.swf.blob, main: true }]; else out.push(...r.items.map(x => ({ ...x, path: base + '/' + x.path })));
   }
-  return { items: out, why };
+  return { items: out, why, stop };
 }

@@ -1,8 +1,8 @@
 {
  "addons": {
   "games": {
-   "v": 9,
-   "app": 189,
+   "v": 10,
+   "app": 190,
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf, or the .exe made from one). The games and their saves are encrypted like the rest of your library.",
    "opens": {
     "what": "a game",
@@ -13,10 +13,10 @@
     ],
     "inside": "(^|[^a-z0-9])(renpy/(bootstrap|common)|game/[^/]+\\.(rpyc?|rpa)(?![a-z])|js/(rpg|rmmz)_core\\.js)"
    },
-   "new": "An .exe in which no game is found: it says to try its whole folder.",
+   "new": "Ready for the add-on Windows games. Programs are no longer called .NET by mistake.",
    "file": "addon-games.js",
-   "size": 307603,
-   "sha256": "6edcb81821b3449c742ed6ae06abf92b1fe7204c680105835248f3ff9351e785"
+   "size": 309615,
+   "sha256": "a238f0095f6f27e28dcfa7e4bb851e6cd74b274637998163d98f890361a8acf7"
   },
   "images": {
    "v": 2,
@@ -97,16 +97,28 @@
    "sha256": "f9e67090ca7d712e462698bfdaeab987a270ea135823faeedca054eb53491309"
   },
   "guide": {
-   "v": 9,
-   "app": 189,
+   "v": 10,
+   "app": 190,
    "name": "Guide",
    "about": "For Flash games where you find your way by trial and error. Choose a scene, or let it pick a new one, and an arrow shows where to click, how long to wait and how much money or other things to collect. It reads the game and works out the way by itself. For now only for the earlier kind of Flash games. Needs the Games add-on.",
    "adds": "A signpost button in Flash games: a small window with pictures of the scenes you have seen, and an arrow that leads you to the one you choose.",
    "icon": "finger",
-   "new": "The way is kept through intros and cutscenes, also when the game runs slower than it should. Scenes are found sooner: on a computer a second search looks around in the background. It shows how the search is going, and waits for buttons that only come after a while.",
+   "new": "Finds ways sooner, also to scenes that need something done many times. When a search ends without a way, the next one goes on from the start of the game, and says so.",
    "file": "addon-guide.js",
-   "size": 185384,
-   "sha256": "9fc64e40e8ae1384de22db5aeff56e96c6cd1148c30b8b6a81f469a6bf09e2e8"
+   "size": 188682,
+   "sha256": "e8c51e5b6219f4c5103e0f40ed63c19d26f50440b547ffd6f0812a70f45e05df"
+  },
+  "windows": {
+   "v": 1,
+   "app": 190,
+   "name": "Windows games",
+   "about": "Plays games that are 64-bit Windows programs (.exe), in the Tankōbon app for Windows. They run in a small computer of their own, which cannot reach your files or the internet. Still new: simple games work best, and not every game works. Needs the Games add-on.",
+   "adds": "Windows programs under “Add a game”. The player (Wine, about 71 MB) is downloaded once, when you add the first one. It is free software by others: its sources are named in the branch “wine-files” of Tankōbon on GitHub.",
+   "icon": "play",
+   "new": "New.",
+   "file": "addon-windows.js",
+   "size": 28234,
+   "sha256": "e4f92dd5a1d8e6442bcc3eeeda99a0948f636b2c962cdd5b01ae7382477bb4c0"
   }
  }
 }

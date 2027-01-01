@@ -32,7 +32,7 @@ function inside(root, rel) {
   if (p !== root && !p.startsWith(root + path.sep)) throw new Error('bad path');
   return p;
 }
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.css': 'text/css' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.css': 'text/css', '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm' };
 
 let win = null;
 /* ZIP / CBZ files opened with the app (double-click, Open with, dropped on the icon) */
@@ -75,21 +75,34 @@ app.on('second-instance', (e, argv) => {
 });
 app.on('window-all-closed', () => app.quit());
 
+app.commandLine.appendSwitch('disable-gpu-shader-disk-cache'); // (what games draw with is not left on the disk either)
+/* Windows games: the files of the player (Wine, and the engine it runs in) are handed over by the app once they are decrypted, and are only kept in memory.
+   The engine works in several threads that share memory, which a browser allows only to pages that are kept apart from all others: that is what these headers say. */
+const winFiles = new Map(), ISOLATED = { 'cross-origin-opener-policy': 'same-origin', 'cross-origin-embedder-policy': 'credentialless', 'cross-origin-resource-policy': 'cross-origin' };
+const WIN_CSP = "default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
+const fromApp = e => !!e.senderFrame && /^app:\/\/tkb\//.test(e.senderFrame.url);
+ipcMain.handle('win:put', (e, name, data) => { if (!fromApp(e) || typeof name !== 'string' || !/^\/(f|rt)\/[\w.-]+$|^\/host\.html$/.test(name)) throw new Error('not allowed'); winFiles.set(name, Buffer.from(data)); });
+ipcMain.handle('win:has', e => fromApp(e) && winFiles.has('/host.html'));
+ipcMain.handle('win:clear', e => { if (fromApp(e)) winFiles.clear(); });
+
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   await fsp.mkdir(LIB, { recursive: true }).catch(() => { });
   protocol.handle('app', async req => {
     const u = new URL(req.url);
     let p = decodeURIComponent(u.pathname);
+    // the sealed page of Windows games: an address of its own, so it cannot reach the app or the library. All it gets comes from winFiles
+    if (u.host === 'wingame') { const b = winFiles.get(p); return new Response(b || '', { status: b ? 200 : 404, headers: { 'content-type': MIME[path.extname(p).toLowerCase()] || 'application/octet-stream', 'content-security-policy': WIN_CSP, 'cache-control': 'no-store', ...ISOLATED } }); }
+    if (u.host !== 'tkb') return new Response('', { status: 404 });
     try {
       if (p.startsWith('/_lib/')) {
         const data = await fsp.readFile(inside(LIB, p.slice(6)));
-        return new Response(data, { headers: { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' } });
+        return new Response(data, { headers: { 'content-type': 'application/octet-stream', 'cache-control': 'no-store', ...ISOLATED } });
       }
       if (p === '/' || p === '') p = '/index.html';
       const f = inside(webDir(), p.slice(1));
       const data = await fsp.readFile(f);
-      return new Response(data, { headers: { 'content-type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-cache' } });
+      return new Response(data, { headers: { 'content-type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-cache', ...ISOLATED } });
     } catch (e) {
       return new Response('', { status: 404 });
     }

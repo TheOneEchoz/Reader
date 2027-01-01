@@ -1,4 +1,4 @@
-/* add-on games 9 */
+/* add-on games 10 */
 /* ================= Ren'Py games =================
    A Ren'Py game (its folder, or a ZIP of it) dropped on the app becomes a game in the library. Only its game/ folder is
    kept, encrypted in pieces like the pages; the Windows/Mac/Linux launchers and the engine that came with it are left out.
@@ -42,6 +42,8 @@ function rpyFindAll(items) {
 }
 /* ---------- HTML games: RPG Maker MV and MZ, and other games made as a web page ----------
    Kept like a Ren'Py game (files encrypted in pieces), stored under "game/" + the path from the folder with index.html. */
+/* kinds of game that another add-on brings, like Windows games: {kind: {name, label, an, keep(path), find(items, name, alone), plays(reg), ready(g), open(id, g), slot(path)}} */
+const GKIND = {}, gkName = k => GKIND[k] ? GKIND[k].name : HTML_KIND[k];
 const HTML_KIND = { rmmv: 'RPG Maker MV', rmmz: 'RPG Maker MZ', html: 'a web page (HTML)', swf: 'Flash' };
 // what is left out of an HTML game: the Windows/Mac player (NW.js) that comes with it
 const htmlSkip = rel => /^(locales|swiftshader|lib|pnacl)\//i.test(rel) || /^[^/]+\.(exe|dll|pak|dat|bin|so|dylib|nexe)$/i.test(rel) || /^(credits\.html|natives_blob\.bin|snapshot_blob\.bin|v8_context_snapshot\.bin)$/i.test(rel) || hiddenPath(rel);
@@ -84,7 +86,7 @@ async function htmlLocalSaves(found, kind) {
 }
 async function htmlImport(found, title, kind, onProg = () => { }, cancelled = () => false, withSaves = true) {
   const rel = it => it.path.slice(found.root.length);
-  const files = found.items.filter(it => (kind === 'swf' ? !hiddenPath(rel(it)) : !htmlSkip(rel(it))) && !/^save\//i.test(rel(it)));
+  const files = found.items.filter(it => (GKIND[kind] ? GKIND[kind].keep(rel(it)) : kind === 'swf' ? !hiddenPath(rel(it)) : !htmlSkip(rel(it))) && !/^save\//i.test(rel(it)));
   const total = files.reduce((n, it) => n + it.size, 0) || 1; let done = 0;
   const g = newGallery(title); Tree.ensureRoot(g);
   const made = [], names = pieceNames();
@@ -98,7 +100,7 @@ async function htmlImport(found, title, kind, onProg = () => { }, cancelled = ()
       const rank = it => { const r = rel(it).toLowerCase(); return /^img\/titles1\//.test(r) ? 0 : /(title|cover|splash|key_?art|logo)[^/]*$/.test(r) ? 1 : /^img\/(pictures|parallaxes)\//.test(r) ? 2 : /^icon\//.test(r) ? 6 : 3; };
       let cov = null;
       for (const it of pics.sort((a, b) => rank(a) - rank(b) || b.size - a.size).slice(0, 6)) { try { const blob = await it.blob(), t = await makeThumb(blob); if (t.w >= 64) { cov = { blob, t, name: it.path.split('/').pop() }; break; } } catch (e) { } }
-      cov = cov || await drawnCover(title, HTML_KIND[kind]);
+      cov = cov || await drawnCover(title, GKIND[kind] ? GKIND[kind].label : HTML_KIND[kind]);
       const cid = uid(); await S.putBlob('images', cid, cov.blob); await S.putBlob('thumbs', cid, cov.t.thumb); made.push(cid);
       g.meta[cid] = [cov.t.w, cov.t.h, cov.name]; g.cover = cid; g.customCover = cid;
       const listId = await rpyPutJSON(list), svId = await rpyPutJSON(sv); made.push(listId, svId);
@@ -228,10 +230,10 @@ const EXE_MOST = 1.5e9; // (how far it is searched through)
 async function exeShape(blob) {
   const at = async (a, n) => new DataView(await blob.slice(a, a + n).arrayBuffer()), h = await at(0, 64); if (h.byteLength < 64 || h.getUint16(0) !== 0x4d5a) return null;
   const pe = h.getUint32(0x3c, true), d = await at(pe, 4096); if (d.byteLength < 120 || d.getUint32(0) !== 0x50450000) return { own: 64, end: blob.size }; // (a program from before Windows 95)
-  const n = d.getUint16(6, true), opt = d.getUint16(20, true), dirs = 24 + (d.getUint16(24, true) === 0x20b ? 112 : 96); let own = 0, end = blob.size;
+  const n = d.getUint16(6, true), opt = d.getUint16(20, true), dirs = 24 + (d.getUint16(24, true) === 0x20b ? 112 : 96); let own = 0, end = blob.size; const net = opt >= dirs - 24 + 15 * 8 && !!d.getUint32(dirs + 14 * 8, true); // (made with .NET: many others only mention it)
   for (let i = 0, p = 24 + opt; i < n && p + 40 <= d.byteLength; i++, p += 40) own = Math.max(own, d.getUint32(p + 20, true) + d.getUint32(p + 16, true));
   if (opt >= dirs - 24 + 40) { const a = d.getUint32(dirs + 32, true), s = d.getUint32(dirs + 36, true); if (a >= own && s && a + s <= blob.size && a + s + 16 >= blob.size) end = a; }
-  return { own: Math.min(own, blob.size), end };
+  return { own: Math.min(own, blob.size), end, net };
 }
 /* a .swf that begins at `at`, whole and by itself, or null when what stands there only looks like one */
 async function swfAt(blob, at, end, most = end - at) {
@@ -263,9 +265,9 @@ async function exeInside(file, name, whole = true) {
   { const t = await u8(end - 65577, end), v = new DataView(t.buffer); for (let i = t.length - 22; i >= 0; i--) if (v.getUint32(i, true) === 0x06054b50) {
     const cd = end - t.length + i - v.getUint32(i + 12, true), from = cd - v.getUint32(i + 16, true); if (cd < 0 || from < 0 || from >= end) break; // (not one, or one over 4 GB)
     const items = await zipItems(new File([file.slice(from, end)], name)).catch(() => []); if (items.length) return { items }; break; } }
-  const text = b => latin1(b).replace(/\0/g, ''), head = text(await u8(0, 12 << 20)) + text(await u8(own, own + (1 << 20))) + text(await u8(end - 65536, end)), over = latin1(await u8(own, own + 16)), kind = (EXE_KINDS.find(([re]) => re.test(head)) || [])[1];
-  if (/^7z\xbc\xaf/.test(over) || /^Rar!/.test(over) || /;!@Install@!UTF-8!/.test(head)) return { why: `“${name}” is an archive that unpacks itself. Unpack it on a computer first, and then add the folder that comes out.` };
-  if (kind === 'setup') return { why: `“${name}” installs a game, and is not the game yet. Install it on a computer, and then add the folder it makes.` };
+  const text = b => latin1(b).replace(/\0/g, ''), head = text(await u8(0, 12 << 20)) + text(await u8(own, own + (1 << 20))) + text(await u8(end - 65536, end)), over = latin1(await u8(own, own + 16)), kind = (EXE_KINDS.find(([re, k]) => re.test(head) && (k !== '.NET' || shape.net)) || [])[1];
+  if (/^7z\xbc\xaf/.test(over) || /^Rar!/.test(over) || /;!@Install@!UTF-8!/.test(head)) return { why: `“${name}” is an archive that unpacks itself. Unpack it on a computer first, and then add the folder that comes out.`, stop: true };
+  if (kind === 'setup') return { why: `“${name}” installs a game, and is not the game yet. Install it on a computer, and then add the folder it makes.`, stop: true };
   // others that put a Flash game in a program keep it somewhere in the middle: the biggest one that makes sense
   if (!kind || kind === '.NET' || kind === 'whole') { const s = await swfIn(file, end); if (s) return { swf: s }; }
   if (kind === 'whole') return { why: whole ? `“${name}” only starts the game, and the game is in the files beside it. Add its whole folder, or a ZIP of it.` : `The game that “${name}” starts was not found in its folder.` };
@@ -285,13 +287,13 @@ async function swfIn(file, end) {
 /* the programs of a folder or a ZIP, with what is inside them put in their place. { items } or { why } */
 async function exeTake(items, alone = false) {
   const depth = p => p.split('/').length, all = items.filter(it => EXE.test(it.path) && !hiddenPath(it.path) && !EXE_HELPER.test(it.path)); if (!all.length || items.filter(it => RPY_PIC.test(it.path)).length > 400) return {};
-  const top = Math.min(...all.map(it => depth(it.path))); let why = '', out = null;
+  const top = Math.min(...all.map(it => depth(it.path))); let why = '', out = null, stop = false;
   for (const it of all.filter(it => depth(it.path) === top).sort((a, b) => b.size - a.size).slice(0, 4)) {
     const name = it.path.split('/').pop(), r = await exeInside(await it.blob(), name, alone).catch(e => ({ why: sayFailed(`“${name}” could not be read`, e) })), base = it.path.replace(EXE, '');
-    if (r.why) { why = why || r.why; continue; } out = out || items.filter(x => !EXE.test(x.path));
+    if (r.why) { why = why || r.why; stop = stop || !!r.stop; continue; } out = out || items.filter(x => !EXE.test(x.path));
     if (r.swf) out = [...out.filter(x => x.path.toLowerCase() !== base.toLowerCase() + '.swf'), { path: base + '.swf', size: r.swf.size, mtime: it.mtime, blob: r.swf.blob, main: true }]; else out.push(...r.items.map(x => ({ ...x, path: base + '/' + x.path })));
   }
-  return { items: out, why };
+  return { items: out, why, stop };
 }
 /* ---------- storing many files at once ----------
    A game has thousands of files. Taken one after another (find it in the ZIP, read it, unpack it, encrypt it, save it, then the next)
@@ -517,8 +519,10 @@ async function rpyGamesIn(files) {
     const all = rpyFindAll(its); if (all.length) return all.map(found => ({ found, title: rpyTitle(found.root, name), exe }));
     const hf = htmlFind(its); if (hf) return [{ found: hf, html: hf.kind, title: htmlTitle(hf, name), exe }];
     if (!exe) { const x = await exeTake(its); if (x.items) return look(x.items, name, true); why = why || x.why || ''; }
-    const sf = await flashFind(its, name); return sf ? [{ found: sf, html: 'swf', title: rpyTitle(sf.root, name), exe }] : [];
+    const sf = await flashFind(its, name); return sf ? [{ found: sf, html: 'swf', title: rpyTitle(sf.root, name), exe }] : exe ? [] : other(its, name);
   };
+  /* what another add-on can play */
+  const other = async (its, name, alone = false) => { for (const [kind, K] of Object.entries(GKIND)) { const r = await K.find(its, name, alone).catch(e => { console.warn(kind, e); return {}; }); if (r.found) return [{ found: r.found, html: kind, title: rpyTitle(alone ? name : r.found.root, name) }]; if (r.why) why = r.why; } return []; };
   let why = ''; // (why a program could not be opened)
   for (const [t, list] of tops) { const l = await look(list.map(fileItem), t); if (l.length) games.push(...l); else rest.push(...list); }
   for (const f of rest.slice()) {
@@ -527,7 +531,7 @@ async function rpyGamesIn(files) {
       if (/\.apk$/i.test(f.name)) { const its = await apkGame(f), found = its && rpyFind(its); if (found) { games.push({ found, title: rpyTitle(found.root, baseName(f.name)), apk: true }); took(); } }
       else if (inside && /\.(swf|exe)$/i.test(f.name)) continue; // (its folder was looked at as a whole)
       else if (/\.swf$/i.test(f.name)) { const sf = await flashFind([fileItem(f)]); if (sf) { games.push({ found: sf, html: 'swf', title: rpyTitle(baseName(f.name), 'Game') }); took(); } }
-      else if (EXE.test(f.name)) { const x = await exeTake([fileItem(f)], true), l = x.items ? await look(x.items, baseName(f.name), true) : []; if (l.length) { if (l[0].html === 'swf') l[0].title = rpyTitle(baseName(f.name), 'Game'); games.push(...l); took(); } else why = why || x.why || `No game that can be played here is inside “${f.name}”.`; }
+      else if (EXE.test(f.name)) { const x = await exeTake([fileItem(f)], true), l = x.items ? await look(x.items, baseName(f.name), true) : []; if (!l.length && !x.stop) l.push(...await other([fileItem(f)], baseName(f.name), true)); if (l.length) { if (l[0].html === 'swf') l[0].title = rpyTitle(baseName(f.name), 'Game'); games.push(...l); took(); } else why = why || x.why || `No game that can be played here is inside “${f.name}”.`; }
       else if (/\.zip$/i.test(f.name)) { const l = await look(await zipItems(f), baseName(f.name)); if (l.length) { games.push(...l); took(); } }
     } catch (e) { console.warn('game', e); }
   }
@@ -616,14 +620,14 @@ async function rpyAddSheet(games, target, opt = {}) {
   const status = h('div', { class: 'progress', hidden: true }), lbl = h('div', { class: 'num' }), bar = h('div', { class: 'bar' }, h('i', { style: 'width:0%' }));
   status.append(lbl, bar); if (PHONE) status.append(h('p', { class: 'hint', style: 'margin:0' }, 'Keep the app open until it is done. The screen stays on.'));
   for (const [i, gm] of games.entries()) {
-    const files = gm.html ? gm.found.items.filter(it => gm.html === 'swf' || !htmlSkip(it.path.slice(gm.found.root.length))) : gm.found.items.filter(it => /^game\//i.test(it.path.slice(gm.found.root.length))), size = files.reduce((n, it) => n + it.size, 0);
+    const files = gm.html ? gm.found.items.filter(it => GKIND[gm.html] ? GKIND[gm.html].keep(it.path.slice(gm.found.root.length)) : gm.html === 'swf' || !htmlSkip(it.path.slice(gm.found.root.length))) : gm.found.items.filter(it => /^game\//i.test(it.path.slice(gm.found.root.length))), size = files.reduce((n, it) => n + it.size, 0);
     gm.name = h('input', { class: 'text', id: 'game-name-' + i, autocomplete: 'off', value: gm.title });
-    const d = gm.det, made = gm.html ? `Made with ${HTML_KIND[gm.html]}.` : d.v ? `Made with Ren'Py ${d.v}.` : d.py ? `Made with Ren'Py ${d.py === '2.7' ? '7' : '8'} (the exact version was not found).` : 'The Ren\'Py version was not found.';
-    const plays = gm.html === 'swf' ? `${reg[FLASH.id] && reg[FLASH.id].done ? 'It plays with Ruffle, the Flash player, which is already downloaded.' : `It plays with Ruffle, a free Flash player (about ${FLASH.mb} MB, downloaded once after asking you).`} ${flashHint(gm.found.as3)}` : gm.html ? 'It plays in the app: there is nothing to download.' : `It will play with Ren'Py ${gm.pick.rt}${reg[gm.pick.rt] && reg[gm.pick.rt].done ? ', which is already downloaded.' : ` (about ${rpyRuntime(gm.pick.rt).mb} MB, downloaded once after asking you).`}`;
+    const d = gm.det, made = gm.html ? GKIND[gm.html] ? `It is ${GKIND[gm.html].name}.` : `Made with ${HTML_KIND[gm.html]}.` : d.v ? `Made with Ren'Py ${d.v}.` : d.py ? `Made with Ren'Py ${d.py === '2.7' ? '7' : '8'} (the exact version was not found).` : 'The Ren\'Py version was not found.';
+    const plays = GKIND[gm.html] ? GKIND[gm.html].plays(reg) : gm.html === 'swf' ? `${reg[FLASH.id] && reg[FLASH.id].done ? 'It plays with Ruffle, the Flash player, which is already downloaded.' : `It plays with Ruffle, a free Flash player (about ${FLASH.mb} MB, downloaded once after asking you).`} ${flashHint(gm.found.as3)}` : gm.html ? 'It plays in the app: there is nothing to download.' : `It will play with Ren'Py ${gm.pick.rt}${reg[gm.pick.rt] && reg[gm.pick.rt].done ? ', which is already downloaded.' : ` (about ${rpyRuntime(gm.pick.rt).mb} MB, downloaded once after asking you).`}`;
     const inSaves = gm.found.items.filter(it => (gm.html ? /^save\/[^/]*\.(rpgsave|rmmzsave)$/i : /^game\/saves\/[^/]*\.save$/i).test(it.path.slice(gm.found.root.length)) && !/(global|config)\./i.test(it.path)).length;
     gm.withSaves = true;
     // the same game already in the library: update it (saves, mods, cover and folder stay) or add it again
-    const same = opt.update ? inLib.filter(x => x.id === opt.update) : inLib.filter(x => (x.game.engine === 'html') === !!gm.html && (x.game.kind === 'swf') === (gm.html === 'swf')).filter(x => gameKey(x.title) === gameKey(gm.title) || (x.game.root && gameKey(rpyTitle(x.game.root)) === gameKey(gm.title)));
+    const same = opt.update ? inLib.filter(x => x.id === opt.update) : inLib.filter(x => (x.game.engine === 'html') === !!gm.html && (x.game.kind === 'swf' || GKIND[x.game.kind] ? x.game.kind === gm.html : gm.html !== 'swf' && !GKIND[gm.html])).filter(x => gameKey(x.title) === gameKey(gm.title) || (x.game.root && gameKey(rpyTitle(x.game.root)) === gameKey(gm.title)));
     gm.upd = same.length ? same[0].id : null;
     const updNote = h('p', { class: 'hint', style: 'margin:0', hidden: !gm.upd }, 'Its files are replaced by these. Its saves, mods, cover, name and folder stay.');
     const updSeg = same.length ? h('div', { class: 'stack', style: 'gap:6px' },
@@ -638,7 +642,7 @@ async function rpyAddSheet(games, target, opt = {}) {
     rows.push(h('div', { class: 'panel stack', style: 'gap:8px' },
       updSeg, updNote,
       h('div', { class: 'field' }, h('label', { class: 'label', for: 'game-name-' + i }, 'Game name'), gm.name),
-      gm.html === 'swf' ? flashStart(gm.found.starts, gm.found.index, p => { gm.found.index = p; }) : null,
+      gm.html === 'swf' || GKIND[gm.html] && GKIND[gm.html].starts ? flashStart(gm.found.starts, gm.found.index, p => { gm.found.index = p; }) : null,
       ...modRows,
       inSaves ? h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', {}, `Include the ${plural(inSaves, 'save')} found in the game's folder`), savesSw) : null,
       h('p', { class: 'hint', style: 'margin:0' }, `${plural(files.length, 'file')} · ${mb(size)}. ${made} ${plays}${gm.exe ? ' It was taken out of the .exe file: that program is not started or kept.' : ''}`),
@@ -678,12 +682,13 @@ async function rpyAddSheet(games, target, opt = {}) {
     if (made.length === 1) go('detail', { id: made[0].id }); else if (into) go('detail', { id: into.gal, folder: into.ch }); else go('library');
     const missing = [...new Set(made.map(g => g.game.rt))].filter(Boolean).filter(v => !(reg[v] && reg[v].done));
     if (made.some(g => g.game.kind === 'swf') && !(await RPY.has(FLASH.id))) await flashReady(made.find(g => g.game.kind === 'swf'));
+    for (const k of new Set(made.map(g => g.game.kind))) if (GKIND[k]) await GKIND[k].ready(made.find(g => g.game.kind === k));
     for (const v of missing) await rpyAskDownload(v, made.length === 1 ? `To play “${made[0].title}”, the app needs Ren'Py ${v}.` : `Some of these games need Ren'Py ${v}.`);
     for (const g of made.filter(x => !x.updated && isRenpy(x))) { const ls = await localSaves(g).catch(() => null); if (ls) await offerLocalSaves(g.id, ls); }
     if (CUR.view === 'detail') render(CUR.view, CUR.params);
   } }, icon('plus'), h('span', {}, games.length === 1 ? 'Add the game' : `Add ${games.length} games`));
   window.__updLbl = () => { if (games.length === 1) btn.lastChild.textContent = games[0].upd ? 'Update the game' : 'Add the game'; }; window.__updLbl();
-  openSheet(games.length === 1 ? (opt.update ? 'Update the game' : games[0].html ? `Add ${HTML_KIND[games[0].html].replace(/^a web page.*/, 'an HTML').replace(/^Flash$/, 'a Flash')} game` : 'Add a Ren\'Py game') : `Add ${games.length} games`, h('div', { class: 'stack' },
+  openSheet(games.length === 1 ? (opt.update ? 'Update the game' : games[0].html ? `Add ${GKIND[games[0].html] ? GKIND[games[0].html].an : HTML_KIND[games[0].html].replace(/^a web page.*/, 'an HTML').replace(/^Flash$/, 'a Flash')} game` : 'Add a Ren\'Py game') : `Add ${games.length} games`, h('div', { class: 'stack' },
     rows, btn, status,
     h('p', { class: 'hint' }, 'Only the game\'s own files are copied, encrypted, into your library; its launchers are left out. Games stay on this device: they are not sent to your other devices. Saves are kept encrypted with the game.')), () => { cancel = true; });
   setTimeout(() => btn.focus(), 60);
@@ -756,7 +761,7 @@ const deleteSavesButton = (g, fn) => h('button', { class: 'btn ghost small', onc
 async function renderHtmlGameDetail(v, g) {
   const id = g.id, G = g.game;
   const saves = (await rpyGetJSON(G.sv)) || {};
-  const slot = p => G.kind === 'swf' ? /^ls\/.*\.swf/i.test(p) : /^ls\/RPG%20File\d+$/.test(p) || /^lf\/rmmzsave\.[^/]*\.file\d+$/.test(p) || /^(ls|lf)\/.*save/i.test(p) && !/(global|config)/i.test(p);
+  const other = GKIND[G.kind] || null, slot = p => other ? other.slot(p) : G.kind === 'win' ? /^win\//.test(p) : G.kind === 'swf' ? /^ls\/.*\.swf/i.test(p) : /^ls\/RPG%20File\d+$/.test(p) || /^lf\/rmmzsave\.[^/]*\.file\d+$/.test(p) || /^(ls|lf)\/.*save/i.test(p) && !/(global|config)/i.test(p);
   const nSaves = Object.keys(saves).filter(slot).length, svSize = Object.values(saves).reduce((n, x) => n + x.s, 0);
   const importB = h('button', { class: 'btn small', id: 'game-import-saves', onclick: async () => {
     const files = await pickFiles({ folder: true }); if (!files.length) return;
@@ -774,16 +779,16 @@ async function renderHtmlGameDetail(v, g) {
     for (const [p, text] of Object.entries(got)) { const i = files2.findIndex(f => f.p === p); const f = { p, buf: Crypt.te.encode(text).buffer }; if (i >= 0) files2[i] = f; else files2.push(f); }
     await persistSaves(id, files2, { allowEmpty: true }); toast(`${plural(n, 'save')} imported.`); renderDetail(id);
   } }, icon('filein'), 'Import saves');
-  const swf = G.kind === 'swf', rm = G.kind !== 'html' && !swf, own = swf ? await gameFileList(g, 'on').catch(() => []) : [], starts = own.map(f => f.p.slice(5)).filter(p => swfName(p) && !SWF_HELPER.test(p));
+  const swf = G.kind === 'swf', rm = ['rmmv', 'rmmz'].includes(G.kind), own = swf || other ? await gameFileList(g, 'on').catch(() => []) : [], starts = own.map(f => f.p.slice(5)).filter(p => other ? EXE.test(p) && !EXE_HELPER.test(p) : swfName(p) && !SWF_HELPER.test(p));
   await gamePage(v, g, {
-    sub: `${gameKind(g)} · ${mb(G.size)}`, noGame: swf ? 'No Flash game was found in that file.' : 'No game was found in that folder.', pick: swf ? { accept: '.swf,.zip,.exe,application/vnd.microsoft.portable-executable,application/x-msdownload,application/x-shockwave-flash,application/vnd.adobe.flash.movie,application/zip' } : null, cont: nSaves && rm ? continueButton(id) : null,
+    sub: `${gameKind(g)} · ${mb(G.size)}`, noGame: other ? 'No Windows game was found there. ' + other.files : swf ? 'No Flash game was found in that file.' : 'No game was found in that folder.', pick: swf ? { accept: '.swf,.zip,.exe,application/vnd.microsoft.portable-executable,application/x-msdownload,application/x-shockwave-flash,application/vnd.adobe.flash.movie,application/zip' } : null, cont: nSaves && rm ? continueButton(id) : null,
     parts: [
-      { k: 'saves', ic: 'list', t: 'Saves', sum: nSaves ? `${plural(nSaves, 'saved game')} · ${mb(svSize)}` : 'None yet', body: [
+      { k: 'saves', ic: 'list', t: 'Saves', sum: nSaves ? `${plural(nSaves, G.kind === 'win' ? 'file' : 'saved game')} · ${mb(svSize)}` : 'None yet', body: [
         h('p', { class: 'hint' }, 'Saves you make in the game are kept here, encrypted with it.' + (rm ? ' Leaving the game (×, the lock, or switching away from the app) saves it in a slot of the app\'s own, while you are walking around; Continue starts from your newest save.' : '')),
         h('div', { class: 'row', style: 'flex-wrap:wrap' }, rm ? importB : null, Object.keys(saves).length ? deleteSavesButton(g, () => persistSaves(id, [], { allowEmpty: true })) : null),
         rm ? h('p', { class: 'hint' }, 'Saves from playing on a computer are in the game\'s save folder (www\\save for MV, save for MZ). Pick the game\'s folder to import them.') : null] },
       starts.length > 1 ? { k: 'start', ic: 'play', t: 'Starts with', sum: G.index, body: [flashStart(starts, G.index, async p => { const cur = await S.gal(id); cur.game.index = p; await saveGallery(cur); renderDetail(id); }), h('p', { class: 'hint' }, 'If the game does not start, another file may be the one to open. Each file has saves of its own.')] } : null,
-      swf && !own.some(f => RPY_PIC.test(f.p)) ? null : { ic: 'image', t: 'Pictures', sum: 'See them, or make a gallery of them', id: 'game-assets', go: () => openAssets(id) }] });
+      (swf || other) && !own.some(f => RPY_PIC.test(f.p)) ? null : { ic: 'image', t: 'Pictures', sum: 'See them, or make a gallery of them', id: 'game-assets', go: () => openAssets(id) }] });
 }
 async function renderGameDetail(v, g) {
   const id = g.id, G = g.game, reg = await RPY.reg(), ready = !!(reg[G.rt] && reg[G.rt].done);
@@ -2271,6 +2276,7 @@ async function openGame(id, cont) {
   const g = await S.gal(id);
   if (!isGame(g)) return go('library', {}, true);
   if (gameComing(g)) return back();
+  if (GKIND[g.game.kind]) return GKIND[g.game.kind].open(id, g, cont); if (g.game.kind === 'win') { toast('This is a Windows game: add “Windows games” under Add-ons to play it.', 5000); return back(); }
   if (g.game.engine === 'html') return openHtmlGame(id, g, cont);
   GAME.errors = []; GAME.errToastAt = 0;
   const v = g.game.rt;
@@ -3843,7 +3849,7 @@ const gamesTutorial = K => ({ title: 'How to use Games', assets: { start: K.boar
   K.steps('play', 'Games', 2, 'PLAY', 'play', [['Continue or Play', 'Continue goes on from your last save.', 'play'], ['Saves', 'They are encrypted too. On the game’s page you can import and export them.', 'download'], ['Mods, pictures and more', 'Each is folded below the game. ' + K.tap + ' one to open it.', 'list'], ['Change a game', 'Get the Modder add-on, and a Ren’Py game gets a “Mod this game” button.', 'edit']]),
 ] });
 /* what a game is called, by what made it */
-const gameKindName = g => g.game.engine !== 'html' ? 'Ren\'Py game' : { rmmv: 'RPG Maker MV game', rmmz: 'RPG Maker MZ game', swf: 'Flash game' }[g.game.kind] || 'HTML game';
+const gameKindName = g => g.game.engine !== 'html' ? 'Ren\'Py game' : { rmmv: 'RPG Maker MV game', rmmz: 'RPG Maker MZ game', swf: 'Flash game', win: 'Windows game' }[g.game.kind] || 'HTML game';
 /* games among files of any kind. On a game's page, what is dropped is a mod for it, unless it is clearly a whole game (Ren'Py's engine or a launcher in it) */
 async function gamesOpen(files, { on = null, to = null }) {
   const { games, rest, why } = await rpyGamesIn(files);
@@ -3864,7 +3870,7 @@ function gameOptions({ existing, folder, folderOK }) {
     folderOK ? h('button', { class: 'btn ghost small', id: 'add-game-file', style: 'justify-self:start', onclick: () => choose(true) }, 'Or choose its file (.swf, .exe, ZIP or APK)') : null];
 }
 /* what was downloaded to play them, for the list of what takes space */
-const gameStores = async () => Object.entries((await RPY.reg()) || {}).filter(([, e]) => e && e.done).map(([v, e]) => ({ name: isFlashPlayer(v) ? 'Flash player (Ruffle)' : `Ren'Py ${v}`, what: 'Downloaded to play games', size: e.size || 0, note: 'Games that use it will ask to download it again when you play them.', remove: () => RPY.remove(v) }));
+const gameStores = async () => Object.entries((await RPY.reg()) || {}).filter(([, e]) => e && e.done).map(([v, e]) => ({ name: e.label ? e.label : isFlashPlayer(v) ? 'Flash player (Ruffle)' : `Ren'Py ${v}`, what: 'Downloaded to play games', size: e.size || 0, note: 'Games that use it will ask to download it again when you play them.', remove: () => RPY.remove(v) }));
 Parts.add('games', { addonTutorial: gamesTutorial, opens: gamesOpen, addOptions: gameOptions, gameKind: gameKindName, stores: gameStores,
   gameDetail: (v, g) => (g.game.engine === 'html' ? renderHtmlGameDetail(v, g) : renderGameDetail(v, g)),
   openGame: (id, cont) => openGame(id, cont), closeGame: () => closeGame(), turnedOff: () => closeGame(), gameOpen: () => !!GAME.box, gameFocused: () => !!GAME.frame && document.activeElement === GAME.frame,

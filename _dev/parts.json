@@ -8,5 +8,6 @@
  "site": {"files": ["388"], "file": "addon-site.js"},
  "notes": {"files": ["394"], "file": "addon-notes.js"},
   "cheats": {"files": ["396"], "needs": ["games"], "file": "addon-cheats.js"},
- "guide": {"files": ["397"], "needs": ["games"], "file": "addon-guide.js"}
+ "guide": {"files": ["397"], "needs": ["games"], "file": "addon-guide.js"},
+ "windows": {"files": ["398"], "needs": ["games"], "file": "addon-windows.js"}
 }

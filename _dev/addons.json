@@ -1,11 +1,11 @@
 {
- "main": 189,
+ "main": 190,
  "addons": {
   "games": {
-   "v": 9,
-   "base": 7,
-   "app": 189,
-   "sha": "7af11727ed55128f1536fbee9adc07f2e420cc70b36ddb81e30686a2774b488b",
+   "v": 10,
+   "base": 10,
+   "app": 190,
+   "sha": "c26e0a3936fd472b6ceae8121cf2d25235cad6fc78d24849f7cfe063606fcdbe",
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf, or the .exe made from one). The games and their saves are encrypted like the rest of your library.",
    "opens": {
     "what": "a game",
@@ -16,7 +16,7 @@
     ],
     "inside": "(^|[^a-z0-9])(renpy/(bootstrap|common)|game/[^/]+\\.(rpyc?|rpa)(?![a-z])|js/(rpg|rmmz)_core\\.js)"
    },
-   "new": "An .exe in which no game is found: it says to try its whole folder."
+   "new": "Ready for the add-on Windows games. Programs are no longer called .NET by mistake."
   },
   "images": {
    "v": 2,
@@ -60,7 +60,7 @@
   },
   "site": {
    "v": 6,
-   "base": 4,
+   "base": 6,
    "app": 189,
    "sha": "b6b99f861d2bc972cb5666c238e61365bdb53d1a10d6df133c51f604fab6be19",
    "name": "From a web page",
@@ -80,7 +80,7 @@
   },
   "cheats": {
    "v": 2,
-   "base": 0,
+   "base": 2,
    "name": "Game variables",
    "about": "See the variables of a game with their names, like money, health or score, and change them while you play. Works with Flash, RPG Maker, Ren'Py and games made as web pages. Needs the Games add-on.",
    "adds": "A list button in games: a small window with every variable, a box to change it, a lock to keep it, and filters.",
@@ -90,15 +90,26 @@
    "sha": "1e4f225f5fe28f7cb66419e9411f564dc7b64fa447e63d6786fa2a32d103523b"
   },
   "guide": {
-   "v": 9,
-   "base": 0,
+   "v": 10,
+   "base": 9,
    "name": "Guide",
    "about": "For Flash games where you find your way by trial and error. Choose a scene, or let it pick a new one, and an arrow shows where to click, how long to wait and how much money or other things to collect. It reads the game and works out the way by itself. For now only for the earlier kind of Flash games. Needs the Games add-on.",
    "adds": "A signpost button in Flash games: a small window with pictures of the scenes you have seen, and an arrow that leads you to the one you choose.",
    "icon": "finger",
-   "new": "The way is kept through intros and cutscenes, also when the game runs slower than it should. Scenes are found sooner: on a computer a second search looks around in the background. It shows how the search is going, and waits for buttons that only come after a while.",
-   "app": 189,
-   "sha": "fefb1d15957c4b143c5b07f1735cca02a97b1f5b1ea554bac5531da3a2150bd4"
+   "new": "Finds ways sooner, also to scenes that need something done many times. When a search ends without a way, the next one goes on from the start of the game, and says so.",
+   "app": 190,
+   "sha": "a67b82cae8d03e481e75991306054438ea13866e2359df8e9d0332d79c769b64"
+  },
+  "windows": {
+   "v": 1,
+   "base": 1,
+   "name": "Windows games",
+   "about": "Plays games that are 64-bit Windows programs (.exe), in the Tankōbon app for Windows. They run in a small computer of their own, which cannot reach your files or the internet. Still new: simple games work best, and not every game works. Needs the Games add-on.",
+   "adds": "Windows programs under “Add a game”. The player (Wine, about 71 MB) is downloaded once, when you add the first one. It is free software by others: its sources are named in the branch “wine-files” of Tankōbon on GitHub.",
+   "icon": "play",
+   "new": "New.",
+   "app": 190,
+   "sha": "f9840e8949f750a80de09a82c799ce5f6df7684ffdd867e0782be0b9ab2926af"
   }
  }
 }
