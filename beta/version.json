@@ -133,16 +133,16 @@
    "sha256": "f9e67090ca7d712e462698bfdaeab987a270ea135823faeedca054eb53491309"
   },
   "guide": {
-   "v": 4,
+   "v": 5,
    "app": 189,
    "name": "Guide",
    "about": "For Flash games where you find your way by trial and error. Choose a scene, or let it pick a new one, and an arrow shows where to click, how long to wait and how much money or other things to collect. It reads the game and works out the way by itself. For now only for the earlier kind of Flash games. Needs the Games add-on.",
    "adds": "A signpost button in Flash games: a small window with pictures of the scenes you have seen, and an arrow that leads you to the one you choose.",
    "icon": "finger",
-   "new": "When there is no way to a scene, it says why: nothing leads there, a value that is not right, something to type, or not enough time. If there is a way from the beginning, one press restarts the game and goes there. Scenes without a picture say what the symbol means.",
+   "new": "Finds the way much faster, and to scenes that need several things first, like talking to enough people or earning money. In a minigame it says what you need.",
    "file": "addon-guide.js",
-   "size": 118032,
-   "sha256": "c50317bc62f090efeab5db71c03d8367c779c0b1dd8900f08605023df56a2102"
+   "size": 139512,
+   "sha256": "eebeda5484189f1d0ecee0f09b7e5d3cfd6743722c26aed41b78f1124b292574"
   }
  },
  "notes": [
