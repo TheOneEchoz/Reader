@@ -87,6 +87,17 @@
    "new": "A list of the game's variables with their names, each with a box to change it, a lock and filters. Also for RPG Maker, Ren'Py and web games",
    "app": 189,
    "sha": "1e4f225f5fe28f7cb66419e9411f564dc7b64fa447e63d6786fa2a32d103523b"
+  },
+  "guide": {
+   "v": 1,
+   "base": 0,
+   "name": "Guide",
+   "about": "For Flash games where you find your way by trial and error. Choose a scene, or let it pick a new one, and an arrow shows where to click, when to wait and how much money or other things to collect. It reads the game and works out the way by itself. For now only for the earlier kind of Flash games. Needs the Games add-on.",
+   "adds": "A signpost button in Flash games: a small window with the scenes you have seen, and an arrow that leads you to the one you choose.",
+   "icon": "finger",
+   "new": "The first version: an arrow that leads to the scene you choose",
+   "app": 189,
+   "sha": "fb02434db9761feca9125eb891e9b7d5c11330d6cae684ac5401c0eb8d1bc0f6"
   }
  }
 }

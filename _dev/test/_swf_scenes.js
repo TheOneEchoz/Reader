@@ -1,0 +1,37 @@
+// A made-up Flash game of scenes (ActionScript 1) for the guide's test. Working takes time and gives 20 coins, the key costs 30, the door needs the key and 50 coins,
+// and behind it a button that is only there for half a second leads to the end. One scene has no way to it.
+const u16 = n => Buffer.from([n & 255, n >> 8 & 255]), u32 = n => { const b = Buffer.alloc(4); b.writeUInt32LE(n >>> 0); return b; }, cat = (...a) => Buffer.concat(a.flat(Infinity).map(x => typeof x === 'number' ? Buffer.from([x]) : x)), z = s => cat(Buffer.from(s), 0), tag = (id, ...b) => { b = cat(...b); return cat(u16(id << 6 | 63), u32(b.length), b); };
+const P = (...v) => { const d = cat(...v.map(x => typeof x === 'number' ? cat(7, u32(x)) : typeof x === 'boolean' ? cat(5, +x) : cat(0, z(x)))); return cat(0x96, u16(d.length), d); }, V = n => cat(P(n), 0x1c), SET = (n, v) => cat(P(n), v, 0x1d), ADD = (n, k) => SET(n, cat(V(n), P(k), 0x47)), GO = (l, play) => cat(0x8c, u16(l.length + 1), z(l), play ? 0x06 : []), STOP = 0x07;
+const IF = (c, yes, no = Buffer.alloc(0)) => { yes = cat(yes); no = cat(no); const y = no.length ? cat(yes, 0x99, u16(2), u16(no.length)) : yes; return cat(c, 0x12, 0x9d, u16(2), u16(y.length), y, no); }, ATLEAST = (n, k) => cat(V(n), P(k), 0x48, 0x12), IS = (n, k) => cat(V(n), P(k), 0x49);
+const bits = l => { let s = l.map(([v, n]) => (v < 0 ? v + 2 ** n : v).toString(2).padStart(n, '0')).join(''); while (s.length % 8) s += '0'; return Buffer.from(s.match(/.{8}/g).map(x => parseInt(x, 2))); }, rect = (w, h) => bits([[16, 5], [0, 16], [w * 20, 16], [0, 16], [h * 20, 16]]), at = (x, y) => bits([[0, 1], [0, 1], [16, 5], [x * 20, 16], [y * 20, 16]]);
+const shape = (id, w, h, c) => { const e = (dx, dy) => [[3, 2], [14, 4], [1, 1], [dx * 20, 16], [dy * 20, 16]]; return tag(2, u16(id), rect(w, h), 1, 0, Buffer.from(c), 0, 0x10, bits([[0, 1], [0b00010, 5], [1, 1], ...e(w, 0), ...e(0, h), ...e(-w, 0), ...e(0, -h), [0, 6]])); };
+const button = (id, sh, code, on = 8) => tag(34, u16(id), 0, u16(9 + at(0, 0).length), 15, u16(sh), u16(1), at(0, 0), 0, 0, u16(0), u16(on), code, 0);
+const put = (id, d, x, y, name) => tag(26, 2 | 4 | (name ? 32 : 0), u16(d), u16(id), at(x, y), name ? z(name) : []), del = d => tag(28, u16(d)), code = (...c) => tag(12, ...c, 0), label = l => tag(43, z(l)), show = () => tag(1), sprite = (id, n, ...t) => tag(39, u16(id), u16(n), ...t, tag(0));
+exports.scenes = (ver = 6) => {
+  const B = (id, c, on) => button(id, 1, cat(c), on), all = [shape(1, 90, 50, [230, 190, 60]), shape(2, 550, 400, [30, 40, 60]),
+    B(10, [GO('street')]), B(11, [GO('work', true)]), B(12, [GO('shop')]), B(13, [IF(cat(ATLEAST('coins', 50), IS('key', true), 0x10), GO('hall'), GO('poor'))]), B(14, [IF(ATLEAST('coins', 30), [ADD('coins', -30), SET('key', P(true))])]), B(15, [P('_root'), 0x20, GO('end'), 0x8b, u16(1), 0]),
+    sprite(20, 40, ...Array.from({ length: 40 }, (_, i) => [i === 20 ? put(15, 1, 0, 0) : i === 32 ? del(1) : [], show()]))];
+  const clear = [1, 2, 3].map(del);
+  return pack(ver, [...all, tag(9, Buffer.from([30, 40, 60])),
+    label('start'), code(SET('coins', P(0)), SET('key', P(false)), STOP), put(10, 1, 50, 50), show(),
+    label('street'), code(STOP), clear[0], put(11, 1, 50, 50), put(12, 2, 200, 50), put(13, 3, 350, 50), show(),
+    label('work'), clear, ...Array.from({ length: 30 }, show), code(ADD('coins', 20), GO('street')), show(),
+    label('shop'), code(STOP), put(14, 1, 50, 200), put(10, 2, 300, 200), show(),
+    label('poor'), code(STOP), del(1), del(2), put(10, 1, 200, 300), show(),
+    label('hall'), code(STOP), del(1), put(20, 1, 400, 300, 'slow'), show(),
+    label('end'), code(STOP), del(1), show(), label('never'), code(STOP), show(), tag(0)], 8 + 31);
+};
+function pack(ver, tags, n) { const body = cat(rect(550, 400), u16(30 << 8), u16(n), ...tags); return cat(Buffer.from('FWS'), ver, u32(body.length + 8), body); }
+// A large one: n scenes in chains, each with its own buttons and a dialogue inside a clip; 300 values, days and money; ActionScript 2 as its compiler writes it (functions, _root.x, gotoAndStop as a method).
+exports.large = (n = 400) => {
+  const mem = (...k) => cat(V('_root'), ...k.map(x => cat(P(x), 0x4e))), setm = (k, v) => cat(V('_root'), P(k), v, 0x4f), goto_ = l => cat(P(l, 1), V('_root'), P('gotoAndStop'), 0x52, 0x17), call = f => cat(P(0), V('_root'), P(f), 0x52, 0x17), fn = (name, body) => cat(0x9b, u16(1 + 2 + 2), 0, u16(0), u16(body.length), body);
+  const B = (id, c) => button(id, 1, cat(c)), defs = [], frames = [], any = k => k % n, one = k => `s${k}`; let id = 100;
+  defs.push(shape(1, 90, 50, [230, 190, 60]), sprite(2, 60, ...Array.from({ length: 60 }, show)));
+  for (let k = 0; k < n; k++) {
+    const b = [id++, id++, id++, id++], talk = id++, next = id++, gate = k % 7 === 6, flag = 'f' + k % 250;
+    defs.push(B(b[0], [gate ? IF(cat(mem('money'), P(k % 5 * 10 + 10), 0x48, 0x12), [setm('money', cat(mem('money'), P(k % 5 * 10 + 10), 0x0b)), goto_(one(any(k + 1)))]) : goto_(one(any(k + 1)))]), B(b[1], [setm(flag, P(true)), goto_(one(any(k * 3 + 1)))]), B(b[2], [k % 4 ? goto_(one(any(k >> 1))) : call('earn')]), B(next, [V('this'), P('play'), 0x4d, 0x17, 0x17, P(0), V('this'), P('nextFrame'), 0x52, 0x17]));
+    defs.push(sprite(talk, 3, tag(12, STOP, 0), put(next, 1, 0, 0), show(), tag(12, STOP, 0), show(), tag(12, STOP, IF(cat(mem('f' + (k * 5 + 3) % 250), P(true), 0x49), goto_(one(any(k + 9)))), 0), del(1), show()));
+    frames.push(label(one(k)), k ? [] : code(...Array.from({ length: 300 }, (_, i) => setm(i < 250 ? 'f' + i : 'w' + i, P(i < 250 ? false : i))), setm('money', P(0)), setm('day', P(0)), fn('earn', cat(setm('money', cat(mem('money'), P(10), 0x47)), setm('day', cat(mem('day'), P(1), 0x47))))), code(STOP), [1, 2, 3, 4, 5].map(del), put(b[0], 1, 20, 20), put(b[1], 2, 130, 20), put(b[2], 3, 240, 20), put(talk, 4, 20, 200, 'talk'), put(2, 5, 300, 300, 'anim'), show(), show(), show());
+  }
+  return pack(8, [tag(69, u32(0)), ...defs, tag(9, Buffer.from([30, 40, 60])), ...frames, tag(0)], n * 3);
+};
