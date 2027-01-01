@@ -1,0 +1,10 @@
+GEX_SRC_SEED= /src/scripts/fetch-pinned.sh --worktree https://github.com/MercuryWorkshop/wine-wasm.git da370414704fe2843da690f36706b898b61cc7e8 /root/.cache/gex/mirror/wine64.git /root/.cache/gex/src/wine64-da370414704f
+fetch-pinned: fetching da370414704fe2843da690f36706b898b61cc7e8 from https://github.com/MercuryWorkshop/wine-wasm.git
+fetch-pinned: /root/.cache/gex/src/wine64-da370414704f
+make -s musl64-src
+fetch-pinned: fetching d18ccf68d0027ba752071b109d5bd08d89a4f7aa from https://github.com/MercuryWorkshop/musl-wasm64.git
+fetch-pinned: /root/.cache/gex/src/musl64-d18ccf68d002
+mkdir -p /src/out && rm -rf /src/out/sysroot64-d18ccf68d002.tmp
+JOBS=4 nice -n 10 /src/toolchain/sysroot/build64.sh /src/out/sysroot64-d18ccf68d002.tmp /root/.cache/gex/src/musl64-d18ccf68d002 > /src/out/sysroot64-d18ccf68d002.log 2>&1 || { tail -5 /src/out/sysroot64-d18ccf68d002.log; exit 1; }
+cp: cannot stat '/usr/include/asm': No such file or directory
+make: *** [Makefile:193: /src/out/sysroot64-d18ccf68d002/.done] Error 1
