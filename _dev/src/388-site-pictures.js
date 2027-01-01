@@ -3,7 +3,7 @@
    and says which pictures, videos and files are on it. Here they are looked over, and the ones left ticked are added like any others.
    Files are those that something here can open: comic files, ZIP and PDF, and what the add-ons that are on say they open. Each is handed over
    as if it had been dropped on the window, so the add-on that opens it takes it from there. */
-const siteOpens = () => [...new Set(['zip', 'cbz', 'cbr', 'cb7', 'cbt', 'pdf', ...Addons.here().filter(a => a.opens && Parts.has(a.id)).flatMap(a => a.opens.ext || [])])].filter(x => /^[a-z0-9]{1,8}$/.test(x));
+const siteOpens = () => [...new Set(['zip', 'cbz', 'cbr', 'cb7', 'cbt', 'pdf', ...Addons.here().filter(a => a.opens && Parts.has(a.id)).flatMap(a => a.opens.ext || [])])].filter(x => /^[a-z0-9]{1,8}$/.test(x) && x !== 'exe');
 const siteSize = n => n > 0 ? n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : n < 1e9 ? `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB` : `${(n / 1e9).toFixed(2)} GB` : '';
 /* what came in the place of a file: it must begin like what it says it is */
 async function siteWrong(name, blob, program) {

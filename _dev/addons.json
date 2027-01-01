@@ -2,20 +2,21 @@
  "main": 189,
  "addons": {
   "games": {
-   "v": 7,
+   "v": 8,
    "base": 7,
    "app": 189,
-   "sha": "b3348e91edf21b11759204a43114ec702d88ef6161d2a434a9c02a6f74e2b4b7",
-   "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf). The games and their saves are encrypted like the rest of your library.",
+   "sha": "ee347c287216bea3d9a26d8cdfc1a6498860423518a14e400c3789e975c96738",
+   "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf, or the .exe made from one). The games and their saves are encrypted like the rest of your library.",
    "opens": {
     "what": "a game",
     "ext": [
      "swf",
+     "exe",
      "apk"
     ],
     "inside": "(^|[^a-z0-9])(renpy/(bootstrap|common)|game/[^/]+\\.(rpyc?|rpa)(?![a-z])|js/(rpg|rmmz)_core\\.js)"
    },
-   "new": "Your games can go to your other devices too: Settings, Sync, “Sync the games too”, on every device that should have them. They arrive whole, piece by piece, and go on where they stopped. Each device keeps its saves, which are shared as before, and a game deleted on one stays on the others."
+   "new": "Flash games made into a Windows program (.exe) can be added: the game inside is taken out. Programs that cannot be played say why"
   },
   "images": {
    "v": 2,
@@ -58,13 +59,13 @@
    "new": "New icons where the old ones did not fit"
   },
   "site": {
-   "v": 5,
+   "v": 6,
    "base": 4,
    "app": 189,
-   "sha": "f38b713f32cde4e7f73e6136a06013fc209c78ffbb72c6f43c748c50558d9ad2",
+   "sha": "b6b99f861d2bc972cb5666c238e61365bdb53d1a10d6df133c51f604fab6be19",
    "name": "From a web page",
    "about": "Paste the address of a web page and choose which of its images, videos and files to add, or paste the address of a file itself. Files are those that you or your add-ons can open, like ZIP, PDF or games. All of it is encrypted like the rest of your library.",
-   "new": "A page that keeps loading more no longer keeps it busy: after a few rounds it stops and asks whether to use what was found or keep looking. “That’s enough” ends the search at any time and keeps what was found, and suggestions under a chapter are left unticked. Needs the newest Windows app file."
+   "new": "Works beside Games that open .exe files: programs are still never taken from a site"
   },
   "notes": {
    "v": 1,
@@ -89,15 +90,15 @@
    "sha": "1e4f225f5fe28f7cb66419e9411f564dc7b64fa447e63d6786fa2a32d103523b"
   },
   "guide": {
-   "v": 2,
+   "v": 3,
    "base": 0,
    "name": "Guide",
    "about": "For Flash games where you find your way by trial and error. Choose a scene, or let it pick a new one, and an arrow shows where to click, how long to wait and how much money or other things to collect. It reads the game and works out the way by itself. For now only for the earlier kind of Flash games. Needs the Games add-on.",
    "adds": "A signpost button in Flash games: a small window with pictures of the scenes you have seen, and an arrow that leads you to the one you choose.",
    "icon": "finger",
-   "new": "Pictures of the scenes you have seen, a countdown for every wait, a way to go scene after scene, and it no longer says to wait where a click is needed",
+   "new": "Works with Flash games made into an .exe, and keeps the scenes you have seen when you change the game for a newer version",
    "app": 189,
-   "sha": "31b82484e506f0d639b60d301f35688dc55589e61b0403be406c045faba3da88"
+   "sha": "daab82e59210795ee68b4401b721e3630a6887d9cb35d1e6c8f42f9e74cbc3c9"
   }
  }
 }

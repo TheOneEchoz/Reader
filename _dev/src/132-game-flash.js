@@ -26,7 +26,7 @@ async function swfInfo(blob) {
 async function flashFind(items, name = '') {
   const all = items.filter(it => swfName(it.path) && !SWF_HELPER.test(it.path)); if (!all.length || items.filter(it => RPY_PIC.test(it.path)).length > 60) return null;
   const depth = p => p.split('/').length, min = Math.min(...all.map(it => depth(it.path))), key = s => baseName(s.split('/').pop()).toLowerCase().replace(/[^a-z0-9]+/g, ''), want = key(name + '.x');
-  const near = all.filter(it => depth(it.path) === min), score = it => (want && key(it.path) === want ? 4 : 0) + (/^(main|game|index|start|loader|preloader|shell)$/.test(key(it.path)) ? 2 : 0);
+  const near = all.filter(it => depth(it.path) === min), score = it => (it.main ? 8 : 0) + (want && key(it.path) === want ? 4 : 0) + (/^(main|game|index|start|loader|preloader|shell)$/.test(key(it.path)) ? 2 : 0);
   near.sort((a, b) => score(b) - score(a) || b.size - a.size);
   const main = near[0], info = await swfInfo(await main.blob()).catch(() => null); if (!info) return null;
   const root = main.path.slice(0, main.path.length - main.path.split('/').pop().length);

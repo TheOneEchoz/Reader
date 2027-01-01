@@ -65,21 +65,26 @@ async function rpyGamesIn(files) {
   const games = [], rest = [];
   const tops = new Map();
   for (const f of files) { const p = (f.relPath || f.webkitRelativePath || '').replace(/\\/g, '/'); if (p.includes('/')) { const t = p.split('/')[0]; if (!tops.has(t)) tops.set(t, []); tops.get(t).push(f); } else rest.push(f); }
-  for (const [t, list] of tops) { const its = list.map(fileItem), all = rpyFindAll(its); if (all.length) { for (const found of all) games.push({ found, title: rpyTitle(found.root, t) }); continue; } const hf = htmlFind(its); if (hf) games.push({ found: hf, html: hf.kind, title: htmlTitle(hf, t) }); else { const sf = await flashFind(its, t); if (sf) games.push({ found: sf, html: 'swf', title: rpyTitle(sf.root, t) }); else rest.push(...list); } }
+  /* what the files of a folder or a ZIP are. A program (.exe) among them is looked into only when there is nothing else */
+  const look = async (its, name, exe = false) => {
+    const all = rpyFindAll(its); if (all.length) return all.map(found => ({ found, title: rpyTitle(found.root, name), exe }));
+    const hf = htmlFind(its); if (hf) return [{ found: hf, html: hf.kind, title: htmlTitle(hf, name), exe }];
+    if (!exe) { const x = await exeTake(its); if (x.items) return look(x.items, name, true); why = why || x.why || ''; }
+    const sf = await flashFind(its, name); return sf ? [{ found: sf, html: 'swf', title: rpyTitle(sf.root, name), exe }] : [];
+  };
+  let why = ''; // (why a program could not be opened)
+  for (const [t, list] of tops) { const l = await look(list.map(fileItem), t); if (l.length) games.push(...l); else rest.push(...list); }
   for (const f of rest.slice()) {
-    if (/\.apk$/i.test(f.name)) {
-      try { const its = await apkGame(f), found = its && rpyFind(its); if (found) { games.push({ found, title: rpyTitle(found.root, baseName(f.name)), apk: true }); rest.splice(rest.indexOf(f), 1); } } catch (e) { }
-      continue;
-    }
-    if (/\.swf$/i.test(f.name)) { if (f.relPath || f.webkitRelativePath) continue; const sf = await flashFind([fileItem(f)]).catch(() => null); if (sf) { games.push({ found: sf, html: 'swf', title: rpyTitle(baseName(f.name), 'Game') }); rest.splice(rest.indexOf(f), 1); } continue; }
-    if (!/\.zip$/i.test(f.name)) continue;
+    const inside = /[\\/]/.test(f.relPath || f.webkitRelativePath || ''), took = () => rest.splice(rest.indexOf(f), 1);
     try {
-      const its = await zipItems(f), all = rpyFindAll(its);
-      if (all.length) { for (const found of all) games.push({ found, title: rpyTitle(found.root, baseName(f.name)) }); rest.splice(rest.indexOf(f), 1); }
-      else { const hf = htmlFind(its); if (hf) { games.push({ found: hf, html: hf.kind, title: htmlTitle(hf, baseName(f.name)) }); rest.splice(rest.indexOf(f), 1); } else { const sf = await flashFind(its, baseName(f.name)); if (sf) { games.push({ found: sf, html: 'swf', title: rpyTitle(sf.root, baseName(f.name)) }); rest.splice(rest.indexOf(f), 1); } } }
-    } catch (e) { }
+      if (/\.apk$/i.test(f.name)) { const its = await apkGame(f), found = its && rpyFind(its); if (found) { games.push({ found, title: rpyTitle(found.root, baseName(f.name)), apk: true }); took(); } }
+      else if (inside && /\.(swf|exe)$/i.test(f.name)) continue; // (its folder was looked at as a whole)
+      else if (/\.swf$/i.test(f.name)) { const sf = await flashFind([fileItem(f)]); if (sf) { games.push({ found: sf, html: 'swf', title: rpyTitle(baseName(f.name), 'Game') }); took(); } }
+      else if (EXE.test(f.name)) { const x = await exeTake([fileItem(f)], true), l = x.items ? await look(x.items, baseName(f.name), true) : []; if (l.length) { if (l[0].html === 'swf') l[0].title = rpyTitle(baseName(f.name), 'Game'); games.push(...l); took(); } else why = why || x.why || `No game that can be played here is inside “${f.name}”.`; }
+      else if (/\.zip$/i.test(f.name)) { const l = await look(await zipItems(f), baseName(f.name)); if (l.length) { games.push(...l); took(); } }
+    } catch (e) { console.warn('game', e); }
   }
-  return { games, rest };
+  return { games, rest, why };
 }
 async function rpyCover(found) {
   const rel = it => it.path.slice(found.root.length).toLowerCase();
@@ -147,7 +152,8 @@ async function rpyUpdateGame(oldId, ng, modPaths = []) {
   const N = ng.game, before = old.game.ver;
   Object.assign(old.game, { ver: N.ver, py: N.py, how: N.how, rt: N.rt, list: N.list, files: list.length, size: list.reduce((n, f) => n + f.s, 0), root: N.root || old.game.root, saveDir: N.saveDir || old.game.saveDir, updatedAt: Date.now(), prevVer: before || null });
   if (N.engine === 'html') Object.assign(old.game, { engine: 'html', kind: N.kind, index: N.index });
-  delete old.game.ana; old.updatedAt = Date.now();
+  // (the pictures of the scenes that the Guide took stay: it finds where they belong in the new version)
+  const guide = ((old.game.ana && await rpyGetJSON(old.game.ana)) || {}).guide; delete old.game.ana; if (guide) old.game.ana = await rpyPutJSON({ guide }); old.updatedAt = Date.now();
   await saveGallery(old);
   // the new copy's own records (its cover, its gallery entry) and the old files go
   const metaIds = Object.keys(ng.meta || {});
@@ -188,7 +194,7 @@ async function rpyAddSheet(games, target, opt = {}) {
       gm.html === 'swf' ? flashStart(gm.found.starts, gm.found.index, p => { gm.found.index = p; }) : null,
       ...modRows,
       inSaves ? h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', {}, `Include the ${plural(inSaves, 'save')} found in the game's folder`), savesSw) : null,
-      h('p', { class: 'hint', style: 'margin:0' }, `${plural(files.length, 'file')} · ${mb(size)}. ${made} ${plays}`),
+      h('p', { class: 'hint', style: 'margin:0' }, `${plural(files.length, 'file')} · ${mb(size)}. ${made} ${plays}${gm.exe ? ' It was taken out of the .exe file: that program is not started or kept.' : ''}`),
       gm.pick.old ? h('div', { class: 'banner' }, `This game was made with an older Ren'Py than the web version supports (7.4 and newer). It may not work.`) : null,
       size > 1.5e9 ? h('div', { class: 'banner' }, `This is a big game. Playing it needs about ${mb(size)} of free memory, which phones may not have.`) : null));
   }

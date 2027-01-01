@@ -21,8 +21,8 @@ async function gamePage(v, g, P) {
     ['image', 'Adjust the cover', null, () => adjustCover(id), 'game-adjust'],
     ['download', 'Update the game', P.pick ? 'Choose the file of a newer version; the saves stay' : 'Choose the folder of a newer version; the saves stay', async () => {
       const files = await pickFiles(P.pick || { folder: true }); if (!files.length) return;
-      const { games } = await rpyGamesIn(files).catch(() => ({ games: [] }));
-      if (games.length !== 1) return toast(games.length ? 'Choose the folder of one game.' : P.noGame, 4500);
+      const { games, why } = await rpyGamesIn(files).catch(() => ({ games: [] }));
+      if (games.length !== 1) return toast(games.length ? 'Choose the folder of one game.' : why || P.noGame, why ? 7000 : 4500);
       rpyAddSheet(games, null, { update: id });
     }, 'game-update'],
     ['lock', 'Save an encrypted copy', 'To keep, or to open in Tankōbon on another device', async () => exportOne(await S.gal(id)), 'export-one'],
@@ -85,7 +85,7 @@ async function renderHtmlGameDetail(v, g) {
   } }, icon('filein'), 'Import saves');
   const swf = G.kind === 'swf', rm = G.kind !== 'html' && !swf, own = swf ? await gameFileList(g, 'on').catch(() => []) : [], starts = own.map(f => f.p.slice(5)).filter(p => swfName(p) && !SWF_HELPER.test(p));
   await gamePage(v, g, {
-    sub: `${gameKind(g)} · ${mb(G.size)}`, noGame: swf ? 'No Flash game was found in that file.' : 'No game was found in that folder.', pick: swf ? { accept: '.swf,.zip,application/x-shockwave-flash,application/vnd.adobe.flash.movie,application/zip' } : null, cont: nSaves && rm ? continueButton(id) : null,
+    sub: `${gameKind(g)} · ${mb(G.size)}`, noGame: swf ? 'No Flash game was found in that file.' : 'No game was found in that folder.', pick: swf ? { accept: '.swf,.zip,.exe,application/vnd.microsoft.portable-executable,application/x-msdownload,application/x-shockwave-flash,application/vnd.adobe.flash.movie,application/zip' } : null, cont: nSaves && rm ? continueButton(id) : null,
     parts: [
       { k: 'saves', ic: 'list', t: 'Saves', sum: nSaves ? `${plural(nSaves, 'saved game')} · ${mb(svSize)}` : 'None yet', body: [
         h('p', { class: 'hint' }, 'Saves you make in the game are kept here, encrypted with it.' + (rm ? ' Leaving the game (×, the lock, or switching away from the app) saves it in a slot of the app\'s own, while you are walking around; Continue starts from your newest save.' : '')),

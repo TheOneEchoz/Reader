@@ -1,4 +1,4 @@
-/* add-on guide 2 */
+/* add-on guide 3 */
 /* ================= Guide (an add-on) =================
    For Flash games of scenes. A window over the running game: pick a scene, or let it pick one that was not seen yet, and an arrow shows what to do next.
    How: the game's code is read, and played a second time without pictures in the background, where everything that can be clicked is tried until the scene is
@@ -460,14 +460,14 @@ function gdHook() {
   };
   GD.hooked = true;
 }
-function gdAsk(op, ms = 15000) { const frame = GAME.frame; if (!frame) return Promise.resolve({}); const id = ++GD.seq; return new Promise(res => { const t = setTimeout(() => { GD.waits.delete(id); res({}); }, ms); GD.waits.set(id, r => { clearTimeout(t); res(r); }); frame.contentWindow.postMessage({ t: 'gd', op, id }, '*'); }); }
+function gdAsk(op, ms = 15000) { const frame = GAME.frame; if (!frame || !frame.contentWindow) return Promise.resolve({}); const id = ++GD.seq; return new Promise(res => { const t = setTimeout(() => { GD.waits.delete(id); res({}); }, ms); GD.waits.set(id, r => { clearTimeout(t); res(r); }); frame.contentWindow.postMessage({ t: 'gd', op, id }, '*'); }); }
 window.addEventListener('message', e => { const m = e.data || {}; if (m.t !== 'gd-r' || !GAME.frame || e.source !== GAME.frame.contentWindow) return; const w = GD.waits.get(m.id); if (w) { GD.waits.delete(m.id); w(m); } });
 
 /* ---- the scenes that were seen, kept with the game ---- */
 function gdKeep() {
-  clearTimeout(GD.keepT); GD.keepT = 0; const g = GD.g; if (!g || !GD.dirty) return GD.chain; GD.dirty = false; const { frames, names, heads } = GD, pics = GD.newPics ? [...GD.pics] : null; GD.newPics = false; // (taken now: when the game is left, the next lines come after everything here was emptied)
+  clearTimeout(GD.keepT); GD.keepT = 0; const g = GD.g; if (!g || !GD.dirty) return GD.chain; GD.dirty = false; const { frames, names, heads, labels, of, moved } = GD, pics = GD.newPics ? [...GD.pics] : null; GD.newPics = false; // (taken now: when the game is left, the next lines come after everything here was emptied)
   return GD.chain = (GD.chain || Promise.resolve()).then(async () => {
-    const r = await S.gal(g.id); if (!r || !isGame(r)) return; const old = r.guide || {}, seen = [...new Set([...(old.seen || []), ...frames])].sort((a, b) => a - b); r.guide = g.guide = { ...old, seen, names, heads: heads.length ? heads : old.heads || [] };
+    const r = await S.gal(g.id); if (!r || !isGame(r)) return; const old = r.guide || {}, seen = [...new Set([...(moved ? [] : old.seen || []), ...frames])].sort((a, b) => a - b); r.guide = g.guide = { ...old, seen, names, heads: heads.length ? heads : old.heads || [], labels: labels.length ? labels : old.labels || [], of }; if (moved) GD.moved = false;
     // the pictures: encrypted, in the record of what was found out about a game, which goes with the game when it is deleted
     if (pics) { const id = r.game.ana, was = (await rpyGetJSON(id)) || {}; r.game.ana = g.game.ana = await rpyPutJSON({ ...was, guide: Object.fromEntries(pics) }, id); }
     await S.putGal(r); Sync.touched(r.id);
@@ -478,12 +478,18 @@ const gdSoon = () => { GD.dirty = true; if (!GD.keepT) GD.keepT = setTimeout(gdK
 const gdRange = f => { const H = GD.heads; let a = f, b = f; if (H.length) { a = 1; b = 1e9; for (const x of H) if (x <= f) a = x; else { b = x - 1; break; } } return [a, b]; }, gdPicOf = (a, b) => { for (const [f, p] of GD.pics) if (f >= a && f <= b) return p; return null; };
 /* a scene without a picture gets one at once, as one may pass through quickly. If it stays, a better one takes its place: by then it has faded in */
 async function gdShoot(f, box) {
+  if (GD.stale) return;
   const [a, b] = gdRange(f), now = Date.now(); if (GD.scene !== a) { GD.scene = a; GD.since = now; GD.flat = 0; } const still = GD.lastF === f, better = GD.early.has(a) && now - GD.since > 1600; GD.lastF = f; if (GD.shooting || now < GD.notYet || gdPicOf(a, b) && !better || !still && !GD.heads.length) return;
   GD.shooting = true; const r = await gdAsk('pic', 4000); if (GD.box !== box) return; GD.shooting = false; if (!r.pic || !r.f) { GD.notYet = now + 3000; return; } const [c, d] = gdRange(r.f); if (c !== a && gdPicOf(c, d)) return; if (r.flat && ++GD.flat < 5) return; // (one colour: it may still be fading in)
   for (const k of [...GD.pics.keys()]) if (k >= c && k <= d) GD.pics.delete(k); if (better) GD.early.delete(a); else GD.early.add(c);
   GD.pics.set(r.f, r.pic); GD.newPics = true; gdSoon(); gdList();
 }
-function gdSaw(f) { if (!f || GD.frames.has(f)) return; GD.frames.add(f); gdSoon(); const i = GD.scenes.findIndex(s => f >= s.f && f <= s.end); if (i >= 0 && !GD.seen.has(i)) { GD.seen.add(i); gdList(); } }
+/* the game was changed for another version of it: the same scenes have other places there. They are found by their names; what has no name in both is forgotten */
+function gdMove(scenes) {
+  const o = GD.stale; GD.stale = null; GD.moved = true; GD.dirty = GD.newPics = true; GD.frames = new Set(); GD.pics = new Map(); const to = new Map(scenes.map(s => [s.name, s.f]));
+  o.heads.forEach((a, i) => { const f = o.labels[i] && to.get(o.labels[i]), b = (o.heads[i + 1] || 1e9) - 1, on = x => x >= a && x <= b; if (!f) return; if (o.seen.some(on)) GD.frames.add(f); const p = o.pics.find(([x]) => on(+x)); if (p) GD.pics.set(f, p[1]); }); gdSoon();
+}
+function gdSaw(f) { if (!f || GD.stale || GD.frames.has(f)) return; GD.frames.add(f); gdSoon(); const i = GD.scenes.findIndex(s => f >= s.f && f <= s.end); if (i >= 0 && !GD.seen.has(i)) { GD.seen.add(i); gdList(); } }
 /* the game is looked at now and then: lightly while the window is closed, and closely while it guides */
 async function gdWatch() {
   clearTimeout(GD.t); const box = GD.box; if (!box) return; let ms = 500; if (GAME.loaded) {
@@ -495,10 +501,11 @@ function gdWorker() {
   const no = why => { GD.state = 'no'; GD.why = why; w.terminate(); if (GD.w === w) GD.w = null; gdPaint(); }; w.onerror = e => { e.preventDefault(); no('odd'); };
   w.onmessage = e => {
     const m = e.data; if (GD.w !== w) return; if (m.t === 'no') return no(m.why); if (m.t === 'err') return console.warn('guide:', m.why, m.at);
-    if (m.t === 'ready') { GD.scenes = m.scenes; if (GD.heads.length !== m.scenes.length) { GD.heads = m.scenes.map(s => s.f); gdSoon(); } GD.size = [m.w, m.h]; if (GD.el) GD.el.style.setProperty('--gdshape', `${m.w}/${m.h}`); GD.state = 'ready'; GD.seen = new Set(); m.scenes.forEach((s, i) => { for (const f of GD.frames) if (f >= s.f && f <= s.end) { GD.seen.add(i); break; } }); w.postMessage({ t: 'seen', l: [...GD.seen] }); gdPaint(); gdList(); gdWatch(); }
+    if (m.t === 'ready') { GD.scenes = m.scenes; const hd = m.scenes.map(s => s.f); if (!GD.of && GD.heads.length && GD.heads.join() !== hd.join()) GD.stale = { seen: [], heads: [], labels: [], pics: [] }; GD.of = GD.g.game.list; if (GD.stale) gdMove(m.scenes); if (GD.heads.join() !== hd.join() || GD.labels.length !== hd.length) { GD.heads = hd; GD.labels = m.scenes.map(s => s.name || ''); gdSoon(); } GD.size = [m.w, m.h]; if (GD.el) GD.el.style.setProperty('--gdshape', `${m.w}/${m.h}`); GD.state = 'ready'; GD.seen = new Set(); m.scenes.forEach((s, i) => { for (const f of GD.frames) if (f >= s.f && f <= s.end) { GD.seen.add(i); break; } }); w.postMessage({ t: 'seen', l: [...GD.seen] }); gdPaint(); gdList(); gdWatch(); }
     else if (m.t === 'at') { if (GD.here !== m.i) { GD.here = m.i; if (!GD.seen.has(m.i)) GD.seen.add(m.i); gdList(); } } else if (m.t === 'goal') GD.goal = m.i; else if (m.t === 'report') gdReport(m.r); else if (m.t === 'show') { const was = GD.show; GD.show = m; if (m.kind === 'wait') { const until = m.secs === null ? null : Date.now() + m.secs * 1000; if (!was || was.kind !== 'wait' || (until === null) !== (GD.until === null) || Math.abs(until - GD.until) > 900) GD.until = until; if (was && was.kind === 'wait' && was.left === m.left && GD.el && $('.gdcount', GD.el)) return gdCount(); } if (['there', 'none', 'lost', 'again'].includes(m.kind)) { GD.last = GD.goal; GD.goal = null; } gdPaint(); gdPoint(); }
   };
-  (async () => { let r = {}; for (let i = 0; i < 120 && GD.w === w; i++) { r = await gdAsk('file', 30000); if (r.buf) break; await new Promise(t => setTimeout(t, 500)); } if (GD.w !== w) return; if (!r.buf) return no('odd'); w.postMessage({ t: 'load', buf: r.buf }, [r.buf]); })();
+  (async () => { let r = {}; for (let i = 0; i < 240 && GD.w === w && !(await gdAsk('frame', 800)).t; i++) await new Promise(t => setTimeout(t, 200)); // (asked before the player is there, nobody would answer)
+    for (let i = 0; i < 120 && GD.w === w; i++) { r = await gdAsk('file', 30000); if (r.buf) break; await new Promise(t => setTimeout(t, 500)); } if (GD.w !== w) return; if (!r.buf) return no('odd'); w.postMessage({ t: 'load', buf: r.buf }, [r.buf]); })();
 }
 function gdGoal(i, tour = false) { if (!GD.w) return; GD.goal = i; GD.show = i === null ? null : { kind: 'search' }; GD.w.postMessage({ t: 'seen', l: [...GD.seen] }); GD.w.postMessage({ t: 'goal', i, tour }); gdPaint(); gdPoint(); if (i === null) gdList(); }
 
@@ -604,9 +611,10 @@ function gdOpen() {
 }
 new MutationObserver(() => {
   const box = $('#gamebox'); if (box === GD.box) return; if (GD.g) gdKeep(); gdClose(); clearTimeout(GD.t); if (GD.w) GD.w.terminate(); gdHook(); const g = box ? GAME.g : null, can = box && Parts.has('guide') && gdCan(g);
-  Object.assign(GD, { box: can ? box : null, g: can ? g : null, w: null, state: '', scenes: [], frames: new Set(((g || {}).guide || {}).seen || []), seen: new Set(), here: -1, goal: null, last: null, show: null, names: !!((g || {}).guide || {}).names, find: '', dirty: false, newPics: false, heads: ((g || {}).guide || {}).heads || [], pics: new Map(), cards: new Map(), early: new Set(), size: null, scene: 0, lastF: 0, shooting: false, notYet: 0 }); if (!can) { GD.box = box; GD.g = null; return; }
+  Object.assign(GD, { box: can ? box : null, g: can ? g : null, w: null, state: '', scenes: [], frames: new Set(((g || {}).guide || {}).seen || []), seen: new Set(), here: -1, goal: null, last: null, show: null, names: !!((g || {}).guide || {}).names, find: '', dirty: false, newPics: false, heads: ((g || {}).guide || {}).heads || [], labels: ((g || {}).guide || {}).labels || [], of: can && !((g.guide || {}).heads || []).length ? g.game.list : (g && g.guide || {}).of || null, moved: false, stale: null, pics: new Map(), cards: new Map(), early: new Set(), size: null, scene: 0, lastF: 0, shooting: false, notYet: 0 }); if (!can) { GD.box = box; GD.g = null; return; }
   box.append(h('button', { class: 'gameexit gdbtn', type: 'button', 'aria-label': 'Guide', title: 'Guide', 'aria-pressed': 'false', onclick: gdOpen }, icon('guide')));
-  (async () => { const a = g.game.ana ? await rpyGetJSON(g.game.ana) : null; if (GD.box !== box) return; for (const [f, p] of Object.entries((a || {}).guide || {})) GD.pics.set(+f, p); gdWatch(); })();
+  (async () => { const a = g.game.ana ? await rpyGetJSON(g.game.ana) : null; if (GD.box !== box) return; for (const [f, p] of Object.entries((a || {}).guide || {})) GD.pics.set(+f, p);
+    const o = g.guide; if (o && o.of && o.of !== g.game.list && (o.seen || []).length) { GD.stale = { seen: o.seen, heads: o.heads || [], labels: o.labels || [], pics: [...GD.pics] }; GD.frames = new Set(); GD.pics = new Map(); GD.heads = []; GD.labels = []; gdWorker(); } gdWatch(); })();
 }).observe(document.body, { childList: true });
 gdHook();
 document.head.append(h('style', { id: 'gd-css' }, GD_CSS));
