@@ -1,4 +1,4 @@
-/* add-on games 8 */
+/* add-on games 9 */
 /* ================= Ren'Py games =================
    A Ren'Py game (its folder, or a ZIP of it) dropped on the app becomes a game in the library. Only its game/ folder is
    kept, encrypted in pieces like the pages; the Windows/Mac/Linux launchers and the engine that came with it are left out.
@@ -269,7 +269,7 @@ async function exeInside(file, name, whole = true) {
   // others that put a Flash game in a program keep it somewhere in the middle: the biggest one that makes sense
   if (!kind || kind === '.NET' || kind === 'whole') { const s = await swfIn(file, end); if (s) return { swf: s }; }
   if (kind === 'whole') return { why: whole ? `“${name}” only starts the game, and the game is in the files beside it. Add its whole folder, or a ZIP of it.` : `The game that “${name}” starts was not found in its folder.` };
-  return { why: kind ? `“${name}” is made with ${kind}. That runs only in Windows itself, and cannot be played here.` : `No game that can be played here is inside “${name}”. It seems to run only in Windows itself.` };
+  return { why: kind ? `“${name}” is made with ${kind}. That runs only in Windows itself, and cannot be played here.` : whole ? `I found no game inside “${name}” that can be played here. If other files came with it, add its whole folder: the game may be in those. Otherwise it runs only in Windows itself.` : `No game that can be played here is in “${name}” or beside it. It seems to run only in Windows itself.` };
 }
 async function swfIn(file, end) {
   const STEP = 8 << 20; let best = null, tries = 0, skip = 0;

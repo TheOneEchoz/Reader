@@ -1,7 +1,7 @@
 {
  "addons": {
   "games": {
-   "v": 8,
+   "v": 9,
    "app": 189,
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf, or the .exe made from one). The games and their saves are encrypted like the rest of your library.",
    "opens": {
@@ -13,10 +13,10 @@
     ],
     "inside": "(^|[^a-z0-9])(renpy/(bootstrap|common)|game/[^/]+\\.(rpyc?|rpa)(?![a-z])|js/(rpg|rmmz)_core\\.js)"
    },
-   "new": "Flash games made into a Windows program (.exe) can be added: the game inside is taken out. Programs that cannot be played say why",
+   "new": "An .exe in which no game is found: it says to try its whole folder.",
    "file": "addon-games.js",
-   "size": 307401,
-   "sha256": "47dd050d935fa9d5186f2669559fb5f504c0ebab5aad37ab482d7ca5fb3ab116"
+   "size": 307603,
+   "sha256": "6edcb81821b3449c742ed6ae06abf92b1fe7204c680105835248f3ff9351e785"
   },
   "images": {
    "v": 2,
