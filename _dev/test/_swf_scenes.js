@@ -89,3 +89,15 @@ exports.lists = () => {
     label('start'), code(SET('been', cat(P(0), 0x42)), SET('bag', cat(P(0), 0x43)), STOP), put(32, 1, 50, 50), show(), label('hall'), code(STOP), clear, put(10, 1, 20, 20), put(11, 2, 120, 20), put(12, 3, 220, 20), put(30, 4, 320, 20), put(31, 5, 420, 20), show(),
     ...[0, 1, 2].flatMap(k => [label('room' + k), code(STOP), clear, put(20 + k, 1, 50, 200), show()]), label('out'), code(STOP), clear, show(), label('cellar'), code(STOP), clear, show(), tag(0)], 7);
 };
+// What a guide could read wrongly. In the forge the heat creeps up in small parts, and a button is only to be seen at 100; the gate opens for 3, 4 or 5 people met (one "or" after the other), but not for more;
+// the trap is a minigame that takes one of three lives each time it goes wrong, and the code for that leads on when none is left.
+exports.trials = () => {
+  const B = (id, ...c) => button(id, 1, cat(...c)), ev = (f, ...c) => { c = cat(...c, 0); return cat(u16(0), u32(f), u32(f), u32(c.length), c, u32(0)); }, putEv = (id, d, x, y, e) => tag(26, 2 | 4 | 128, u16(d), u16(id), at(x, y), e), R = n => cat(P('_root'), 0x1c, P(n), 0x4e), RS = (n, v) => cat(P('_root'), 0x1c, P(n), v, 0x4f), see = v => cat(R('open'), P('_visible'), P(v), 0x4f), clear = [1, 2, 3, 4, 5, 11].map(del);
+  const or = (a, b) => cat(a, 0x4c, 0x9d, u16(2), u16(b.length + 1), 0x17, b), fn = (name, ...body) => { body = cat(...body); return cat(0x9b, u16(z(name).length + 4), z(name), u16(0), u16(body.length), body); }, hit = cat(P('_root.wall', 1), V('this'), P('hitTest'), 0x52), low = cat(R('heat'), P(100), 0x48);
+  return pack(8, [tag(69, u32(0)), shape(1, 60, 40, [230, 190, 60]), sprite(2, 1, show()), B(10, GO('forge')), B(11, GO('meet')), B(12, GO('trap')), B(13, IF(or(or(IS('met', 3), IS('met', 4)), IS('met', 5)), GO('gate'), GO('hall'))), B(14, GO('hall')), B(15, ADD('met', 1), GO('hall')), B(16, GO('blade')), tag(9, Buffer.from([30, 40, 60])),
+    label('start'), code(SET('heat', P(0)), SET('met', P(0)), SET('lives', P(3)), fn('hurt', IF(cat(V('lives'), P(1), 0x48, 0x12), ADD('lives', -1), GO('prize'))), STOP), put(14, 1, 50, 50), show(),
+    label('hall'), code(STOP), clear, put(10, 1, 20, 20), put(11, 2, 120, 20), put(12, 3, 220, 20), put(13, 4, 320, 20), show(), label('meet'), code(STOP), clear, put(15, 1, 20, 100), show(),
+    label('forge'), clear, put(16, 1, 200, 200, 'open'), put(14, 2, 20, 20), putEv(2, 11, 50, 50, ev(2, IF(low, [RS('heat', cat(R('heat'), P(1), P(4), 0x0d, 0x47))], see(true)))), code(SET('heat', P(0)), see(false), STOP), show(),
+    label('trap'), code(STOP), clear, put(2, 1, 300, 50, 'wall'), put(14, 2, 20, 20), putEv(2, 11, 50, 50, ev(2, IF(hit, [P(0), V('_root'), P('hurt'), 0x52, 0x17]))), show(),
+    label('gate'), code(STOP), clear, show(), label('prize'), code(STOP), clear, show(), label('blade'), code(STOP), clear, show(), tag(0)], 8);
+};
