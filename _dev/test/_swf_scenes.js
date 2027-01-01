@@ -35,3 +35,19 @@ exports.large = (n = 400) => {
   }
   return pack(8, [tag(69, u32(0)), ...defs, tag(9, Buffer.from([30, 40, 60])), ...frames, tag(0)], n * 3);
 };
+// A game of awkward places: two buttons with the same name, a scene where a click anywhere leads on, two triangles that share one rectangle, a ring with nothing in its middle, a button that is switched off at first, and a film of eight seconds that can be clicked away. Something always moves.
+const poly = (id, w, h, c, ...loops) => tag(2, u16(id), rect(w, h), 1, 0, Buffer.from(c), 0, 0x10, bits([...loops.flatMap(l => { const o = []; let [x, y] = l[0]; o.push([0, 1], [0b00011, 5], [16, 5], [x * 20, 16], [y * 20, 16], [1, 1]); for (const [X, Y] of [...l.slice(1), l[0]]) { o.push([3, 2], [14, 4], [1, 1], [(X - x) * 20, 16], [(Y - y) * 20, 16]); x = X; y = Y; } return o; }), [0, 6]]));
+exports.awkward = (ver = 8) => {
+  const B = (id, sh, c, on) => button(id, sh, cat(c), on), ev = (f, ...c) => { c = cat(...c, 0); return cat(u16(0), u32(f), u32(f), u32(c.length), c, u32(0)); }, putEv = (id, d, x, y, e) => tag(26, 2 | 4 | 128, u16(d), u16(id), at(x, y), e), root = l => cat(P('_root'), 0x20, GO(l), 0x8b, u16(1), 0);
+  return pack(ver, [tag(69, u32(0)), shape(1, 90, 50, [230, 190, 60]), poly(3, 200, 200, [90, 200, 120], [[0, 0], [200, 0], [0, 200]]), poly(4, 200, 200, [200, 90, 90], [[200, 0], [200, 200], [0, 200]]), poly(5, 200, 200, [120, 140, 230], [[0, 0], [200, 0], [200, 200], [0, 200]], [[30, 30], [30, 170], [170, 170], [170, 30]]),
+    sprite(2, 60, ...Array.from({ length: 60 }, (_, i) => [i ? [] : put(1, 1, 0, 0), i === 30 ? del(1) : [], show()])), sprite(6, 1, show()),
+    B(10, 1, [GO('film', true)]), B(17, 1, [GO('two')]), B(11, 1, [GO('one')]), B(12, 3, [GO('four')]), B(13, 4, [GO('one')]), B(14, 5, [GO('five')]), B(15, 1, [GO('end')]), B(16, 1, [SET('n', P(0))]), tag(9, Buffer.from([30, 40, 60])),
+    label('one'), code(STOP), put(2, 50, 440, 320), put(11, 1, 50, 50, 'b'), put(10, 2, 250, 50, 'b'), show(),
+    label('film'), del(1), del(2), put(17, 1, 400, 50), ...Array.from({ length: 240 }, show), code(GO('two')), show(),
+    label('two'), code(STOP), del(1), putEv(6, 3, 0, 0, ev(0x10, root('three'))), show(),
+    label('three'), code(STOP), del(3), put(12, 1, 150, 100), put(13, 2, 150, 100), show(),
+    label('four'), code(STOP), del(1), del(2), put(14, 1, 150, 100), show(),
+    label('five'), code(SET('n', P(1)), SM_('late', 'enabled', P(false)), STOP), del(1), put(15, 1, 50, 50, 'late'), put(16, 2, 250, 50), show(),
+    label('end'), code(STOP), del(1), del(2), show(), tag(0)], 6 + 241);
+};
+const SM_ = (o, k, v) => cat(V(o), P(k), v, 0x4f);

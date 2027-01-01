@@ -1,4 +1,4 @@
-/* add-on guide 1 */
+/* add-on guide 2 */
 /* ================= Guide (an add-on) =================
    For Flash games of scenes. A window over the running game: pick a scene, or let it pick one that was not seen yet, and an arrow shows what to do next.
    How: the game's code is read, and played a second time without pictures in the background, where everything that can be clicked is tried until the scene is
@@ -6,7 +6,7 @@
 
 /* runs inside the game's sealed frame, before the game. (It is sent there as text.) MAIN: the path of the .swf that starts it */
 function gdFrame(MAIN) {
-  const te = new TextEncoder(), lc = s => String(s).toLowerCase(), join = l => { let n = 0; for (const x of l) n += x.length; const o = new Uint8Array(n); n = 0; for (const x of l) { o.set(x, n); n += x.length; } return o; }; let FILE = null;
+  const te = new TextEncoder(), lc = s => String(s).toLowerCase(), join = l => { let n = 0; for (const x of l) n += x.length; const o = new Uint8Array(n); n = 0; for (const x of l) { o.set(x, n); n += x.length; } return o; }; let FILE = null, STAGE = null;
   /* the helper: a small movie of its own on a level above the game, that says how things stand in it. It only reads */
   function helper() {
     const u16 = n => [n & 255, n >> 8 & 255], z = s => [...te.encode(s), 0], P = (...v) => { const d = v.flatMap(x => x === null ? [2] : typeof x === 'number' ? [7, x & 255, x >> 8 & 255, x >> 16 & 255, x >>> 24] : [0, ...z(x)]); return [0x96, ...u16(d.length), ...d]; };
@@ -21,7 +21,7 @@ function gdFrame(MAIN) {
   }
   /* the game's file on its way to the player: one line more, that fetches the helper. (The stored file is not touched, and a later Flash game is left alone.) */
   async function open(buf) {
-    const b = new Uint8Array(buf); if (b[0] === 0x5a || b[1] !== 0x57) return buf; const d = b[0] === 0x43 ? new Uint8Array(await new Response(new Blob([b.subarray(8)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()) : b.subarray(8); let p = Math.ceil((5 + (d[0] >> 3) * 4) / 8) + 4;
+    const b = new Uint8Array(buf); if (b[0] === 0x5a || b[1] !== 0x57) return buf; const d = b[0] === 0x43 ? new Uint8Array(await new Response(new Blob([b.subarray(8)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()) : b.subarray(8); { let bit = 5; const n = d[0] >> 3, u = () => { let r = 0; for (let i = 0; i < n; i++, bit++) r = r * 2 + (d[bit >> 3] >> 7 - (bit & 7) & 1); return r; }, x0 = u(), x1 = u(), y0 = u(), y1 = u(); STAGE = [(x1 - x0) / 20, (y1 - y0) / 20]; } let p = Math.ceil((5 + (d[0] >> 3) * 4) / 8) + 4;
     const h = d[p] | d[p + 1] << 8; if (h >> 6 === 69) { if (d[p + ((h & 63) === 63 ? 6 : 2)] & 8) return buf; p += (h & 63) === 63 ? 6 + (d[p + 2] | d[p + 3] << 8) : 2 + (h & 63); } const a = te.encode('__tkbguide.swf\0_level9174\0'), c = [0x83, a.length, 0, ...a, 0], r = join([[0x46, 0x57, 0x53, Math.max(b[3], 4), 0, 0, 0, 0], d.subarray(0, p), [0x3f, 3, c.length, 0, 0, 0], c, d.subarray(p)]); new DataView(r.buffer).setUint32(4, r.length, true); return r.buffer;
   }
   const real = window.fetch; window.fetch = async function (i, o) {
@@ -36,9 +36,17 @@ function gdFrame(MAIN) {
     const into = (o, id, deep, thing) => { if (calls++ > 500 || deep > 9) return o; const s = ask('tkb_gdNo', id, ''); if (typeof s !== 'string') return o; o.vars = {}; o.objs = {}; o.fns = []; o.kids = []; for (const l of s.split('\u0002')) { const [k, t, v] = l.split('\u0001'); if (!t || k === '$version' || /^__tkb/.test(k)) continue; if (t === 'f') o.fns.push(k); else if (t === 'number') o.vars[k] = Number(v); else if (t === 'string') o.vars[k] = v; else if (t === 'boolean') o.vars[k] = v === 'true'; else if (t === 'o') { if (deep < (thing || 1) + 3) o.objs[k] = into({ id: +v }, +v, deep + 1, thing || deep + 1); } else if (t === 'c' && !thing) { const [n, d, fr, vis, x, y] = v.split(','); o.kids.push(into({ d: +d, f: +fr || 0, vis: vis !== 'false', x: +x, y: +y }, +n, deep + 1)); } } return o; };
     return { root: into({ f, vis: true }, 0, 0), glob: into({}, 1, 8, 8) };
   }
+  /* a small picture of the stage. The player's canvas can only be read right after it has drawn, so it is tried for a few frames */
+  async function picture() {
+    const P = document.querySelector('ruffle-player, ruffle-embed, ruffle-object'), c = P && P.shadowRoot && P.shadowRoot.querySelector('canvas'); if (!c || !c.width || !STAGE) return {}; const s = Math.min(c.width / STAGE[0], c.height / STAGE[1]), w = STAGE[0] * s, hh = STAGE[1] * s, k = document.createElement('canvas'); k.width = 220; k.height = Math.max(40, Math.min(400, Math.round(220 * STAGE[1] / STAGE[0]))); const x = k.getContext('2d', { willReadFrequently: true });
+    for (let i = 0; i < 40; i++) {
+      await new Promise(r => requestAnimationFrame(r)); x.clearRect(0, 0, k.width, k.height); try { x.drawImage(c, (c.width - w) / 2, (c.height - hh) / 2, w, hh, 0, 0, k.width, k.height); } catch (e) { return {}; } const f = ask('tkb_gdRe'), d = x.getImageData(0, 0, k.width, k.height).data; let there = false, flat = true; for (let q = 0; q < d.length; q += 148) { if (d[q + 3]) there = true; if (Math.abs(d[q] - d[0]) + Math.abs(d[q + 1] - d[1]) + Math.abs(d[q + 2] - d[2]) > 24) flat = false; }
+      if (there) return { f, flat, pic: k.toDataURL('image/webp', .6) };
+    } return {};
+  }
   window.addEventListener('message', async e => {
     const m = e.data || {}; if (e.source !== window.parent || m.t !== 'gd') return; const out = { t: 'gd-r', id: m.id };
-    try { if (m.op === 'file') out.buf = FILE ? await FILE.arrayBuffer() : null; else if (m.op === 'frame') out.f = ask('tkb_gdRe'); else { const t = performance.now(); out.d = read(); out.ms = performance.now() - t; } } catch (x) { out.err = x.message; } window.parent.postMessage(out, '*', out.buf ? [out.buf] : []);
+    try { if (m.op === 'file') out.buf = FILE ? await FILE.arrayBuffer() : null; else if (m.op === 'pic') Object.assign(out, await picture()); else if (m.op === 'frame') out.f = ask('tkb_gdRe'); else { const t = performance.now(); out.d = read(); out.ms = performance.now() - t; } } catch (x) { out.err = x.message; } window.parent.postMessage(out, '*', out.buf ? [out.buf] : []);
   });
 }
 
@@ -94,7 +102,7 @@ function gdBrain(post) {
   }
   function define(id, c) {
     const C = G.chars, n = c.length > 1 ? U16(c, 0) : 0;
-    if ([2, 22, 32, 83, 46, 84, 11, 33, 37].includes(id)) C.set(n, { r: rect(c, 2)[0] });
+    if ([2, 22, 32, 83, 46, 84, 11, 33, 37].includes(id)) C.set(n, { r: rect(c, 2)[0], ...([2, 22, 32, 83].includes(id) ? { draw: c, tag: id } : {}) });
     else if (id === 39) { const ch = { s: 1, id: n }; C.set(n, ch); ch.tl = timeline(c, 4); }
     else if (id === 7 || id === 34) {
       const b = { b: 1, id: n, hit: [], acts: [] }; let q = id === 34 ? 5 : 2; while (c[q]) { const f = c[q], o = { id: U16(c, q + 1) }; [o.m, q] = matrix(c, q + 5); if (id === 34) q = skipColour(c, q); if (f & 16) { const k = c[q++]; for (let i = 0; i < k; i++) { const t = c[q++]; q += t === 4 || t === 7 ? 19 + 5 * c[q] : [23, 9, 15, 27, 27, 0, 80, 27][t]; } } if (f & 32) q++; if (f & 8) b.hit.push(o); }
@@ -116,6 +124,27 @@ function gdBrain(post) {
     return T.dls[f - 1];
   }
   const boundsOf = (id, deep = 0) => { const c = G.chars.get(id); if (!c || deep > 12) return null; if ('r' in c) return c.r; c.r = null; if (c.b) for (const h of c.hit) c.r = both(c.r, over(h.m, boundsOf(h.id, deep + 1))); else for (const o of c.tl.frames[0].put) if (o.id != null) c.r = both(c.r, over(o.m || ID, boundsOf(o.id, deep + 1))); return c.r; };
+
+  /* the outlines of a drawn shape, read when they are needed: where it can really be clicked */
+  function outline(tag, c) {
+    let p = rect(c, 2)[1]; if (tag === 83) p = rect(c, p)[1] + 1; const rgba = tag === 32 || tag === 83 ? 4 : 3, segs = []; let base = 0, more = 0, x = 0, y = 0, f0 = 0, f1 = 0;
+    const fill = () => { const t = c[p++]; if (t === 0) p += rgba; else if (t & 0x10) { p = matrix(c, p)[1]; p += 1 + (c[p] & 15) * (rgba + 1); if (t === 0x13) p += 2; } else if (t & 0x40) { p = matrix(c, p + 2)[1]; } else throw new Error('fill'); }, count = () => { let n = c[p++]; if (n === 255 && tag > 2) { n = U16(c, p); p += 2; } return n; };
+    const styles = () => { base += more; more = count(); for (let i = more; i--;) fill(); for (let i = count(); i--;) { if (tag !== 83) { p += 2 + rgba; continue; } const a = c[p + 2]; p += 4; if ((a >> 4 & 3) === 2) p += 2; if (a & 8) fill(); else p += 4; } const v = c[p++]; return [v >> 4, v & 15]; }; let [nf, nl] = styles(), b = bits(c, p), n = 0;
+    const line = (X, Y) => { if (f0 !== f1) segs.push([x, y, X, Y, f0, f1]); x = X; y = Y; };
+    for (; n++ < 60000;) {
+      if (!b.u(1)) { const s = b.u(5); if (!s) break; if (s & 1) { const k = b.u(5); x = b.s(k) / 20; y = b.s(k) / 20; } if (s & 2) { f0 = b.u(nf); if (f0) f0 += base; } if (s & 4) { f1 = b.u(nf); if (f1) f1 += base; } if (s & 8) b.u(nl); if (s & 16) { p = b.end(); [nf, nl] = styles(); b = bits(c, p); f0 = f1 = 0; } }
+      else if (b.u(1)) { const k = b.u(4) + 2; if (b.u(1)) { const dx = b.s(k) / 20, dy = b.s(k) / 20; line(x + dx, y + dy); } else if (b.u(1)) line(x, y + b.s(k) / 20); else line(x + b.s(k) / 20, y); }
+      else { const k = b.u(4) + 2, x0 = x, y0 = y, cx = x + b.s(k) / 20, cy = y + b.s(k) / 20, ex = cx + b.s(k) / 20, ey = cy + b.s(k) / 20; for (let i = 1; i <= 4; i++) { const t = i / 4, u = 1 - t; line(u * u * x0 + 2 * u * t * cx + t * t * ex, u * u * y0 + 2 * u * t * cy + t * t * ey); } }
+    } return segs;
+  }
+  const undo = (m, x, y) => { const d = m[0] * m[3] - m[1] * m[2]; if (!d) return null; x -= m[4]; y -= m[5]; return [(x * m[3] - y * m[2]) / d, (y * m[0] - x * m[1]) / d]; }, within = (r, x, y) => !!r && x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
+  /* whether a point (in its own measures) is on a thing */
+  function inside(id, x, y, deep = 0) {
+    if (!within(boundsOf(id), x, y) || deep > 12) return false; const c = G.chars.get(id), kids = l => l.some(o => { if (o.id == null) return false; const q = undo(o.m || ID, x, y); return !!q && inside(o.id, q[0], q[1], deep + 1); }); if (c.b) return kids(c.hit); if (c.s) return kids(c.tl.frames[0].put); if (!c.draw) return true;
+    if (c.segs === undefined) { try { c.segs = outline(c.tag, c.draw); } catch (e) { c.segs = null; G.odd++; } } if (!c.segs || !c.segs.length) return true; const cross = new Map(); for (const [x1, y1, x2, y2, a, b] of c.segs) if (y1 > y !== y2 > y && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1) { if (a) cross.set(a, !cross.get(a)); if (b) cross.set(b, !cross.get(b)); } for (const v of cross.values()) if (v) return true; return false;
+  }
+  /* points that are on it, those far from its edges first */
+  function spots(id) { const c = G.chars.get(id); if (c.spots) return c.spots; const r = boundsOf(id), N = 17, on = [], off = [], l = []; if (!r) return c.spots = []; for (let j = -1; j <= N; j++) for (let i = -1; i <= N; i++) { const x = r[0] + (r[2] - r[0]) * (i + .5) / N, y = r[1] + (r[3] - r[1]) * (j + .5) / N; (i >= 0 && j >= 0 && i < N && j < N && inside(id, x, y) ? on : off).push([x, y]); } for (const q of on) { let d = 1e9; for (const o of off) d = Math.min(d, (o[0] - q[0]) ** 2 + (o[1] - q[1]) ** 2); const m = (q[0] - (r[0] + r[2]) / 2) ** 2 + (q[1] - (r[1] + r[3]) / 2) ** 2; l.push([q[0], q[1], d - m * 1e-4]); } l.sort((a, b) => b[2] - a[2]); return c.spots = [...l.slice(0, 40), ...l.slice(40).filter((_, i) => i % 3 === 0)]; }
 
   /* ================= playing ================= */
   let S = null, uid = 0, left = 0, rev = 0; // S: how the game stands now; left: steps of code it may still take
@@ -262,15 +291,24 @@ function gdBrain(post) {
     const all = []; (function go(n, m, way, hid) {
       for (const d of [...n.kids.keys()].sort((a, b) => a - b)) { const k = n.kids.get(d), km = k.pr && ('_x' in k.pr || '_y' in k.pr) ? [k.m[0], k.m[1], k.m[2], k.m[3], k.pr._x == null ? k.m[4] : k.pr._x, k.pr._y == null ? k.m[5] : k.pr._y] : k.m, mm = mul(m, km), w = way + '/' + d, h = hid || k.hid; if (h) continue;
         const own = ['onRelease', 'onPress', 'onRollOver'].some(e => isO(vget(k, K(e)))), live = k.ch.b ? k.ch.acts.length || own : own || k.ev && k.ev.some(e => e.f & 0x6c00);
-        if (k.ch.b || live) { const r = over(mm, boundsOf(k.ch.id)); let big = null, size = 0; if (k.ch.b) for (const t of k.ch.hit) { const q = over(mul(mm, t.m), boundsOf(t.id)), z = q ? (q[2] - q[0]) * (q[3] - q[1]) : 0; if (z > size) { size = z; big = q; } } if (r) all.push({ n: k, way: w, r, big: big || r, live: !!live }); } if (k.ch.s) go(k, mm, w, h); }
+        if (k.ch.b || live) { const r = over(mm, boundsOf(k.ch.id)); if (r) all.push({ n: k, way: w, r, m: mm, live: !!live }); } if (k.ch.s) go(k, mm, w, h); }
     })(s.root, ID, '', false);
-    const X0 = G.x, Y0 = G.y, X1 = G.x + G.w, Y1 = G.y + G.h, out = []; all.forEach((h, i) => { if (!h.live) return; const b = [Math.max(h.big[0], X0), Math.max(h.big[1], Y0), Math.min(h.big[2], X1), Math.min(h.big[3], Y1)]; if (b[2] - b[0] < 1 || b[3] - b[1] < 1) return; const up = all.slice(i + 1).filter(o => !o.way.startsWith(h.way + '/')); for (const [u, v] of [[.5, .5], [.5, .25], [.5, .75], [.25, .5], [.75, .5], [.2, .2], [.8, .2], [.2, .8], [.8, .8], [.05, .5], [.95, .5], [.5, .05], [.5, .95]]) { const x = b[0] + (b[2] - b[0]) * u, y = b[1] + (b[3] - b[1]) * v; if (!up.some(o => x >= o.r[0] && x <= o.r[2] && y >= o.r[1] && y <= o.r[3])) { out.push({ n: h.n, way: h.way, x, y, r: h.r }); break; } } }); return out;
+    const X0 = G.x, Y0 = G.y, X1 = G.x + G.w, Y1 = G.y + G.h, out = []; s.seen = { all: all.length, dead: 0, bare: 0, covered: 0 }; all.forEach((h, i) => {
+      if (!h.live) return; if (vget(h.n, K('enabled')) === false) { s.seen.dead++; return; } const l = spots(h.n.ch.id).map(([x, y]) => [h.m[0] * x + h.m[2] * y + h.m[4], h.m[1] * x + h.m[3] * y + h.m[5]]).filter(([x, y]) => x > X0 && x < X1 && y > Y0 && y < Y1); if (!l.length) { s.seen.bare++; return; }
+      const up = all.slice(i + 1).filter(o => !o.way.startsWith(h.way + '/')), q = l.find(([x, y]) => !up.some(o => { if (!within(o.r, x, y)) return false; const k = undo(o.m, x, y); return !!k && inside(o.n.ch.id, k[0], k[1]); })); if (q) out.push({ n: h.n, way: h.way, x: q[0], y: q[1], r: h.r }); else s.seen.covered++;
+    }); return out;
   }
+  /* some scenes wait for a click anywhere. A place for it where nothing else is, if there is one */
+  const ears = s => { let r = false; eachNode(s.root, n => { if (n.ev && n.ev.some(e => e.f & 0x30) || isO(vget(n, K('onMouseDown'))) || isO(vget(n, K('onMouseUp')))) r = true; }); return r; };
+  function anywhere(s, want) { if (!ears(s)) return null; const hs = hots(s), l = []; if (want && !hs.some(h => within(h.r, want.x, want.y))) return want; for (const [u, v] of [[.5, .5], [.5, .3], [.5, .7], [.3, .5], [.7, .5], [.2, .2], [.8, .2], [.2, .8], [.8, .8], [.5, .05], [.5, .95], [.05, .5], [.95, .5]]) { const x = G.x + G.w * u, y = G.y + G.h * v; if (!hs.some(h => within(h.r, x, y))) l.push([x, y]); } const [x, y] = l[0] || [G.x + G.w / 2, G.y + G.h / 2]; return { x, y, more: l }; }
   const find = (s, way) => { let n = s.root; for (const d of way.split('/').slice(1)) { n = n.kids.get(+d); if (!n) return null; } return n; };
   const ON = { over: [0x1, 0x2000, 'onRollOver'], press: [0x4, 0x400, 'onPress'], release: [0x8, 0x800, 'onRelease'] };
   const hit = (n, what) => { const [b, e, f] = ON[what]; if (n.ch.b) for (const a of n.ch.acts) if (a.on & b) S.q.push([n.par, a.code]); event(n, e); const h = vget(n, K(f)); if (isO(h)) S.q.push([n, h]); };
   function act(a) { // does it to S
     if (a.k === 'key') { S.key = a.code; eachNode(S.root, n => { if (n.ch.b) for (const c of n.ch.acts) if (c.on >> 9 === a.code) S.q.push([n.par, c.code]); event(n, 0x40); event(n, 0x20000, a.code); handler(n, 'onKeyDown'); }); flush(); S.key = 0; return; }
+    if (a.k === 'any') { S.mx = a.x; S.my = a.y; for (const w of [0x10, 0x20]) { eachNode(S.root, c => { event(c, w); handler(c, w === 0x10 ? 'onMouseDown' : 'onMouseUp'); }); flush(); }
+      // the same press also reaches what appears under the pointer: then another place is better
+      const now = hots(S), free = (x, y) => !now.some(h => within(h.r, x, y)); if (!free(a.x, a.y)) { const q = (a.more || []).find(([x, y]) => free(x, y)); if (q) [a.x, a.y] = q; } return; }
     const n = find(S, a.way); if (!n) return; S.mx = a.x; S.my = a.y; for (const w of a.k === 'over' ? ['over'] : ['over', 'press', 'release']) { if (n.gone) break; hit(n, w); if (w !== 'over') eachNode(S.root, c => { event(c, w === 'press' ? 0x10 : 0x20); handler(c, w === 'press' ? 'onMouseDown' : 'onMouseUp'); }); flush(); }
   }
   const keysNow = s => { const l = new Set(); eachNode(s.root, n => { if (n.ch.b && !n.hid) for (const c of n.ch.acts) if (c.on >> 9) l.add(c.on >> 9); if (n.ev) for (const e of n.ev) if (e.f & 0x20000) l.add(e.key); }); return [...l]; };
@@ -306,7 +344,7 @@ function gdBrain(post) {
     const obj = o => { if (!o || objs.has(o.id)) return o ? objs.get(o.id) : undefined; const ks = Object.keys(o.vars || {}).concat(Object.keys(o.objs || {})), r = new Obj(ks.length && ks.every(k => /^\d+$/.test(k)) ? 'a' : 'o'); objs.set(o.id, r); for (const k in o.vars) r.v[K(k)] = o.vars[k]; for (const k in o.objs) r.v[K(k)] = obj(o.objs[k]); if (r.t === 'a') r.v.length = Math.max(...ks.map(Number)) + 1; return r; };
     const fill = (n, o) => { for (const k in o.vars) vset(n, K(k), o.vars[k]); for (const k in o.objs || {}) vset(n, K(k), obj(o.objs[k])); for (const k of o.fns || []) { const def = INFO.defs.get(K(k)); if (def) { const f = new Obj('f'); f.fn = def.fn; f.pool = def.pool; f.home = isN(n) ? n.u : S.root.u; f.calm = true; vset(n, K(k), f); } } };
     (function put1(n, o) {
-      if (n.ch.s) { setFrame(n, Math.max(1, Math.min(o.f || 1, n.ch.tl.n)), true); n.play = !!o.play; } n.hid = o.vis === false; if (n.par && o.x != null && (Math.abs(o.x - n.m[4]) > .6 || Math.abs(o.y - n.m[5]) > .6)) n.pr = { _x: o.x, _y: o.y }; fill(n, o); const by = new Map((o.kids || []).map(k => [k.d + 16384, k])); for (const [d, k] of n.kids) { const l = by.get(d); if (l) put1(k, l); else if (by.size) { drop(k); n.kids.delete(d); } }
+      if (n.ch.s) { setFrame(n, Math.max(1, Math.min(o.f || 1, n.ch.tl.n)), true); n.play = !!o.play; } n.hid = o.vis === false; if (n.par && o.x != null && (Math.abs(o.x - n.m[4]) > .6 || Math.abs(o.y - n.m[5]) > .6)) n.pr = { _x: o.x, _y: o.y }; fill(n, o); const by = new Map((o.kids || []).map(k => [k.d + 16384, k])); for (const [d, k] of n.kids) { const l = by.get(d); if (l) put1(k, l); else if (by.size) S.lost = (S.lost || 0) + 1; }
     })(S.root, d.root); if (d.glob) fill(S.glob, d.glob); S.q.length = 0; return S;
   }
 
@@ -316,69 +354,103 @@ function gdBrain(post) {
   const hash = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } return (b >>> 0) * 2097152 + (a >>> 11); };
   const valuesOf = s => { const l = []; (function go(n, w) { for (const k in n.v) if (INFO.asked.has(k) && isPlain(n.v[k]) && n.v[k] !== undefined) l.push(w + k + '=' + show1(n.v[k])); for (const [d, c] of n.kids) if (c.ch.s) go(c, w + d + '/'); })(s.root, ''); for (const k in s.glob.v) if (INFO.asked.has(k) && isPlain(s.glob.v[k])) l.push('_' + k + '=' + show1(s.glob.v[k])); return once(l.sort().join('\n')); };
   const still = s => { let r = String(s.root.f) + (s.root.play ? 'p' : ''); (function go(n, w) { for (const [d, c] of n.kids) { if (!c.ch.s) { if (c.hid) r += w + d + 'h'; continue; } r += ' ' + w + d + ':' + (c.play && c.ch.tl.n > 1 ? 'p' : c.f) + (c.hid ? 'h' : ''); go(c, w + d + '/'); } })(s.root, ''); return r; };
-  const hotKey = s => hots(s).map(h => h.way).sort().join() + '|' + keysNow(s).join(), sceneAt = s => G.sceneOf[s.root.f];
+  const hotKey = s => hots(s).map(h => h.way).sort().join() + (ears(s) ? '*' : '') + '|' + keysNow(s).join(), sceneAt = s => G.sceneOf[s.root.f];
   const heap = key => { const a = [], up = i => { while (i) { const p = i - 1 >> 1; if (key(a[p]) <= key(a[i])) break; [a[p], a[i]] = [a[i], a[p]]; i = p; } }; return { get size() { return a.length; }, push(x) { a.push(x); up(a.length - 1); }, pop() { const r = a[0], l = a.pop(); if (a.length) { a[0] = l; for (let i = 0; ;) { let m = i; for (const c of [2 * i + 1, 2 * i + 2]) if (c < a.length && key(a[c]) < key(a[m])) m = c; if (m === i) break; [a[m], a[i]] = [a[i], a[m]]; i = m; } } return r; } }; };
   let J = null; // the search that is going on
   function look(from, goal, opts) {
-    words.clear(); J = { goal, t: performance.now(), ms: opts.ms || 45000, most: opts.most || 60000, nodes: 0, tried: 0, reach: new Map(), closed: new Set(), atoms: new Set(), far: goal >= 0 ? farFrom(goal) : null, a: heap(n => n.w * 1000 + n.steps), b: heap(n => n.h * 4 + n.w * 6 + n.steps * .2), found: null, luck: false, from: sceneAt(from) };
+    words.clear(); J = { goal, t: performance.now(), ms: opts.ms || 45000, most: opts.most || 60000, nodes: 0, tried: 0, reach: new Map(), closed: new Set(), atoms: new Set(), far: goal >= 0 ? farFrom(goal) : null, start: cloneState(from), a: heap(n => n.w * 1000 + n.cost), b: heap(n => n.h * 4 + n.w * 6 + n.cost * .2), found: null, luck: false, from: sceneAt(from) };
     S = from; J.reach.set(J.from, null); add(from, null, null, 0);
   }
   function pass(n, a, ticks) { const i = sceneAt(S); if (!J.reach.has(i)) J.reach.set(i, { par: n, a: { ...a, ticks } }); if (i === J.goal) { J.found = { par: n, a: { ...a, ticks } }; return true; } return false; }
   function add(s, par, a, ticks) {
     const vs = valuesOf(s), hk = hotKey(s), st = once(still(s)), id = hash(st + '\n' + vs + '\n' + hk); if (J.closed.has(id)) return; J.closed.add(id); const f = s.root.f, l = vs ? vs.split('\n') : [], at = J.atoms; let w = 3; const one = (k, n) => { k = hash(k); if (!at.has(k)) { at.add(k); w = Math.min(w, n); } };
-    one('f' + f, 1); one(f + '|' + hk, 1); for (const v of l) { one(v, 1); one(f + '|' + v, 2); } const n = { par, a: a && { ...a, ticks }, s, f, vs, st, w, h: J.far ? J.far[f] : 0, steps: par ? par.steps + 1 : 0, done: false }; J.nodes++; if (s.luck) J.luck = true; J.a.push(n); J.b.push(n);
+    one('f' + f, 1); one(f + '|' + hk, 1); for (const v of l) { one(v, 1); one(f + '|' + v, 2); } const n = { par, a: a && { ...a, ticks }, s, f, vs, st, w, h: J.far ? J.far[f] : 0, cost: par ? par.cost + 1 + ticks / G.fps * .4 + (a.k === 'wait' ? 1 : 0) : 0, done: false }; J.nodes++; if (s.luck) J.luck = true; J.a.push(n); J.b.push(n);
   }
   const LONG = 5400;
   function tryOne(n, a) {
     S = cloneState(n.s); J.tried++; let t = 0; if (pass(n, a, 0)) return true;
     if (a.k === 'wait') {
       const h = hotKey(S), v = valuesOf(S), at = sceneAt(S); let r = rev; for (; ;) { if (t >= 2400 || !moves(S)) { if (sceneAt(S) === at) return false; break; } tick(); t++; if (pass(n, a, t)) return true; if (rev === r) continue; const k = hotKey(S); if (k === '|') continue; r = rev; if (k !== h || sceneAt(S) !== at || valuesOf(S) !== v) break; }
-    } else { act(a); if (pass(n, a, 0)) return true; do { if (!moves(S) && t) break; tick(); t++; if (pass(n, a, t)) return true; } while (t < LONG && !hots(S).length && !keysNow(S).length); }
+    } else { act(a); if (pass(n, a, 0)) return true; do { if (!moves(S) && t) break; tick(); t++; if (pass(n, a, t)) return true; } while (t < LONG && !hots(S).length && !keysNow(S).length && !ears(S)); }
     add(S, n, a, t); return false;
   }
   function expand(n) {
-    n.done = true; const l = hots(n.s).flatMap(h => { const o = { way: h.way, x: h.x, y: h.y, r: h.r }, over = h.n.ch.b ? h.n.ch.acts.some(c => c.on & 1) : !!(h.n.ev && h.n.ev.some(e => e.f & 0x2000)); return over ? [{ k: 'click', ...o }, { k: 'over', ...o }] : [{ k: 'click', ...o }]; }); for (const c of keysNow(n.s)) l.push({ k: 'key', code: c }); if (moves(n.s)) l.push({ k: 'wait' });
+    n.done = true; const l = hots(n.s).flatMap(h => { const o = { way: h.way, x: h.x, y: h.y, r: h.r }, over = h.n.ch.b ? h.n.ch.acts.some(c => c.on & 1) : !!(h.n.ev && h.n.ev.some(e => e.f & 0x2000)); return over ? [{ k: 'click', ...o }, { k: 'over', ...o }] : [{ k: 'click', ...o }]; }); for (const c of keysNow(n.s)) l.push({ k: 'key', code: c }); const free = anywhere(n.s); if (free) l.push({ k: 'any', ...free }); if (moves(n.s)) l.push({ k: 'wait' });
     for (const a of l) if (tryOne(n, a)) return true; n.s = null; return false;
   }
   /* some of the search; says whether it is over */
   function more(ms) { const end = performance.now() + ms; let turn = 0; while (performance.now() < end) { const H = J.far && turn++ & 1 ? J.b : J.a, n = H.pop(); if (!n) { if (!J.a.size && !J.b.size) return true; continue; } if (n.done) continue; if (expand(n)) return true; if (J.nodes > J.most || performance.now() - J.t > J.ms) { J.cut = true; return true; } } return false; }
+  /* plays a list of things to do from where the search began. Gives it with how things stand before each, or nothing if it does not lead there */
+  function replay(l, goal) {
+    S = cloneState(J.start); const out = []; for (const a of l) {
+      const h = a.way && hots(S).find(x => x.way === a.way); if (a.way && !h || a.k === 'any' && !ears(S)) return null; const b = { ...a, ...(h ? { x: h.x, y: h.y } : {}), f: S.root.f, scene: sceneAt(S), vs: valuesOf(S), st: still(S) }; let t = 0; out.push(b); if (a.k !== 'wait') { act(b); if (sceneAt(S) === goal) { b.ticks = 0; return out; } }
+      if (a.k === 'wait') { for (; t < a.ticks; ) { tick(); t++; if (sceneAt(S) === goal) { b.ticks = t; return out; } } } else do { if (!moves(S) && t) break; tick(); t++; if (sceneAt(S) === goal) { b.ticks = t; return out; } } while (t < LONG && !hots(S).length && !keysNow(S).length && !ears(S)); b.ticks = t;
+    } return null;
+  }
+  /* an animation is only waited for when there is no other way: each wait is left out, and if it still leads there, it stays out */
+  function trim(l, goal) { const end = performance.now() + 1500; for (let i = l.length; i--;) { if (!l[i] || l[i].k !== 'wait' || performance.now() > end) continue; const r = replay(l.filter((_, k) => k !== i), goal); if (r) l = r; } return l; }
   function planTo(x) { const l = []; for (; x && x.a; x = x.par) l.unshift({ ...x.a, f: x.par.f, scene: G.sceneOf[x.par.f], vs: x.par.vs, st: x.par.st }); return l; }
 
   /* ================= following the one who plays ================= */
   let brief = false, goal = null, seen = new Set(), plan = null, at = 0, busy = false, okAt = 0, tries = 0, pick = null, was = new Map(), looks = 0, last = '', best = 0;
   const tell = m => { const k = JSON.stringify(m); if (k !== last) { last = k; post(m); } }, now = () => performance.now();
   /* whether a clip plays cannot be asked: one that stands at the same frame three looks in a row has stopped */
-  function playing(d) { const next = new Map(); (function go(o, w) { const p = was.get(w), n = p && p.f === o.f ? p.n + 1 : 0; next.set(w, { f: o.f, n }); o.play = n < 2; for (const k of o.kids || []) go(k, w + '/' + k.d); })(d.root, ''); was = next; looks++; }
+  let sure = false, ran = 0, doubt = 0, wrong = 0; // sure: whether it is known that the game stands still or runs (one look cannot tell)
+  function playing(d) { const r = was.get(''); ran = r && r.f !== d.root.f ? ran + 1 : 0; const next = new Map(); (function go(o, w) { const p = was.get(w), n = p && p.f === o.f ? p.n + 1 : 0; next.set(w, { f: o.f, n }); o.play = n < 2; for (const k of o.kids || []) go(k, w + '/' + k.d); })(d.root, ''); was = next; looks++; sure = next.get('').n > 1 || ran > 1; }
   const valueIn = (vs, k) => { for (const l of vs.split('\n')) { const i = l.indexOf('='); if (l.slice(0, i).replace(/^.*[/_]/, '') === k.replace(/^.*[/_]/, '')) { const v = Number(l.slice(i + 1)); return v === v ? v : null; } } return null; };
   /* what is being saved up for: a counted value that rises along the way, until it is used */
   function saving() { const out = []; for (const k of INFO.counts) { if (!INFO.asked.has(k)) continue; const v0 = valueIn(plan[at].vs, k); if (v0 === null) continue; let top = v0; for (let i = at + 1; i < plan.length; i++) { const v = valueIn(plan[i].vs, k); if (v === null) continue; if (v < top) break; top = v; } if (top > v0) out.push({ n: k, now: v0, want: top }); } return out.slice(0, 2); }
-  function search(from, anew) { busy = true; plan = null; at = 0; const any = goal === 'any'; tell({ t: 'show', kind: 'search' }); const wide = tries > 1 ? 2 : 1; look(from, any ? -1 : goal, { ms: (brief ? 3000 : 45000) * wide, most: 60000 * wide }); const J0 = J; (function go() {
-    if (J !== J0 || !busy) return; let over = more(40); const fresh = any ? [...J.reach.keys()].filter(i => !seen.has(i) && J.reach.get(i)) : []; if (any && fresh.length && (now() - J.t > 5000 || over)) { const far = fresh.sort((a, b) => depth(b) - depth(a)); goal = pick = far[Math.floor(Math.random() * far.length)]; J.found = J.reach.get(goal); over = true; post({ t: 'goal', i: goal }); }
-    if (!over) return setTimeout(go, 0); busy = false; const luck = J.luck, n = J.nodes, cut = !!J.cut, found = J.found; J.a = J.b = null; J.closed = J.atoms = null; if (!found && !anew) return search(begin(), true); if (found && anew) { const i = goal; goal = null; return tell({ t: 'show', kind: 'again', i }); } if (!found) { goal = null; return tell({ t: 'show', kind: 'none', any, cut, luck, n }); } plan = planTo(found); J.reach = null; at = 0; best = 0; okAt = now(); plan.luck = luck; if (live) follow(); })(); }
+  /* scene after scene: on arriving, it goes on to the nearest one that was not seen. The way there is looked for while the one before is still being followed */
+  let tour = false, ahead = null, arrived = 0, skip = new Set(), fails = 0, home = null;
+  const unseen = (...not) => [...J.reach.keys()].filter(i => !seen.has(i) && !skip.has(i) && !not.includes(i) && J.reach.get(i)), nearest = l => l.sort((a, b) => depth(a) - depth(b))[0];
+  function think() {
+    const g = goal; ahead = {}; J = { start: sync(live) }; if (!replay(plan.slice(at), g)) return; look(S, -1, { ms: 20000, most: 40000 }); const J0 = J; (function go() {
+      if (J !== J0) return; const over = more(20), l = unseen(g), t = now() - J.t; if (!over && !(l.length && t > 1500)) return setTimeout(go, 5);
+      if (l.length) { const i = nearest(l), p = trim(planTo(J.reach.get(i)), i); p.luck = J.luck; ahead = { goal: i, plan: p }; } J = { start: null }; })();
+  }
+  /* where to next. Says whether the way is known already */
+  function next(sc, vs) { const a = ahead; ahead = null; tries = 0; last = ''; if (a && a.plan && a.plan[0] && !seen.has(a.goal) && a.plan[0].scene === sc && a.plan[0].vs === vs) { goal = a.goal; plan = a.plan; at = best = 0; okAt = now(); post({ t: 'goal', i: goal, ahead: true }); return true; } goal = 'any'; post({ t: 'goal', i: goal }); return false; }
+  function search(from, anew) { ahead = null; busy = true; plan = null; at = 0; const any = goal === 'any'; tell({ t: 'show', kind: 'search' }); const wide = tries > 1 ? 2 : 1; look(from, any ? -1 : goal, { ms: (brief ? 3000 : 45000) * wide, most: 60000 * wide }); const J0 = J; (function go() {
+    if (J !== J0 || !busy) return; let over = more(40); const fresh = any ? unseen() : []; if (any && fresh.length && (now() - J.t > (tour ? 1500 : 5000) || over)) { const far = fresh.sort((a, b) => depth(b) - depth(a)); goal = pick = tour ? nearest(fresh) : far[Math.floor(Math.random() * far.length)]; J.found = J.reach.get(goal); over = true; post({ t: 'goal', i: goal }); }
+    if (!over) return setTimeout(go, 0); busy = false; const luck = J.luck, n = J.nodes, cut = !!J.cut, found = J.found; J.a = J.b = null; J.closed = J.atoms = null; if (!found && !any && tour && !anew) { skip.add(goal); goal = 'any'; return search(sync(live)); } if (!found && !anew) return search(begin(), true); if (found && anew) { const i = goal; goal = null; if (tour) { const b = begin(); home = sceneAt(b) + '|' + valuesOf(b); return tell({ t: 'show', kind: 'again', tour }); } return tell({ t: 'show', kind: 'again', i }); } if (!found) { const t = tour; goal = null; tour = false; return tell({ t: 'show', kind: 'none', tour: t, any, cut, luck, n }); } plan = trim(planTo(found), goal); J.reach = null; at = 0; best = 0; okAt = now(); plan.luck = luck; if (live) follow(); })(); }
   const depth = i => { let n = 0; for (let x = J.reach.get(i); x && x.a; x = x.par) n++; return n; };
-  let live = null;
+  let live = null, eta = { t: 0, s: null, n: 0 };
+  let held = { key: '', t: 0, s: null, again: false }, unsure = null, how = '';
+  /* it said to wait, and nothing comes. The way is looked for once more from here; if that says the same, it admits that it does not know */
+  function stuck(key) { if (!held.again) { held = { key: '', t: 0, s: null, again: true, key0: key.split('|')[0] }; return search(sync(live)); } unsure = key.split('|')[0]; held.again = false; last = ''; tell({ t: 'show', kind: 'unsure' }); }
+  /* how things stand, in numbers only: nothing of what the game is about */
+  function report() { const s = sync(live), hs = hots(s), c = { sprites: 0, buttons: 0, moving: 0, events: 0, hidden: 0 }; eachNode(s.root, n => { if (n.ch.b) c.buttons++; else { c.sprites++; if (n.play && n.ch.tl.n > 1) c.moving++; } if (n.hid) c.hidden++; if (n.ev) for (const e of n.ev) c.events |= e.f; }); const p = plan && plan[at]; return { flash: G.ver, scenes: G.scenes.length, unread: G.odd, 'main plays': !!s.root.play, ...c, 'not found by name': s.lost || 0, 'can be clicked': hs.length, ...s.seen, anywhere: ears(s), keys: keysNow(s).length, moves: moves(s), 'next step': p ? p.k : 'none', 'same scene': !!p && p.scene === sceneAt(s), 'same values': !!p && p.vs === valuesOf(s), steps: plan ? plan.length - at : 0, fits: how, frames: INFO.frames, seconds: eta.s === null ? 'unknown' : Math.round(eta.s) }; }
+  /* how long until the next thing can be done: the copy is played ahead from how the game stands now. Nothing: it cannot be told */
+  function waiting(m, from, sc, key) {
+    if (key && held.key !== key) held = { key, t: now(), s: null, again: held.key0 === key.split('|')[0] && held.again, key0: key.split('|')[0] };
+    if (now() - eta.t > 900 || eta.from !== from) { const next = []; for (let k = from; k < plan.length && next.length < 3; k++) if (plan[k].k !== 'wait') next.push(plan[k]); const s = sync(live); let r = -1, got = null; for (let t = 0; t <= LONG; t++) { if (sceneAt(s) === goal) { got = t; break; } if (r !== rev) { r = rev; const hs = hots(s).map(h => h.way); if (next.some(p => p.scene === sceneAt(s) && (p.k === 'key' || p.k === 'any' && ears(s) || hs.includes(p.way)))) { got = t; break; } } if (!moves(s)) break; tick(); } eta = { t: now(), from, s: got === null ? null : got / G.fps, n: eta.n + 1 }; }
+    if (key && held.s === null) held.s = eta.s || 0; if (key && now() - held.t > (eta.s === null ? 1500 : held.s * 1000 + 5000)) return stuck(key); // (nothing comes, or it is long overdue: then it is not a matter of waiting)
+    post({ ...m, kind: 'wait', secs: eta.s === null ? null : Math.max(0, eta.s - (now() - eta.t) / 1000), n: eta.n }); last = '';
+  }
   function follow() {
-    const L = sync(live), sc = sceneAt(L), vs = valuesOf(L), st = still(L), hs = hots(L); if (!seen.has(sc)) { seen.add(sc); } post({ t: 'at', i: sc }); if (goal === null) return; if (goal !== 'any' && sc === goal && (plan || looks > 1)) { goal = plan = null; busy = false; return tell({ t: 'show', kind: 'there', i: sc }); }
-    if (busy || looks < 3) return; if (!plan) return search(sync(live));
-    const fit = (i, all) => { const p = plan[i]; return p && p.scene === sc && p.vs === vs && (!all || p.st === st); }, here = i => /click|over/.test(plan[i].k) ? hs.find(h => h.way === plan[i].way) : true, order = [...plan.keys()].sort((a, b) => (a < at) - (b < at) || Math.abs(a - at) - Math.abs(b - at));
-    let i = order.find(i => fit(i, true)); if (i == null) i = order.find(i => fit(i) && here(i)); if (i == null) i = order.find(i => fit(i));
-    if (i == null) { const p = plan[at], slack = Math.max(2500, p.ticks / G.fps * 1000 + 2500); if (now() - okAt < slack) return tell({ t: 'show', kind: 'wait', left: plan.length - at }); if (++tries > 6) { goal = plan = null; return tell({ t: 'show', kind: 'lost' }); } return search(sync(live)); }
-    while (plan[i].k === 'wait' && fit(i + 1) && plan[i + 1].way && here(i + 1)) i++; at = i; okAt = now(); if (at > best) { best = at; tries = 0; }
-    const p = plan[at], h = here(at), m = { t: 'show', left: plan.length - at, save: saving(), luck: plan.luck }; if (p.k === 'wait' || !h) return tell({ ...m, kind: 'wait', secs: p.k === 'wait' ? Math.round(p.ticks / G.fps) : 0 }); if (p.k === 'key') return tell({ ...m, kind: 'key', code: p.code });
-    let times = 1; for (let k = at + 1; k < plan.length; k++) { if (plan[k].k === 'wait') continue; if (plan[k].k === p.k && plan[k].way === p.way && plan[k].scene === p.scene) times++; else break; } const quick = at > 0 && plan[at - 1].k === 'wait' || p.scene !== sc; tell({ ...m, kind: p.k, x: (h.x - G.x) / G.w, y: (h.y - G.y) / G.h, times, quick });
+    const L = sync(live), sc = sceneAt(L), vs = valuesOf(L), st = still(L), hs = hots(L); if (!seen.has(sc)) { seen.add(sc); } post({ t: 'at', i: sc }); if (goal === null) { if (!tour || busy || (home !== null ? sc + '|' + vs !== home : now() - arrived < 1500)) return; home = null; if (!next(sc, vs)) return; } if (goal !== 'any' && sc === goal && (plan || looks > 1)) { if (tour) { goal = plan = null; busy = false; arrived = now(); skip.clear(); fails = 0; return tell({ t: 'show', kind: 'arrived', i: sc }); } goal = plan = null; busy = false; return tell({ t: 'show', kind: 'there', i: sc }); }
+    if (busy || looks < 3) return; if (unsure !== null) { if (hash(sc + vs + st) + '' === unsure) return; unsure = null; plan = null; tries = 0; } if (!plan) { if (!sure && doubt++ < 6) return; doubt = 0; return search(sync(live)); }
+    const fit = (i, all) => { const p = plan[i]; return p && p.scene === sc && p.vs === vs && (!all || p.st === st); }, here = i => /click|over/.test(plan[i].k) ? hs.find(h => h.way === plan[i].way) : plan[i].k === 'any' ? anywhere(L, plan[i]) : true, hk = hash(sc + vs + st) + '', order = [...plan.keys()].sort((a, b) => (a < at) - (b < at) || Math.abs(a - at) - Math.abs(b - at));
+    how = 'all'; let i = order.find(i => fit(i, true)); if (i == null) { how = 'here'; i = order.find(i => fit(i) && here(i)); } if (i == null) { how = 'values'; i = order.find(i => fit(i)); } if (i == null) how = 'nothing';
+    if (i == null) { const p = plan[at], slack = hs.length || ears(L) ? 900 : Math.max(2500, p.ticks / G.fps * 1000 + 2500); if (now() - okAt < slack) return waiting({ t: 'show', left: plan.length - at }, at + 1, sc, ''); if (++tries > 6) { if (tour && ++fails < 4) { skip.add(goal); goal = 'any'; tries = 0; return search(sync(live)); } tour = false; goal = plan = null; return tell({ t: 'show', kind: 'lost' }); } return search(sync(live)); }
+    // the plan took the game for running, and it stands still (or the other way round): it is made again
+    if (sure && how !== 'all' && plan[i].k !== 'wait' && plan[i].st.split(' ')[0].endsWith('p') !== !!L.root.play) { if (++wrong > 2 && tries < 5) { wrong = 0; tries++; return search(sync(live)); } } else wrong = 0;
+    while (plan[i].k === 'wait' && fit(i + 1) && plan[i + 1].k !== 'wait' && here(i + 1)) i++; at = i; okAt = now(); if (at > best) { best = at; tries = 0; } if (tour && !ahead) think();
+    const p = plan[at], h = here(at), m = { t: 'show', left: plan.length - at, save: saving(), luck: plan.luck }; if (p.k === 'wait' || !h) return waiting(m, at, sc, `${hk}|${at}`); if (p.k === 'key') return tell({ ...m, kind: 'key', code: p.code });
+    let times = 1; for (let k = at + 1; k < plan.length; k++) { if (plan[k].k === 'wait') continue; if (plan[k].k === p.k && plan[k].way === p.way && plan[k].scene === p.scene) times++; else break; } const quick = at > 0 && plan[at - 1].k === 'wait' || p.scene !== sc; tell({ ...m, kind: p.k === 'any' ? 'click' : p.k, any: p.k === 'any', x: (h.x - G.x) / G.w, y: (h.y - G.y) / G.h, times, quick });
   }
   return async m => {
     try {
       if (m.t === 'load') { await load(m.buf); post({ t: 'ready', scenes: G.scenes, frames: G.root.tl.n, w: G.w, h: G.h }); }
       else if (!G) return; else if (m.t === 'quick') brief = true; else if (m.t === 'seen') seen = new Set(m.l); else if (m.t === 'live') { live = m.d; playing(live); follow(); }
-      else if (m.t === 'goal') { goal = m.i; plan = null; busy = false; tries = 0; last = ''; if (live && goal !== null) follow(); }
+      else if (m.t === 'report') post({ t: 'report', r: live ? report() : {} }); else if (m.t === 'notwait') { const L = sync(live), k = hash(sceneAt(L) + valuesOf(L) + still(L)) + ''; if (plan && !busy) { held.again = held.again || held.key0 === k; stuck(k + '|'); } } else if (m.t === 'goal') { unsure = null; held = { key: '', t: 0, s: null, again: false }; eta = { t: 0, s: null, n: 0 }; tour = !!m.tour; ahead = null; home = null; skip.clear(); fails = 0; goal = m.i; plan = null; busy = false; tries = 0; last = ''; if (live && goal !== null) follow(); }
     } catch (e) { post({ t: m.t === 'load' ? 'no' : 'err', why: String(e.message || e), at: String(e.stack || '').slice(0, 300) }); }
   };
 
 }
 
 /* ---- in the app ---- */
-const GD = { el: null, box: null, hooked: false, seq: 0, waits: new Map(), w: null, state: '', scenes: [], frames: new Set(), seen: new Set(), here: -1, goal: null, show: null, names: false, find: '' };
+const GD = { el: null, box: null, hooked: false, seq: 0, waits: new Map(), w: null, state: '', scenes: [], frames: new Set(), seen: new Set(), here: -1, goal: null, show: null, names: false, find: '', heads: [], pics: new Map() };
 const gdCan = g => !!g && !!g.game && g.game.kind === 'swf';
 function gdHook() {
   if (GD.hooked || typeof htmlDoc !== 'function') return; const real = htmlDoc;
@@ -392,15 +464,30 @@ function gdAsk(op, ms = 15000) { const frame = GAME.frame; if (!frame) return Pr
 window.addEventListener('message', e => { const m = e.data || {}; if (m.t !== 'gd-r' || !GAME.frame || e.source !== GAME.frame.contentWindow) return; const w = GD.waits.get(m.id); if (w) { GD.waits.delete(m.id); w(m); } });
 
 /* ---- the scenes that were seen, kept with the game ---- */
-async function gdKeep() {
-  clearTimeout(GD.keepT); GD.keepT = 0; const g = GD.g; if (!g || !GD.dirty) return; GD.dirty = false; const r = await S.gal(g.id); if (!r || !isGame(r)) return;
-  const seen = [...new Set([...((r.guide || {}).seen || []), ...GD.frames])].sort((a, b) => a - b); r.guide = g.guide = { ...(r.guide || {}), seen, names: GD.names }; await S.putGal(r); Sync.touched(r.id);
+function gdKeep() {
+  clearTimeout(GD.keepT); GD.keepT = 0; const g = GD.g; if (!g || !GD.dirty) return GD.chain; GD.dirty = false; const { frames, names, heads } = GD, pics = GD.newPics ? [...GD.pics] : null; GD.newPics = false; // (taken now: when the game is left, the next lines come after everything here was emptied)
+  return GD.chain = (GD.chain || Promise.resolve()).then(async () => {
+    const r = await S.gal(g.id); if (!r || !isGame(r)) return; const old = r.guide || {}, seen = [...new Set([...(old.seen || []), ...frames])].sort((a, b) => a - b); r.guide = g.guide = { ...old, seen, names, heads: heads.length ? heads : old.heads || [] };
+    // the pictures: encrypted, in the record of what was found out about a game, which goes with the game when it is deleted
+    if (pics) { const id = r.game.ana, was = (await rpyGetJSON(id)) || {}; r.game.ana = g.game.ana = await rpyPutJSON({ ...was, guide: Object.fromEntries(pics) }, id); }
+    await S.putGal(r); Sync.touched(r.id);
+  }).catch(e => console.warn('guide:', e));
 }
-function gdSaw(f) { if (!f || GD.frames.has(f)) return; GD.frames.add(f); GD.dirty = true; if (!GD.keepT) GD.keepT = setTimeout(gdKeep, 4000); const i = GD.scenes.findIndex(s => f >= s.f && f <= s.end); if (i >= 0 && !GD.seen.has(i)) { GD.seen.add(i); gdList(); } }
+const gdSoon = () => { GD.dirty = true; if (!GD.keepT) GD.keepT = setTimeout(gdKeep, 4000); };
+/* the scene (first and last frame) a frame is in; before the game was ever read, every frame is one */
+const gdRange = f => { const H = GD.heads; let a = f, b = f; if (H.length) { a = 1; b = 1e9; for (const x of H) if (x <= f) a = x; else { b = x - 1; break; } } return [a, b]; }, gdPicOf = (a, b) => { for (const [f, p] of GD.pics) if (f >= a && f <= b) return p; return null; };
+/* a scene without a picture gets one at once, as one may pass through quickly. If it stays, a better one takes its place: by then it has faded in */
+async function gdShoot(f, box) {
+  const [a, b] = gdRange(f), now = Date.now(); if (GD.scene !== a) { GD.scene = a; GD.since = now; GD.flat = 0; } const still = GD.lastF === f, better = GD.early.has(a) && now - GD.since > 1600; GD.lastF = f; if (GD.shooting || now < GD.notYet || gdPicOf(a, b) && !better || !still && !GD.heads.length) return;
+  GD.shooting = true; const r = await gdAsk('pic', 4000); if (GD.box !== box) return; GD.shooting = false; if (!r.pic || !r.f) { GD.notYet = now + 3000; return; } const [c, d] = gdRange(r.f); if (c !== a && gdPicOf(c, d)) return; if (r.flat && ++GD.flat < 5) return; // (one colour: it may still be fading in)
+  for (const k of [...GD.pics.keys()]) if (k >= c && k <= d) GD.pics.delete(k); if (better) GD.early.delete(a); else GD.early.add(c);
+  GD.pics.set(r.f, r.pic); GD.newPics = true; gdSoon(); gdList();
+}
+function gdSaw(f) { if (!f || GD.frames.has(f)) return; GD.frames.add(f); gdSoon(); const i = GD.scenes.findIndex(s => f >= s.f && f <= s.end); if (i >= 0 && !GD.seen.has(i)) { GD.seen.add(i); gdList(); } }
 /* the game is looked at now and then: lightly while the window is closed, and closely while it guides */
 async function gdWatch() {
   clearTimeout(GD.t); const box = GD.box; if (!box) return; let ms = 500; if (GAME.loaded) {
-    const near = GD.w && GD.state === 'ready' && GD.el; const r = await gdAsk(near ? 'read' : 'frame'); if (GD.box !== box) return; const f = near ? r.d && r.d.root.f : r.f; if (f) gdSaw(f); if (near && r.d) { GD.w.postMessage({ t: 'live', d: r.d }); ms = clamp((r.ms || 0) * 6, 180, 1500) + Math.random() * 90; }
+    const near = GD.w && GD.state === 'ready' && GD.el; const r = await gdAsk(near ? 'read' : 'frame'); if (GD.box !== box) return; const f = near ? r.d && r.d.root.f : r.f; if (f) { gdSaw(f); gdShoot(f, box); } if (near && r.d) { GD.w.postMessage({ t: 'live', d: r.d }); ms = clamp((r.ms || 0) * 6, 180, 1500) + Math.random() * 90; }
   } GD.t = setTimeout(gdWatch, ms);
 }
 function gdWorker() {
@@ -408,45 +495,56 @@ function gdWorker() {
   const no = why => { GD.state = 'no'; GD.why = why; w.terminate(); if (GD.w === w) GD.w = null; gdPaint(); }; w.onerror = e => { e.preventDefault(); no('odd'); };
   w.onmessage = e => {
     const m = e.data; if (GD.w !== w) return; if (m.t === 'no') return no(m.why); if (m.t === 'err') return console.warn('guide:', m.why, m.at);
-    if (m.t === 'ready') { GD.scenes = m.scenes; GD.size = [m.w, m.h]; GD.state = 'ready'; GD.seen = new Set(); m.scenes.forEach((s, i) => { for (const f of GD.frames) if (f >= s.f && f <= s.end) { GD.seen.add(i); break; } }); w.postMessage({ t: 'seen', l: [...GD.seen] }); gdPaint(); gdList(); gdWatch(); }
-    else if (m.t === 'at') { if (GD.here !== m.i) { GD.here = m.i; if (!GD.seen.has(m.i)) GD.seen.add(m.i); gdList(); } } else if (m.t === 'goal') GD.goal = m.i; else if (m.t === 'show') { GD.show = m; if (['there', 'none', 'lost', 'again'].includes(m.kind)) { GD.last = GD.goal; GD.goal = null; } gdPaint(); gdPoint(); }
+    if (m.t === 'ready') { GD.scenes = m.scenes; if (GD.heads.length !== m.scenes.length) { GD.heads = m.scenes.map(s => s.f); gdSoon(); } GD.size = [m.w, m.h]; if (GD.el) GD.el.style.setProperty('--gdshape', `${m.w}/${m.h}`); GD.state = 'ready'; GD.seen = new Set(); m.scenes.forEach((s, i) => { for (const f of GD.frames) if (f >= s.f && f <= s.end) { GD.seen.add(i); break; } }); w.postMessage({ t: 'seen', l: [...GD.seen] }); gdPaint(); gdList(); gdWatch(); }
+    else if (m.t === 'at') { if (GD.here !== m.i) { GD.here = m.i; if (!GD.seen.has(m.i)) GD.seen.add(m.i); gdList(); } } else if (m.t === 'goal') GD.goal = m.i; else if (m.t === 'report') gdReport(m.r); else if (m.t === 'show') { const was = GD.show; GD.show = m; if (m.kind === 'wait') { const until = m.secs === null ? null : Date.now() + m.secs * 1000; if (!was || was.kind !== 'wait' || (until === null) !== (GD.until === null) || Math.abs(until - GD.until) > 900) GD.until = until; if (was && was.kind === 'wait' && was.left === m.left && GD.el && $('.gdcount', GD.el)) return gdCount(); } if (['there', 'none', 'lost', 'again'].includes(m.kind)) { GD.last = GD.goal; GD.goal = null; } gdPaint(); gdPoint(); }
   };
   (async () => { let r = {}; for (let i = 0; i < 120 && GD.w === w; i++) { r = await gdAsk('file', 30000); if (r.buf) break; await new Promise(t => setTimeout(t, 500)); } if (GD.w !== w) return; if (!r.buf) return no('odd'); w.postMessage({ t: 'load', buf: r.buf }, [r.buf]); })();
 }
-function gdGoal(i) { if (!GD.w) return; GD.goal = i; GD.show = i === null ? null : { kind: 'search' }; GD.w.postMessage({ t: 'seen', l: [...GD.seen] }); GD.w.postMessage({ t: 'goal', i }); gdPaint(); gdPoint(); if (i === null) gdList(); }
+function gdGoal(i, tour = false) { if (!GD.w) return; GD.goal = i; GD.show = i === null ? null : { kind: 'search' }; GD.w.postMessage({ t: 'seen', l: [...GD.seen] }); GD.w.postMessage({ t: 'goal', i, tour }); gdPaint(); gdPoint(); if (i === null) gdList(); }
 
+async function gdReport(r) { const t = ['Guide report', ...Object.entries({ said: (GD.show || {}).kind || '', ...r }).map(([k, v]) => `  ${k}: ${v === true ? 'yes' : v === false ? 'no' : v}`)].join('\n'); GD.report = t; try { await navigator.clipboard.writeText(t); toast('The report is copied. It has numbers only, nothing of the game itself.', 4000); } catch (e) { toast('The report could not be copied.'); } }
 const gdName = i => { const s = GD.scenes[i]; return !s ? '' : GD.seen.has(i) || GD.names ? s.name || `Scene ${i + 1}` : 'A scene you have not seen'; }, GD_KEYS = { 1: 'the left arrow', 2: 'the right arrow', 3: 'Home', 4: 'End', 5: 'Insert', 6: 'Delete', 8: 'Backspace', 13: 'Enter', 14: 'the up arrow', 15: 'the down arrow', 16: 'Page Up', 17: 'Page Down', 18: 'Tab', 19: 'Escape', 32: 'the space bar' };
+/* a wait, counted down between what the worker says */
+const gdWaits = () => { if (GD.until === null) return 'One moment…'; const s = Math.ceil((GD.until - Date.now()) / 1000 - .15); return s > 90 ? `Wait ${Math.floor(s / 60)} min ${s % 60} s` : s > 0 ? `Wait ${plural(s, 'second')}` : 'Get ready…'; };
+function gdCount() { clearTimeout(GD.countT); const b = GD.el && GD.show && GD.show.kind === 'wait' && $('.gdcount', GD.el); if (!b) return; const t = gdWaits(); if (b.textContent !== t) b.textContent = t; GD.countT = setTimeout(gdCount, 200); }
 /* what to do now, in words */
 function gdSays() {
   const m = GD.show; if (!m) return ['', '']; const left = m.left > 1 ? plural(m.left, 'step') + ' left' : m.left === 1 ? 'Last step' : '';
   switch (m.kind) {
-    case 'search': return ['Looking for the way…', 'This can take a minute. You can go on playing.']; case 'click': return [m.times > 1 ? `Click the arrow, ${m.times} times` : m.quick ? 'Click now' : 'Click where the arrow points', left]; case 'over': return ['Move the mouse there', left]; case 'key': return [`Press ${GD_KEYS[m.code] || String.fromCharCode(m.code).toUpperCase()}`, left];
-    case 'wait': return [m.secs > 1 ? `Wait about ${m.secs} seconds` : 'Wait', left]; case 'there': return ['You are there', GD.last != null && GD.last !== 'any' ? gdName(GD.last) : '']; case 'again': return ['Not from here any more', 'There is a way from the beginning. Start the game again, and choose the same scene.'];
-    case 'lost': return ['I lost the way', 'The game does something here that I do not understand. Try another scene.']; case 'none': return [m.any ? 'No new scene found' : 'No way found', m.cut ? 'I ran out of time. Play a little further and try again.' : 'It may need something I cannot read, like moving the mouse in a certain way.'];
+    case 'search': return ['Looking for the way…', 'This can take a minute. You can go on playing.']; case 'click': return [m.any ? 'Click anywhere' : m.times > 1 ? `Click the arrow, ${m.times} times` : m.quick ? 'Click now' : 'Click where the arrow points', left]; case 'over': return ['Move the mouse there', left]; case 'key': return [`Press ${GD_KEYS[m.code] || String.fromCharCode(m.code).toUpperCase()}`, left];
+    case 'wait': return [gdWaits(), left]; case 'arrived': return ['A new scene', 'I go on to the next one in a moment.']; case 'there': return ['You are there', GD.last != null && GD.last !== 'any' ? gdName(GD.last) : '']; case 'again': return m.tour ? ['Start the game again', 'No new scene can be reached from here any more. From the beginning I go on.'] : ['Not from here any more', 'There is a way from the beginning. Start the game again, and choose the same scene.'];
+    case 'unsure': return ['I am not sure here', 'Try clicking something yourself. I go on from there.'];
+    case 'lost': return ['I lost the way', 'The game does something here that I do not understand. Try another scene.']; case 'none': return [m.tour ? 'No more new scenes found' : m.any ? 'No new scene found' : 'No way found', m.cut ? 'I ran out of time. Play a little further and try again.' : 'It may need something I cannot read, like moving the mouse in a certain way.'];
   } return ['', ''];
 }
 const GD_CSS = `
 #gamebox .gdbtn{top:48px;left:88px}
 #gamebox .gdbtn[aria-pressed=true]{opacity:1}
-#gd{position:fixed;z-index:93;width:300px;max-height:min(460px,calc(100vh - 16px));display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,.45);overflow:hidden}
+#gd{position:fixed;z-index:93;width:336px;max-height:min(540px,calc(100vh - 16px));display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,.45);overflow:hidden}
 #gd header{display:flex;align-items:center;padding:4px 4px 4px 14px;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
 #gd h2{font:inherit;font-size:15px;font-weight:700;margin:0;flex:1}
 #gd .gdnow{padding:12px 14px;border-top:1px solid var(--line)}
-#gd .gdnow b{display:block;font-size:17px;line-height:1.3}
+#gd .gdnow b{display:block;font-variant-numeric:tabular-nums;font-size:17px;line-height:1.3}
 #gd .gdnow p,#gd .gdsay{margin:4px 0 0;font-size:13.5px;line-height:1.4;color:var(--muted)}
 #gd .gdsay{margin:0;padding:12px 14px;border-top:1px solid var(--line)}
 #gd .gdsave{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums}
 #gd progress{display:block;width:100%;height:6px;margin-top:4px;accent-color:var(--accent)}
-#gd .gdnow .btn{margin-top:10px}
+#gd .gdbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#gd .gdbtns:empty{display:none}
 #gd .gdtop{display:flex;flex-direction:column;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
 #gd .gdtop input.text{height:36px;min-height:36px;font-size:14px}
 @media (pointer:coarse){#gd .gdtop input.text{font-size:16px}}
+#gd .gdrow1 label,#gd .gdrow1 span{white-space:nowrap}
 #gd .gdrow1{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--muted)}
-#gd .gdlist{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--line)}
-#gd .gdlist button{display:flex;width:100%;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer;overflow-wrap:anywhere}
-#gd .gdlist button:hover,#gd .gdlist button:focus-visible{background:var(--surface2)}
-#gd .gdlist button span{flex:1}
-#gd .gdlist small{flex:none;color:var(--muted);font-size:12px}
+#gd .gdlist{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:10px;padding:10px 14px}
+#gd .gdlist>.gdsay{grid-column:1/-1;padding:4px 0;border:0}
+#gd .gdlist button{display:flex;flex-direction:column;gap:5px;min-width:0;padding:0;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;content-visibility:auto;contain-intrinsic-size:145px 130px}
+#gd .gdpic{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:var(--gdshape,4/3);border-radius:8px;overflow:hidden;background:var(--surface2);color:var(--muted);box-shadow:0 0 0 1px var(--line)}
+#gd .gdpic img{width:100%;height:100%;object-fit:cover;display:block}
+#gd .gdlist button:hover .gdpic,#gd .gdlist button:focus-visible .gdpic{box-shadow:0 0 0 2px var(--accent)}
+#gd .gdlist button:focus-visible{outline:none}
+#gd .gdhere{position:absolute;left:6px;bottom:6px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.75);color:#fff;font-size:12px;line-height:1.35}
+#gd .gdcap{font-size:13.5px;line-height:1.3;padding:0 2px;overflow-wrap:anywhere}
 #gdarrow{position:fixed;z-index:92;width:0;height:0;pointer-events:none}
 #gdarrow svg{position:absolute;width:64px;height:64px;left:6px;top:6px;overflow:visible;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6));animation:gdnudge 1s ease-in-out infinite alternate}
 #gdarrow[data-at~=right] svg{left:-70px;transform-origin:center;scale:-1 1}
@@ -474,17 +572,20 @@ function gdPaint() {
   if (key === 'reading') body.replaceChildren(h('p', { class: 'gdsay', role: 'status' }, 'Reading the game. This happens once each time you open it…'));
   else if (key === 'no') body.replaceChildren(h('p', { class: 'gdsay' }, GD.why === 'as3' ? 'This game is made with the later kind of Flash (ActionScript 3), which the guide cannot read yet.' : GD.why === 'packed' ? 'This game is packed in a way the guide cannot open yet.' : 'The guide could not read this game.'));
   else {
-    const [big, small] = gdSays(), m = GD.show || {}, now = big ? h('div', { class: 'gdnow', role: 'status', 'aria-live': 'polite' }, h('b', {}, big), small ? h('p', {}, small) : null, (m.save || []).map(s => h('div', {}, h('div', { class: 'gdsave' }, h('span', {}, s.n), h('span', {}, `${+s.now.toFixed(2)} → ${+s.want.toFixed(2)}`)), h('progress', { max: s.want, value: Math.max(0, s.now), 'aria-label': s.n }))), m.luck && ['click', 'wait', 'over'].includes(m.kind) ? h('p', {}, 'This game uses luck, so it may take more than one try.') : null, key === 'guide' ? h('button', { class: 'btn small', type: 'button', id: 'gd-stop', onclick: () => { gdGoal(null); } }, 'Stop') : null) : null;
+    const [big, small] = gdSays(), m = GD.show || {}, now = big ? h('div', { class: 'gdnow', role: 'status', 'aria-live': m.kind === 'wait' ? 'off' : 'polite' }, h('b', { class: m.kind === 'wait' ? 'gdcount' : '' }, big), small ? h('p', {}, small) : null, (m.save || []).map(s => h('div', {}, h('div', { class: 'gdsave' }, h('span', {}, s.n), h('span', {}, `${+s.now.toFixed(2)} → ${+s.want.toFixed(2)}`)), h('progress', { max: s.want, value: Math.max(0, s.now), 'aria-label': s.n }))), m.luck && ['click', 'wait', 'over'].includes(m.kind) ? h('p', {}, 'This game uses luck, so it may take more than one try.') : null, h('div', { class: 'gdbtns' }, key === 'guide' ? h('button', { class: 'btn small', type: 'button', id: 'gd-stop', onclick: () => { gdGoal(null); } }, 'Stop') : null, m.kind === 'wait' ? h('button', { class: 'btn small ghost', type: 'button', id: 'gd-notwait', onclick: () => GD.w && GD.w.postMessage({ t: 'notwait' }) }, 'Not a wait?') : null, ['unsure', 'lost', 'none'].includes(m.kind) ? h('button', { class: 'btn small ghost', type: 'button', id: 'gd-report', title: 'Only numbers about how this scene is built: no names, texts or pictures', onclick: () => GD.w && GD.w.postMessage({ t: 'report' }) }, 'Copy a report') : null)) : null;
     if (key === 'guide') body.replaceChildren(now); else if ($('.gdlist', body)) { const o = $('.gdnow', body); if (o) o.remove(); if (now) body.prepend(now); } else {
       const find = h('input', { class: 'text', type: 'search', id: 'gd-find', placeholder: 'Search the scenes', 'aria-label': 'Search the scenes', value: GD.find, autocomplete: 'off', oninput: () => { GD.find = find.value; gdList(); } });
-      body.replaceChildren(...[now, h('div', { class: 'gdtop' }, h('button', { class: 'btn primary', type: 'button', id: 'gd-any', onclick: () => gdGoal('any') }, 'Take me somewhere new'), find, h('div', { class: 'gdrow1' }, h('span', { id: 'gd-count' }), h('label', { style: 'display:flex;align-items:center;gap:6px;cursor:pointer' }, h('input', { type: 'checkbox', id: 'gd-names', checked: GD.names, onchange: e => { GD.names = e.target.checked; GD.dirty = true; gdKeep(); gdList(); } }), 'Show unseen ones'))), h('div', { class: 'gdlist' })].filter(Boolean)); gdList();
+      body.replaceChildren(...[now, h('div', { class: 'gdtop' }, h('button', { class: 'btn primary', type: 'button', id: 'gd-any', onclick: () => gdGoal('any') }, 'Take me somewhere new'), h('button', { class: 'btn', type: 'button', id: 'gd-tour', onclick: () => gdGoal('any', true) }, 'Scene after scene'), find, h('div', { class: 'gdrow1' }, h('span', { id: 'gd-count' }), h('label', { style: 'display:flex;align-items:center;gap:6px;cursor:pointer' }, h('input', { type: 'checkbox', id: 'gd-names', checked: GD.names, onchange: e => { GD.names = e.target.checked; GD.dirty = true; gdKeep(); gdList(); } }), 'Show unseen ones'))), h('div', { class: 'gdlist' })].filter(Boolean)); gdList();
     }
   }
-  gdPlace();
+  gdPlace(); gdCount();
 }
 function gdList() {
   const el = GD.el && $('.gdlist', GD.el); if (!el) return; const q = GD.find.trim().toLowerCase(), all = GD.scenes.map((s, i) => i).filter(i => (GD.seen.has(i) || GD.names) && (!q || gdName(i).toLowerCase().includes(q))); $('#gd-count').textContent = `${GD.seen.size} of ${GD.scenes.length} scenes seen`;
-  const now = document.activeElement, had = now && el.contains(now) ? now.dataset.i : null; el.replaceChildren(...(all.length ? all.map(i => h('button', { type: 'button', 'data-i': i, onclick: () => gdGoal(i), 'aria-label': `Guide me to ${gdName(i)}` }, h('span', {}, gdName(i)), i === GD.here ? h('small', {}, 'you are here') : !GD.seen.has(i) ? h('small', {}, 'not seen') : null)) : [h('p', { class: 'gdsay', style: 'border:0' }, q ? 'No scene has that name.' : 'The scenes you see appear here.')])); if (had != null) { const b = $(`[data-i="${had}"]`, el); if (b) b.focus(); }
+  // (a card is made again only when something of it changed, so that the pictures do not blink)
+  const cards = all.map(i => { const s = GD.scenes[i], seen = GD.seen.has(i), pic = seen ? gdPicOf(s.f, s.end) : null, here = i === GD.here, key = [gdName(i), seen, here, pic ? pic.length : 0].join(), old = GD.cards.get(i); if (old && old.key === key) return old;
+    const c = h('button', { type: 'button', 'data-i': i, onclick: () => gdGoal(i), 'aria-label': `Guide me to ${gdName(i)}${here ? ', you are here' : seen ? '' : ', not seen yet'}` }, h('span', { class: 'gdpic' }, pic ? h('img', { src: pic, alt: '', decoding: 'async' }) : icon(seen ? 'image' : 'eyeoff'), here ? h('span', { class: 'gdhere' }, 'You are here') : null), h('span', { class: 'gdcap' }, gdName(i))); c.key = key; GD.cards.set(i, c); return c; });
+  const now = document.activeElement, had = now && el.contains(now) ? now.dataset.i : null, want = cards.length ? cards : [h('p', { class: 'gdsay' }, q ? 'No scene has that name.' : 'The scenes you see appear here.')]; if (want.length !== el.children.length || want.some((c, i) => c !== el.children[i])) { const top = el.scrollTop; el.replaceChildren(...want); el.scrollTop = top; } if (had != null && document.activeElement !== now) { const b = $(`[data-i="${had}"]`, el); if (b) b.focus(); }
 }
 function gdPlace(p, keep) { const el = GD.el; if (!el) return; p = p || UI.gdAt || { x: 1e6, y: 56 }; const w = el.offsetWidth, hh = el.offsetHeight, x = clamp(p.x, 8, Math.max(8, innerWidth - w - 8)), y = clamp(p.y, 8, Math.max(8, innerHeight - hh - 8)); el.style.left = x + 'px'; el.style.top = y + 'px'; if (keep) { UI.gdAt = { x, y }; saveMeta(); } }
 const gdFit = () => { gdPlace(); gdPoint(); };
@@ -498,13 +599,14 @@ function gdClose(back) {
 function gdOpen() {
   if (GD.el) return gdClose(true); const el = h('section', { id: 'gd', role: 'dialog', 'aria-label': 'Guide' }, h('header', { onpointerdown: gdDrag }, h('h2', {}, 'Guide'), h('button', { class: 'iconbtn', type: 'button', id: 'gd-close', 'aria-label': 'Close the guide', onclick: () => gdClose(true) }, icon('x'))), h('div', { class: 'gdbody', style: 'display:contents' }));
   for (const k of ['keydown', 'keyup', 'keypress', 'paste']) el.addEventListener(k, e => { e.stopPropagation(); if (k === 'keydown' && e.key === 'Escape' && !e.isComposing) { e.preventDefault(); gdClose(true); } });
-  GD.el = el; document.body.append(el); if (window.CloseWatcher) try { GD.back = new CloseWatcher(); GD.back.onclose = () => gdClose(true); } catch (e) { } // (a phone's back button)
+  if (GD.size) el.style.setProperty('--gdshape', GD.size.join('/')); GD.el = el; document.body.append(el); if (window.CloseWatcher) try { GD.back = new CloseWatcher(); GD.back.onclose = () => gdClose(true); } catch (e) { } // (a phone's back button)
   window.addEventListener('resize', gdFit); $$('.gdbtn').forEach(b => b.setAttribute('aria-pressed', 'true')); gdPaint(); gdWorker(); gdWatch();
 }
 new MutationObserver(() => {
   const box = $('#gamebox'); if (box === GD.box) return; if (GD.g) gdKeep(); gdClose(); clearTimeout(GD.t); if (GD.w) GD.w.terminate(); gdHook(); const g = box ? GAME.g : null, can = box && Parts.has('guide') && gdCan(g);
-  Object.assign(GD, { box: can ? box : null, g: can ? g : null, w: null, state: '', scenes: [], frames: new Set(((g || {}).guide || {}).seen || []), seen: new Set(), here: -1, goal: null, last: null, show: null, names: !!((g || {}).guide || {}).names, find: '', dirty: false }); if (!can) { GD.box = box; GD.g = null; return; }
-  box.append(h('button', { class: 'gameexit gdbtn', type: 'button', 'aria-label': 'Guide', title: 'Guide', 'aria-pressed': 'false', onclick: gdOpen }, icon('guide'))); gdWatch();
+  Object.assign(GD, { box: can ? box : null, g: can ? g : null, w: null, state: '', scenes: [], frames: new Set(((g || {}).guide || {}).seen || []), seen: new Set(), here: -1, goal: null, last: null, show: null, names: !!((g || {}).guide || {}).names, find: '', dirty: false, newPics: false, heads: ((g || {}).guide || {}).heads || [], pics: new Map(), cards: new Map(), early: new Set(), size: null, scene: 0, lastF: 0, shooting: false, notYet: 0 }); if (!can) { GD.box = box; GD.g = null; return; }
+  box.append(h('button', { class: 'gameexit gdbtn', type: 'button', 'aria-label': 'Guide', title: 'Guide', 'aria-pressed': 'false', onclick: gdOpen }, icon('guide')));
+  (async () => { const a = g.game.ana ? await rpyGetJSON(g.game.ana) : null; if (GD.box !== box) return; for (const [f, p] of Object.entries((a || {}).guide || {})) GD.pics.set(+f, p); gdWatch(); })();
 }).observe(document.body, { childList: true });
 gdHook();
 document.head.append(h('style', { id: 'gd-css' }, GD_CSS));
@@ -512,7 +614,7 @@ document.head.append(h('style', { id: 'gd-css' }, GD_CSS));
 ICONS.guide = '<path d="M12 3v18M9 21h6"/><path d="M12 5h6l2.5 2.5L18 10h-6zM12 11.5H6L3.5 14 6 16.5h6z"/>';
 const gdTutorial = K => ({ title: 'How to use Guide', assets: { start: K.board(480, 170, 'START', { s: 84, bg: K.INK }) }, pages: [
   K.title('first', 'Guide', 'guide', 'GUIDE', 'Find your way to every scene', 'start'),
-  K.steps('use', 'Guide', 1, 'GUIDE', 'guide', [['Open it', 'In a Flash game, the signpost at the top left.', 'guide'], ['Choose', 'A scene you have seen, or “Take me somewhere new”.', 'list'], ['Follow the arrow', 'It shows where to click, when to wait, and how much to collect.', 'finger'], ['Lost your way?', 'Play on as you like: it finds a new way from where you are.', 'sync']]),
-  K.steps('know', 'Guide', 2, 'GOOD TO KNOW', 'info', [['No spoilers', 'Scenes you have not seen stay hidden until you get there.', 'eyeoff'], ['It only looks', 'It never changes the game. The clicks are yours.', 'eye'], ['From the start', 'If there is no way from here any more, it says so.', 'restore'], ['Which games', 'The earlier kind of Flash games. Others will come later.', 'puzzle']]),
+  K.steps('use', 'Guide', 1, 'GUIDE', 'guide', [['Open it', 'In a Flash game, the signpost at the top left.', 'guide'], ['Choose', 'A scene you have seen, or “Take me somewhere new”.', 'list'], ['Follow the arrow', 'It shows where to click, how long to wait, and how much to collect.', 'finger'], ['Lost your way?', 'Play on as you like: it finds a new way from where you are.', 'sync']]),
+  K.steps('know', 'Guide', 2, 'GOOD TO KNOW', 'info', [['No spoilers', 'Scenes you have not seen stay hidden. The others get a picture as you play.', 'eyeoff'], ['Told to wait?', 'If a click is needed instead, press “Not a wait?”.', 'info'], ['From the start', 'If there is no way from here any more, it says so.', 'restore'], ['Which games', 'The earlier kind of Flash games. Others will come later.', 'puzzle']]),
 ] });
 Parts.add('guide', { turnedOff: () => { gdKeep(); gdClose(); if (GD.w) { GD.w.terminate(); GD.w = null; } clearTimeout(GD.t); GD.box = null; $$('.gdbtn').forEach(b => b.remove()); }, addonTutorial: gdTutorial });

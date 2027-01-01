@@ -89,15 +89,15 @@
    "sha": "1e4f225f5fe28f7cb66419e9411f564dc7b64fa447e63d6786fa2a32d103523b"
   },
   "guide": {
-   "v": 1,
+   "v": 2,
    "base": 0,
    "name": "Guide",
-   "about": "For Flash games where you find your way by trial and error. Choose a scene, or let it pick a new one, and an arrow shows where to click, when to wait and how much money or other things to collect. It reads the game and works out the way by itself. For now only for the earlier kind of Flash games. Needs the Games add-on.",
-   "adds": "A signpost button in Flash games: a small window with the scenes you have seen, and an arrow that leads you to the one you choose.",
+   "about": "For Flash games where you find your way by trial and error. Choose a scene, or let it pick a new one, and an arrow shows where to click, how long to wait and how much money or other things to collect. It reads the game and works out the way by itself. For now only for the earlier kind of Flash games. Needs the Games add-on.",
+   "adds": "A signpost button in Flash games: a small window with pictures of the scenes you have seen, and an arrow that leads you to the one you choose.",
    "icon": "finger",
-   "new": "The first version: an arrow that leads to the scene you choose",
+   "new": "Pictures of the scenes you have seen, a countdown for every wait, a way to go scene after scene, and it no longer says to wait where a click is needed",
    "app": 189,
-   "sha": "fb02434db9761feca9125eb891e9b7d5c11330d6cae684ac5401c0eb8d1bc0f6"
+   "sha": "31b82484e506f0d639b60d301f35688dc55589e61b0403be406c045faba3da88"
   }
  }
 }
