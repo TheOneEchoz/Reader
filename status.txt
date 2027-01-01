@@ -1,0 +1,3 @@
+run 25
+status success
+-rwxr-xr-x 1 runneradmin 197121 112468187 Jan  1 23:02 Tankobon-Setup.exe
