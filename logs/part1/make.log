@@ -19,10 +19,12 @@ wine64-dist: wineserver (da370414704f, d1b2b6)
 wine64-dist: install (da370414704f, c9c5afd92e, 940a7a036f, d1b2b6-icuL03402a-wgf-sdl)
 wine64-dist: native ntdll (da370414704f, c9c5afd92e)
 wine64-dist: native PE core (da370414704f, a5f35c111f)
-wine64-dist: pen64-da370414704f-a5f35c111f failed: /root/.cache/gex/wine64/pen64-da370414704f-a5f35c111f.log
-  File "/usr/lib/python3.11/subprocess.py", line 1024, in __init__
-    self._execute_child(args, executable, preexec_fn, close_fds,
-  File "/usr/lib/python3.11/subprocess.py", line 1901, in _execute_child
-    raise child_exception_type(errno_num, err_msg, err_filename)
-FileNotFoundError: [Errno 2] No such file or directory: 'wasm-objdump'
-make: *** [Makefile:221: wine-x64] Error 1
+wine64-dist: native install (da370414704f, a5f35c111f)
+WINE64_DIST=/root/.cache/gex/wine64/dist64-da370414704f-c9c5afd92e-f940a7a036f-sd1b2b6-icuL03402a-wgf-sdl-na5f35c111f-s206a31
+WINE64_PREFIX=/root/.cache/gex/wine64/pfs64-1f719e28a212-pm1141-gex-daef8ab6a4/pfx
+WINE64_TOOLS=/root/.cache/gex/wine64/tools-88719486ead0
+WINE64_SRC=/root/.cache/gex/src/wine64-da370414704f
+WINE64_BUILD=/root/.cache/gex/wine64/b64-da370414704f-c9c5afd92e
+WINE64_NTDLL=/root/.cache/gex/wine64/ntdll64-da370414704f-c9c5afd92e/ntdll.dll
+WINE64_SERVER=/root/.cache/gex/wine64/srv-da370414704f-d1b2b6
+WINE64_NATIVE=/root/.cache/gex/wine64/pen64-da370414704f-a5f35c111f/native

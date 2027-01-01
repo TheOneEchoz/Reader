@@ -1,0 +1,2 @@
+skel-exports: x86_64: 0 skeletons short of their PE build's exports
+x86_64-windows: 778 PE files, 0 with code and no .wasmref

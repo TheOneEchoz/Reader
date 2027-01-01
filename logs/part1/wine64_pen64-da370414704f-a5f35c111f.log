@@ -1,791 +1,268 @@
-essaging/wasm64-windows/coremessaging.dll' is up to date.
-make[1]: 'dlls/credui/wasm64-windows/credui.dll' is up to date.
-make[1]: 'dlls/crtdll/wasm64-windows/crtdll.dll' is up to date.
-make[1]: 'dlls/crypt32/wasm64-windows/crypt32.dll' is up to date.
-make[1]: 'dlls/cryptbase/wasm64-windows/cryptbase.dll' is up to date.
-make[1]: 'dlls/cryptdlg/wasm64-windows/cryptdlg.dll' is up to date.
-make[1]: 'dlls/cryptdll/wasm64-windows/cryptdll.dll' is up to date.
-make[1]: 'dlls/cryptext/wasm64-windows/cryptext.dll' is up to date.
-make[1]: 'dlls/cryptnet/wasm64-windows/cryptnet.dll' is up to date.
-make[1]: 'dlls/cryptowinrt/wasm64-windows/cryptowinrt.dll' is up to date.
-make[1]: 'dlls/cryptsp/wasm64-windows/cryptsp.dll' is up to date.
-make[1]: 'dlls/cryptui/wasm64-windows/cryptui.dll' is up to date.
-make[1]: 'dlls/cryptxml/wasm64-windows/cryptxml.dll' is up to date.
-make[1]: 'programs/cscript/wasm64-windows/cscript.exe' is up to date.
-make[1]: 'dlls/ctapi32/wasm64-windows/ctapi32.dll' is up to date.
-make[1]: 'dlls/ctl3d32/wasm64-windows/ctl3d32.dll' is up to date.
-make[1]: 'dlls/d2d1/wasm64-windows/d2d1.dll' is up to date.
-make[1]: 'dlls/d3d10/wasm64-windows/d3d10.dll' is up to date.
-make[1]: 'dlls/d3d10_1/wasm64-windows/d3d10_1.dll' is up to date.
-make[1]: 'dlls/d3d10core/wasm64-windows/d3d10core.dll' is up to date.
-make[1]: 'dlls/d3d11/wasm64-windows/d3d11.dll' is up to date.
-make[1]: 'dlls/d3d12/wasm64-windows/d3d12.dll' is up to date.
-make[1]: 'dlls/d3d12core/wasm64-windows/d3d12core.dll' is up to date.
-make[1]: 'dlls/d3d8/wasm64-windows/d3d8.dll' is up to date.
-make[1]: 'dlls/d3d8thk/wasm64-windows/d3d8thk.dll' is up to date.
-make[1]: 'dlls/d3d9/wasm64-windows/d3d9.dll' is up to date.
-make[1]: 'dlls/d3dcompiler_33/wasm64-windows/d3dcompiler_33.dll' is up to date.
-make[1]: 'dlls/d3dcompiler_34/wasm64-windows/d3dcompiler_34.dll' is up to date.
-make[1]: 'dlls/d3dcompiler_35/wasm64-windows/d3dcompiler_35.dll' is up to date.
-make[1]: 'dlls/d3dcompiler_36/wasm64-windows/d3dcompiler_36.dll' is up to date.
-make[1]: 'dlls/d3dcompiler_37/wasm64-windows/d3dcompiler_37.dll' is up to date.
-make[1]: 'dlls/d3dcompiler_38/wasm64-windows/d3dcompiler_38.dll' is up to date.
-make[1]: 'dlls/d3dcompiler_39/wasm64-windows/d3dcompiler_39.dll' is up to date.
-make[1]: 'dlls/d3dcompiler_40/wasm64-windows/d3dcompiler_40.dll' is up to date.
-make[1]: 'dlls/d3dcompiler_41/wasm64-windows/d3dcompiler_41.dll' is up to date.
-make[1]: 'dlls/d3dcompiler_42/wasm64-windows/d3dcompiler_42.dll' is up to date.
-make[1]: 'dlls/d3dcompiler_43/wasm64-windows/d3dcompiler_43.dll' is up to date.
-make[1]: 'dlls/d3dcompiler_46/wasm64-windows/d3dcompiler_46.dll' is up to date.
-make[1]: 'dlls/d3dcompiler_47/wasm64-windows/d3dcompiler_47.dll' is up to date.
-make[1]: 'dlls/d3dim/wasm64-windows/d3dim.dll' is up to date.
-make[1]: 'dlls/d3dim700/wasm64-windows/d3dim700.dll' is up to date.
-make[1]: 'dlls/d3drm/wasm64-windows/d3drm.dll' is up to date.
-make[1]: 'dlls/d3dx10_33/wasm64-windows/d3dx10_33.dll' is up to date.
-make[1]: 'dlls/d3dx10_34/wasm64-windows/d3dx10_34.dll' is up to date.
-make[1]: 'dlls/d3dx10_35/wasm64-windows/d3dx10_35.dll' is up to date.
-make[1]: 'dlls/d3dx10_36/wasm64-windows/d3dx10_36.dll' is up to date.
-make[1]: 'dlls/d3dx10_37/wasm64-windows/d3dx10_37.dll' is up to date.
-make[1]: 'dlls/d3dx10_38/wasm64-windows/d3dx10_38.dll' is up to date.
-make[1]: 'dlls/d3dx10_39/wasm64-windows/d3dx10_39.dll' is up to date.
-make[1]: 'dlls/d3dx10_40/wasm64-windows/d3dx10_40.dll' is up to date.
-make[1]: 'dlls/d3dx10_41/wasm64-windows/d3dx10_41.dll' is up to date.
-make[1]: 'dlls/d3dx10_42/wasm64-windows/d3dx10_42.dll' is up to date.
-make[1]: 'dlls/d3dx10_43/wasm64-windows/d3dx10_43.dll' is up to date.
-make[1]: 'dlls/d3dx11_42/wasm64-windows/d3dx11_42.dll' is up to date.
-make[1]: 'dlls/d3dx11_43/wasm64-windows/d3dx11_43.dll' is up to date.
-make[1]: 'dlls/d3dx9_24/wasm64-windows/d3dx9_24.dll' is up to date.
-make[1]: 'dlls/d3dx9_25/wasm64-windows/d3dx9_25.dll' is up to date.
-make[1]: 'dlls/d3dx9_26/wasm64-windows/d3dx9_26.dll' is up to date.
-make[1]: 'dlls/d3dx9_27/wasm64-windows/d3dx9_27.dll' is up to date.
-make[1]: 'dlls/d3dx9_28/wasm64-windows/d3dx9_28.dll' is up to date.
-make[1]: 'dlls/d3dx9_29/wasm64-windows/d3dx9_29.dll' is up to date.
-make[1]: 'dlls/d3dx9_30/wasm64-windows/d3dx9_30.dll' is up to date.
-make[1]: 'dlls/d3dx9_31/wasm64-windows/d3dx9_31.dll' is up to date.
-make[1]: 'dlls/d3dx9_32/wasm64-windows/d3dx9_32.dll' is up to date.
-make[1]: 'dlls/d3dx9_33/wasm64-windows/d3dx9_33.dll' is up to date.
-make[1]: 'dlls/d3dx9_34/wasm64-windows/d3dx9_34.dll' is up to date.
-make[1]: 'dlls/d3dx9_35/wasm64-windows/d3dx9_35.dll' is up to date.
-make[1]: 'dlls/d3dx9_36/wasm64-windows/d3dx9_36.dll' is up to date.
-make[1]: 'dlls/d3dx9_37/wasm64-windows/d3dx9_37.dll' is up to date.
-make[1]: 'dlls/d3dx9_38/wasm64-windows/d3dx9_38.dll' is up to date.
-make[1]: 'dlls/d3dx9_39/wasm64-windows/d3dx9_39.dll' is up to date.
-make[1]: 'dlls/d3dx9_40/wasm64-windows/d3dx9_40.dll' is up to date.
-make[1]: 'dlls/d3dx9_41/wasm64-windows/d3dx9_41.dll' is up to date.
-make[1]: 'dlls/d3dx9_42/wasm64-windows/d3dx9_42.dll' is up to date.
-make[1]: 'dlls/d3dx9_43/wasm64-windows/d3dx9_43.dll' is up to date.
-make[1]: 'dlls/d3dxof/wasm64-windows/d3dxof.dll' is up to date.
-make[1]: 'dlls/dataexchange/wasm64-windows/dataexchange.dll' is up to date.
-make[1]: 'dlls/davclnt/wasm64-windows/davclnt.dll' is up to date.
-make[1]: 'dlls/dbgeng/wasm64-windows/dbgeng.dll' is up to date.
-make[1]: 'dlls/dbghelp/wasm64-windows/dbghelp.dll' is up to date.
-make[1]: 'dlls/dciman32/wasm64-windows/dciman32.dll' is up to date.
-make[1]: 'dlls/dcomp/wasm64-windows/dcomp.dll' is up to date.
-make[1]: 'dlls/ddraw/wasm64-windows/ddraw.dll' is up to date.
-make[1]: 'dlls/ddrawex/wasm64-windows/ddrawex.dll' is up to date.
-make[1]: 'dlls/desk.cpl/wasm64-windows/desk.cpl' is up to date.
-make[1]: 'dlls/devenum/wasm64-windows/devenum.dll' is up to date.
-make[1]: 'dlls/dhcpcsvc/wasm64-windows/dhcpcsvc.dll' is up to date.
-make[1]: 'dlls/dhcpcsvc6/wasm64-windows/dhcpcsvc6.dll' is up to date.
-make[1]: 'dlls/dhtmled.ocx/wasm64-windows/dhtmled.ocx' is up to date.
-make[1]: 'dlls/diasymreader/wasm64-windows/diasymreader.dll' is up to date.
-make[1]: 'dlls/difxapi/wasm64-windows/difxapi.dll' is up to date.
-make[1]: 'dlls/dinput/wasm64-windows/dinput.dll' is up to date.
-make[1]: 'dlls/dinput8/wasm64-windows/dinput8.dll' is up to date.
-make[1]: 'dlls/directmanipulation/wasm64-windows/directmanipulation.dll' is up to date.
-make[1]: 'programs/dism/wasm64-windows/dism.exe' is up to date.
-make[1]: 'dlls/dispex/wasm64-windows/dispex.dll' is up to date.
-make[1]: 'programs/dllhost/wasm64-windows/dllhost.exe' is up to date.
-make[1]: 'dlls/dmband/wasm64-windows/dmband.dll' is up to date.
-make[1]: 'dlls/dmcompos/wasm64-windows/dmcompos.dll' is up to date.
-make[1]: 'dlls/dmime/wasm64-windows/dmime.dll' is up to date.
-make[1]: 'dlls/dmloader/wasm64-windows/dmloader.dll' is up to date.
-make[1]: 'dlls/dmscript/wasm64-windows/dmscript.dll' is up to date.
-make[1]: 'dlls/dmstyle/wasm64-windows/dmstyle.dll' is up to date.
-make[1]: 'dlls/dmsynth/wasm64-windows/dmsynth.dll' is up to date.
-make[1]: 'dlls/dmusic/wasm64-windows/dmusic.dll' is up to date.
-make[1]: 'dlls/dmusic32/wasm64-windows/dmusic32.dll' is up to date.
-make[1]: 'dlls/dnsapi/wasm64-windows/dnsapi.dll' is up to date.
-make[1]: 'dlls/dplay/wasm64-windows/dplay.dll' is up to date.
-make[1]: 'programs/dplaysvr/wasm64-windows/dplaysvr.exe' is up to date.
-make[1]: 'dlls/dplayx/wasm64-windows/dplayx.dll' is up to date.
-make[1]: 'dlls/dpnaddr/wasm64-windows/dpnaddr.dll' is up to date.
-make[1]: 'dlls/dpnet/wasm64-windows/dpnet.dll' is up to date.
-make[1]: 'dlls/dpnhpast/wasm64-windows/dpnhpast.dll' is up to date.
-make[1]: 'dlls/dpnhupnp/wasm64-windows/dpnhupnp.dll' is up to date.
-make[1]: 'dlls/dpnlobby/wasm64-windows/dpnlobby.dll' is up to date.
-make[1]: 'programs/dpnsvr/wasm64-windows/dpnsvr.exe' is up to date.
-make[1]: 'dlls/dpvoice/wasm64-windows/dpvoice.dll' is up to date.
-make[1]: 'programs/dpvsetup/wasm64-windows/dpvsetup.exe' is up to date.
-make[1]: 'dlls/dpwsockx/wasm64-windows/dpwsockx.dll' is up to date.
-make[1]: 'dlls/drmclien/wasm64-windows/drmclien.dll' is up to date.
-make[1]: 'dlls/dsdmo/wasm64-windows/dsdmo.dll' is up to date.
-make[1]: 'dlls/dsound/wasm64-windows/dsound.dll' is up to date.
-make[1]: 'dlls/dsquery/wasm64-windows/dsquery.dll' is up to date.
-make[1]: 'dlls/dsrole/wasm64-windows/dsrole.dll' is up to date.
-make[1]: 'dlls/dssenh/wasm64-windows/dssenh.dll' is up to date.
-make[1]: 'dlls/dsuiext/wasm64-windows/dsuiext.dll' is up to date.
-make[1]: 'dlls/dswave/wasm64-windows/dswave.dll' is up to date.
-make[1]: 'dlls/dwmapi/wasm64-windows/dwmapi.dll' is up to date.
-make[1]: 'dlls/dwrite/wasm64-windows/dwrite.dll' is up to date.
-make[1]: 'dlls/dx8vb/wasm64-windows/dx8vb.dll' is up to date.
-make[1]: 'dlls/dxcore/wasm64-windows/dxcore.dll' is up to date.
-make[1]: 'programs/dxdiag/wasm64-windows/dxdiag.exe' is up to date.
-make[1]: 'dlls/dxdiagn/wasm64-windows/dxdiagn.dll' is up to date.
-make[1]: 'dlls/dxgi/wasm64-windows/dxgi.dll' is up to date.
-make[1]: 'dlls/dxtrans/wasm64-windows/dxtrans.dll' is up to date.
-make[1]: 'dlls/dxva2/wasm64-windows/dxva2.dll' is up to date.
-make[1]: 'programs/eject/wasm64-windows/eject.exe' is up to date.
-make[1]: 'dlls/esent/wasm64-windows/esent.dll' is up to date.
-make[1]: 'dlls/evr/wasm64-windows/evr.dll' is up to date.
-make[1]: 'programs/expand/wasm64-windows/expand.exe' is up to date.
-make[1]: 'dlls/explorerframe/wasm64-windows/explorerframe.dll' is up to date.
-make[1]: 'programs/extrac32/wasm64-windows/extrac32.exe' is up to date.
-make[1]: 'dlls/faultrep/wasm64-windows/faultrep.dll' is up to date.
-make[1]: 'programs/fc/wasm64-windows/fc.exe' is up to date.
-make[1]: 'dlls/feclient/wasm64-windows/feclient.dll' is up to date.
-make[1]: 'programs/find/wasm64-windows/find.exe' is up to date.
-make[1]: 'programs/findstr/wasm64-windows/findstr.exe' is up to date.
-make[1]: 'dlls/fltlib/wasm64-windows/fltlib.dll' is up to date.
-make[1]: 'dlls/fltmgr.sys/wasm64-windows/fltmgr.sys' is up to date.
-make[1]: 'dlls/fntcache/wasm64-windows/fntcache.dll' is up to date.
-make[1]: 'dlls/fontsub/wasm64-windows/fontsub.dll' is up to date.
-make[1]: 'programs/fsutil/wasm64-windows/fsutil.exe' is up to date.
-make[1]: 'dlls/fusion/wasm64-windows/fusion.dll' is up to date.
-make[1]: 'dlls/fwpuclnt/wasm64-windows/fwpuclnt.dll' is up to date.
-make[1]: 'dlls/gameinput/wasm64-windows/gameinput.dll' is up to date.
-make[1]: 'dlls/gameux/wasm64-windows/gameux.dll' is up to date.
-make[1]: 'dlls/gamingtcui/wasm64-windows/gamingtcui.dll' is up to date.
-make[1]: 'dlls/gdi32/wasm64-windows/gdi32.dll' is up to date.
-make[1]: 'dlls/gdiplus/wasm64-windows/gdiplus.dll' is up to date.
-make[1]: 'dlls/geolocation/wasm64-windows/geolocation.dll' is up to date.
-make[1]: 'dlls/gexasio/wasm64-windows/gexasio.dll' is up to date.
-make[1]: 'dlls/glu32/wasm64-windows/glu32.dll' is up to date.
-make[1]: 'dlls/gpkcsp/wasm64-windows/gpkcsp.dll' is up to date.
-make[1]: 'dlls/graphicscapture/wasm64-windows/graphicscapture.dll' is up to date.
-make[1]: 'dlls/hal/wasm64-windows/hal.dll' is up to date.
-make[1]: 'programs/hh/wasm64-windows/hh.exe' is up to date.
-make[1]: 'dlls/hhctrl.ocx/wasm64-windows/hhctrl.ocx' is up to date.
-make[1]: 'dlls/hid/wasm64-windows/hid.dll' is up to date.
-make[1]: 'dlls/hidclass.sys/wasm64-windows/hidclass.sys' is up to date.
-make[1]: 'dlls/hidparse.sys/wasm64-windows/hidparse.sys' is up to date.
-make[1]: 'dlls/hlink/wasm64-windows/hlink.dll' is up to date.
-make[1]: 'dlls/hnetcfg/wasm64-windows/hnetcfg.dll' is up to date.
-make[1]: 'programs/hostname/wasm64-windows/hostname.exe' is up to date.
-make[1]: 'dlls/hrtfapo/wasm64-windows/hrtfapo.dll' is up to date.
-make[1]: 'dlls/http.sys/wasm64-windows/http.sys' is up to date.
-make[1]: 'dlls/httpapi/wasm64-windows/httpapi.dll' is up to date.
-make[1]: 'dlls/hvsimanagementapi/wasm64-windows/hvsimanagementapi.dll' is up to date.
-make[1]: 'dlls/ia2comproxy/wasm64-windows/ia2comproxy.dll' is up to date.
-make[1]: 'programs/icacls/wasm64-windows/icacls.exe' is up to date.
-make[1]: 'dlls/iccvid/wasm64-windows/iccvid.dll' is up to date.
-make[1]: 'programs/icinfo/wasm64-windows/icinfo.exe' is up to date.
-make[1]: 'dlls/icmui/wasm64-windows/icmui.dll' is up to date.
-make[1]: 'dlls/icu/wasm64-windows/icu.dll' is up to date.
-make[1]: 'dlls/ieframe/wasm64-windows/ieframe.dll' is up to date.
-make[1]: 'dlls/ieproxy/wasm64-windows/ieproxy.dll' is up to date.
-make[1]: 'dlls/iertutil/wasm64-windows/iertutil.dll' is up to date.
-make[1]: 'programs/iexplore/wasm64-windows/iexplore.exe' is up to date.
-make[1]: 'dlls/imaadp32.acm/wasm64-windows/imaadp32.acm' is up to date.
-make[1]: 'dlls/imagehlp/wasm64-windows/imagehlp.dll' is up to date.
-make[1]: 'dlls/imm32/wasm64-windows/imm32.dll' is up to date.
-make[1]: 'dlls/inetcomm/wasm64-windows/inetcomm.dll' is up to date.
-make[1]: 'dlls/inetcpl.cpl/wasm64-windows/inetcpl.cpl' is up to date.
-make[1]: 'dlls/inetmib1/wasm64-windows/inetmib1.dll' is up to date.
-make[1]: 'dlls/infosoft/wasm64-windows/infosoft.dll' is up to date.
-make[1]: 'dlls/initpki/wasm64-windows/initpki.dll' is up to date.
-make[1]: 'dlls/inkobj/wasm64-windows/inkobj.dll' is up to date.
-make[1]: 'dlls/inseng/wasm64-windows/inseng.dll' is up to date.
-make[1]: 'programs/ipconfig/wasm64-windows/ipconfig.exe' is up to date.
-make[1]: 'dlls/iphlpapi/wasm64-windows/iphlpapi.dll' is up to date.
-make[1]: 'dlls/iprop/wasm64-windows/iprop.dll' is up to date.
-make[1]: 'dlls/ir50_32/wasm64-windows/ir50_32.dll' is up to date.
-make[1]: 'dlls/irprops.cpl/wasm64-windows/irprops.cpl' is up to date.
-make[1]: 'dlls/itircl/wasm64-windows/itircl.dll' is up to date.
-make[1]: 'dlls/itss/wasm64-windows/itss.dll' is up to date.
-make[1]: 'dlls/iyuv_32/wasm64-windows/iyuv_32.dll' is up to date.
-make[1]: 'dlls/joy.cpl/wasm64-windows/joy.cpl' is up to date.
-make[1]: 'dlls/jscript/wasm64-windows/jscript.dll' is up to date.
-make[1]: 'dlls/jsproxy/wasm64-windows/jsproxy.dll' is up to date.
-make[1]: 'dlls/kerberos/wasm64-windows/kerberos.dll' is up to date.
-make[1]: 'programs/klist/wasm64-windows/klist.exe' is up to date.
-make[1]: 'dlls/ksecdd.sys/wasm64-windows/ksecdd.sys' is up to date.
-make[1]: 'dlls/ksproxy.ax/wasm64-windows/ksproxy.ax' is up to date.
-make[1]: 'dlls/ksuser/wasm64-windows/ksuser.dll' is up to date.
-make[1]: 'dlls/ktmw32/wasm64-windows/ktmw32.dll' is up to date.
-make[1]: 'dlls/l3codeca.acm/wasm64-windows/l3codeca.acm' is up to date.
-make[1]: 'dlls/l3codecx.ax/wasm64-windows/l3codecx.ax' is up to date.
-make[1]: 'dlls/loadperf/wasm64-windows/loadperf.dll' is up to date.
-make[1]: 'dlls/localspl/wasm64-windows/localspl.dll' is up to date.
-make[1]: 'dlls/localui/wasm64-windows/localui.dll' is up to date.
-make[1]: 'programs/lodctr/wasm64-windows/lodctr.exe' is up to date.
-make[1]: 'dlls/magnification/wasm64-windows/magnification.dll' is up to date.
-make[1]: 'programs/makecab/wasm64-windows/makecab.exe' is up to date.
-make[1]: 'dlls/mapi32/wasm64-windows/mapi32.dll' is up to date.
-make[1]: 'dlls/mapistub/wasm64-windows/mapistub.dll' is up to date.
-make[1]: 'dlls/mciavi32/wasm64-windows/mciavi32.dll' is up to date.
-make[1]: 'dlls/mcicda/wasm64-windows/mcicda.dll' is up to date.
-make[1]: 'dlls/mciqtz32/wasm64-windows/mciqtz32.dll' is up to date.
-make[1]: 'dlls/mciseq/wasm64-windows/mciseq.dll' is up to date.
-make[1]: 'dlls/mciwave/wasm64-windows/mciwave.dll' is up to date.
-make[1]: 'dlls/mf/wasm64-windows/mf.dll' is up to date.
-make[1]: 'dlls/mf3216/wasm64-windows/mf3216.dll' is up to date.
-make[1]: 'dlls/mfasfsrcsnk/wasm64-windows/mfasfsrcsnk.dll' is up to date.
-make[1]: 'dlls/mfh264enc/wasm64-windows/mfh264enc.dll' is up to date.
-make[1]: 'dlls/mfmediaengine/wasm64-windows/mfmediaengine.dll' is up to date.
-make[1]: 'dlls/mfmp4srcsnk/wasm64-windows/mfmp4srcsnk.dll' is up to date.
-make[1]: 'dlls/mfplat/wasm64-windows/mfplat.dll' is up to date.
-make[1]: 'dlls/mfplay/wasm64-windows/mfplay.dll' is up to date.
-make[1]: 'dlls/mfreadwrite/wasm64-windows/mfreadwrite.dll' is up to date.
-make[1]: 'dlls/mfsrcsnk/wasm64-windows/mfsrcsnk.dll' is up to date.
-make[1]: 'dlls/mgmtapi/wasm64-windows/mgmtapi.dll' is up to date.
-make[1]: 'dlls/midimap/wasm64-windows/midimap.dll' is up to date.
-make[1]: 'dlls/mlang/wasm64-windows/mlang.dll' is up to date.
-make[1]: 'dlls/mmcndmgr/wasm64-windows/mmcndmgr.dll' is up to date.
-make[1]: 'dlls/mmdevapi/wasm64-windows/mmdevapi.dll' is up to date.
-make[1]: 'programs/mofcomp/wasm64-windows/mofcomp.exe' is up to date.
-make[1]: 'dlls/mouhid.sys/wasm64-windows/mouhid.sys' is up to date.
-make[1]: 'dlls/mountmgr.sys/wasm64-windows/mountmgr.sys' is up to date.
-make[1]: 'dlls/mp3dmod/wasm64-windows/mp3dmod.dll' is up to date.
-make[1]: 'dlls/mpr/wasm64-windows/mpr.dll' is up to date.
-make[1]: 'dlls/mprapi/wasm64-windows/mprapi.dll' is up to date.
-make[1]: 'dlls/msacm32/wasm64-windows/msacm32.dll' is up to date.
-make[1]: 'dlls/msacm32.drv/wasm64-windows/msacm32.drv' is up to date.
-make[1]: 'dlls/msado15/wasm64-windows/msado15.dll' is up to date.
-make[1]: 'dlls/msadp32.acm/wasm64-windows/msadp32.acm' is up to date.
-make[1]: 'dlls/msasn1/wasm64-windows/msasn1.dll' is up to date.
-make[1]: 'dlls/msauddecmft/wasm64-windows/msauddecmft.dll' is up to date.
-make[1]: 'dlls/mscat32/wasm64-windows/mscat32.dll' is up to date.
-make[1]: 'dlls/mscms/wasm64-windows/mscms.dll' is up to date.
-make[1]: 'dlls/mscoree/wasm64-windows/mscoree.dll' is up to date.
-make[1]: 'dlls/mscorwks/wasm64-windows/mscorwks.dll' is up to date.
-make[1]: 'dlls/msctf/wasm64-windows/msctf.dll' is up to date.
-make[1]: 'dlls/msctfmonitor/wasm64-windows/msctfmonitor.dll' is up to date.
-make[1]: 'dlls/msctfp/wasm64-windows/msctfp.dll' is up to date.
-make[1]: 'dlls/msdaps/wasm64-windows/msdaps.dll' is up to date.
-make[1]: 'dlls/msdasql/wasm64-windows/msdasql.dll' is up to date.
-make[1]: 'dlls/msdelta/wasm64-windows/msdelta.dll' is up to date.
-make[1]: 'dlls/msdmo/wasm64-windows/msdmo.dll' is up to date.
-make[1]: 'dlls/msdrm/wasm64-windows/msdrm.dll' is up to date.
-make[1]: 'dlls/msftedit/wasm64-windows/msftedit.dll' is up to date.
-make[1]: 'dlls/msg711.acm/wasm64-windows/msg711.acm' is up to date.
-make[1]: 'dlls/msgsm32.acm/wasm64-windows/msgsm32.acm' is up to date.
-make[1]: 'programs/mshta/wasm64-windows/mshta.exe' is up to date.
-make[1]: 'dlls/mshtml/wasm64-windows/mshtml.dll' is up to date.
-make[1]: 'dlls/msi/wasm64-windows/msi.dll' is up to date.
-make[1]: 'programs/msidb/wasm64-windows/msidb.exe' is up to date.
-make[1]: 'dlls/msident/wasm64-windows/msident.dll' is up to date.
-make[1]: 'programs/msiexec/wasm64-windows/msiexec.exe' is up to date.
-make[1]: 'dlls/msimg32/wasm64-windows/msimg32.dll' is up to date.
-make[1]: 'dlls/msimtf/wasm64-windows/msimtf.dll' is up to date.
-make[1]: 'programs/msinfo32/wasm64-windows/msinfo32.exe' is up to date.
-make[1]: 'dlls/msisip/wasm64-windows/msisip.dll' is up to date.
-make[1]: 'dlls/msisys.ocx/wasm64-windows/msisys.ocx' is up to date.
-make[1]: 'dlls/msls31/wasm64-windows/msls31.dll' is up to date.
-make[1]: 'dlls/msmpeg2vdec/wasm64-windows/msmpeg2vdec.dll' is up to date.
-make[1]: 'dlls/msnet32/wasm64-windows/msnet32.dll' is up to date.
-make[1]: 'dlls/mspatcha/wasm64-windows/mspatcha.dll' is up to date.
-make[1]: 'dlls/msports/wasm64-windows/msports.dll' is up to date.
-make[1]: 'dlls/msrle32/wasm64-windows/msrle32.dll' is up to date.
-make[1]: 'dlls/msscript.ocx/wasm64-windows/msscript.ocx' is up to date.
-make[1]: 'dlls/mssign32/wasm64-windows/mssign32.dll' is up to date.
-make[1]: 'dlls/mssip32/wasm64-windows/mssip32.dll' is up to date.
-make[1]: 'dlls/mstask/wasm64-windows/mstask.dll' is up to date.
-make[1]: 'dlls/msttsengine/wasm64-windows/msttsengine.dll' is up to date.
-make[1]: 'dlls/msv1_0/wasm64-windows/msv1_0.dll' is up to date.
-make[1]: 'dlls/msvcirt/wasm64-windows/msvcirt.dll' is up to date.
-make[1]: 'dlls/msvcm80/wasm64-windows/msvcm80.dll' is up to date.
-make[1]: 'dlls/msvcm90/wasm64-windows/msvcm90.dll' is up to date.
-make[1]: 'dlls/msvcp100/wasm64-windows/msvcp100.dll' is up to date.
-make[1]: 'dlls/msvcp110/wasm64-windows/msvcp110.dll' is up to date.
-make[1]: 'dlls/msvcp120/wasm64-windows/msvcp120.dll' is up to date.
-make[1]: 'dlls/msvcp120_app/wasm64-windows/msvcp120_app.dll' is up to date.
-make[1]: 'dlls/msvcp140/wasm64-windows/msvcp140.dll' is up to date.
-make[1]: 'dlls/msvcp140_1/wasm64-windows/msvcp140_1.dll' is up to date.
-make[1]: 'dlls/msvcp140_2/wasm64-windows/msvcp140_2.dll' is up to date.
-make[1]: 'dlls/msvcp140_atomic_wait/wasm64-windows/msvcp140_atomic_wait.dll' is up to date.
-make[1]: 'dlls/msvcp140_codecvt_ids/wasm64-windows/msvcp140_codecvt_ids.dll' is up to date.
-make[1]: 'dlls/msvcp60/wasm64-windows/msvcp60.dll' is up to date.
-make[1]: 'dlls/msvcp70/wasm64-windows/msvcp70.dll' is up to date.
-make[1]: 'dlls/msvcp71/wasm64-windows/msvcp71.dll' is up to date.
-make[1]: 'dlls/msvcp80/wasm64-windows/msvcp80.dll' is up to date.
-make[1]: 'dlls/msvcp90/wasm64-windows/msvcp90.dll' is up to date.
-make[1]: 'dlls/msvcp_win/wasm64-windows/msvcp_win.dll' is up to date.
-make[1]: 'dlls/msvcr100/wasm64-windows/msvcr100.dll' is up to date.
-make[1]: 'dlls/msvcr110/wasm64-windows/msvcr110.dll' is up to date.
-make[1]: 'dlls/msvcr120/wasm64-windows/msvcr120.dll' is up to date.
-make[1]: 'dlls/msvcr120_app/wasm64-windows/msvcr120_app.dll' is up to date.
-make[1]: 'dlls/msvcr70/wasm64-windows/msvcr70.dll' is up to date.
-make[1]: 'dlls/msvcr71/wasm64-windows/msvcr71.dll' is up to date.
-make[1]: 'dlls/msvcr80/wasm64-windows/msvcr80.dll' is up to date.
-make[1]: 'dlls/msvcr90/wasm64-windows/msvcr90.dll' is up to date.
-make[1]: 'dlls/msvcrt20/wasm64-windows/msvcrt20.dll' is up to date.
-make[1]: 'dlls/msvcrt40/wasm64-windows/msvcrt40.dll' is up to date.
-make[1]: 'dlls/msvcrtd/wasm64-windows/msvcrtd.dll' is up to date.
-make[1]: 'dlls/msvdsp/wasm64-windows/msvdsp.dll' is up to date.
-make[1]: 'dlls/msvfw32/wasm64-windows/msvfw32.dll' is up to date.
-make[1]: 'dlls/msvidc32/wasm64-windows/msvidc32.dll' is up to date.
-make[1]: 'dlls/msvproc/wasm64-windows/msvproc.dll' is up to date.
-make[1]: 'dlls/mswsock/wasm64-windows/mswsock.dll' is up to date.
-make[1]: 'dlls/msxml/wasm64-windows/msxml.dll' is up to date.
-make[1]: 'dlls/msxml2/wasm64-windows/msxml2.dll' is up to date.
-make[1]: 'dlls/msxml3/wasm64-windows/msxml3.dll' is up to date.
-make[1]: 'dlls/msxml4/wasm64-windows/msxml4.dll' is up to date.
-make[1]: 'dlls/msxml6/wasm64-windows/msxml6.dll' is up to date.
-make[1]: 'dlls/mtxdm/wasm64-windows/mtxdm.dll' is up to date.
-make[1]: 'dlls/ncrypt/wasm64-windows/ncrypt.dll' is up to date.
-make[1]: 'dlls/nddeapi/wasm64-windows/nddeapi.dll' is up to date.
-make[1]: 'dlls/ndfapi/wasm64-windows/ndfapi.dll' is up to date.
-make[1]: 'dlls/ndis.sys/wasm64-windows/ndis.sys' is up to date.
-make[1]: 'programs/net/wasm64-windows/net.exe' is up to date.
-make[1]: 'dlls/netapi32/wasm64-windows/netapi32.dll' is up to date.
-make[1]: 'dlls/netcfgx/wasm64-windows/netcfgx.dll' is up to date.
-make[1]: 'dlls/netio.sys/wasm64-windows/netio.sys' is up to date.
-make[1]: 'dlls/netprofm/wasm64-windows/netprofm.dll' is up to date.
-make[1]: 'programs/netsh/wasm64-windows/netsh.exe' is up to date.
-make[1]: 'programs/netstat/wasm64-windows/netstat.exe' is up to date.
-make[1]: 'dlls/netutils/wasm64-windows/netutils.dll' is up to date.
-make[1]: 'dlls/newdev/wasm64-windows/newdev.dll' is up to date.
-make[1]: 'programs/ngen/wasm64-windows/ngen.exe' is up to date.
-make[1]: 'dlls/ninput/wasm64-windows/ninput.dll' is up to date.
-make[1]: 'programs/notepad/wasm64-windows/notepad.exe' is up to date.
-make[1]: 'dlls/npmshtml/wasm64-windows/npmshtml.dll' is up to date.
-make[1]: 'dlls/npptools/wasm64-windows/npptools.dll' is up to date.
-make[1]: 'dlls/nsi/wasm64-windows/nsi.dll' is up to date.
-make[1]: 'dlls/nsiproxy.sys/wasm64-windows/nsiproxy.sys' is up to date.
-make[1]: 'dlls/ntdsapi/wasm64-windows/ntdsapi.dll' is up to date.
-make[1]: 'dlls/ntoskrnl.exe/wasm64-windows/ntoskrnl.exe' is up to date.
-make[1]: 'dlls/ntprint/wasm64-windows/ntprint.dll' is up to date.
-make[1]: 'dlls/objsel/wasm64-windows/objsel.dll' is up to date.
-make[1]: 'dlls/odbc32/wasm64-windows/odbc32.dll' is up to date.
-make[1]: 'programs/odbcad32/wasm64-windows/odbcad32.exe' is up to date.
-make[1]: 'dlls/odbcbcp/wasm64-windows/odbcbcp.dll' is up to date.
-make[1]: 'dlls/odbccp32/wasm64-windows/odbccp32.dll' is up to date.
-make[1]: 'dlls/odbccu32/wasm64-windows/odbccu32.dll' is up to date.
-make[1]: 'dlls/ole32/wasm64-windows/ole32.dll' is up to date.
-make[1]: 'dlls/oleacc/wasm64-windows/oleacc.dll' is up to date.
-make[1]: 'dlls/oleaut32/wasm64-windows/oleaut32.dll' is up to date.
-make[1]: 'dlls/olecli32/wasm64-windows/olecli32.dll' is up to date.
-make[1]: 'dlls/oledb32/wasm64-windows/oledb32.dll' is up to date.
-make[1]: 'dlls/oledlg/wasm64-windows/oledlg.dll' is up to date.
-make[1]: 'dlls/olepro32/wasm64-windows/olepro32.dll' is up to date.
-make[1]: 'dlls/olesvr32/wasm64-windows/olesvr32.dll' is up to date.
-make[1]: 'dlls/olethk32/wasm64-windows/olethk32.dll' is up to date.
-make[1]: 'programs/oleview/wasm64-windows/oleview.exe' is up to date.
-make[1]: 'dlls/opcservices/wasm64-windows/opcservices.dll' is up to date.
-make[1]: 'dlls/opengl32/wasm64-windows/opengl32.dll' is up to date.
-make[1]: 'dlls/packager/wasm64-windows/packager.dll' is up to date.
-make[1]: 'dlls/pdh/wasm64-windows/pdh.dll' is up to date.
-make[1]: 'dlls/photometadatahandler/wasm64-windows/photometadatahandler.dll' is up to date.
-make[1]: 'dlls/pidgen/wasm64-windows/pidgen.dll' is up to date.
-make[1]: 'programs/ping/wasm64-windows/ping.exe' is up to date.
-make[1]: 'programs/plugplay/wasm64-windows/plugplay.exe' is up to date.
-make[1]: 'programs/pnputil/wasm64-windows/pnputil.exe' is up to date.
-make[1]: 'programs/powershell/wasm64-windows/powershell.exe' is up to date.
-make[1]: 'dlls/powrprof/wasm64-windows/powrprof.dll' is up to date.
-make[1]: 'programs/presentationfontcache/wasm64-windows/presentationfontcache.exe' is up to date.
-make[1]: 'dlls/printui/wasm64-windows/printui.dll' is up to date.
-make[1]: 'dlls/prntvpt/wasm64-windows/prntvpt.dll' is up to date.
-make[1]: 'dlls/profapi/wasm64-windows/profapi.dll' is up to date.
-make[1]: 'programs/progman/wasm64-windows/progman.exe' is up to date.
-make[1]: 'dlls/propsys/wasm64-windows/propsys.dll' is up to date.
-make[1]: 'dlls/psapi/wasm64-windows/psapi.dll' is up to date.
-make[1]: 'dlls/pstorec/wasm64-windows/pstorec.dll' is up to date.
-make[1]: 'dlls/pwrshplugin/wasm64-windows/pwrshplugin.dll' is up to date.
-make[1]: 'dlls/qasf/wasm64-windows/qasf.dll' is up to date.
-make[1]: 'dlls/qcap/wasm64-windows/qcap.dll' is up to date.
-make[1]: 'dlls/qdvd/wasm64-windows/qdvd.dll' is up to date.
-make[1]: 'dlls/qedit/wasm64-windows/qedit.dll' is up to date.
-make[1]: 'dlls/qmgr/wasm64-windows/qmgr.dll' is up to date.
-make[1]: 'dlls/qmgrprxy/wasm64-windows/qmgrprxy.dll' is up to date.
-make[1]: 'dlls/quartz/wasm64-windows/quartz.dll' is up to date.
-make[1]: 'dlls/query/wasm64-windows/query.dll' is up to date.
-make[1]: 'dlls/qwave/wasm64-windows/qwave.dll' is up to date.
-make[1]: 'dlls/rasapi32/wasm64-windows/rasapi32.dll' is up to date.
-make[1]: 'dlls/rasdlg/wasm64-windows/rasdlg.dll' is up to date.
-make[1]: 'programs/reg/wasm64-windows/reg.exe' is up to date.
-make[1]: 'dlls/regapi/wasm64-windows/regapi.dll' is up to date.
-make[1]: 'programs/regasm/wasm64-windows/regasm.exe' is up to date.
-make[1]: 'programs/regedit/wasm64-windows/regedit.exe' is up to date.
-make[1]: 'programs/regini/wasm64-windows/regini.exe' is up to date.
-make[1]: 'programs/regsvcs/wasm64-windows/regsvcs.exe' is up to date.
-make[1]: 'programs/regsvr32/wasm64-windows/regsvr32.exe' is up to date.
-make[1]: 'dlls/resampledmo/wasm64-windows/resampledmo.dll' is up to date.
-make[1]: 'dlls/resutils/wasm64-windows/resutils.dll' is up to date.
-make[1]: 'dlls/riched20/wasm64-windows/riched20.dll' is up to date.
-make[1]: 'dlls/riched32/wasm64-windows/riched32.dll' is up to date.
-make[1]: 'programs/robocopy/wasm64-windows/robocopy.exe' is up to date.
-make[1]: 'dlls/rometadata/wasm64-windows/rometadata.dll' is up to date.
-make[1]: 'dlls/rpcrt4/wasm64-windows/rpcrt4.dll' is up to date.
-make[1]: 'programs/rpcss/wasm64-windows/rpcss.exe' is up to date.
-make[1]: 'dlls/rsabase/wasm64-windows/rsabase.dll' is up to date.
-make[1]: 'dlls/rsaenh/wasm64-windows/rsaenh.dll' is up to date.
-make[1]: 'dlls/rstrtmgr/wasm64-windows/rstrtmgr.dll' is up to date.
-make[1]: 'dlls/rtscom/wasm64-windows/rtscom.dll' is up to date.
-make[1]: 'dlls/rtutils/wasm64-windows/rtutils.dll' is up to date.
-make[1]: 'dlls/rtworkq/wasm64-windows/rtworkq.dll' is up to date.
-make[1]: 'programs/runas/wasm64-windows/runas.exe' is up to date.
-make[1]: 'programs/rundll32/wasm64-windows/rundll32.exe' is up to date.
-make[1]: 'dlls/samlib/wasm64-windows/samlib.dll' is up to date.
-make[1]: 'dlls/sapi/wasm64-windows/sapi.dll' is up to date.
-make[1]: 'dlls/sas/wasm64-windows/sas.dll' is up to date.
-make[1]: 'programs/sc/wasm64-windows/sc.exe' is up to date.
-make[1]: 'dlls/scarddlg/wasm64-windows/scarddlg.dll' is up to date.
-make[1]: 'dlls/scardsvr/wasm64-windows/scardsvr.dll' is up to date.
-make[1]: 'dlls/sccbase/wasm64-windows/sccbase.dll' is up to date.
-make[1]: 'dlls/schannel/wasm64-windows/schannel.dll' is up to date.
-make[1]: 'dlls/schedsvc/wasm64-windows/schedsvc.dll' is up to date.
-make[1]: 'programs/schtasks/wasm64-windows/schtasks.exe' is up to date.
-make[1]: 'dlls/scrobj/wasm64-windows/scrobj.dll' is up to date.
-make[1]: 'dlls/scrrun/wasm64-windows/scrrun.dll' is up to date.
-make[1]: 'dlls/scsiport.sys/wasm64-windows/scsiport.sys' is up to date.
-make[1]: 'programs/sdbinst/wasm64-windows/sdbinst.exe' is up to date.
-make[1]: 'programs/secedit/wasm64-windows/secedit.exe' is up to date.
-make[1]: 'dlls/sechost/wasm64-windows/sechost.dll' is up to date.
-make[1]: 'dlls/secur32/wasm64-windows/secur32.dll' is up to date.
-make[1]: 'dlls/sensapi/wasm64-windows/sensapi.dll' is up to date.
-make[1]: 'dlls/serialui/wasm64-windows/serialui.dll' is up to date.
-make[1]: 'programs/servicemodelreg/wasm64-windows/servicemodelreg.exe' is up to date.
-make[1]: 'dlls/setupapi/wasm64-windows/setupapi.dll' is up to date.
-make[1]: 'programs/setx/wasm64-windows/setx.exe' is up to date.
-make[1]: 'dlls/sfc_os/wasm64-windows/sfc_os.dll' is up to date.
-make[1]: 'dlls/shcore/wasm64-windows/shcore.dll' is up to date.
-make[1]: 'dlls/shdocvw/wasm64-windows/shdocvw.dll' is up to date.
-make[1]: 'dlls/shell32/wasm64-windows/shell32.dll' is up to date.
-make[1]: 'dlls/shfolder/wasm64-windows/shfolder.dll' is up to date.
-make[1]: 'dlls/shlwapi/wasm64-windows/shlwapi.dll' is up to date.
-make[1]: 'programs/shutdown/wasm64-windows/shutdown.exe' is up to date.
-make[1]: 'dlls/slbcsp/wasm64-windows/slbcsp.dll' is up to date.
-make[1]: 'dlls/slc/wasm64-windows/slc.dll' is up to date.
-make[1]: 'dlls/snmpapi/wasm64-windows/snmpapi.dll' is up to date.
-make[1]: 'dlls/softpub/wasm64-windows/softpub.dll' is up to date.
-make[1]: 'programs/sort/wasm64-windows/sort.exe' is up to date.
-make[1]: 'dlls/spoolss/wasm64-windows/spoolss.dll' is up to date.
-make[1]: 'programs/spoolsv/wasm64-windows/spoolsv.exe' is up to date.
-make[1]: 'dlls/sppc/wasm64-windows/sppc.dll' is up to date.
-make[1]: 'dlls/srclient/wasm64-windows/srclient.dll' is up to date.
-make[1]: 'dlls/srvcli/wasm64-windows/srvcli.dll' is up to date.
-make[1]: 'dlls/srvsvc/wasm64-windows/srvsvc.dll' is up to date.
-make[1]: 'dlls/sspicli/wasm64-windows/sspicli.dll' is up to date.
-make[1]: 'programs/start/wasm64-windows/start.exe' is up to date.
-make[1]: 'dlls/sti/wasm64-windows/sti.dll' is up to date.
-make[1]: 'dlls/strmdll/wasm64-windows/strmdll.dll' is up to date.
-make[1]: 'programs/subst/wasm64-windows/subst.exe' is up to date.
-make[1]: 'programs/svchost/wasm64-windows/svchost.exe' is up to date.
-make[1]: 'dlls/svrapi/wasm64-windows/svrapi.dll' is up to date.
-make[1]: 'dlls/sxs/wasm64-windows/sxs.dll' is up to date.
-make[1]: 'programs/systeminfo/wasm64-windows/systeminfo.exe' is up to date.
-make[1]: 'dlls/t2embed/wasm64-windows/t2embed.dll' is up to date.
-make[1]: 'dlls/tapi32/wasm64-windows/tapi32.dll' is up to date.
-make[1]: 'programs/taskkill/wasm64-windows/taskkill.exe' is up to date.
-make[1]: 'programs/tasklist/wasm64-windows/tasklist.exe' is up to date.
-make[1]: 'programs/taskmgr/wasm64-windows/taskmgr.exe' is up to date.
-make[1]: 'dlls/taskschd/wasm64-windows/taskschd.dll' is up to date.
-make[1]: 'dlls/tbs/wasm64-windows/tbs.dll' is up to date.
-make[1]: 'dlls/tdh/wasm64-windows/tdh.dll' is up to date.
-make[1]: 'dlls/tdi.sys/wasm64-windows/tdi.sys' is up to date.
-make[1]: 'programs/termsv/wasm64-windows/termsv.exe' is up to date.
-make[1]: 'dlls/threadpoolwinrt/wasm64-windows/threadpoolwinrt.dll' is up to date.
-make[1]: 'dlls/thumbcache/wasm64-windows/thumbcache.dll' is up to date.
-make[1]: 'programs/timeout/wasm64-windows/timeout.exe' is up to date.
-make[1]: 'dlls/tiptsf/wasm64-windows/tiptsf.dll' is up to date.
-make[1]: 'dlls/traffic/wasm64-windows/traffic.dll' is up to date.
-make[1]: 'dlls/twaindsm/wasm64-windows/twaindsm.dll' is up to date.
-make[1]: 'dlls/twinapi.appcore/wasm64-windows/twinapi.appcore.dll' is up to date.
-make[1]: 'dlls/uianimation/wasm64-windows/uianimation.dll' is up to date.
-make[1]: 'dlls/uiautomationcore/wasm64-windows/uiautomationcore.dll' is up to date.
-make[1]: 'dlls/uiribbon/wasm64-windows/uiribbon.dll' is up to date.
-make[1]: 'dlls/unicows/wasm64-windows/unicows.dll' is up to date.
-make[1]: 'programs/uninstaller/wasm64-windows/uninstaller.exe' is up to date.
-make[1]: 'programs/unlodctr/wasm64-windows/unlodctr.exe' is up to date.
-make[1]: 'dlls/updspapi/wasm64-windows/updspapi.dll' is up to date.
-make[1]: 'dlls/url/wasm64-windows/url.dll' is up to date.
-make[1]: 'dlls/urlmon/wasm64-windows/urlmon.dll' is up to date.
-make[1]: 'dlls/usbd.sys/wasm64-windows/usbd.sys' is up to date.
-make[1]: 'dlls/user32/wasm64-windows/user32.dll' is up to date.
-make[1]: 'dlls/userenv/wasm64-windows/userenv.dll' is up to date.
-make[1]: 'dlls/utildll/wasm64-windows/utildll.dll' is up to date.
-make[1]: 'dlls/uxtheme/wasm64-windows/uxtheme.dll' is up to date.
-make[1]: 'dlls/vbscript/wasm64-windows/vbscript.dll' is up to date.
-make[1]: 'dlls/vccorlib140/wasm64-windows/vccorlib140.dll' is up to date.
-make[1]: 'dlls/vcomp/wasm64-windows/vcomp.dll' is up to date.
-make[1]: 'dlls/vcomp100/wasm64-windows/vcomp100.dll' is up to date.
-make[1]: 'dlls/vcomp110/wasm64-windows/vcomp110.dll' is up to date.
-make[1]: 'dlls/vcomp120/wasm64-windows/vcomp120.dll' is up to date.
-make[1]: 'dlls/vcomp140/wasm64-windows/vcomp140.dll' is up to date.
-make[1]: 'dlls/vcomp90/wasm64-windows/vcomp90.dll' is up to date.
-make[1]: 'dlls/vcruntime140/wasm64-windows/vcruntime140.dll' is up to date.
-make[1]: 'dlls/vcruntime140_1/wasm64-windows/vcruntime140_1.dll' is up to date.
-make[1]: 'dlls/vdmdbg/wasm64-windows/vdmdbg.dll' is up to date.
-make[1]: 'dlls/version/wasm64-windows/version.dll' is up to date.
-make[1]: 'dlls/vga/wasm64-windows/vga.dll' is up to date.
-make[1]: 'dlls/vidreszr/wasm64-windows/vidreszr.dll' is up to date.
-make[1]: 'programs/view/wasm64-windows/view.exe' is up to date.
-make[1]: 'dlls/virtdisk/wasm64-windows/virtdisk.dll' is up to date.
-make[1]: 'dlls/vssapi/wasm64-windows/vssapi.dll' is up to date.
-make[1]: 'dlls/vulkan-1/wasm64-windows/vulkan-1.dll' is up to date.
-make[1]: 'dlls/wbemdisp/wasm64-windows/wbemdisp.dll' is up to date.
-make[1]: 'dlls/wbemprox/wasm64-windows/wbemprox.dll' is up to date.
-make[1]: 'dlls/wdscore/wasm64-windows/wdscore.dll' is up to date.
-make[1]: 'dlls/webservices/wasm64-windows/webservices.dll' is up to date.
-make[1]: 'dlls/websocket/wasm64-windows/websocket.dll' is up to date.
-make[1]: 'dlls/wer/wasm64-windows/wer.dll' is up to date.
-make[1]: 'dlls/wevtapi/wasm64-windows/wevtapi.dll' is up to date.
-make[1]: 'dlls/wevtsvc/wasm64-windows/wevtsvc.dll' is up to date.
-make[1]: 'programs/wevtutil/wasm64-windows/wevtutil.exe' is up to date.
-make[1]: 'programs/where/wasm64-windows/where.exe' is up to date.
-make[1]: 'programs/whoami/wasm64-windows/whoami.exe' is up to date.
-make[1]: 'dlls/wiaservc/wasm64-windows/wiaservc.dll' is up to date.
-make[1]: 'dlls/wimgapi/wasm64-windows/wimgapi.dll' is up to date.
-make[1]: 'dlls/win32u/wasm64-windows/win32u.dll' is up to date.
-make[1]: 'dlls/winbio/wasm64-windows/winbio.dll' is up to date.
-make[1]: 'dlls/winbrand/wasm64-windows/winbrand.dll' is up to date.
-make[1]: 'dlls/windows.applicationmodel/wasm64-windows/windows.applicationmodel.dll' is up to date.
-make[1]: 'dlls/windows.devices.bluetooth/wasm64-windows/windows.devices.bluetooth.dll' is up to date.
-make[1]: 'dlls/windows.devices.enumeration/wasm64-windows/windows.devices.enumeration.dll' is up to date.
-make[1]: 'dlls/windows.devices.radios/wasm64-windows/windows.devices.radios.dll' is up to date.
-make[1]: 'dlls/windows.devices.usb/wasm64-windows/windows.devices.usb.dll' is up to date.
-make[1]: 'dlls/windows.gaming.input/wasm64-windows/windows.gaming.input.dll' is up to date.
-make[1]: 'dlls/windows.gaming.ui.gamebar/wasm64-windows/windows.gaming.ui.gamebar.dll' is up to date.
-make[1]: 'dlls/windows.globalization/wasm64-windows/windows.globalization.dll' is up to date.
-make[1]: 'dlls/windows.graphics/wasm64-windows/windows.graphics.dll' is up to date.
-make[1]: 'dlls/windows.media.devices/wasm64-windows/windows.media.devices.dll' is up to date.
-make[1]: 'dlls/windows.media/wasm64-windows/windows.media.dll' is up to date.
-make[1]: 'dlls/windows.media.mediacontrol/wasm64-windows/windows.media.mediacontrol.dll' is up to date.
-make[1]: 'dlls/windows.media.playback.backgroundmediaplayer/wasm64-windows/windows.media.playback.backgroundmediaplayer.dll' is up to date.
-make[1]: 'dlls/windows.media.playback.mediaplayer/wasm64-windows/windows.media.playback.mediaplayer.dll' is up to date.
-make[1]: 'dlls/windows.media.speech/wasm64-windows/windows.media.speech.dll' is up to date.
-make[1]: 'dlls/windows.networking.connectivity/wasm64-windows/windows.networking.connectivity.dll' is up to date.
-make[1]: 'dlls/windows.networking/wasm64-windows/windows.networking.dll' is up to date.
-make[1]: 'dlls/windows.networking.hostname/wasm64-windows/windows.networking.hostname.dll' is up to date.
-make[1]: 'dlls/windows.perception.stub/wasm64-windows/windows.perception.stub.dll' is up to date.
-make[1]: 'dlls/windows.security.authentication.onlineid/wasm64-windows/windows.security.authentication.onlineid.dll' is up to date.
-make[1]: 'dlls/windows.security.credentials.ui.userconsentverifier/wasm64-windows/windows.security.credentials.ui.userconsentverifier.dll' is up to date.
-make[1]: 'dlls/windows.storage.applicationdata/wasm64-windows/windows.storage.applicationdata.dll' is up to date.
-make[1]: 'dlls/windows.storage/wasm64-windows/windows.storage.dll' is up to date.
-make[1]: 'dlls/windows.system.profile.systemid/wasm64-windows/windows.system.profile.systemid.dll' is up to date.
-make[1]: 'dlls/windows.system.profile.systemmanufacturers/wasm64-windows/windows.system.profile.systemmanufacturers.dll' is up to date.
-make[1]: 'dlls/windows.ui.core.textinput/wasm64-windows/windows.ui.core.textinput.dll' is up to date.
-make[1]: 'dlls/windows.ui/wasm64-windows/windows.ui.dll' is up to date.
-make[1]: 'dlls/windows.ui.xaml/wasm64-windows/windows.ui.xaml.dll' is up to date.
-make[1]: 'dlls/windows.web/wasm64-windows/windows.web.dll' is up to date.
-make[1]: 'dlls/windowscodecs/wasm64-windows/windowscodecs.dll' is up to date.
-make[1]: 'dlls/windowscodecsext/wasm64-windows/windowscodecsext.dll' is up to date.
-make[1]: 'programs/winebrowser/wasm64-windows/winebrowser.exe' is up to date.
-make[1]: 'dlls/winebth.sys/wasm64-windows/winebth.sys' is up to date.
-make[1]: 'dlls/winebus.sys/wasm64-windows/winebus.sys' is up to date.
-make[1]: 'programs/winecfg/wasm64-windows/winecfg.exe' is up to date.
-make[1]: 'programs/wineconsole/wasm64-windows/wineconsole.exe' is up to date.
-make[1]: 'dlls/wined3d/wasm64-windows/wined3d.dll' is up to date.
-make[1]: 'programs/winedbg/wasm64-windows/winedbg.exe' is up to date.
-make[1]: 'programs/winedevice/wasm64-windows/winedevice.exe' is up to date.
-make[1]: 'dlls/winedmo/wasm64-windows/winedmo.dll' is up to date.
-make[1]: 'programs/winefile/wasm64-windows/winefile.exe' is up to date.
-make[1]: 'dlls/winegstreamer/wasm64-windows/winegstreamer.dll' is up to date.
-make[1]: 'dlls/winehid.sys/wasm64-windows/winehid.sys' is up to date.
-make[1]: 'dlls/winemapi/wasm64-windows/winemapi.dll' is up to date.
-make[1]: 'programs/winemenubuilder/wasm64-windows/winemenubuilder.exe' is up to date.
-make[1]: 'programs/winemine/wasm64-windows/winemine.exe' is up to date.
-make[1]: 'programs/winemsibuilder/wasm64-windows/winemsibuilder.exe' is up to date.
-make[1]: 'programs/winepath/wasm64-windows/winepath.exe' is up to date.
-make[1]: 'dlls/wineps.drv/wasm64-windows/wineps.drv' is up to date.
-make[1]: 'dlls/winevulkan/wasm64-windows/winevulkan.dll' is up to date.
-make[1]: 'dlls/winexinput.sys/wasm64-windows/winexinput.sys' is up to date.
-make[1]: 'dlls/wing32/wasm64-windows/wing32.dll' is up to date.
-make[1]: 'programs/winhlp32/wasm64-windows/winhlp32.exe' is up to date.
-make[1]: 'dlls/winhttp/wasm64-windows/winhttp.dll' is up to date.
-make[1]: 'dlls/wininet/wasm64-windows/wininet.dll' is up to date.
-make[1]: 'programs/winmgmt/wasm64-windows/winmgmt.exe' is up to date.
-make[1]: 'dlls/winmm/wasm64-windows/winmm.dll' is up to date.
-make[1]: 'dlls/winnls32/wasm64-windows/winnls32.dll' is up to date.
-make[1]: 'dlls/winprint/wasm64-windows/winprint.dll' is up to date.
-make[1]: 'dlls/winscard/wasm64-windows/winscard.dll' is up to date.
-make[1]: 'dlls/winspool.drv/wasm64-windows/winspool.drv' is up to date.
-make[1]: 'dlls/winsqlite3/wasm64-windows/winsqlite3.dll' is up to date.
-make[1]: 'dlls/winsta/wasm64-windows/winsta.dll' is up to date.
-make[1]: 'dlls/wintab32/wasm64-windows/wintab32.dll' is up to date.
-make[1]: 'dlls/wintrust/wasm64-windows/wintrust.dll' is up to date.
-make[1]: 'dlls/wintypes/wasm64-windows/wintypes.dll' is up to date.
-make[1]: 'dlls/winusb/wasm64-windows/winusb.dll' is up to date.
-make[1]: 'programs/winver/wasm64-windows/winver.exe' is up to date.
-make[1]: 'dlls/wkscli/wasm64-windows/wkscli.dll' is up to date.
-make[1]: 'dlls/wlanapi/wasm64-windows/wlanapi.dll' is up to date.
-make[1]: 'dlls/wlanui/wasm64-windows/wlanui.dll' is up to date.
-make[1]: 'dlls/wldap32/wasm64-windows/wldap32.dll' is up to date.
-make[1]: 'dlls/wldp/wasm64-windows/wldp.dll' is up to date.
-make[1]: 'dlls/wmadmod/wasm64-windows/wmadmod.dll' is up to date.
-make[1]: 'dlls/wmasf/wasm64-windows/wmasf.dll' is up to date.
-make[1]: 'programs/wmic/wasm64-windows/wmic.exe' is up to date.
-make[1]: 'dlls/wmilib.sys/wasm64-windows/wmilib.sys' is up to date.
-make[1]: 'dlls/wminet_utils/wasm64-windows/wminet_utils.dll' is up to date.
-make[1]: 'dlls/wmiutils/wasm64-windows/wmiutils.dll' is up to date.
-make[1]: 'dlls/wmp/wasm64-windows/wmp.dll' is up to date.
-make[1]: 'dlls/wmphoto/wasm64-windows/wmphoto.dll' is up to date.
-make[1]: 'programs/wmplayer/wasm64-windows/wmplayer.exe' is up to date.
-make[1]: 'dlls/wmvcore/wasm64-windows/wmvcore.dll' is up to date.
-make[1]: 'dlls/wmvdecod/wasm64-windows/wmvdecod.dll' is up to date.
-make[1]: 'dlls/wnaspi32/wasm64-windows/wnaspi32.dll' is up to date.
-make[1]: 'dlls/wofutil/wasm64-windows/wofutil.dll' is up to date.
-make[1]: 'programs/wordpad/wasm64-windows/wordpad.exe' is up to date.
-make[1]: 'dlls/wow64/wasm64-windows/wow64.dll' is up to date.
-make[1]: 'dlls/wow64cpu/wasm64-windows/wow64cpu.dll' is up to date.
-make[1]: 'dlls/wow64win/wasm64-windows/wow64win.dll' is up to date.
-make[1]: 'dlls/wpc/wasm64-windows/wpc.dll' is up to date.
-make[1]: 'programs/write/wasm64-windows/write.exe' is up to date.
-make[1]: 'dlls/ws2_32/wasm64-windows/ws2_32.dll' is up to date.
-make[1]: 'programs/wscript/wasm64-windows/wscript.exe' is up to date.
-make[1]: 'dlls/wsdapi/wasm64-windows/wsdapi.dll' is up to date.
-make[1]: 'dlls/wshom.ocx/wasm64-windows/wshom.ocx' is up to date.
-make[1]: 'dlls/wsnmp32/wasm64-windows/wsnmp32.dll' is up to date.
-make[1]: 'dlls/wsock32/wasm64-windows/wsock32.dll' is up to date.
-make[1]: 'dlls/wtsapi32/wasm64-windows/wtsapi32.dll' is up to date.
-make[1]: 'dlls/wuapi/wasm64-windows/wuapi.dll' is up to date.
-make[1]: 'dlls/wuaueng/wasm64-windows/wuaueng.dll' is up to date.
-make[1]: 'programs/wuauserv/wasm64-windows/wuauserv.exe' is up to date.
-make[1]: 'programs/wusa/wasm64-windows/wusa.exe' is up to date.
-make[1]: 'dlls/x3daudio1_0/wasm64-windows/x3daudio1_0.dll' is up to date.
-make[1]: 'dlls/x3daudio1_1/wasm64-windows/x3daudio1_1.dll' is up to date.
-make[1]: 'dlls/x3daudio1_2/wasm64-windows/x3daudio1_2.dll' is up to date.
-make[1]: 'dlls/x3daudio1_3/wasm64-windows/x3daudio1_3.dll' is up to date.
-make[1]: 'dlls/x3daudio1_4/wasm64-windows/x3daudio1_4.dll' is up to date.
-make[1]: 'dlls/x3daudio1_5/wasm64-windows/x3daudio1_5.dll' is up to date.
-make[1]: 'dlls/x3daudio1_6/wasm64-windows/x3daudio1_6.dll' is up to date.
-make[1]: 'dlls/x3daudio1_7/wasm64-windows/x3daudio1_7.dll' is up to date.
-make[1]: 'dlls/xactengine2_0/wasm64-windows/xactengine2_0.dll' is up to date.
-make[1]: 'dlls/xactengine2_4/wasm64-windows/xactengine2_4.dll' is up to date.
-make[1]: 'dlls/xactengine2_7/wasm64-windows/xactengine2_7.dll' is up to date.
-make[1]: 'dlls/xactengine2_9/wasm64-windows/xactengine2_9.dll' is up to date.
-make[1]: 'dlls/xactengine3_0/wasm64-windows/xactengine3_0.dll' is up to date.
-make[1]: 'dlls/xactengine3_1/wasm64-windows/xactengine3_1.dll' is up to date.
-make[1]: 'dlls/xactengine3_2/wasm64-windows/xactengine3_2.dll' is up to date.
-make[1]: 'dlls/xactengine3_3/wasm64-windows/xactengine3_3.dll' is up to date.
-make[1]: 'dlls/xactengine3_4/wasm64-windows/xactengine3_4.dll' is up to date.
-make[1]: 'dlls/xactengine3_5/wasm64-windows/xactengine3_5.dll' is up to date.
-make[1]: 'dlls/xactengine3_6/wasm64-windows/xactengine3_6.dll' is up to date.
-make[1]: 'dlls/xactengine3_7/wasm64-windows/xactengine3_7.dll' is up to date.
-make[1]: 'dlls/xapofx1_1/wasm64-windows/xapofx1_1.dll' is up to date.
-make[1]: 'dlls/xapofx1_2/wasm64-windows/xapofx1_2.dll' is up to date.
-make[1]: 'dlls/xapofx1_3/wasm64-windows/xapofx1_3.dll' is up to date.
-make[1]: 'dlls/xapofx1_4/wasm64-windows/xapofx1_4.dll' is up to date.
-make[1]: 'dlls/xapofx1_5/wasm64-windows/xapofx1_5.dll' is up to date.
-make[1]: 'dlls/xaudio2_0/wasm64-windows/xaudio2_0.dll' is up to date.
-make[1]: 'dlls/xaudio2_1/wasm64-windows/xaudio2_1.dll' is up to date.
-make[1]: 'dlls/xaudio2_2/wasm64-windows/xaudio2_2.dll' is up to date.
-make[1]: 'dlls/xaudio2_3/wasm64-windows/xaudio2_3.dll' is up to date.
-make[1]: 'dlls/xaudio2_4/wasm64-windows/xaudio2_4.dll' is up to date.
-make[1]: 'dlls/xaudio2_5/wasm64-windows/xaudio2_5.dll' is up to date.
-make[1]: 'dlls/xaudio2_6/wasm64-windows/xaudio2_6.dll' is up to date.
-make[1]: 'dlls/xaudio2_7/wasm64-windows/xaudio2_7.dll' is up to date.
-make[1]: 'dlls/xaudio2_8/wasm64-windows/xaudio2_8.dll' is up to date.
-make[1]: 'dlls/xaudio2_9/wasm64-windows/xaudio2_9.dll' is up to date.
-make[1]: 'programs/xcopy/wasm64-windows/xcopy.exe' is up to date.
-make[1]: 'dlls/xinput1_1/wasm64-windows/xinput1_1.dll' is up to date.
-make[1]: 'dlls/xinput1_2/wasm64-windows/xinput1_2.dll' is up to date.
-make[1]: 'dlls/xinput1_3/wasm64-windows/xinput1_3.dll' is up to date.
-make[1]: 'dlls/xinput1_4/wasm64-windows/xinput1_4.dll' is up to date.
-make[1]: 'dlls/xinput9_1_0/wasm64-windows/xinput9_1_0.dll' is up to date.
-make[1]: 'dlls/xinputuap/wasm64-windows/xinputuap.dll' is up to date.
-make[1]: 'dlls/xmllite/wasm64-windows/xmllite.dll' is up to date.
-make[1]: 'dlls/xolehlp/wasm64-windows/xolehlp.dll' is up to date.
-make[1]: 'dlls/xpsprint/wasm64-windows/xpsprint.dll' is up to date.
-make[1]: 'dlls/xpssvcs/wasm64-windows/xpssvcs.dll' is up to date.
-make[1]: Leaving directory '/root/.cache/gex/wine64/b64-da370414704f-c9c5afd92e'
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.ImageList_Draw, comctl32.dll.InitCommonControlsEx
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: 2 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControls
-control.exe.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.CreateStatusWindowW, comctl32.dll.CreateToolbarEx, comctl32.dll.ImageList_Destroy, comctl32.dll.ImageList_DrawEx, comctl32.dll.ImageList_LoadImageW, comctl32.dll.InitCommonControlsEx
-winefile.exe.wasm: 6 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControls
-dinput8.dll.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.CreateStatusWindowW, comctl32.dll.CreateToolbarEx, comctl32.dll.InitCommonControls
-oleview.exe.wasm: 3 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControlsEx
-explorerframe.dll.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.ImageList_AddMasked, comctl32.dll.ImageList_Create, comctl32.dll.ImageList_Destroy, comctl32.dll.ImageList_SetBkColor, comctl32.dll.PropertySheetW
-cryptui.dll.wasm: 5 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.ImageList_Create, comctl32.dll.ImageList_Destroy, comctl32.dll.ImageList_ReplaceIcon, comctl32.dll.InitCommonControlsEx, comctl32.dll.PropertySheetW
-appwiz.cpl.wasm: 5 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.ImageList_Add, comctl32.dll.ImageList_Create, comctl32.dll.ImageList_Destroy, comctl32.dll.InitCommonControlsEx
-hhctrl.ocx.wasm: 4 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.CreateStatusWindowW, comctl32.dll.CreateToolbarEx, comctl32.dll.InitCommonControlsEx, comctl32.dll.PropertySheetW
-wordpad.exe.wasm: 4 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControls
-extrac32.exe.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControls
-winemine.exe.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.PropertySheetW
-oledb32.dll.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControlsEx
-msvfw32.dll.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.CreateUpDownControl, comctl32.dll.ImageList_Create, comctl32.dll.ImageList_Destroy, comctl32.dll.ImageList_Draw, comctl32.dll.ImageList_GetIconSize, comctl32.dll.ImageList_LoadImageW, comctl32.dll.ImageList_ReplaceIcon, comctl32.dll.InitCommonControlsEx
-comdlg32.dll.wasm: 8 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControlsEx, comctl32.dll.PropertySheetW
-desk.cpl.wasm: 2 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControls
-msiexec.exe.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.CreatePropertySheetPageW, comctl32.dll.PropertySheetW
-oleaut32.dll.wasm: 2 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControlsEx
-winedbg.exe.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.DSA_Create, comctl32.dll.DSA_DestroyCallback, comctl32.dll.DSA_GetItemPtr, comctl32.dll.DSA_InsertItem, comctl32.dll.InitCommonControls, comctl32.dll.PropertySheetW
-winecfg.exe.wasm: 6 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.AddMRUData, comctl32.dll.Alloc, comctl32.dll.CreateMRUListA, comctl32.dll.CreatePropertySheetPageW, comctl32.dll.CreateStatusWindowW, comctl32.dll.DPA_Create, comctl32.dll.DPA_DestroyCallback, comctl32.dll.DPA_GetPtr, comctl32.dll.DPA_InsertPtr, comctl32.dll.DPA_Search, comctl32.dll.DSA_Destroy, comctl32.dll.DSA_GetItemPtr, comctl32.dll.EnumMRUListA, comctl32.dll.FindMRUData, comctl32.dll.Free, comctl32.dll.FreeMRUList, comctl32.dll.HIMAGELIST_QueryInterface, comctl32.dll.ImageList_Create, comctl32.dll.ImageList_Destroy, comctl32.dll.ImageList_Draw, comctl32.dll.ImageList_GetIcon, comctl32.dll.ImageList_GetIconSize, comctl32.dll.ImageList_ReplaceIcon, comctl32.dll.ImageList_SetBkColor, comctl32.dll.InitCommonControlsEx, comctl32.dll.PropertySheetW
-shell32.dll.wasm: 26 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.CreatePropertySheetPageA, comctl32.dll.InitCommonControls, comctl32.dll.PropertySheetA
-winhlp32.exe.wasm: 3 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.DefSubclassProc, comctl32.dll.InitCommonControls, comctl32.dll.SetWindowSubclass
-notepad.exe.wasm: 3 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.CreateStatusWindowW, comctl32.dll.ImageList_Create, comctl32.dll.ImageList_Remove, comctl32.dll.ImageList_ReplaceIcon, comctl32.dll.InitCommonControls
-taskmgr.exe.wasm: 5 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.ImageList_Create, comctl32.dll.ImageList_Destroy, comctl32.dll.ImageList_ReplaceIcon, comctl32.dll.InitCommonControlsEx, comctl32.dll.PropertySheetW
-inetcpl.cpl.wasm: 5 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.CreateStatusWindowW, comctl32.dll.ImageList_Destroy, comctl32.dll.ImageList_LoadImageW
-ieframe.dll.wasm: 3 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.DefSubclassProc, comctl32.dll.InitCommonControls, comctl32.dll.RemoveWindowSubclass, comctl32.dll.SetWindowSubclass
-credui.dll.wasm: 4 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControls
-winver.exe.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.CreatePropertySheetPageW, comctl32.dll.InitCommonControls, comctl32.dll.PropertySheetW
-conhost.exe.wasm: 3 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.CreatePropertySheetPageA, comctl32.dll.CreatePropertySheetPageW, comctl32.dll.PropertySheetW
-compstui.dll.wasm: 3 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.ImageList_Add, comctl32.dll.ImageList_Create, comctl32.dll.ImageList_Destroy, comctl32.dll.ImageList_ReplaceIcon
-msi.dll.wasm: 4 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControlsEx
-browseui.dll.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.CreateStatusWindowW, comctl32.dll.ImageList_Create, comctl32.dll.ImageList_GetImageCount, comctl32.dll.ImageList_ReplaceIcon, comctl32.dll.InitCommonControls
-regedit.exe.wasm: 5 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControls
-uninstaller.exe.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControls
-msinfo32.exe.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControls
-dxdiag.exe.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControls
-view.exe.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.CreatePropertySheetPageW, comctl32.dll.ImageList_AddMasked, comctl32.dll.ImageList_Create, comctl32.dll.ImageList_Destroy, comctl32.dll.InitCommonControls, comctl32.dll.PropertySheetW
-aclui.dll.wasm: 6 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControls
-clock.exe.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControls
-dinput.dll.wasm: 1 imports from i386 DLLs (comctl32.dll)
-/root/.cache/gex/wine64/tmp/stage-native64.NVWKhn/winepe.wasm: bound to i386 DLLs ahead of native ones: comctl32.dll.InitCommonControlsEx, comctl32.dll.PropertySheetW
-joy.cpl.wasm: 2 imports from i386 DLLs (comctl32.dll)
-Traceback (most recent call last):
-  File "/src/wine/pelink.py", line 1774, in <module>
-    main()
-  File "/src/wine/pelink.py", line 356, in main
-    link(dlls, out, os.path.join(build, 'libs', 'gexrt', 'libgexrt.a'), others)
-  File "/src/wine/pelink.py", line 1655, in link
-    emit('', out, gexrt)
-  File "/src/wine/pelink.py", line 1527, in emit
-    imported = subprocess.run(['wasm-objdump', '-x', '-j', 'Import', out], capture_output=True, text=True).stdout
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.11/subprocess.py", line 548, in run
-    with Popen(*popenargs, **kwargs) as process:
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.11/subprocess.py", line 1024, in __init__
-    self._execute_child(args, executable, preexec_fn, close_fds,
-  File "/usr/lib/python3.11/subprocess.py", line 1901, in _execute_child
-    raise child_exception_type(errno_num, err_msg, err_filename)
-FileNotFoundError: [Errno 2] No such file or directory: 'wasm-objdump'
+native64.VR2Cj5/msxml3.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/eject.exe.wasm: 1 DLLs, 0 MiB, 32 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/eject.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/opcservices.dll.wasm: 1 DLLs, 0 MiB, 60 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/opcservices.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/systeminfo.exe.wasm: 1 DLLs, 0 MiB, 45 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/systeminfo.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msi.dll.wasm: 1 DLLs, 0 MiB, 336 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msi.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/coremessaging.dll.wasm: 1 DLLs, 0 MiB, 33 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/coremessaging.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/sechost.dll.wasm: 1 DLLs, 0 MiB, 99 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/sechost.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dpvsetup.exe.wasm: 1 DLLs, 0 MiB, 20 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dpvsetup.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/hostname.exe.wasm: 1 DLLs, 0 MiB, 29 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/hostname.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/taskschd.dll.wasm: 1 DLLs, 0 MiB, 68 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/taskschd.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/icacls.exe.wasm: 1 DLLs, 0 MiB, 28 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/icacls.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/cards.dll.wasm: 1 DLLs, 0 MiB, 27 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/cards.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wimgapi.dll.wasm: 1 DLLs, 0 MiB, 13 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wimgapi.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/vcomp110.dll.wasm: 1 DLLs, 0 MiB, 43 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/vcomp110.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/nsi.dll.wasm: 1 DLLs, 0 MiB, 24 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/nsi.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/svchost.exe.wasm: 1 DLLs, 0 MiB, 32 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/svchost.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/sas.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/sas.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/rtutils.dll.wasm: 1 DLLs, 0 MiB, 16 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/rtutils.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/npmshtml.dll.wasm: 1 DLLs, 0 MiB, 6 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/npmshtml.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/softpub.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/softpub.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/gameux.dll.wasm: 1 DLLs, 0 MiB, 66 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/gameux.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_34.dll.wasm: 1 DLLs, 0 MiB, 47 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_34.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/vidreszr.dll.wasm: 1 DLLs, 1 MiB, 138 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/vidreszr.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mmcndmgr.dll.wasm: 1 DLLs, 0 MiB, 29 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mmcndmgr.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/olethk32.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/olethk32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mshta.exe.wasm: 1 DLLs, 0 MiB, 20 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mshta.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wminet_utils.dll.wasm: 1 DLLs, 0 MiB, 17 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wminet_utils.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/cabinet.dll.wasm: 1 DLLs, 0 MiB, 41 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/cabinet.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wmilib.sys.wasm: 1 DLLs, 0 MiB, 6 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wmilib.sys.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_47.dll.wasm: 1 DLLs, 0 MiB, 66 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_47.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/iphlpapi.dll.wasm: 1 DLLs, 0 MiB, 77 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/iphlpapi.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xapofx1_5.dll.wasm: 1 DLLs, 0 MiB, 24 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xapofx1_5.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winhttp.dll.wasm: 1 DLLs, 0 MiB, 162 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winhttp.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xpsprint.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xpsprint.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx9_31.dll.wasm: 1 DLLs, 0 MiB, 121 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx9_31.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wmasf.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wmasf.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_41.dll.wasm: 1 DLLs, 0 MiB, 60 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_41.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msacm32.dll.wasm: 1 DLLs, 0 MiB, 67 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msacm32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winedevice.exe.wasm: 1 DLLs, 0 MiB, 41 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winedevice.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/diasymreader.dll.wasm: 1 DLLs, 0 MiB, 42 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/diasymreader.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/rtworkq.dll.wasm: 1 DLLs, 0 MiB, 45 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/rtworkq.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/cryptext.dll.wasm: 1 DLLs, 0 MiB, 37 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/cryptext.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/bthprops.cpl.wasm: 1 DLLs, 0 MiB, 8 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/bthprops.cpl.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dciman32.dll.wasm: 1 DLLs, 0 MiB, 12 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dciman32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winehid.sys.wasm: 1 DLLs, 0 MiB, 14 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winehid.sys.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcp90.dll.wasm: 1 DLLs, 1 MiB, 112 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcp90.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/printui.dll.wasm: 1 DLLs, 0 MiB, 17 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/printui.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/samlib.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/samlib.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wscript.exe.wasm: 1 DLLs, 0 MiB, 88 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wscript.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/rsaenh.dll.wasm: 1 DLLs, 0 MiB, 64 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/rsaenh.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/atl.dll.wasm: 1 DLLs, 0 MiB, 102 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/atl.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/cldapi.dll.wasm: 1 DLLs, 0 MiB, 10 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/cldapi.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winemsibuilder.exe.wasm: 1 DLLs, 0 MiB, 36 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winemsibuilder.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/netprofm.dll.wasm: 1 DLLs, 0 MiB, 40 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/netprofm.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/amstream.dll.wasm: 1 DLLs, 0 MiB, 60 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/amstream.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wofutil.dll.wasm: 1 DLLs, 0 MiB, 12 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wofutil.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/uxtheme.dll.wasm: 1 DLLs, 0 MiB, 154 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/uxtheme.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/vdmdbg.dll.wasm: 1 DLLs, 0 MiB, 10 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/vdmdbg.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msidb.exe.wasm: 1 DLLs, 0 MiB, 50 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msidb.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wmphoto.dll.wasm: 1 DLLs, 0 MiB, 65 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wmphoto.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dxdiag.exe.wasm: 1 DLLs, 0 MiB, 53 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dxdiag.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/x3daudio1_6.dll.wasm: 1 DLLs, 0 MiB, 18 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/x3daudio1_6.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcp100.dll.wasm: 1 DLLs, 1 MiB, 107 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcp100.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wiaservc.dll.wasm: 1 DLLs, 0 MiB, 42 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wiaservc.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_42.dll.wasm: 1 DLLs, 0 MiB, 60 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_42.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/hid.dll.wasm: 1 DLLs, 0 MiB, 25 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/hid.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/explorerframe.dll.wasm: 1 DLLs, 0 MiB, 62 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/explorerframe.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wuapi.dll.wasm: 1 DLLs, 0 MiB, 29 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wuapi.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dpnhpast.dll.wasm: 1 DLLs, 0 MiB, 26 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dpnhpast.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.gaming.input.dll.wasm: 1 DLLs, 0 MiB, 86 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.gaming.input.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.networking.connectivity.dll.wasm: 1 DLLs, 0 MiB, 36 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.networking.connectivity.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/apphelp.dll.wasm: 1 DLLs, 0 MiB, 15 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/apphelp.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xaudio2_6.dll.wasm: 1 DLLs, 0 MiB, 76 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xaudio2_6.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/inseng.dll.wasm: 1 DLLs, 0 MiB, 33 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/inseng.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/attrib.exe.wasm: 1 DLLs, 0 MiB, 36 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/attrib.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/adsldpc.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/adsldpc.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xactengine2_4.dll.wasm: 1 DLLs, 0 MiB, 82 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xactengine2_4.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msinfo32.exe.wasm: 1 DLLs, 0 MiB, 28 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msinfo32.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/atl100.dll.wasm: 1 DLLs, 0 MiB, 94 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/atl100.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx10_39.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx10_39.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dispex.dll.wasm: 1 DLLs, 0 MiB, 63 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dispex.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msimtf.dll.wasm: 1 DLLs, 0 MiB, 87 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msimtf.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/unicows.dll.wasm: 1 DLLs, 0 MiB, 503 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/unicows.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msxml.dll.wasm: 1 DLLs, 0 MiB, 23 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msxml.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mshtml.dll.wasm: 1 DLLs, 3 MiB, 195 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mshtml.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/svrapi.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/svrapi.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.ui.dll.wasm: 1 DLLs, 0 MiB, 42 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.ui.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcr120.dll.wasm: 1 DLLs, 1 MiB, 181 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcr120.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dxof.dll.wasm: 1 DLLs, 0 MiB, 49 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dxof.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msscript.ocx.wasm: 1 DLLs, 0 MiB, 58 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msscript.ocx.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dhcpcsvc.dll.wasm: 1 DLLs, 0 MiB, 28 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dhcpcsvc.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/rundll32.exe.wasm: 1 DLLs, 0 MiB, 65 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/rundll32.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/odbcad32.exe.wasm: 1 DLLs, 0 MiB, 21 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/odbcad32.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/imaadp32.acm.wasm: 1 DLLs, 0 MiB, 20 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/imaadp32.acm.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xinput1_2.dll.wasm: 1 DLLs, 0 MiB, 75 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xinput1_2.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/graphicscapture.dll.wasm: 1 DLLs, 0 MiB, 17 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/graphicscapture.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msv1_0.dll.wasm: 1 DLLs, 0 MiB, 63 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msv1_0.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/oleaut32.dll.wasm: 1 DLLs, 0 MiB, 236 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/oleaut32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/vga.dll.wasm: 1 DLLs, 0 MiB, 6 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/vga.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.system.profile.systemmanufacturers.dll.wasm: 1 DLLs, 0 MiB, 23 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.system.profile.systemmanufacturers.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/ncrypt.dll.wasm: 1 DLLs, 0 MiB, 32 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/ncrypt.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_37.dll.wasm: 1 DLLs, 0 MiB, 47 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_37.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcp120_app.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcp120_app.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.media.dll.wasm: 1 DLLs, 0 MiB, 19 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.media.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/gdiplus.dll.wasm: 1 DLLs, 0 MiB, 168 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/gdiplus.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/davclnt.dll.wasm: 1 DLLs, 0 MiB, 11 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/davclnt.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/netstat.exe.wasm: 1 DLLs, 0 MiB, 41 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/netstat.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/uiautomationcore.dll.wasm: 1 DLLs, 0 MiB, 116 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/uiautomationcore.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wing32.dll.wasm: 1 DLLs, 0 MiB, 18 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wing32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/webservices.dll.wasm: 1 DLLs, 0 MiB, 89 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/webservices.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xapofx1_4.dll.wasm: 1 DLLs, 0 MiB, 24 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xapofx1_4.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/hh.exe.wasm: 1 DLLs, 0 MiB, 28 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/hh.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/vssapi.dll.wasm: 1 DLLs, 0 MiB, 13 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/vssapi.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wevtapi.dll.wasm: 1 DLLs, 0 MiB, 14 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wevtapi.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mcicda.dll.wasm: 1 DLLs, 0 MiB, 42 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mcicda.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/t2embed.dll.wasm: 1 DLLs, 0 MiB, 22 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/t2embed.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/urlmon.dll.wasm: 1 DLLs, 0 MiB, 210 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/urlmon.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/glu32.dll.wasm: 1 DLLs, 0 MiB, 54 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/glu32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/crypt32.dll.wasm: 1 DLLs, 0 MiB, 165 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/crypt32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/conhost.exe.wasm: 1 DLLs, 0 MiB, 177 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/conhost.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/ntprint.dll.wasm: 1 DLLs, 0 MiB, 18 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/ntprint.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/oledlg.dll.wasm: 1 DLLs, 0 MiB, 81 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/oledlg.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/qwave.dll.wasm: 1 DLLs, 0 MiB, 11 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/qwave.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/tdi.sys.wasm: 1 DLLs, 0 MiB, 11 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/tdi.sys.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_46.dll.wasm: 1 DLLs, 0 MiB, 65 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_46.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/appxdeploymentclient.dll.wasm: 1 DLLs, 0 MiB, 20 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/appxdeploymentclient.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/uiribbon.dll.wasm: 1 DLLs, 0 MiB, 29 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/uiribbon.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dmloader.dll.wasm: 1 DLLs, 0 MiB, 61 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dmloader.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/slc.dll.wasm: 1 DLLs, 0 MiB, 14 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/slc.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dpvoice.dll.wasm: 1 DLLs, 0 MiB, 29 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dpvoice.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/acledit.dll.wasm: 1 DLLs, 0 MiB, 10 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/acledit.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/ctl3d32.dll.wasm: 1 DLLs, 0 MiB, 9 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/ctl3d32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/arp.exe.wasm: 1 DLLs, 0 MiB, 20 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/arp.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mswsock.dll.wasm: 1 DLLs, 0 MiB, 15 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mswsock.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winebrowser.exe.wasm: 1 DLLs, 0 MiB, 57 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winebrowser.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winebth.sys.wasm: 1 DLLs, 0 MiB, 56 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winebth.sys.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/schannel.dll.wasm: 1 DLLs, 0 MiB, 13 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/schannel.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/odbcbcp.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/odbcbcp.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/x3daudio1_0.dll.wasm: 1 DLLs, 0 MiB, 18 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/x3daudio1_0.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/jscript.dll.wasm: 1 DLLs, 0 MiB, 118 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/jscript.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/pidgen.dll.wasm: 1 DLLs, 0 MiB, 13 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/pidgen.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/adsldp.dll.wasm: 1 DLLs, 0 MiB, 102 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/adsldp.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/rasapi32.dll.wasm: 1 DLLs, 0 MiB, 14 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/rasapi32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/twinapi.appcore.dll.wasm: 1 DLLs, 0 MiB, 26 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/twinapi.appcore.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xaudio2_8.dll.wasm: 1 DLLs, 0 MiB, 70 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xaudio2_8.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wnaspi32.dll.wasm: 1 DLLs, 0 MiB, 19 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wnaspi32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xactengine3_0.dll.wasm: 1 DLLs, 0 MiB, 84 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xactengine3_0.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dpnet.dll.wasm: 1 DLLs, 0 MiB, 47 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dpnet.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3d11.dll.wasm: 1 DLLs, 0 MiB, 187 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3d11.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dllhost.exe.wasm: 1 DLLs, 0 MiB, 43 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dllhost.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.web.dll.wasm: 1 DLLs, 0 MiB, 45 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.web.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/advpack.dll.wasm: 1 DLLs, 0 MiB, 98 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/advpack.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/certutil.exe.wasm: 1 DLLs, 0 MiB, 31 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/certutil.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dxcore.dll.wasm: 1 DLLs, 0 MiB, 23 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dxcore.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/x3daudio1_4.dll.wasm: 1 DLLs, 0 MiB, 18 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/x3daudio1_4.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/netcfgx.dll.wasm: 1 DLLs, 0 MiB, 30 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/netcfgx.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx10_41.dll.wasm: 1 DLLs, 0 MiB, 6 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx10_41.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_40.dll.wasm: 1 DLLs, 0 MiB, 47 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_40.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/ngen.exe.wasm: 1 DLLs, 0 MiB, 20 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/ngen.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/fntcache.dll.wasm: 1 DLLs, 0 MiB, 32 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/fntcache.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msrle32.dll.wasm: 1 DLLs, 0 MiB, 21 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msrle32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/inetcpl.cpl.wasm: 1 DLLs, 0 MiB, 62 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/inetcpl.cpl.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/l3codeca.acm.wasm: 1 DLLs, 0 MiB, 41 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/l3codeca.acm.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcr110.dll.wasm: 1 DLLs, 0 MiB, 180 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcr110.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xactengine2_7.dll.wasm: 1 DLLs, 0 MiB, 84 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xactengine2_7.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.networking.hostname.dll.wasm: 1 DLLs, 0 MiB, 36 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.networking.hostname.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/traffic.dll.wasm: 1 DLLs, 0 MiB, 10 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/traffic.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/l3codecx.ax.wasm: 1 DLLs, 0 MiB, 29 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/l3codecx.ax.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/profapi.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/profapi.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xaudio2_2.dll.wasm: 1 DLLs, 0 MiB, 76 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xaudio2_2.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/spoolsv.exe.wasm: 1 DLLs, 0 MiB, 32 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/spoolsv.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/ksuser.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/ksuser.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/vccorlib140.dll.wasm: 1 DLLs, 0 MiB, 46 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/vccorlib140.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dataexchange.dll.wasm: 1 DLLs, 0 MiB, 20 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dataexchange.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx10_37.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx10_37.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/secur32.dll.wasm: 1 DLLs, 0 MiB, 87 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/secur32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wmiutils.dll.wasm: 1 DLLs, 0 MiB, 43 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wmiutils.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx10_34.dll.wasm: 1 DLLs, 0 MiB, 6 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx10_34.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx9_39.dll.wasm: 1 DLLs, 0 MiB, 121 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx9_39.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx10_43.dll.wasm: 1 DLLs, 0 MiB, 73 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx10_43.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xmllite.dll.wasm: 1 DLLs, 0 MiB, 30 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xmllite.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/tasklist.exe.wasm: 1 DLLs, 0 MiB, 45 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/tasklist.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winusb.dll.wasm: 1 DLLs, 0 MiB, 10 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winusb.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wmic.exe.wasm: 1 DLLs, 0 MiB, 56 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wmic.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winmgmt.exe.wasm: 1 DLLs, 0 MiB, 26 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winmgmt.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/scrobj.dll.wasm: 1 DLLs, 0 MiB, 61 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/scrobj.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wdscore.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wdscore.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dnsapi.dll.wasm: 1 DLLs, 0 MiB, 43 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dnsapi.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/shcore.dll.wasm: 1 DLLs, 0 MiB, 87 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/shcore.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dsuiext.dll.wasm: 1 DLLs, 0 MiB, 32 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dsuiext.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcr120_app.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcr120_app.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winemine.exe.wasm: 1 DLLs, 0 MiB, 86 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winemine.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xaudio2_5.dll.wasm: 1 DLLs, 0 MiB, 76 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xaudio2_5.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/aspnet_regiis.exe.wasm: 1 DLLs, 0 MiB, 20 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/aspnet_regiis.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/netio.sys.wasm: 1 DLLs, 0 MiB, 46 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/netio.sys.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/shlwapi.dll.wasm: 1 DLLs, 0 MiB, 300 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/shlwapi.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dpnaddr.dll.wasm: 1 DLLs, 0 MiB, 6 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dpnaddr.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.networking.dll.wasm: 1 DLLs, 0 MiB, 30 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.networking.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/bcryptprimitives.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/bcryptprimitives.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcm80.dll.wasm: 1 DLLs, 0 MiB, 11 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcm80.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/icinfo.exe.wasm: 1 DLLs, 0 MiB, 27 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/icinfo.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx9_34.dll.wasm: 1 DLLs, 0 MiB, 121 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx9_34.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx9_29.dll.wasm: 1 DLLs, 0 MiB, 121 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx9_29.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/snmpapi.dll.wasm: 1 DLLs, 0 MiB, 23 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/snmpapi.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/bcrypt.dll.wasm: 1 DLLs, 0 MiB, 32 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/bcrypt.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.devices.enumeration.dll.wasm: 1 DLLs, 0 MiB, 63 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.devices.enumeration.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_43.dll.wasm: 1 DLLs, 0 MiB, 61 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_43.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/runas.exe.wasm: 1 DLLs, 0 MiB, 25 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/runas.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msxml2.dll.wasm: 1 DLLs, 0 MiB, 23 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msxml2.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dwrite.dll.wasm: 1 DLLs, 0 MiB, 106 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dwrite.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcp_win.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcp_win.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mciavi32.dll.wasm: 1 DLLs, 0 MiB, 97 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mciavi32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winsta.dll.wasm: 1 DLLs, 0 MiB, 12 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winsta.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mfplay.dll.wasm: 1 DLLs, 0 MiB, 63 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mfplay.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msttsengine.dll.wasm: 1 DLLs, 0 MiB, 30 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msttsengine.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/hvsimanagementapi.dll.wasm: 1 DLLs, 0 MiB, 17 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/hvsimanagementapi.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/rtscom.dll.wasm: 1 DLLs, 0 MiB, 30 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/rtscom.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/qasf.dll.wasm: 1 DLLs, 0 MiB, 56 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/qasf.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx11_42.dll.wasm: 1 DLLs, 0 MiB, 10 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx11_42.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.media.playback.mediaplayer.dll.wasm: 1 DLLs, 0 MiB, 28 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/windows.media.playback.mediaplayer.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winmm.dll.wasm: 1 DLLs, 0 MiB, 148 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winmm.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mciwave.dll.wasm: 1 DLLs, 0 MiB, 68 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mciwave.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/qcap.dll.wasm: 1 DLLs, 0 MiB, 86 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/qcap.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dplayx.dll.wasm: 1 DLLs, 0 MiB, 78 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dplayx.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/sdbinst.exe.wasm: 1 DLLs, 0 MiB, 20 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/sdbinst.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/control.exe.wasm: 1 DLLs, 0 MiB, 26 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/control.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/feclient.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/feclient.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mciqtz32.dll.wasm: 1 DLLs, 0 MiB, 51 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mciqtz32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mouhid.sys.wasm: 1 DLLs, 0 MiB, 33 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/mouhid.sys.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winedbg.exe.wasm: 1 DLLs, 4 MiB, 274 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winedbg.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xactengine3_6.dll.wasm: 1 DLLs, 0 MiB, 84 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xactengine3_6.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_33.dll.wasm: 1 DLLs, 0 MiB, 47 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dcompiler_33.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dpnsvr.exe.wasm: 1 DLLs, 0 MiB, 20 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dpnsvr.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/comctl32.dll.wasm: 1 DLLs, 0 MiB, 331 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/comctl32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/crtdll.dll.wasm: 1 DLLs, 0 MiB, 161 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/crtdll.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msports.dll.wasm: 1 DLLs, 0 MiB, 10 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msports.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/taskmgr.exe.wasm: 1 DLLs, 0 MiB, 188 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/taskmgr.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/esent.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/esent.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/setupapi.dll.wasm: 1 DLLs, 0 MiB, 215 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/setupapi.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dplaysvr.exe.wasm: 1 DLLs, 0 MiB, 20 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dplaysvr.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msisip.dll.wasm: 1 DLLs, 0 MiB, 22 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msisip.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winver.exe.wasm: 1 DLLs, 0 MiB, 31 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winver.exe.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/vbscript.dll.wasm: 1 DLLs, 0 MiB, 140 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/vbscript.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/imagehlp.dll.wasm: 1 DLLs, 0 MiB, 46 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/imagehlp.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/scsiport.sys.wasm: 1 DLLs, 0 MiB, 11 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/scsiport.sys.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/sccbase.dll.wasm: 1 DLLs, 0 MiB, 24 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/sccbase.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xinput9_1_0.dll.wasm: 1 DLLs, 0 MiB, 17 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xinput9_1_0.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcrtd.dll.wasm: 1 DLLs, 0 MiB, 164 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcrtd.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wow64.dll.wasm: 1 DLLs, 0 MiB, 296 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/wow64.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msisys.ocx.wasm: 1 DLLs, 0 MiB, 26 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msisys.ocx.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcp60.dll.wasm: 1 DLLs, 1 MiB, 94 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/msvcp60.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/ole32.dll.wasm: 1 DLLs, 0 MiB, 317 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/ole32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/sfc_os.dll.wasm: 1 DLLs, 0 MiB, 14 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/sfc_os.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/tdh.dll.wasm: 1 DLLs, 0 MiB, 12 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/tdh.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/jsproxy.dll.wasm: 1 DLLs, 0 MiB, 47 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/jsproxy.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/fltmgr.sys.wasm: 1 DLLs, 0 MiB, 24 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/fltmgr.sys.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winbio.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winbio.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xapofx1_3.dll.wasm: 1 DLLs, 0 MiB, 24 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xapofx1_3.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xaudio2_3.dll.wasm: 1 DLLs, 0 MiB, 76 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/xaudio2_3.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/coml2.dll.wasm: 1 DLLs, 0 MiB, 32 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/coml2.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx9_43.dll.wasm: 1 DLLs, 0 MiB, 120 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx9_43.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/irprops.cpl.wasm: 1 DLLs, 0 MiB, 8 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/irprops.cpl.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dmsynth.dll.wasm: 1 DLLs, 0 MiB, 92 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/dmsynth.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/pdh.dll.wasm: 1 DLLs, 0 MiB, 44 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/pdh.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winnls32.dll.wasm: 1 DLLs, 0 MiB, 7 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/winnls32.dll.wasm.undefined)
+/root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx9_24.dll.wasm: 1 DLLs, 0 MiB, 120 undefined (listed in /root/.cache/gex/wine64/tmp/stage-native64.VR2Cj5/d3dx9_24.dll.wasm.undefined)
+/root/.cache/gex/wine64/pen64-da370414704f-a5f35c111f/native: ntdll.dll kernelbase.dll kernel32.dll msvcrt.dll ucrtbase.dll winewayland.drv wineboot.exe services.exe explorer.exe native (3.9M module), acledit.dll aclui.dll activeds.dll actxprxy.dll adsldp.dll adsldpc.dll advapi32.dll advpack.dll amsi.dll amstream.dll apphelp.dll appwiz.cpl appxdeploymentclient.dll arp.exe aspnet_regiis.exe atl.dll atl100.dll atl110.dll atl80.dll atl90.dll atlthunk.dll atmlib.dll attrib.exe authz.dll avicap32.dll avifil32.dll avrt.dll bcp47langs.dll bcrypt.dll bcryptprimitives.dll bluetoothapis.dll browseui.dll bthprops.cpl cabarc.exe cabinet.dll cacls.exe cards.dll cdosys.dll certutil.exe cfgmgr32.dll chakra.dll chcp.com cldapi.dll clock.exe clusapi.dll cmd.exe cng.sys colorcnv.dll combase.dll comcat.dll comctl32.dll comctl32_v6.dll comdlg32.dll coml2.dll compstui.dll comsvcs.dll concrt140.dll conhost.exe connect.dll control.exe coremessaging.dll credui.dll crtdll.dll crypt32.dll cryptbase.dll cryptdlg.dll cryptdll.dll cryptext.dll cryptnet.dll cryptowinrt.dll cryptsp.dll cryptui.dll cryptxml.dll cscript.exe ctapi32.dll ctl3d32.dll d2d1.dll d3d10.dll d3d10_1.dll d3d10core.dll d3d11.dll d3d12.dll d3d12core.dll d3d8.dll d3d8thk.dll d3d9.dll d3dcompiler_33.dll d3dcompiler_34.dll d3dcompiler_35.dll d3dcompiler_36.dll d3dcompiler_37.dll d3dcompiler_38.dll d3dcompiler_39.dll d3dcompiler_40.dll d3dcompiler_41.dll d3dcompiler_42.dll d3dcompiler_43.dll d3dcompiler_46.dll d3dcompiler_47.dll d3dim.dll d3dim700.dll d3drm.dll d3dx10_33.dll d3dx10_34.dll d3dx10_35.dll d3dx10_36.dll d3dx10_37.dll d3dx10_38.dll d3dx10_39.dll d3dx10_40.dll d3dx10_41.dll d3dx10_42.dll d3dx10_43.dll d3dx11_42.dll d3dx11_43.dll d3dx9_24.dll d3dx9_25.dll d3dx9_26.dll d3dx9_27.dll d3dx9_28.dll d3dx9_29.dll d3dx9_30.dll d3dx9_31.dll d3dx9_32.dll d3dx9_33.dll d3dx9_34.dll d3dx9_35.dll d3dx9_36.dll d3dx9_37.dll d3dx9_38.dll d3dx9_39.dll d3dx9_40.dll d3dx9_41.dll d3dx9_42.dll d3dx9_43.dll d3dxof.dll dataexchange.dll davclnt.dll dbgeng.dll dbghelp.dll dciman32.dll dcomp.dll ddraw.dll ddrawex.dll desk.cpl devenum.dll dhcpcsvc.dll dhcpcsvc6.dll dhtmled.ocx diasymreader.dll difxapi.dll dinput.dll dinput8.dll directmanipulation.dll dism.exe dispex.dll dllhost.exe dmband.dll dmcompos.dll dmime.dll dmloader.dll dmscript.dll dmstyle.dll dmsynth.dll dmusic.dll dmusic32.dll dnsapi.dll dplay.dll dplaysvr.exe dplayx.dll dpnaddr.dll dpnet.dll dpnhpast.dll dpnhupnp.dll dpnlobby.dll dpnsvr.exe dpvoice.dll dpvsetup.exe dpwsockx.dll drmclien.dll dsdmo.dll dsound.dll dsquery.dll dsrole.dll dssenh.dll dsuiext.dll dswave.dll dwmapi.dll dwrite.dll dx8vb.dll dxcore.dll dxdiag.exe dxdiagn.dll dxgi.dll dxtrans.dll dxva2.dll eject.exe esent.dll evr.dll expand.exe explorerframe.dll extrac32.exe faultrep.dll fc.exe feclient.dll find.exe findstr.exe fltlib.dll fltmgr.sys fntcache.dll fontsub.dll fsutil.exe fusion.dll fwpuclnt.dll gameinput.dll gameux.dll gamingtcui.dll gdi32.dll gdiplus.dll geolocation.dll gexasio.dll glu32.dll gpkcsp.dll graphicscapture.dll hal.dll hh.exe hhctrl.ocx hid.dll hidclass.sys hidparse.sys hlink.dll hnetcfg.dll hostname.exe hrtfapo.dll http.sys httpapi.dll hvsimanagementapi.dll ia2comproxy.dll icacls.exe iccvid.dll icinfo.exe icmui.dll icu.dll ieframe.dll ieproxy.dll iertutil.dll iexplore.exe imaadp32.acm imagehlp.dll imm32.dll inetcomm.dll inetcpl.cpl inetmib1.dll infosoft.dll initpki.dll inkobj.dll inseng.dll ipconfig.exe iphlpapi.dll iprop.dll ir50_32.dll irprops.cpl itircl.dll itss.dll iyuv_32.dll joy.cpl jscript.dll jsproxy.dll kerberos.dll klist.exe ksecdd.sys ksproxy.ax ksuser.dll ktmw32.dll l3codeca.acm l3codecx.ax loadperf.dll localspl.dll localui.dll lodctr.exe magnification.dll makecab.exe mapi32.dll mapistub.dll mciavi32.dll mcicda.dll mciqtz32.dll mciseq.dll mciwave.dll mf.dll mf3216.dll mfasfsrcsnk.dll mfh264enc.dll mfmediaengine.dll mfmp4srcsnk.dll mfplat.dll mfplay.dll mfreadwrite.dll mfsrcsnk.dll mgmtapi.dll midimap.dll mlang.dll mmcndmgr.dll mmdevapi.dll mofcomp.exe mouhid.sys mountmgr.sys mp3dmod.dll mpr.dll mprapi.dll msacm32.dll msacm32.drv msado15.dll msadp32.acm msasn1.dll msauddecmft.dll mscat32.dll mscms.dll mscoree.dll mscorwks.dll msctf.dll msctfmonitor.dll msctfp.dll msdaps.dll msdasql.dll msdelta.dll msdmo.dll msdrm.dll msftedit.dll msg711.acm msgsm32.acm mshta.exe mshtml.dll msi.dll msidb.exe msident.dll msiexec.exe msimg32.dll msimtf.dll msinfo32.exe msisip.dll msisys.ocx msls31.dll msmpeg2vdec.dll msnet32.dll mspatcha.dll msports.dll msrle32.dll msscript.ocx mssign32.dll mssip32.dll mstask.dll msttsengine.dll msv1_0.dll msvcirt.dll msvcm80.dll msvcm90.dll msvcp100.dll msvcp110.dll msvcp120.dll msvcp120_app.dll msvcp140.dll msvcp140_1.dll msvcp140_2.dll msvcp140_atomic_wait.dll msvcp140_codecvt_ids.dll msvcp60.dll msvcp70.dll msvcp71.dll msvcp80.dll msvcp90.dll msvcp_win.dll msvcr100.dll msvcr110.dll msvcr120.dll msvcr120_app.dll msvcr70.dll msvcr71.dll msvcr80.dll msvcr90.dll msvcrt20.dll msvcrt40.dll msvcrtd.dll msvdsp.dll msvfw32.dll msvidc32.dll msvproc.dll mswsock.dll msxml.dll msxml2.dll msxml3.dll msxml4.dll msxml6.dll mtxdm.dll ncrypt.dll nddeapi.dll ndfapi.dll ndis.sys net.exe netapi32.dll netcfgx.dll netio.sys netprofm.dll netsh.exe netstat.exe netutils.dll newdev.dll ngen.exe ninput.dll notepad.exe npmshtml.dll npptools.dll nsi.dll nsiproxy.sys ntdsapi.dll ntoskrnl.exe ntprint.dll objsel.dll odbc32.dll odbcad32.exe odbcbcp.dll odbccp32.dll odbccu32.dll ole32.dll oleacc.dll oleaut32.dll olecli32.dll oledb32.dll oledlg.dll olepro32.dll olesvr32.dll olethk32.dll oleview.exe opcservices.dll opengl32.dll packager.dll pdh.dll photometadatahandler.dll pidgen.dll ping.exe plugplay.exe pnputil.exe powershell.exe powrprof.dll presentationfontcache.exe printui.dll prntvpt.dll profapi.dll progman.exe propsys.dll psapi.dll pstorec.dll pwrshplugin.dll qasf.dll qcap.dll qdvd.dll qedit.dll qmgr.dll qmgrprxy.dll quartz.dll query.dll qwave.dll rasapi32.dll rasdlg.dll reg.exe regapi.dll regasm.exe regedit.exe regini.exe regsvcs.exe regsvr32.exe resampledmo.dll resutils.dll riched20.dll riched32.dll robocopy.exe rometadata.dll rpcrt4.dll rpcss.exe rsabase.dll rsaenh.dll rstrtmgr.dll rtscom.dll rtutils.dll rtworkq.dll runas.exe rundll32.exe samlib.dll sapi.dll sas.dll sc.exe scarddlg.dll scardsvr.dll sccbase.dll schannel.dll schedsvc.dll schtasks.exe scrobj.dll scrrun.dll scsiport.sys sdbinst.exe secedit.exe sechost.dll secur32.dll sensapi.dll serialui.dll servicemodelreg.exe setupapi.dll setx.exe sfc_os.dll shcore.dll shdocvw.dll shell32.dll shfolder.dll shlwapi.dll shutdown.exe slbcsp.dll slc.dll snmpapi.dll softpub.dll sort.exe spoolss.dll spoolsv.exe sppc.dll srclient.dll srvcli.dll srvsvc.dll sspicli.dll start.exe sti.dll strmdll.dll subst.exe svchost.exe svrapi.dll sxs.dll systeminfo.exe t2embed.dll tapi32.dll taskkill.exe tasklist.exe taskmgr.exe taskschd.dll tbs.dll tdh.dll tdi.sys termsv.exe threadpoolwinrt.dll thumbcache.dll timeout.exe tiptsf.dll traffic.dll twaindsm.dll twinapi.appcore.dll uianimation.dll uiautomationcore.dll uiribbon.dll unicows.dll uninstaller.exe unlodctr.exe updspapi.dll url.dll urlmon.dll usbd.sys user32.dll userenv.dll utildll.dll uxtheme.dll vbscript.dll vccorlib140.dll vcomp.dll vcomp100.dll vcomp110.dll vcomp120.dll vcomp140.dll vcomp90.dll vcruntime140.dll vcruntime140_1.dll vdmdbg.dll version.dll vga.dll vidreszr.dll view.exe virtdisk.dll vssapi.dll vulkan-1.dll wbemdisp.dll wbemprox.dll wdscore.dll webservices.dll websocket.dll wer.dll wevtapi.dll wevtsvc.dll wevtutil.exe where.exe whoami.exe wiaservc.dll wimgapi.dll win32u.dll winbio.dll winbrand.dll windows.applicationmodel.dll windows.devices.bluetooth.dll windows.devices.enumeration.dll windows.devices.radios.dll windows.devices.usb.dll windows.gaming.input.dll windows.gaming.ui.gamebar.dll windows.globalization.dll windows.graphics.dll windows.media.devices.dll windows.media.dll windows.media.mediacontrol.dll windows.media.playback.backgroundmediaplayer.dll windows.media.playback.mediaplayer.dll windows.media.speech.dll windows.networking.connectivity.dll windows.networking.dll windows.networking.hostname.dll windows.perception.stub.dll windows.security.authentication.onlineid.dll windows.security.credentials.ui.userconsentverifier.dll windows.storage.applicationdata.dll windows.storage.dll windows.system.profile.systemid.dll windows.system.profile.systemmanufacturers.dll windows.ui.core.textinput.dll windows.ui.dll windows.ui.xaml.dll windows.web.dll windowscodecs.dll windowscodecsext.dll winebrowser.exe winebth.sys winebus.sys winecfg.exe wineconsole.exe wined3d.dll winedbg.exe winedevice.exe winedmo.dll winefile.exe winegstreamer.dll winehid.sys winemapi.dll winemenubuilder.exe winemine.exe winemsibuilder.exe winepath.exe wineps.drv winevulkan.dll winexinput.sys wing32.dll winhlp32.exe winhttp.dll wininet.dll winmgmt.exe winmm.dll winnls32.dll winprint.dll winscard.dll winspool.drv winsqlite3.dll winsta.dll wintab32.dll wintrust.dll wintypes.dll winusb.dll winver.exe wkscli.dll wlanapi.dll wlanui.dll wldap32.dll wldp.dll wmadmod.dll wmasf.dll wmic.exe wmilib.sys wminet_utils.dll wmiutils.dll wmp.dll wmphoto.dll wmplayer.exe wmvcore.dll wmvdecod.dll wnaspi32.dll wofutil.dll wordpad.exe wow64.dll wow64cpu.dll wow64win.dll wpc.dll write.exe ws2_32.dll wscript.exe wsdapi.dll wshom.ocx wsnmp32.dll wsock32.dll wtsapi32.dll wuapi.dll wuaueng.dll wuauserv.exe wusa.exe x3daudio1_0.dll x3daudio1_1.dll x3daudio1_2.dll x3daudio1_3.dll x3daudio1_4.dll x3daudio1_5.dll x3daudio1_6.dll x3daudio1_7.dll xactengine2_0.dll xactengine2_4.dll xactengine2_7.dll xactengine2_9.dll xactengine3_0.dll xactengine3_1.dll xactengine3_2.dll xactengine3_3.dll xactengine3_4.dll xactengine3_5.dll xactengine3_6.dll xactengine3_7.dll xapofx1_1.dll xapofx1_2.dll xapofx1_3.dll xapofx1_4.dll xapofx1_5.dll xaudio2_0.dll xaudio2_1.dll xaudio2_2.dll xaudio2_3.dll xaudio2_4.dll xaudio2_5.dll xaudio2_6.dll xaudio2_7.dll xaudio2_8.dll xaudio2_9.dll xcopy.exe xinput1_1.dll xinput1_2.dll xinput1_3.dll xinput1_4.dll xinput9_1_0.dll xinputuap.dll xmllite.dll xolehlp.dll xpsprint.dll xpssvcs.dll as modules of their own
+/root/.cache/gex/src/wine64-da370414704f/dlls/inseng/inseng.spec:6: warning: Function DllInstall should be marked private

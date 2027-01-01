@@ -1,3 +1,0 @@
-wine32/dl: https://ffmpeg.org/releases/ffmpeg-8.1.1.tar.xz
-wine32/dl: https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.tar.gz
-wine64-deps: /root/.cache/gex/wine64/deps64-cc7f6b3141/install
