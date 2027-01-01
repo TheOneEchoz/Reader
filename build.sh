@@ -10,6 +10,7 @@ apt-get -qq install -y --no-install-recommends wget gnupg build-essential make f
 wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor > /usr/share/keyrings/llvm.gpg
 echo "deb [signed-by=/usr/share/keyrings/llvm.gpg] https://apt.llvm.org/bookworm/ llvm-toolchain-bookworm-22 main" > /etc/apt/sources.list.d/llvm.list
 { apt-get -qq update && apt-get -qq install -y --no-install-recommends clang-22 lld-22 llvm-22 llvm-22-dev libclang-22-dev zlib1g-dev libzstd-dev; } > /tmp/apt.log 2>&1 || { bad "clang: $(tail -5 /tmp/apt.log)"; exit 1; }
+[ -e /usr/include/asm ] || ln -s x86_64-linux-gnu/asm /usr/include/asm # (gex looks for it here)
 export PATH=/usr/lib/llvm-22/bin:$PATH; git config --global --add safe.directory '*'
 say "$(nproc) threads, $(free -g | awk '/Mem/{print $2}') GB, $(df -h / | awk 'END{print $4}') free, $(clang --version | head -1), $(x86_64-w64-mingw32-gcc --version | head -1)"
 set -e
