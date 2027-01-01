@@ -1,0 +1,8 @@
+/root/.cache/gex/src/wine64-da370414704f/server/door.c:306:35: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+  306 |                 static const char note[] = "wineserver\0a door call died midway";
+      |                                   ^
+/root/.cache/gex/src/wine64-da370414704f/server/door.c:293:13: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+  293 |         int v = 0;
+      |             ^
+2 warnings generated.
+linked /root/.cache/gex/wine64/srv-da370414704f-d1b2b6/lib/wine/i386-unix/wineserver

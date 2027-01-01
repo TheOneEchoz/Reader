@@ -1,4 +1,4 @@
-make[2]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/libxml2-2.12.9'
+make[1]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/libxml2-2.12.9'
   CC       libxml2_la-buf.lo
   CC       libxml2_la-chvalid.lo
   CC       libxml2_la-dict.lo
@@ -36,4 +36,4 @@ make[2]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   CC       libxml2_la-xlink.lo
   CC       libxml2_la-xpointer.lo
   CCLD     libxml2.la
-make[2]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/libxml2-2.12.9'
+make[1]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/libxml2-2.12.9'

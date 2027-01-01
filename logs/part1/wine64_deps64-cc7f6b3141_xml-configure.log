@@ -1,8 +1,8 @@
-checking build system type... x86_64-pc-linux-muslx32
-checking host system type... wasm32-unknown-linux-musl
+checking build system type... x86_64-pc-linux-musl
+checking host system type... wasm64-unknown-linux-musl
 checking for a BSD-compatible install... /usr/bin/install -c
 checking whether build environment is sane... yes
-checking for wasm32-unknown-linux-musl-strip... no
+checking for wasm64-unknown-linux-musl-strip... no
 checking for strip... strip
 checking for a race-free mkdir -p... /usr/bin/mkdir -p
 checking for gawk... no
@@ -11,24 +11,24 @@ checking whether make sets $(MAKE)... yes
 checking whether make supports nested variables... yes
 checking whether to enable maintainer-specific portions of Makefiles... yes
 checking whether make supports nested variables... (cached) yes
-checking for wasm32-unknown-linux-musl-gcc... /src/wine/wcc
+checking for wasm64-unknown-linux-musl-gcc... /src/wine/wcc64
 checking whether the C compiler works... yes
 checking for C compiler default output file name... a.out
 checking for suffix of executables... 
 checking whether we are cross compiling... yes
 checking for suffix of object files... o
 checking whether the compiler supports GNU C... yes
-checking whether /src/wine/wcc accepts -g... yes
-checking for /src/wine/wcc option to enable C11 features... none needed
-checking whether /src/wine/wcc understands -c and -o together... yes
+checking whether /src/wine/wcc64 accepts -g... yes
+checking for /src/wine/wcc64 option to enable C11 features... none needed
+checking whether /src/wine/wcc64 understands -c and -o together... yes
 checking whether make supports the include directive... yes (GNU style)
-checking dependency style of /src/wine/wcc... gcc3
+checking dependency style of /src/wine/wcc64... gcc3
 checking whether ln -s works... yes
 checking for tar... /usr/bin/tar
 checking for perl... /usr/bin/perl
 checking for wget... /usr/bin/wget
 checking for xsltproc... /usr/bin/xsltproc
-checking for wasm32-unknown-linux-musl-pkg-config... no
+checking for wasm64-unknown-linux-musl-pkg-config... no
 checking for pkg-config... /usr/bin/pkg-config
 configure: WARNING: using cross tools not prefixed with host triplet
 checking pkg-config is at least version 0.9.0... yes
@@ -37,35 +37,35 @@ checking for a sed that does not truncate output... /usr/bin/sed
 checking for grep that handles long lines and -e... /usr/bin/grep
 checking for egrep... /usr/bin/grep -E
 checking for fgrep... /usr/bin/grep -F
-checking for ld used by /src/wine/wcc... /usr/bin/ld
+checking for ld used by /src/wine/wcc64... /usr/bin/ld
 checking if the linker (/usr/bin/ld) is GNU ld... yes
 checking for BSD- or MS-compatible name lister (nm)... no
-checking for wasm32-unknown-linux-musl-dumpbin... no
-checking for wasm32-unknown-linux-musl-link... no
+checking for wasm64-unknown-linux-musl-dumpbin... no
+checking for wasm64-unknown-linux-musl-link... no
 checking for dumpbin... no
 checking for link... link -dump
 checking the name lister (nm) interface... BSD nm
 checking the maximum length of command line arguments... 3145728
-checking how to convert x86_64-pc-linux-muslx32 file names to wasm32-unknown-linux-musl format... func_convert_file_noop
-checking how to convert x86_64-pc-linux-muslx32 file names to toolchain format... func_convert_file_noop
+checking how to convert x86_64-pc-linux-musl file names to wasm64-unknown-linux-musl format... func_convert_file_noop
+checking how to convert x86_64-pc-linux-musl file names to toolchain format... func_convert_file_noop
 checking for /usr/bin/ld option to reload object files... -r
-checking for wasm32-unknown-linux-musl-objdump... no
+checking for wasm64-unknown-linux-musl-objdump... no
 checking for objdump... objdump
 checking how to recognize dependent libraries... pass_all
-checking for wasm32-unknown-linux-musl-dlltool... no
+checking for wasm64-unknown-linux-musl-dlltool... no
 checking for dlltool... no
 checking how to associate runtime and link libraries... printf %s\n
-checking for wasm32-unknown-linux-musl-ar... no
+checking for wasm64-unknown-linux-musl-ar... no
 checking for ar... ar
 checking for archiver @FILE support... @
-checking for wasm32-unknown-linux-musl-strip... strip
-checking for wasm32-unknown-linux-musl-ranlib... no
+checking for wasm64-unknown-linux-musl-strip... strip
+checking for wasm64-unknown-linux-musl-ranlib... no
 checking for ranlib... ranlib
-checking command to parse nm output from /src/wine/wcc object... failed
+checking command to parse nm output from /src/wine/wcc64 object... failed
 checking for sysroot... no
 checking for a working dd... /usr/bin/dd
 checking how to truncate binary pipes... /usr/bin/dd bs=4096 count=1
-checking for wasm32-unknown-linux-musl-mt... no
+checking for wasm64-unknown-linux-musl-mt... no
 checking for mt... mt
 checking if mt is a manifest tool... no
 checking for stdio.h... yes
@@ -79,13 +79,13 @@ checking for sys/types.h... yes
 checking for unistd.h... yes
 checking for dlfcn.h... yes
 checking for objdir... .libs
-checking if /src/wine/wcc supports -fno-rtti -fno-exceptions... yes
-checking for /src/wine/wcc option to produce PIC... -fPIC -DPIC
-checking if /src/wine/wcc PIC flag -fPIC -DPIC works... yes
-checking if /src/wine/wcc static flag -static works... yes
-checking if /src/wine/wcc supports -c -o file.o... yes
-checking if /src/wine/wcc supports -c -o file.o... (cached) yes
-checking whether the /src/wine/wcc linker (/usr/bin/ld) supports shared libraries... yes
+checking if /src/wine/wcc64 supports -fno-rtti -fno-exceptions... yes
+checking for /src/wine/wcc64 option to produce PIC... -fPIC -DPIC
+checking if /src/wine/wcc64 PIC flag -fPIC -DPIC works... yes
+checking if /src/wine/wcc64 static flag -static works... yes
+checking if /src/wine/wcc64 supports -c -o file.o... yes
+checking if /src/wine/wcc64 supports -c -o file.o... (cached) yes
+checking whether the /src/wine/wcc64 linker (/usr/bin/ld) supports shared libraries... yes
 checking dynamic linker characteristics... GNU/Linux ld.so
 checking how to hardcode library paths into programs... immediate
 checking whether stripping libraries is possible... yes

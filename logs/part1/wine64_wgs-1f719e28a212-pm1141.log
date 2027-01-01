@@ -1,0 +1,586 @@
+cmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/winecrt0/x86_64-windows/dll_canunload.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/dll_canunload.c \
+  -Ilibs/winecrt0 -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/winecrt0/x86_64-windows/dll_main.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/dll_main.c \
+  -Ilibs/winecrt0 -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/winecrt0/x86_64-windows/dll_register.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/dll_register.c \
+  -Ilibs/winecrt0 -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/winecrt0/x86_64-windows/dll_version.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/dll_version.c \
+  -Ilibs/winecrt0 -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/winecrt0/x86_64-windows/exception.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/exception.c \
+  -Ilibs/winecrt0 -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/winecrt0/x86_64-windows/exe16_entry.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/exe16_entry.c \
+  -Ilibs/winecrt0 -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/winecrt0/x86_64-windows/gcc_ctors.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/gcc_ctors.c \
+  -Ilibs/winecrt0 -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+In file included from /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/gcc_ctors.c:30:
+/root/.cache/gex/src/wine64-da370414704f/include/msvcrt/process.h:82:24: warning: conflicting types for built-in function 'execv'; expected 'int(const char *, char * const*)' [-Wbuiltin-declaration-mismatch]
+   82 | static inline intptr_t execv(const char* name, const char* const* argv) { return _execv(name, argv); }
+      |                        ^~~~~
+/root/.cache/gex/src/wine64-da370414704f/include/msvcrt/process.h:83:24: warning: conflicting types for built-in function 'execve'; expected 'int(const char *, char * const*, char * const*)' [-Wbuiltin-declaration-mismatch]
+   83 | static inline intptr_t execve(const char* name, const char* const* argv, const char* const* envv) { return _execve(name, argv, envv); }
+      |                        ^~~~~~
+/root/.cache/gex/src/wine64-da370414704f/include/msvcrt/process.h:84:24: warning: conflicting types for built-in function 'execvp'; expected 'int(const char *, char * const*)' [-Wbuiltin-declaration-mismatch]
+   84 | static inline intptr_t execvp(const char* name, const char* const* argv) { return _execvp(name, argv); }
+      |                        ^~~~~~
+/root/.cache/gex/wine64/tools-88719486ead0/tools/widl/widl -o include/atliface.h -m64 --nostdinc -Ldlls/\* \
+  -Iinclude -I/root/.cache/gex/src/wine64-da370414704f/include -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include -D__WINESRC__ \
+  /root/.cache/gex/src/wine64-da370414704f/include/atliface.idl
+x86_64-w64-mingw32-gcc -c -o libs/winecrt0/x86_64-windows/setjmp.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/setjmp.c \
+  -Ilibs/winecrt0 -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/winecrt0/x86_64-windows/stub.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/stub.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/winecrt0/x86_64-windows/tls.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/tls.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/winecrt0/x86_64-windows/unix_lib.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/unix_lib.c \
+  -Ilibs/winecrt0 -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/ctzdi2.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/ctzdi2.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/divdi3.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/divdi3.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/divmoddi4.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/divmoddi4.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/divmodsi4.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/divmodsi4.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/divsi3.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/divsi3.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/divti3.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/divti3.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/emutls.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/emutls.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/fixdfdi.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/fixdfdi.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/fixsfdi.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/fixsfdi.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/fixunsdfdi.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/fixunsdfdi.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/fixunssfdi.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/fixunssfdi.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/floatdidf.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/floatdidf.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/floatdisf.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/floatdisf.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/floatundidf.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/floatundidf.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/floatundisf.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/floatundisf.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/mingw_fixfloat.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/mingw_fixfloat.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/popcountdi2.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/popcountdi2.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/popcountsi2.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/popcountsi2.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/udivdi3.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/udivdi3.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/udivmoddi4.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/udivmoddi4.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/udivmodsi4.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/udivmodsi4.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/udivmodti4.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/udivmodti4.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/udivsi3.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/udivsi3.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/udivti3.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/udivti3.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/umoddi3.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/umoddi3.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/umodsi3.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/umodsi3.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/umodti3.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/umodti3.c \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/x86_64/chkstk.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/x86_64/chkstk.S \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o libs/compiler-rt/x86_64-windows/lib/builtins/x86_64/chkstk2.o /root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt/lib/builtins/x86_64/chkstk2.S \
+  -Ilibs/compiler-rt -I/root/.cache/gex/src/wine64-da370414704f/libs/compiler-rt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINE_PE_BUILD \
+  -fno-strict-aliasing -Wno-packed-not-aligned -ffunction-sections -Wno-misleading-indentation \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/ucrtbase/x86_64-windows/atexit.o /root/.cache/gex/src/wine64-da370414704f/dlls/ucrtbase/atexit.c \
+  -Idlls/ucrtbase -I/root/.cache/gex/src/wine64-da370414704f/dlls/ucrtbase \
+  -I/root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D_CRTIMP= \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -fno-builtin -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/ucrtbase/x86_64-windows/crt_gccmain.o /root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt/crt_gccmain.c \
+  -Idlls/ucrtbase -I/root/.cache/gex/src/wine64-da370414704f/dlls/ucrtbase \
+  -I/root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D_CRTIMP= \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -fno-builtin -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/ucrtbase/x86_64-windows/crt_main.o /root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt/crt_main.c \
+  -Idlls/ucrtbase -I/root/.cache/gex/src/wine64-da370414704f/dlls/ucrtbase \
+  -I/root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D_CRTIMP= \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -fno-builtin -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/ucrtbase/x86_64-windows/crt_winmain.o /root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt/crt_winmain.c \
+  -Idlls/ucrtbase -I/root/.cache/gex/src/wine64-da370414704f/dlls/ucrtbase \
+  -I/root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D_CRTIMP= \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -fno-builtin -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/ucrtbase/x86_64-windows/crt_wmain.o /root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt/crt_wmain.c \
+  -Idlls/ucrtbase -I/root/.cache/gex/src/wine64-da370414704f/dlls/ucrtbase \
+  -I/root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D_CRTIMP= \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -fno-builtin -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/ucrtbase/x86_64-windows/crt_wwinmain.o /root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt/crt_wwinmain.c \
+  -Idlls/ucrtbase -I/root/.cache/gex/src/wine64-da370414704f/dlls/ucrtbase \
+  -I/root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D_CRTIMP= \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -fno-builtin -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/ucrtbase/x86_64-windows/mathf.o /root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt/mathf.c -Idlls/ucrtbase \
+  -I/root/.cache/gex/src/wine64-da370414704f/dlls/ucrtbase \
+  -I/root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D_CRTIMP= \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -fno-builtin -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/ucrtbase/x86_64-windows/printf.o /root/.cache/gex/src/wine64-da370414704f/dlls/ucrtbase/printf.c \
+  -Idlls/ucrtbase -I/root/.cache/gex/src/wine64-da370414704f/dlls/ucrtbase \
+  -I/root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D_CRTIMP= \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -fno-builtin -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/ucrtbase/x86_64-windows/sincos.o /root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt/sincos.c -Idlls/ucrtbase \
+  -I/root/.cache/gex/src/wine64-da370414704f/dlls/ucrtbase \
+  -I/root/.cache/gex/src/wine64-da370414704f/dlls/msvcrt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D_CRTIMP= \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -fno-builtin -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+/root/.cache/gex/wine64/tools-88719486ead0/tools/winebuild/winebuild -w --implib -o dlls/kernel32/x86_64-windows/libkernel32.a \
+  --cc-cmd="x86_64-w64-mingw32-gcc" --without-dlltool -b x86_64-w64-mingw32 --export \
+  /root/.cache/gex/src/wine64-da370414704f/dlls/kernel32/kernel32.spec
+/root/.cache/gex/wine64/tools-88719486ead0/tools/winebuild/winebuild -w --implib -o dlls/ntdll/x86_64-windows/libntdll.a \
+  --cc-cmd="x86_64-w64-mingw32-gcc" --without-dlltool -b x86_64-w64-mingw32 --export \
+  /root/.cache/gex/src/wine64-da370414704f/dlls/ntdll/ntdll.spec
+x86_64-w64-mingw32-gcc -c -o dlls/winegstreamer/x86_64-windows/aac_decoder.o /root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer/aac_decoder.c \
+  -Idlls/winegstreamer -I/root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D__WINE_PE_BUILD \
+  -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self -Wno-packed-not-aligned \
+  -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -Wpointer-arith \
+  -Wlogical-op -ffunction-sections -Wno-misleading-indentation -Wformat-overflow -Wnonnull \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -Wdeclaration-after-statement -Wstrict-prototypes \
+  -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/winegstreamer/x86_64-windows/main.o /root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer/main.c \
+  -Idlls/winegstreamer -I/root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D__WINE_PE_BUILD \
+  -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self -Wno-packed-not-aligned \
+  -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -Wpointer-arith \
+  -Wlogical-op -ffunction-sections -Wno-misleading-indentation -Wformat-overflow -Wnonnull \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -Wdeclaration-after-statement -Wstrict-prototypes \
+  -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/winegstreamer/x86_64-windows/media_sink.o /root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer/media_sink.c \
+  -Idlls/winegstreamer -I/root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D__WINE_PE_BUILD \
+  -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self -Wno-packed-not-aligned \
+  -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -Wpointer-arith \
+  -Wlogical-op -ffunction-sections -Wno-misleading-indentation -Wformat-overflow -Wnonnull \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -Wdeclaration-after-statement -Wstrict-prototypes \
+  -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/winegstreamer/x86_64-windows/media_source.o /root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer/media_source.c \
+  -Idlls/winegstreamer -I/root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D__WINE_PE_BUILD \
+  -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self -Wno-packed-not-aligned \
+  -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -Wpointer-arith \
+  -Wlogical-op -ffunction-sections -Wno-misleading-indentation -Wformat-overflow -Wnonnull \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -Wdeclaration-after-statement -Wstrict-prototypes \
+  -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/winegstreamer/x86_64-windows/mfplat.o /root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer/mfplat.c \
+  -Idlls/winegstreamer -I/root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D__WINE_PE_BUILD \
+  -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self -Wno-packed-not-aligned \
+  -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -Wpointer-arith \
+  -Wlogical-op -ffunction-sections -Wno-misleading-indentation -Wformat-overflow -Wnonnull \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -Wdeclaration-after-statement -Wstrict-prototypes \
+  -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/winegstreamer/x86_64-windows/quartz_parser.o /root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer/quartz_parser.c \
+  -Idlls/winegstreamer -I/root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D__WINE_PE_BUILD \
+  -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self -Wno-packed-not-aligned \
+  -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -Wpointer-arith \
+  -Wlogical-op -ffunction-sections -Wno-misleading-indentation -Wformat-overflow -Wnonnull \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -Wdeclaration-after-statement -Wstrict-prototypes \
+  -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/winegstreamer/x86_64-windows/quartz_transform.o /root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer/quartz_transform.c \
+  -Idlls/winegstreamer -I/root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D__WINE_PE_BUILD \
+  -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self -Wno-packed-not-aligned \
+  -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -Wpointer-arith \
+  -Wlogical-op -ffunction-sections -Wno-misleading-indentation -Wformat-overflow -Wnonnull \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -Wdeclaration-after-statement -Wstrict-prototypes \
+  -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/winegstreamer/x86_64-windows/video_decoder.o /root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer/video_decoder.c \
+  -Idlls/winegstreamer -I/root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D__WINE_PE_BUILD \
+  -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self -Wno-packed-not-aligned \
+  -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -Wpointer-arith \
+  -Wlogical-op -ffunction-sections -Wno-misleading-indentation -Wformat-overflow -Wnonnull \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -Wdeclaration-after-statement -Wstrict-prototypes \
+  -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/winegstreamer/x86_64-windows/video_encoder.o /root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer/video_encoder.c \
+  -Idlls/winegstreamer -I/root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D__WINE_PE_BUILD \
+  -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self -Wno-packed-not-aligned \
+  -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -Wpointer-arith \
+  -Wlogical-op -ffunction-sections -Wno-misleading-indentation -Wformat-overflow -Wnonnull \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -Wdeclaration-after-statement -Wstrict-prototypes \
+  -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/winegstreamer/x86_64-windows/wg_sample.o /root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer/wg_sample.c \
+  -Idlls/winegstreamer -I/root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D__WINE_PE_BUILD \
+  -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self -Wno-packed-not-aligned \
+  -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -Wpointer-arith \
+  -Wlogical-op -ffunction-sections -Wno-misleading-indentation -Wformat-overflow -Wnonnull \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -Wdeclaration-after-statement -Wstrict-prototypes \
+  -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/winegstreamer/x86_64-windows/wm_reader.o /root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer/wm_reader.c \
+  -Idlls/winegstreamer -I/root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D__WINE_PE_BUILD \
+  -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self -Wno-packed-not-aligned \
+  -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -Wpointer-arith \
+  -Wlogical-op -ffunction-sections -Wno-misleading-indentation -Wformat-overflow -Wnonnull \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -Wdeclaration-after-statement -Wstrict-prototypes \
+  -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+x86_64-w64-mingw32-gcc -c -o dlls/winegstreamer/x86_64-windows/wma_decoder.o /root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer/wma_decoder.c \
+  -Idlls/winegstreamer -I/root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ -D__WINE_PE_BUILD \
+  -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self -Wno-packed-not-aligned \
+  -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -Wpointer-arith \
+  -Wlogical-op -ffunction-sections -Wno-misleading-indentation -Wformat-overflow -Wnonnull \
+  -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 -Wdeclaration-after-statement -Wstrict-prototypes \
+  -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+/root/.cache/gex/wine64/tools-88719486ead0/tools/wrc/wrc -u -o dlls/winegstreamer/rsrc.res --nostdinc -Idlls/winegstreamer \
+  -I/root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_UCRT -D__WINESRC__ \
+  /root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer/rsrc.rc
+/root/.cache/gex/wine64/tools-88719486ead0/tools/wrc/wrc -u -o dlls/winegstreamer/version.res --nostdinc -Idlls/winegstreamer \
+  -I/root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include -DVER_FILEDESCRIPTION_STR="\"Wine GStreamer\"" \
+  -DVER_INTERNALNAME_STR="\"winegstreamer.dll\"" -DVER_OLESELFREGISTER=1 \
+  /root/.cache/gex/src/wine64-da370414704f/include/common.ver
+/root/.cache/gex/wine64/tools-88719486ead0/tools/winebuild/winebuild -w --staticlib -o libs/strmbase/x86_64-windows/libstrmbase.a \
+  --cc-cmd="x86_64-w64-mingw32-gcc" -b x86_64-w64-mingw32 libs/strmbase/x86_64-windows/dispatch.o \
+  libs/strmbase/x86_64-windows/filter.o libs/strmbase/x86_64-windows/mediatype.o \
+  libs/strmbase/x86_64-windows/pin.o libs/strmbase/x86_64-windows/pospass.o \
+  libs/strmbase/x86_64-windows/renderer.o libs/strmbase/x86_64-windows/seeking.o
+x86_64-w64-mingw32-gcc -c -o libs/winecrt0/x86_64-windows/register.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/register.c \
+  -Ilibs/winecrt0 -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ \
+  -D__WINE_PE_BUILD -Wall -fno-strict-aliasing -Wempty-body -Wignored-qualifiers -Winit-self \
+  -Wno-packed-not-aligned -Wshift-overflow=2 -Wtype-limits -Wunused-but-set-parameter -Wvla \
+  -Wwrite-strings -Wpointer-arith -Wlogical-op -ffunction-sections -Wno-misleading-indentation \
+  -Wformat-overflow -Wnonnull -mlong-double-64 -mcx16 -mcmodel=small -gdwarf-4 \
+  -Wdeclaration-after-statement -Wstrict-prototypes -Wabsolute-value -g -O2 -ffile-prefix-map=/root/.cache/gex/src/wine64-da370414704f=/wine -ffile-prefix-map=/root/.cache/gex/wine64=/cache
+/root/.cache/gex/wine64/tools-88719486ead0/tools/winebuild/winebuild -w --staticlib -o libs/compiler-rt/x86_64-windows/libcompiler-rt.a \
+  --cc-cmd="x86_64-w64-mingw32-gcc" -b x86_64-w64-mingw32 \
+  libs/compiler-rt/x86_64-windows/lib/builtins/ctzdi2.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/divdi3.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/divmoddi4.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/divmodsi4.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/divsi3.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/divti3.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/emutls.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/fixdfdi.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/fixsfdi.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/fixunsdfdi.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/fixunssfdi.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/floatdidf.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/floatdisf.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/floatundidf.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/floatundisf.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/mingw_fixfloat.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/popcountdi2.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/popcountsi2.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/udivdi3.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/udivmoddi4.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/udivmodsi4.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/udivmodti4.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/udivsi3.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/udivti3.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/umoddi3.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/umodsi3.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/umodti3.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/x86_64/chkstk.o \
+  libs/compiler-rt/x86_64-windows/lib/builtins/x86_64/chkstk2.o
+/root/.cache/gex/wine64/tools-88719486ead0/tools/winebuild/winebuild -w --implib -o dlls/ucrtbase/x86_64-windows/libucrtbase.a \
+  --cc-cmd="x86_64-w64-mingw32-gcc" --without-dlltool -b x86_64-w64-mingw32 --export \
+  /root/.cache/gex/src/wine64-da370414704f/dlls/ucrtbase/ucrtbase.spec \
+  dlls/ucrtbase/x86_64-windows/atexit.o dlls/ucrtbase/x86_64-windows/crt_gccmain.o \
+  dlls/ucrtbase/x86_64-windows/crt_main.o dlls/ucrtbase/x86_64-windows/crt_winmain.o \
+  dlls/ucrtbase/x86_64-windows/crt_wmain.o dlls/ucrtbase/x86_64-windows/crt_wwinmain.o \
+  dlls/ucrtbase/x86_64-windows/mathf.o dlls/ucrtbase/x86_64-windows/printf.o \
+  dlls/ucrtbase/x86_64-windows/sincos.o
+/root/.cache/gex/wine64/tools-88719486ead0/tools/winebuild/winebuild -w --staticlib -o libs/winecrt0/x86_64-windows/libwinecrt0.a \
+  --cc-cmd="x86_64-w64-mingw32-gcc" -b x86_64-w64-mingw32 libs/winecrt0/x86_64-windows/arm64ec.o \
+  libs/winecrt0/x86_64-windows/crt_dllmain.o libs/winecrt0/x86_64-windows/crt_fltused.o \
+  libs/winecrt0/x86_64-windows/debug.o libs/winecrt0/x86_64-windows/delay_load.o \
+  libs/winecrt0/x86_64-windows/dll_canunload.o libs/winecrt0/x86_64-windows/dll_main.o \
+  libs/winecrt0/x86_64-windows/dll_register.o libs/winecrt0/x86_64-windows/dll_version.o \
+  libs/winecrt0/x86_64-windows/exception.o libs/winecrt0/x86_64-windows/exe16_entry.o \
+  libs/winecrt0/x86_64-windows/gcc_ctors.o libs/winecrt0/x86_64-windows/register.o \
+  libs/winecrt0/x86_64-windows/setjmp.o libs/winecrt0/x86_64-windows/stub.o \
+  libs/winecrt0/x86_64-windows/tls.o libs/winecrt0/x86_64-windows/unix_lib.o
+/root/.cache/gex/wine64/tools-88719486ead0/tools/winegcc/winegcc -o dlls/winegstreamer/x86_64-windows/winegstreamer.dll --wine-objdir . --winebuild \
+  /root/.cache/gex/wine64/tools-88719486ead0/tools/winebuild/winebuild \
+  --cc-cmd="x86_64-w64-mingw32-gcc" -b x86_64-w64-mingw32 -Wl,--wine-builtin -shared \
+  /root/.cache/gex/src/wine64-da370414704f/dlls/winegstreamer/winegstreamer.spec \
+  dlls/winegstreamer/x86_64-windows/aac_decoder.o dlls/winegstreamer/x86_64-windows/main.o \
+  dlls/winegstreamer/x86_64-windows/media_sink.o dlls/winegstreamer/x86_64-windows/media_source.o \
+  dlls/winegstreamer/x86_64-windows/mfplat.o dlls/winegstreamer/x86_64-windows/quartz_parser.o \
+  dlls/winegstreamer/x86_64-windows/quartz_transform.o \
+  dlls/winegstreamer/x86_64-windows/video_decoder.o \
+  dlls/winegstreamer/x86_64-windows/video_encoder.o dlls/winegstreamer/x86_64-windows/wg_sample.o \
+  dlls/winegstreamer/x86_64-windows/wm_reader.o dlls/winegstreamer/x86_64-windows/wma_decoder.o \
+  dlls/winegstreamer/rsrc.res dlls/winegstreamer/x86_64-windows/winegstreamer_classes_r.res \
+  dlls/winegstreamer/version.res libs/strmbase/x86_64-windows/libstrmbase.a \
+  dlls/ole32/x86_64-windows/libole32.a dlls/oleaut32/x86_64-windows/liboleaut32.a \
+  dlls/msdmo/x86_64-windows/libmsdmo.a dlls/user32/x86_64-windows/libuser32.a \
+  dlls/mfplat/x86_64-windows/libmfplat.delay.a dlls/mf/x86_64-windows/libmf.delay.a \
+  libs/winecrt0/x86_64-windows/libwinecrt0.a libs/compiler-rt/x86_64-windows/libcompiler-rt.a \
+  dlls/ucrtbase/x86_64-windows/libucrtbase.a dlls/kernel32/x86_64-windows/libkernel32.a \
+  dlls/ntdll/x86_64-windows/libntdll.a -Wl,--build-id
+make[1]: Leaving directory '/root/.cache/gex/wine64/wgs-1f719e28a212-pm1141'

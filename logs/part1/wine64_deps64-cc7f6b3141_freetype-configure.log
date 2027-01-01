@@ -1,4 +1,4 @@
-make[2]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/freetype-2.13.3'
+make[1]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/freetype-2.13.3'
 
 FreeType build system -- automatic system detection
 
@@ -37,20 +37,20 @@ done.
 * module: psaux     (Postscript Type 1 & Type 2 helper module)
 * module: psnames   (Postscript & Unicode Glyph name handling)
 cd builds/unix; \
-        ./configure  '--host=wasm32-unknown-linux-musl' '--prefix=/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install' '--enable-static' '--disable-shared' '--without-zlib' '--without-bzip2' '--without-png' '--without-harfbuzz' '--without-brotli' 'CC=/src/wine/wcc' 'CFLAGS=-O2'
-checking build system type... x86_64-pc-linux-muslx32
-checking host system type... wasm32-unknown-linux-musl
-checking for wasm32-unknown-linux-musl-gcc... /src/wine/wcc
+        ./configure  '--host=wasm64-unknown-linux-musl' '--prefix=/root/.cache/gex/wine64/deps64-cc7f6b3141/install' '--enable-static' '--disable-shared' '--without-zlib' '--without-bzip2' '--without-png' '--without-harfbuzz' '--without-brotli' 'CC=/src/wine/wcc64' 'CFLAGS=-O2'
+checking build system type... x86_64-pc-linux-musl
+checking host system type... wasm64-unknown-linux-musl
+checking for wasm64-unknown-linux-musl-gcc... /src/wine/wcc64
 checking whether the C compiler works... yes
 checking for C compiler default output file name... a.out
 checking for suffix of executables... 
 checking whether we are cross compiling... yes
 checking for suffix of object files... o
 checking whether the compiler supports GNU C... yes
-checking whether /src/wine/wcc accepts -g... yes
-checking for /src/wine/wcc option to enable C11 features... none needed
-checking how to run the C preprocessor... /src/wine/wcc -E
-checking for wasm32-unknown-linux-musl-pkg-config... no
+checking whether /src/wine/wcc64 accepts -g... yes
+checking for /src/wine/wcc64 option to enable C11 features... none needed
+checking how to run the C preprocessor... /src/wine/wcc64 -E
+checking for wasm64-unknown-linux-musl-pkg-config... no
 checking for pkg-config... /usr/bin/pkg-config
 configure: WARNING: using cross tools not prefixed with host triplet
 checking pkg-config is at least version 0.24... yes
@@ -59,41 +59,41 @@ checking for a sed that does not truncate output... /usr/bin/sed
 checking for grep that handles long lines and -e... /usr/bin/grep
 checking for egrep... /usr/bin/grep -E
 checking for fgrep... /usr/bin/grep -F
-checking for ld used by /src/wine/wcc... /usr/bin/ld
+checking for ld used by /src/wine/wcc64... /usr/bin/ld
 checking if the linker (/usr/bin/ld) is GNU ld... yes
 checking for BSD- or MS-compatible name lister (nm)... no
-checking for wasm32-unknown-linux-musl-dumpbin... no
-checking for wasm32-unknown-linux-musl-link... no
+checking for wasm64-unknown-linux-musl-dumpbin... no
+checking for wasm64-unknown-linux-musl-link... no
 checking for dumpbin... no
 checking for link... link -dump
 checking the name lister (nm) interface... BSD nm
 checking whether ln -s works... yes
 checking the maximum length of command line arguments... 3145728
-checking how to convert x86_64-pc-linux-muslx32 file names to wasm32-unknown-linux-musl format... func_convert_file_noop
-checking how to convert x86_64-pc-linux-muslx32 file names to toolchain format... func_convert_file_noop
+checking how to convert x86_64-pc-linux-musl file names to wasm64-unknown-linux-musl format... func_convert_file_noop
+checking how to convert x86_64-pc-linux-musl file names to toolchain format... func_convert_file_noop
 checking for /usr/bin/ld option to reload object files... -r
-checking for wasm32-unknown-linux-musl-file... no
+checking for wasm64-unknown-linux-musl-file... no
 checking for file... file
-checking for wasm32-unknown-linux-musl-objdump... no
+checking for wasm64-unknown-linux-musl-objdump... no
 checking for objdump... objdump
 checking how to recognize dependent libraries... pass_all
-checking for wasm32-unknown-linux-musl-dlltool... no
+checking for wasm64-unknown-linux-musl-dlltool... no
 checking for dlltool... no
 checking how to associate runtime and link libraries... printf %s\n
-checking for wasm32-unknown-linux-musl-ar... no
+checking for wasm64-unknown-linux-musl-ar... no
 checking for ar... ar
 checking for archiver @FILE support... @
-checking for wasm32-unknown-linux-musl-strip... no
+checking for wasm64-unknown-linux-musl-strip... no
 checking for strip... strip
-checking for wasm32-unknown-linux-musl-ranlib... no
+checking for wasm64-unknown-linux-musl-ranlib... no
 checking for ranlib... ranlib
 checking for gawk... no
 checking for mawk... mawk
-checking command to parse nm output from /src/wine/wcc object... failed
+checking command to parse nm output from /src/wine/wcc64 object... failed
 checking for sysroot... no
 checking for a working dd... /usr/bin/dd
 checking how to truncate binary pipes... /usr/bin/dd bs=4096 count=1
-checking for wasm32-unknown-linux-musl-mt... no
+checking for wasm64-unknown-linux-musl-mt... no
 checking for mt... mt
 checking if mt is a manifest tool... no
 checking for stdio.h... yes
@@ -108,13 +108,13 @@ checking for unistd.h... yes
 checking for sys/param.h... yes
 checking for dlfcn.h... yes
 checking for objdir... .libs
-checking if /src/wine/wcc supports -fno-rtti -fno-exceptions... yes
-checking for /src/wine/wcc option to produce PIC... -fPIC -DPIC
-checking if /src/wine/wcc PIC flag -fPIC -DPIC works... yes
-checking if /src/wine/wcc static flag -static works... yes
-checking if /src/wine/wcc supports -c -o file.o... yes
-checking if /src/wine/wcc supports -c -o file.o... (cached) yes
-checking whether the /src/wine/wcc linker (/usr/bin/ld) supports shared libraries... yes
+checking if /src/wine/wcc64 supports -fno-rtti -fno-exceptions... yes
+checking for /src/wine/wcc64 option to produce PIC... -fPIC -DPIC
+checking if /src/wine/wcc64 PIC flag -fPIC -DPIC works... yes
+checking if /src/wine/wcc64 static flag -static works... yes
+checking if /src/wine/wcc64 supports -c -o file.o... yes
+checking if /src/wine/wcc64 supports -c -o file.o... (cached) yes
+checking whether the /src/wine/wcc64 linker (/usr/bin/ld) supports shared libraries... yes
 checking dynamic linker characteristics... GNU/Linux ld.so
 checking how to hardcode library paths into programs... immediate
 checking whether stripping libraries is possible... yes
@@ -122,7 +122,7 @@ checking if libtool supports shared libraries... yes
 checking whether to build shared libraries... no
 checking whether to build static libraries... yes
 checking for windows.h... no
-checking for x86_64-pc-linux-muslx32-gcc... no
+checking for x86_64-pc-linux-musl-gcc... no
 checking for gcc... gcc
 checking for gcc... (cached) gcc
 checking for suffix of native executables... 
@@ -131,20 +131,20 @@ checking for a race-free mkdir -p... /usr/bin/mkdir -p
 checking for fcntl.h... yes
 checking for unistd.h... (cached) yes
 checking for an ANSI C-conforming const... yes
-checking for /src/wine/wcc option to enable large file support... none needed
+checking for /src/wine/wcc64 option to enable large file support... none needed
 checking for getpagesize... yes
 checking for working mmap... yes
-checking for /src/wine/wcc options needed to detect all undeclared functions... none needed
+checking for /src/wine/wcc64 options needed to detect all undeclared functions... none needed
 checking whether munmap is declared... yes
 checking for munmap's first parameter type... void *
-checking /src/wine/wcc compiler flag -pedantic to assure ANSI C99 works correctly... ok, adding to XX_ANSIFLAGS
-checking /src/wine/wcc compiler flag -std=c99 to assure ANSI C99 works correctly... ok, adding to XX_ANSIFLAGS
+checking /src/wine/wcc64 compiler flag -pedantic to assure ANSI C99 works correctly... ok, adding to XX_ANSIFLAGS
+checking /src/wine/wcc64 compiler flag -std=c99 to assure ANSI C99 works correctly... ok, adding to XX_ANSIFLAGS
 checking for -fvisibility=hidden compiler flag... yes
 checking for library containing clock_gettime... none required
 checking for LIBRSVG... no
-checking target system type... wasm32-unknown-linux-musl
+checking target system type... wasm64-unknown-linux-musl
 checking for egrep -e... (cached) /usr/bin/grep -E
-checking whether /src/wine/wcc is Clang... yes
+checking whether /src/wine/wcc64 is Clang... yes
 checking whether pthreads work with "-pthread" and "-lpthread"... no
 checking whether pthreads work with -pthread... no
 checking whether Clang needs flag to prevent "argument unused" warning when linking with -pthread... no
@@ -178,4 +178,4 @@ configure: WARNING:
   available.  This warning can be safely ignored if you don't plan to use
   this configuration macro.
   
-make[2]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/freetype-2.13.3'
+make[1]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/freetype-2.13.3'

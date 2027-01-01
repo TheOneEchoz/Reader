@@ -1,0 +1,91 @@
+install prefix            /root/.cache/gex/wine64/deps64-cc7f6b3141/install
+source path               .
+C compiler                /src/wine/wcc64
+C library                 
+host C compiler           gcc
+host C library            glibc
+ARCH                      c (generic)
+big-endian                no
+runtime cpu detection     no
+debug symbols             no
+strip symbols             yes
+optimize for size         no
+optimizations             yes
+static                    yes
+shared                    no
+network support           no
+threading support         pthreads
+safe bitstream reader     yes
+texi2html enabled         no
+perl enabled              yes
+pod2man enabled           yes
+makeinfo enabled          no
+makeinfo supports HTML    no
+experimental features     yes
+xmllint enabled           no
+
+External libraries:
+iconv
+
+External libraries providing hardware acceleration:
+
+Libraries:
+avcodec                 avutil                  swscale
+avformat                swresample
+
+Programs:
+
+Enabled decoders:
+aac                     mp2float                pcm_s24le
+aac_latm                mp3                     pcm_s32le
+ac3                     mp3float                pcm_u8
+adpcm_ima_wav           mpeg1video              rawvideo
+adpcm_ms                mpeg2video              theora
+cinepak                 mpeg4                   vc1
+eac3                    msmpeg4v1               vorbis
+flac                    msmpeg4v2               vp3
+gsm_ms                  msmpeg4v3               vp8
+h263                    msrle                   vp9
+h264                    msvideo1                wmalossless
+indeo3                  opus                    wmapro
+indeo4                  pcm_alaw                wmav1
+indeo5                  pcm_f32le               wmav2
+mjpeg                   pcm_f64le               wmavoice
+mp1                     pcm_mulaw               wmv1
+mp1float                pcm_s16be               wmv2
+mp2                     pcm_s16le               wmv3
+
+Enabled encoders:
+
+Enabled hwaccels:
+
+Enabled parsers:
+aac                     mjpeg                   vc1
+aac_latm                mpeg4video              vorbis
+ac3                     mpegaudio               vp8
+flac                    mpegvideo               vp9
+h264                    opus
+
+Enabled demuxers:
+aac                     h264                    mpegts
+ac3                     matroska                mpegvideo
+asf                     mov                     ogg
+avi                     mp3                     wav
+flac                    mpegps
+
+Enabled muxers:
+
+Enabled protocols:
+
+Enabled filters:
+
+Enabled bsfs:
+vp9_superframe_split
+
+Enabled indevs:
+
+Enabled outdevs:
+
+License: LGPL version 2.1 or later
+
+WARNING: false not found, library detection may fail.

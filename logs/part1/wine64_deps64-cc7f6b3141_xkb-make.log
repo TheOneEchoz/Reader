@@ -21,8 +21,8 @@ libxkbcommon.a.p/parser.c:72:25: note: expanded from macro 'yynerrs'
 [13/37] Compiling C object libxkbcommon.a.p/src_xkbcomp_include.c.o
 [14/37] Compiling C object libxkbcommon.a.p/src_xkbcomp_compat.c.o
 [15/37] Compiling C object libxkbcommon.a.p/src_xkbcomp_keycodes.c.o
-[16/37] Compiling C object libxkbcommon.a.p/src_xkbcomp_keymap.c.o
-[17/37] Compiling C object libxkbcommon.a.p/src_xkbcomp_keywords.c.o
+[16/37] Compiling C object libxkbcommon.a.p/src_xkbcomp_keywords.c.o
+[17/37] Compiling C object libxkbcommon.a.p/src_xkbcomp_keymap.c.o
 [18/37] Compiling C object libxkbcommon.a.p/src_xkbcomp_keymap-dump.c.o
 [19/37] Compiling C object libxkbcommon.a.p/src_xkbcomp_scanner.c.o
 [20/37] Compiling C object libxkbcommon.a.p/src_xkbcomp_vmod.c.o
@@ -33,8 +33,8 @@ libxkbcommon.a.p/parser.c:72:25: note: expanded from macro 'yynerrs'
 [25/37] Compiling C object libxkbcommon.a.p/src_context.c.o
 [26/37] Compiling C object libxkbcommon.a.p/src_xkbcomp_symbols.c.o
 [27/37] Compiling C object libxkbcommon.a.p/src_context-priv.c.o
-[28/37] Compiling C object libxkbcommon.a.p/src_keymap-priv.c.o
-[29/37] Compiling C object libxkbcommon.a.p/src_keysym-utf.c.o
+[28/37] Compiling C object libxkbcommon.a.p/src_keysym-utf.c.o
+[29/37] Compiling C object libxkbcommon.a.p/src_keymap-priv.c.o
 [30/37] Compiling C object libxkbcommon.a.p/src_keymap.c.o
 [31/37] Compiling C object libxkbcommon.a.p/src_keysym.c.o
 [32/37] Compiling C object libxkbcommon.a.p/src_text.c.o

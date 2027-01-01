@@ -1,0 +1,2129 @@
+=
+ac_cv_env_FLUIDSYNTH_PE_LIBS_set=
+ac_cv_env_FLUIDSYNTH_PE_LIBS_value=
+ac_cv_env_FONTCONFIG_CFLAGS_set=
+ac_cv_env_FONTCONFIG_CFLAGS_value=
+ac_cv_env_FONTCONFIG_LIBS_set=
+ac_cv_env_FONTCONFIG_LIBS_value=
+ac_cv_env_FREETYPE_CFLAGS_set=
+ac_cv_env_FREETYPE_CFLAGS_value=
+ac_cv_env_FREETYPE_LIBS_set=
+ac_cv_env_FREETYPE_LIBS_value=
+ac_cv_env_GNUTLS_CFLAGS_set=
+ac_cv_env_GNUTLS_CFLAGS_value=
+ac_cv_env_GNUTLS_LIBS_set=
+ac_cv_env_GNUTLS_LIBS_value=
+ac_cv_env_GPHOTO2_CFLAGS_set=
+ac_cv_env_GPHOTO2_CFLAGS_value=
+ac_cv_env_GPHOTO2_LIBS_set=
+ac_cv_env_GPHOTO2_LIBS_value=
+ac_cv_env_GPHOTO2_PORT_CFLAGS_set=
+ac_cv_env_GPHOTO2_PORT_CFLAGS_value=
+ac_cv_env_GPHOTO2_PORT_LIBS_set=
+ac_cv_env_GPHOTO2_PORT_LIBS_value=
+ac_cv_env_GSM_PE_CFLAGS_set=
+ac_cv_env_GSM_PE_CFLAGS_value=
+ac_cv_env_GSM_PE_LIBS_set=
+ac_cv_env_GSM_PE_LIBS_value=
+ac_cv_env_GSSAPI_CFLAGS_set=
+ac_cv_env_GSSAPI_CFLAGS_value=
+ac_cv_env_GSSAPI_LIBS_set=
+ac_cv_env_GSSAPI_LIBS_value=
+ac_cv_env_GSTREAMER_CFLAGS_set=
+ac_cv_env_GSTREAMER_CFLAGS_value=
+ac_cv_env_GSTREAMER_LIBS_set=
+ac_cv_env_GSTREAMER_LIBS_value=
+ac_cv_env_HWLOC_CFLAGS_set=
+ac_cv_env_HWLOC_CFLAGS_value=
+ac_cv_env_HWLOC_LIBS_set=
+ac_cv_env_HWLOC_LIBS_value=
+ac_cv_env_ICUCOMMON_PE_CFLAGS_set=
+ac_cv_env_ICUCOMMON_PE_CFLAGS_value=
+ac_cv_env_ICUCOMMON_PE_LIBS_set=
+ac_cv_env_ICUCOMMON_PE_LIBS_value=
+ac_cv_env_ICUI18N_PE_CFLAGS_set=
+ac_cv_env_ICUI18N_PE_CFLAGS_value=
+ac_cv_env_ICUI18N_PE_LIBS_set=
+ac_cv_env_ICUI18N_PE_LIBS_value=
+ac_cv_env_INOTIFY_CFLAGS_set=
+ac_cv_env_INOTIFY_CFLAGS_value=
+ac_cv_env_INOTIFY_LIBS_set=
+ac_cv_env_INOTIFY_LIBS_value=
+ac_cv_env_JPEG_PE_CFLAGS_set=
+ac_cv_env_JPEG_PE_CFLAGS_value=
+ac_cv_env_JPEG_PE_LIBS_set=
+ac_cv_env_JPEG_PE_LIBS_value=
+ac_cv_env_JXR_PE_CFLAGS_set=
+ac_cv_env_JXR_PE_CFLAGS_value=
+ac_cv_env_JXR_PE_LIBS_set=
+ac_cv_env_JXR_PE_LIBS_value=
+ac_cv_env_KRB5_CFLAGS_set=
+ac_cv_env_KRB5_CFLAGS_value=
+ac_cv_env_KRB5_LIBS_set=
+ac_cv_env_KRB5_LIBS_value=
+ac_cv_env_LCMS2_PE_CFLAGS_set=
+ac_cv_env_LCMS2_PE_CFLAGS_value=
+ac_cv_env_LCMS2_PE_LIBS_set=
+ac_cv_env_LCMS2_PE_LIBS_value=
+ac_cv_env_LDAP_PE_CFLAGS_set=
+ac_cv_env_LDAP_PE_CFLAGS_value=
+ac_cv_env_LDAP_PE_LIBS_set=
+ac_cv_env_LDAP_PE_LIBS_value=
+ac_cv_env_LDFLAGS_set=
+ac_cv_env_LDFLAGS_value=
+ac_cv_env_LIBS_set=
+ac_cv_env_LIBS_value=
+ac_cv_env_MPG123_PE_CFLAGS_set=
+ac_cv_env_MPG123_PE_CFLAGS_value=
+ac_cv_env_MPG123_PE_LIBS_set=
+ac_cv_env_MPG123_PE_LIBS_value=
+ac_cv_env_MUSL_PE_CFLAGS_set=
+ac_cv_env_MUSL_PE_CFLAGS_value=
+ac_cv_env_MUSL_PE_LIBS_set=
+ac_cv_env_MUSL_PE_LIBS_value=
+ac_cv_env_NETAPI_CFLAGS_set=
+ac_cv_env_NETAPI_CFLAGS_value=
+ac_cv_env_NETAPI_LIBS_set=
+ac_cv_env_NETAPI_LIBS_value=
+ac_cv_env_OBJCFLAGS_set=
+ac_cv_env_OBJCFLAGS_value=
+ac_cv_env_OBJC_set=
+ac_cv_env_OBJC_value=
+ac_cv_env_OPENCL_CFLAGS_set=
+ac_cv_env_OPENCL_CFLAGS_value=
+ac_cv_env_OPENCL_LIBS_set=
+ac_cv_env_OPENCL_LIBS_value=
+ac_cv_env_PCAP_CFLAGS_set=
+ac_cv_env_PCAP_CFLAGS_value=
+ac_cv_env_PCAP_LIBS_set=
+ac_cv_env_PCAP_LIBS_value=
+ac_cv_env_PCSCLITE_CFLAGS_set=
+ac_cv_env_PCSCLITE_CFLAGS_value=
+ac_cv_env_PCSCLITE_LIBS_set=
+ac_cv_env_PCSCLITE_LIBS_value=
+ac_cv_env_PNG_PE_CFLAGS_set=
+ac_cv_env_PNG_PE_CFLAGS_value=
+ac_cv_env_PNG_PE_LIBS_set=
+ac_cv_env_PNG_PE_LIBS_value=
+ac_cv_env_PULSE_CFLAGS_set=
+ac_cv_env_PULSE_CFLAGS_value=
+ac_cv_env_PULSE_LIBS_set=
+ac_cv_env_PULSE_LIBS_value=
+ac_cv_env_SANE_CFLAGS_set=
+ac_cv_env_SANE_CFLAGS_value=
+ac_cv_env_SANE_LIBS_set=
+ac_cv_env_SANE_LIBS_value=
+ac_cv_env_SDL2_CFLAGS_set=
+ac_cv_env_SDL2_CFLAGS_value=
+ac_cv_env_SDL2_LIBS_set=
+ac_cv_env_SDL2_LIBS_value=
+ac_cv_env_SQLITE3_PE_CFLAGS_set=
+ac_cv_env_SQLITE3_PE_CFLAGS_value=
+ac_cv_env_SQLITE3_PE_LIBS_set=
+ac_cv_env_SQLITE3_PE_LIBS_value=
+ac_cv_env_SYMCRYPT_PE_CFLAGS_set=
+ac_cv_env_SYMCRYPT_PE_CFLAGS_value=
+ac_cv_env_SYMCRYPT_PE_LIBS_set=
+ac_cv_env_SYMCRYPT_PE_LIBS_value=
+ac_cv_env_TIFF_PE_CFLAGS_set=
+ac_cv_env_TIFF_PE_CFLAGS_value=
+ac_cv_env_TIFF_PE_LIBS_set=
+ac_cv_env_TIFF_PE_LIBS_value=
+ac_cv_env_UDEV_CFLAGS_set=
+ac_cv_env_UDEV_CFLAGS_value=
+ac_cv_env_UDEV_LIBS_set=
+ac_cv_env_UDEV_LIBS_value=
+ac_cv_env_UNWIND_PE_CFLAGS_set=
+ac_cv_env_UNWIND_PE_CFLAGS_value=
+ac_cv_env_UNWIND_PE_LIBS_set=
+ac_cv_env_UNWIND_PE_LIBS_value=
+ac_cv_env_USB_CFLAGS_set=
+ac_cv_env_USB_CFLAGS_value=
+ac_cv_env_USB_LIBS_set=
+ac_cv_env_USB_LIBS_value=
+ac_cv_env_VKD3D_PE_CFLAGS_set=
+ac_cv_env_VKD3D_PE_CFLAGS_value=
+ac_cv_env_VKD3D_PE_LIBS_set=
+ac_cv_env_VKD3D_PE_LIBS_value=
+ac_cv_env_WAYLAND_CLIENT_CFLAGS_set=
+ac_cv_env_WAYLAND_CLIENT_CFLAGS_value=
+ac_cv_env_WAYLAND_CLIENT_LIBS_set=
+ac_cv_env_WAYLAND_CLIENT_LIBS_value=
+ac_cv_env_WAYLAND_EGL_CFLAGS_set=
+ac_cv_env_WAYLAND_EGL_CFLAGS_value=
+ac_cv_env_WAYLAND_EGL_LIBS_set=
+ac_cv_env_WAYLAND_EGL_LIBS_value=
+ac_cv_env_XKBCOMMON_CFLAGS_set=
+ac_cv_env_XKBCOMMON_CFLAGS_value=
+ac_cv_env_XKBCOMMON_LIBS_set=
+ac_cv_env_XKBCOMMON_LIBS_value=
+ac_cv_env_XKBREGISTRY_CFLAGS_set=
+ac_cv_env_XKBREGISTRY_CFLAGS_value=
+ac_cv_env_XKBREGISTRY_LIBS_set=
+ac_cv_env_XKBREGISTRY_LIBS_value=
+ac_cv_env_XMKMF_set=
+ac_cv_env_XMKMF_value=
+ac_cv_env_XML2_PE_CFLAGS_set=
+ac_cv_env_XML2_PE_CFLAGS_value=
+ac_cv_env_XML2_PE_LIBS_set=
+ac_cv_env_XML2_PE_LIBS_value=
+ac_cv_env_XSLT_PE_CFLAGS_set=
+ac_cv_env_XSLT_PE_CFLAGS_value=
+ac_cv_env_XSLT_PE_LIBS_set=
+ac_cv_env_XSLT_PE_LIBS_value=
+ac_cv_env_ZLIB_PE_CFLAGS_set=
+ac_cv_env_ZLIB_PE_CFLAGS_value=
+ac_cv_env_ZLIB_PE_LIBS_set=
+ac_cv_env_ZLIB_PE_LIBS_value=
+ac_cv_env_build_alias_set=
+ac_cv_env_build_alias_value=
+ac_cv_env_host_alias_set=set
+ac_cv_env_host_alias_value=wasm32-unknown-linux-musl
+ac_cv_env_target_alias_set=
+ac_cv_env_target_alias_value=
+ac_cv_func_SCardEstablishContext=no
+ac_cv_func_clGetPlatformInfo=no
+ac_cv_func_dladdr1=no
+ac_cv_func_dlinfo=yes
+ac_cv_func_epoll_create=yes
+ac_cv_func_epoll_pwait2=no
+ac_cv_func_fstatfs=yes
+ac_cv_func_futimens=yes
+ac_cv_func_futimes=yes
+ac_cv_func_futimesat=yes
+ac_cv_func_getaddrinfo=yes
+ac_cv_func_getattrlist=no
+ac_cv_func_getauxval=yes
+ac_cv_func_getifaddrs=yes
+ac_cv_func_getrandom=yes
+ac_cv_func_gnutls_cipher_init=yes
+ac_cv_func_inotify_add_watch=no
+ac_cv_func_kqueue=no
+ac_cv_func_memfd_create=yes
+ac_cv_func_pipe2=yes
+ac_cv_func_port_create=no
+ac_cv_func_posix_fadvise=yes
+ac_cv_func_posix_fallocate=yes
+ac_cv_func_prctl=yes
+ac_cv_func_process_vm_readv=yes
+ac_cv_func_process_vm_writev=yes
+ac_cv_func_pthread_create=yes
+ac_cv_func_pthread_getthreadid_np=no
+ac_cv_func_sched_getcpu=yes
+ac_cv_func_sched_yield=yes
+ac_cv_func_setproctitle=no
+ac_cv_func_setprogname=no
+ac_cv_func_sigprocmask=yes
+ac_cv_func_sysinfo=yes
+ac_cv_func_tcdrain=yes
+ac_cv_func_thr_kill2=no
+ac_cv_func_wl_display_connect=yes
+ac_cv_func_wl_egl_window_create=yes
+ac_cv_func_xkb_context_new=yes
+ac_cv_have___builtin_popcount=yes
+ac_cv_have___clear_cache=no
+ac_cv_have_res_getservers=no
+ac_cv_have_resolv='none required'
+ac_cv_header_CL_cl_h=no
+ac_cv_header_OpenCL_opencl_h=no
+ac_cv_header_arpa_inet_h=yes
+ac_cv_header_arpa_nameser_h=yes
+ac_cv_header_asm_hwcap_h=no
+ac_cv_header_asm_termbits_h=yes
+ac_cv_header_asm_types_h=yes
+ac_cv_header_asm_user_h=no
+ac_cv_header_bluetooth_bluetooth_h=no
+ac_cv_header_bluetooth_rfcomm_h=no
+ac_cv_header_dev_evdev_input_h=no
+ac_cv_header_elf_h=yes
+ac_cv_header_ft2build_h=yes
+ac_cv_header_gettext_po_h=no
+ac_cv_header_gnutls_gnutls_h=yes
+ac_cv_header_ifaddrs_h=yes
+ac_cv_header_inttypes_h=yes
+ac_cv_header_libprocstat_h=no
+ac_cv_header_link_h=yes
+ac_cv_header_linux_cdrom_h=yes
+ac_cv_header_linux_errqueue_h=yes
+ac_cv_header_linux_filter_h=yes
+ac_cv_header_linux_fs_h=yes
+ac_cv_header_linux_hdreg_h=yes
+ac_cv_header_linux_hidraw_h=yes
+ac_cv_header_linux_input_h=yes
+ac_cv_header_linux_ioctl_h=yes
+ac_cv_header_linux_ipx_h=no
+ac_cv_header_linux_irda_h=no
+ac_cv_header_linux_major_h=yes
+ac_cv_header_linux_memfd_h=yes
+ac_cv_header_linux_ntsync_h=no
+ac_cv_header_linux_param_h=yes
+ac_cv_header_linux_rtnetlink_h=yes
+ac_cv_header_linux_serial_h=yes
+ac_cv_header_linux_types_h=yes
+ac_cv_header_linux_ucdrom_h=no
+ac_cv_header_linux_userfaultfd_h=yes
+ac_cv_header_linux_videodev2_h=yes
+ac_cv_header_linux_wireless_h=yes
+ac_cv_header_lwp_h=no
+ac_cv_header_mach_mach_h=no
+ac_cv_header_mach_o_loader_h=no
+ac_cv_header_machine_cpu_h=no
+ac_cv_header_machine_sysarch_h=no
+ac_cv_header_mntent_h=yes
+ac_cv_header_net_if_arp_h=yes
+ac_cv_header_net_if_dl_h=no
+ac_cv_header_net_if_h=yes
+ac_cv_header_net_if_types_h=no
+ac_cv_header_net_route_h=yes
+ac_cv_header_netdb_h=yes
+ac_cv_header_netinet6_ip6_var_h=no
+ac_cv_header_netinet_icmp6_h=yes
+ac_cv_header_netinet_icmp_var_h=no
+ac_cv_header_netinet_if_ether_h=yes
+ac_cv_header_netinet_in_h=yes
+ac_cv_header_netinet_in_pcb_h=no
+ac_cv_header_netinet_in_systm_h=yes
+ac_cv_header_netinet_ip_h=yes
+ac_cv_header_netinet_ip_icmp_h=yes
+ac_cv_header_netinet_ip_var_h=no
+ac_cv_header_netinet_tcp_fsm_h=no
+ac_cv_header_netinet_tcp_h=yes
+ac_cv_header_netinet_tcp_var_h=no
+ac_cv_header_netinet_udp_h=yes
+ac_cv_header_netinet_udp_var_h=no
+ac_cv_header_netipx_ipx_h=no
+ac_cv_header_port_h=no
+ac_cv_header_pthread_np_h=no
+ac_cv_header_pwd_h=yes
+ac_cv_header_resolv_h=yes
+ac_cv_header_sched_h=yes
+ac_cv_header_scsi_scsi_h=yes
+ac_cv_header_scsi_scsi_ioctl_h=yes
+ac_cv_header_scsi_sg_h=yes
+ac_cv_header_stdint_h=yes
+ac_cv_header_stdio_h=yes
+ac_cv_header_stdlib_h=yes
+ac_cv_header_string_h=yes
+ac_cv_header_strings_h=yes
+ac_cv_header_sys_attr_h=no
+ac_cv_header_sys_auxv_h=yes
+ac_cv_header_sys_cdio_h=no
+ac_cv_header_sys_conf_h=no
+ac_cv_header_sys_epoll_h=yes
+ac_cv_header_sys_event_h=no
+ac_cv_header_sys_extattr_h=no
+ac_cv_header_sys_filio_h=no
+ac_cv_header_sys_inotify_h=yes
+ac_cv_header_sys_ipc_h=yes
+ac_cv_header_sys_link_h=no
+ac_cv_header_sys_mkdev_h=no
+ac_cv_header_sys_modem_h=no
+ac_cv_header_sys_mount_h=yes
+ac_cv_header_sys_mtio_h=yes
+ac_cv_header_sys_param_h=yes
+ac_cv_header_sys_personality_h=yes
+ac_cv_header_sys_prctl_h=yes
+ac_cv_header_sys_ptrace_h=yes
+ac_cv_header_sys_queue_h=no
+ac_cv_header_sys_random_h=yes
+ac_cv_header_sys_resource_h=yes
+ac_cv_header_sys_scsiio_h=no
+ac_cv_header_sys_shm_h=yes
+ac_cv_header_sys_signal_h=yes
+ac_cv_header_sys_socketvar_h=no
+ac_cv_header_sys_sockio_h=no
+ac_cv_header_sys_stat_h=yes
+ac_cv_header_sys_statfs_h=yes
+ac_cv_header_sys_statvfs_h=yes
+ac_cv_header_sys_strtio_h=no
+ac_cv_header_sys_syscall_h=yes
+ac_cv_header_sys_sysctl_h=no
+ac_cv_header_sys_sysinfo_h=yes
+ac_cv_header_sys_sysmacros_h=yes
+ac_cv_header_sys_thr_h=no
+ac_cv_header_sys_times_h=yes
+ac_cv_header_sys_types_h=yes
+ac_cv_header_sys_ucontext_h=yes
+ac_cv_header_sys_uio_h=yes
+ac_cv_header_sys_un_h=yes
+ac_cv_header_sys_user_h=yes
+ac_cv_header_sys_utsname_h=yes
+ac_cv_header_sys_vfs_h=yes
+ac_cv_header_sys_vnode_h=no
+ac_cv_header_sys_xattr_h=yes
+ac_cv_header_syscall_h=yes
+ac_cv_header_unistd_h=yes
+ac_cv_header_utime_h=yes
+ac_cv_header_valgrind_memcheck_h=no
+ac_cv_header_valgrind_valgrind_h=no
+ac_cv_header_wayland_client_h=yes
+ac_cv_header_wayland_egl_h=yes
+ac_cv_header_xkbcommon_xkbregistry_h=yes
+ac_cv_host=wasm32-unknown-linux-musl
+ac_cv_lib_i386_i386_set_ldt=no
+ac_cv_lib_soname_EGL=libEGL.so.1
+ac_cv_lib_soname_freetype=libfreetype.so.6
+ac_cv_lib_soname_gnutls=libgnutls.so.30
+ac_cv_lib_soname_odbc=
+ac_cv_lib_soname_xkbregistry=libxkbregistry.so.0
+ac_cv_member_sg_io_hdr_t_interface_id=yes
+ac_cv_member_siginfo_t_si_fd=yes
+ac_cv_member_struct___res_state__u__ext_nscount6=yes
+ac_cv_member_struct_icmp6stat_icp6s_error=no
+ac_cv_member_struct_icmpstat_icps_error=no
+ac_cv_member_struct_ifreq_ifr_hwaddr=yes
+ac_cv_member_struct_in6_pktinfo_ipi6_addr=yes
+ac_cv_member_struct_ip6stat_ip6s_total=no
+ac_cv_member_struct_ip_stats_ips_total=no
+ac_cv_member_struct_ipstat_ips_total=no
+ac_cv_member_struct_mtget_mt_blkno=yes
+ac_cv_member_struct_mtget_mt_blksiz=no
+ac_cv_member_struct_mtget_mt_gstat=yes
+ac_cv_member_struct_sockaddr_in6_sin6_scope_id=yes
+ac_cv_member_struct_sockaddr_un_sun_len=no
+ac_cv_member_struct_stat___st_birthtim=no
+ac_cv_member_struct_stat___st_birthtime=no
+ac_cv_member_struct_stat_st_atim=yes
+ac_cv_member_struct_stat_st_atimespec=no
+ac_cv_member_struct_stat_st_birthtim=no
+ac_cv_member_struct_stat_st_birthtime=no
+ac_cv_member_struct_stat_st_birthtimespec=no
+ac_cv_member_struct_stat_st_ctim=yes
+ac_cv_member_struct_stat_st_ctimespec=no
+ac_cv_member_struct_stat_st_mtim=yes
+ac_cv_member_struct_stat_st_mtimespec=no
+ac_cv_member_struct_sysinfo_mem_unit=yes
+ac_cv_member_struct_sysinfo_totalram=yes
+ac_cv_member_struct_tcp_stats_tcps_connattempt=no
+ac_cv_member_struct_tcpstat_tcps_connattempt=no
+ac_cv_member_struct_udpstat_udps_ipackets=no
+ac_cv_objext=o
+ac_cv_path_LDD=/usr/bin/ldd
+ac_cv_path_WAYLAND_SCANNER=/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/host/wayland-scanner
+ac_cv_prog_BISON=bison
+ac_cv_prog_CC=/src/wine/wcc
+ac_cv_prog_CPP='/src/wine/wcc -E'
+ac_cv_prog_FLEX=flex
+ac_cv_prog_MSGFMT=msgfmt
+ac_cv_prog_PKG_CONFIG=pkg-config
+ac_cv_prog_ac_ct_CPPBIN=cpp
+ac_cv_prog_ac_ct_LD=ld
+ac_cv_prog_ac_ct_READELF=readelf
+ac_cv_prog_ac_ct_STRIP=strip
+ac_cv_prog_cc_c11=
+ac_cv_prog_cc_c23=no
+ac_cv_prog_cc_g=yes
+ac_cv_prog_cc_stdc=
+ac_cv_prog_cxx_g=yes
+ac_cv_search_clock_gettime='none required'
+ac_cv_search_dlopen='none required'
+ac_cv_sys_largefile_opts='none needed'
+ac_cv_sys_year2038_opts='none needed'
+ac_cv_wl_z_defs=yes
+wine_cv_64bit_compare_swap='none needed'
+wine_cv_have_sched_setaffinity=yes
+wine_cv_linux_gethostbyname_r_6=yes
+wine_cv_msgfmt_contexts=yes
+wine_cv_recent_bison=yes
+wine_cv_recent_flex=yes
+wine_cv_xattr_extra_args=no
+
+## ----------------- ##
+## Output variables. ##
+## ----------------- ##
+
+	dlls/acledit \
+	dlls/aclui \
+	dlls/activeds \
+	dlls/activeds.tlb \
+	dlls/activeds/tests \
+	dlls/actxprxy \
+	dlls/adsldp \
+	dlls/adsldp/tests \
+	dlls/adsldpc \
+	dlls/advapi32 \
+	dlls/advapi32/tests \
+	dlls/advpack \
+	dlls/advpack/tests \
+	dlls/aero.msstyles \
+	dlls/amsi \
+	dlls/amstream \
+	dlls/amstream/tests \
+	dlls/apisetschema \
+	dlls/apphelp \
+	dlls/apphelp/tests \
+	dlls/appwiz.cpl \
+	dlls/appxdeploymentclient \
+	dlls/atl \
+	dlls/atl/tests \
+	dlls/atl100 \
+	dlls/atl100/tests \
+	dlls/atl110 \
+	dlls/atl110/tests \
+	dlls/atl80 \
+	dlls/atl80/tests \
+	dlls/atl90 \
+	dlls/atlthunk \
+	dlls/atlthunk/tests \
+	dlls/atmlib \
+	dlls/authz \
+	dlls/avicap32 \
+	dlls/avifil32 \
+	dlls/avifil32/tests \
+	dlls/avifile.dll16 \
+	dlls/avrt \
+	dlls/bcp47langs \
+	dlls/bcp47langs/tests \
+	dlls/bcrypt \
+	dlls/bcrypt/tests \
+	dlls/bcryptprimitives \
+	dlls/bluetoothapis \
+	dlls/bluetoothapis/tests \
+	dlls/browseui \
+	dlls/browseui/tests \
+	dlls/bthprops.cpl \
+	dlls/cabinet \
+	dlls/cabinet/tests \
+	dlls/capi2032 \
+	dlls/cards \
+	dlls/cdosys \
+	dlls/cfgmgr32 \
+	dlls/cfgmgr32/tests \
+	dlls/chakra \
+	dlls/cldapi \
+	dlls/clusapi \
+	dlls/cng.sys \
+	dlls/colorcnv \
+	dlls/combase \
+	dlls/combase/tests \
+	dlls/comcat \
+	dlls/comcat/tests \
+	dlls/comctl32 \
+	dlls/comctl32/tests \
+	dlls/comctl32_v6 \
+	dlls/comdlg32 \
+	dlls/comdlg32/tests \
+	dlls/coml2 \
+	dlls/comm.drv16 \
+	dlls/commdlg.dll16 \
+	dlls/compobj.dll16 \
+	dlls/compstui \
+	dlls/compstui/tests \
+	dlls/comsvcs \
+	dlls/comsvcs/tests \
+	dlls/concrt140 \
+	dlls/concrt140/tests \
+	dlls/connect \
+	dlls/coremessaging \
+	dlls/coremessaging/tests \
+	dlls/credui \
+	dlls/credui/tests \
+	dlls/crtdll \
+	dlls/crypt32 \
+	dlls/crypt32/tests \
+	dlls/cryptbase \
+	dlls/cryptdlg \
+	dlls/cryptdll \
+	dlls/cryptext \
+	dlls/cryptext/tests \
+	dlls/cryptnet \
+	dlls/cryptnet/tests \
+	dlls/cryptowinrt \
+	dlls/cryptowinrt/tests \
+	dlls/cryptsp \
+	dlls/cryptui \
+	dlls/cryptui/tests \
+	dlls/cryptxml \
+	dlls/cryptxml/tests \
+	dlls/ctapi32 \
+	dlls/ctl3d.dll16 \
+	dlls/ctl3d32 \
+	dlls/ctl3dv2.dll16 \
+	dlls/d2d1 \
+	dlls/d2d1/tests \
+	dlls/d3d10 \
+	dlls/d3d10/tests \
+	dlls/d3d10_1 \
+	dlls/d3d10_1/tests \
+	dlls/d3d10core \
+	dlls/d3d10core/tests \
+	dlls/d3d11 \
+	dlls/d3d11/tests \
+	dlls/d3d12 \
+	dlls/d3d12/tests \
+	dlls/d3d12core \
+	dlls/d3d8 \
+	dlls/d3d8/tests \
+	dlls/d3d8thk \
+	dlls/d3d9 \
+	dlls/d3d9/tests \
+	dlls/d3dcompiler_33 \
+	dlls/d3dcompiler_34 \
+	dlls/d3dcompiler_35 \
+	dlls/d3dcompiler_36 \
+	dlls/d3dcompiler_37 \
+	dlls/d3dcompiler_38 \
+	dlls/d3dcompiler_39 \
+	dlls/d3dcompiler_40 \
+	dlls/d3dcompiler_41 \
+	dlls/d3dcompiler_42 \
+	dlls/d3dcompiler_42/tests \
+	dlls/d3dcompiler_43 \
+	dlls/d3dcompiler_43/tests \
+	dlls/d3dcompiler_46 \
+	dlls/d3dcompiler_46/tests \
+	dlls/d3dcompiler_47 \
+	dlls/d3dcompiler_47/tests \
+	dlls/d3dim \
+	dlls/d3dim700 \
+	dlls/d3drm \
+	dlls/d3drm/tests \
+	dlls/d3dx10_33 \
+	dlls/d3dx10_33/tests \
+	dlls/d3dx10_34 \
+	dlls/d3dx10_34/tests \
+	dlls/d3dx10_35 \
+	dlls/d3dx10_35/tests \
+	dlls/d3dx10_36 \
+	dlls/d3dx10_36/tests \
+	dlls/d3dx10_37 \
+	dlls/d3dx10_37/tests \
+	dlls/d3dx10_38 \
+	dlls/d3dx10_38/tests \
+	dlls/d3dx10_39 \
+	dlls/d3dx10_39/tests \
+	dlls/d3dx10_40 \
+	dlls/d3dx10_40/tests \
+	dlls/d3dx10_41 \
+	dlls/d3dx10_41/tests \
+	dlls/d3dx10_42 \
+	dlls/d3dx10_42/tests \
+	dlls/d3dx10_43 \
+	dlls/d3dx10_43/tests \
+	dlls/d3dx11_42 \
+	dlls/d3dx11_42/tests \
+	dlls/d3dx11_43 \
+	dlls/d3dx11_43/tests \
+	dlls/d3dx9_24 \
+	dlls/d3dx9_25 \
+	dlls/d3dx9_26 \
+	dlls/d3dx9_27 \
+	dlls/d3dx9_28 \
+	dlls/d3dx9_29 \
+	dlls/d3dx9_30 \
+	dlls/d3dx9_31 \
+	dlls/d3dx9_32 \
+	dlls/d3dx9_33 \
+	dlls/d3dx9_34 \
+	dlls/d3dx9_35 \
+	dlls/d3dx9_35/tests \
+	dlls/d3dx9_36 \
+	dlls/d3dx9_36/tests \
+	dlls/d3dx9_37 \
+	dlls/d3dx9_38 \
+	dlls/d3dx9_39 \
+	dlls/d3dx9_40 \
+	dlls/d3dx9_41 \
+	dlls/d3dx9_42 \
+	dlls/d3dx9_42/tests \
+	dlls/d3dx9_43 \
+	dlls/d3dx9_43/tests \
+	dlls/d3dxof \
+	dlls/d3dxof/tests \
+	dlls/dataexchange \
+	dlls/dataexchange/tests \
+	dlls/davclnt \
+	dlls/dbgeng \
+	dlls/dbgeng/tests \
+	dlls/dbghelp \
+	dlls/dbghelp/tests \
+	dlls/dciman32 \
+	dlls/dcomp \
+	dlls/ddeml.dll16 \
+	dlls/ddraw \
+	dlls/ddraw/tests \
+	dlls/ddrawex \
+	dlls/ddrawex/tests \
+	dlls/desk.cpl \
+	dlls/devenum \
+	dlls/devenum/tests \
+	dlls/dhcpcsvc \
+	dlls/dhcpcsvc/tests \
+	dlls/dhcpcsvc6 \
+	dlls/dhtmled.ocx \
+	dlls/diasymreader \
+	dlls/difxapi \
+	dlls/dinput \
+	dlls/dinput/tests \
+	dlls/dinput8 \
+	dlls/directmanipulation \
+	dlls/directmanipulation/tests \
+	dlls/dispdib.dll16 \
+	dlls/dispex \
+	dlls/dispex/tests \
+	dlls/display.drv16 \
+	dlls/dmband \
+	dlls/dmband/tests \
+	dlls/dmcompos \
+	dlls/dmcompos/tests \
+	dlls/dmime \
+	dlls/dmime/tests \
+	dlls/dmloader \
+	dlls/dmloader/tests \
+	dlls/dmscript \
+	dlls/dmscript/tests \
+	dlls/dmstyle \
+	dlls/dmstyle/tests \
+	dlls/dmsynth \
+	dlls/dmsynth/tests \
+	dlls/dmusic \
+	dlls/dmusic/tests \
+	dlls/dmusic32 \
+	dlls/dnsapi \
+	dlls/dnsapi/tests \
+	dlls/dplay \
+	dlls/dplayx \
+	dlls/dplayx/tests \
+	dlls/dpnaddr \
+	dlls/dpnet \
+	dlls/dpnet/tests \
+	dlls/dpnhpast \
+	dlls/dpnhupnp \
+	dlls/dpnlobby \
+	dlls/dpvoice \
+	dlls/dpvoice/tests \
+	dlls/dpwsockx \
+	dlls/drmclien \
+	dlls/dsdmo \
+	dlls/dsdmo/tests \
+	dlls/dsound \
+	dlls/dsound/tests \
+	dlls/dsquery \
+	dlls/dsrole \
+	dlls/dssenh \
+	dlls/dssenh/tests \
+	dlls/dsuiext \
+	dlls/dswave \
+	dlls/dswave/tests \
+	dlls/dwmapi \
+	dlls/dwmapi/tests \
+	dlls/dwrite \
+	dlls/dwrite/tests \
+	dlls/dx8vb \
+	dlls/dxcore \
+	dlls/dxcore/tests \
+	dlls/dxdiagn \
+	dlls/dxdiagn/tests \
+	dlls/dxgi \
+	dlls/dxgi/tests \
+	dlls/dxtrans \
+	dlls/dxva2 \
+	dlls/dxva2/tests \
+	dlls/esent \
+	dlls/evr \
+	dlls/evr/tests \
+	dlls/explorerframe \
+	dlls/explorerframe/tests \
+	dlls/faultrep \
+	dlls/faultrep/tests \
+	dlls/feclient \
+	dlls/fltlib \
+	dlls/fltmgr.sys \
+	dlls/fntcache \
+	dlls/fontsub \
+	dlls/fusion \
+	dlls/fusion/tests \
+	dlls/fwpuclnt \
+	dlls/gameinput \
+	dlls/gameux \
+	dlls/gameux/tests \
+	dlls/gamingtcui \
+	dlls/gdi.exe16 \
+	dlls/gdi32 \
+	dlls/gdi32/tests \
+	dlls/gdiplus \
+	dlls/gdiplus/tests \
+	dlls/geolocation \
+	dlls/geolocation/tests \
+	dlls/gexasio \
+	dlls/glu32 \
+	dlls/glu32/tests \
+	dlls/gphoto2.ds \
+	dlls/gpkcsp \
+	dlls/graphicscapture \
+	dlls/graphicscapture/tests \
+	dlls/hal \
+	dlls/hhctrl.ocx \
+	dlls/hid \
+	dlls/hid/tests \
+	dlls/hidclass.sys \
+	dlls/hidparse.sys \
+	dlls/hlink \
+	dlls/hlink/tests \
+	dlls/hnetcfg \
+	dlls/hnetcfg/tests \
+	dlls/hrtfapo \
+	dlls/http.sys \
+	dlls/httpapi \
+	dlls/httpapi/tests \
+	dlls/hvsimanagementapi \
+	dlls/hvsimanagementapi/tests \
+	dlls/ia2comproxy \
+	dlls/iccvid \
+	dlls/iccvid/tests \
+	dlls/icmp \
+	dlls/icmui \
+	dlls/icmui/tests \
+	dlls/icu \
+	dlls/icu/tests \
+	dlls/icuin \
+	dlls/icuuc \
+	dlls/ieframe \
+	dlls/ieframe/tests \
+	dlls/ieproxy \
+	dlls/iertutil \
+	dlls/iertutil/tests \
+	dlls/ifsmgr.vxd \
+	dlls/imaadp32.acm \
+	dlls/imagehlp \
+	dlls/imagehlp/tests \
+	dlls/imm.dll16 \
+	dlls/imm32 \
+	dlls/imm32/tests \
+	dlls/inetcomm \
+	dlls/inetcomm/tests \
+	dlls/inetcpl.cpl \
+	dlls/inetmib1 \
+	dlls/inetmib1/tests \
+	dlls/infosoft \
+	dlls/infosoft/tests \
+	dlls/initpki \
+	dlls/inkobj \
+	dlls/inseng \
+	dlls/iphlpapi \
+	dlls/iphlpapi/tests \
+	dlls/iprop \
+	dlls/ir50_32 \
+	dlls/ir50_32/tests \
+	dlls/irprops.cpl \
+	dlls/itircl \
+	dlls/itss \
+	dlls/itss/tests \
+	dlls/iyuv_32 \
+	dlls/iyuv_32/tests \
+	dlls/joy.cpl \
+	dlls/jscript \
+	dlls/jscript/tests \
+	dlls/jsproxy \
+	dlls/jsproxy/tests \
+	dlls/kerberos \
+	dlls/kernel32 \
+	dlls/kernel32/tests \
+	dlls/kernelbase \
+	dlls/kernelbase/tests \
+	dlls/keyboard.drv16 \
+	dlls/krnl386.exe16 \
+	dlls/ksecdd.sys \
+	dlls/ksproxy.ax \
+	dlls/ksuser \
+	dlls/ktmw32 \
+	dlls/l3codeca.acm \
+	dlls/l3codecx.ax \
+	dlls/loadperf \
+	dlls/localspl \
+	dlls/localspl/tests \
+	dlls/localui \
+	dlls/localui/tests \
+	dlls/lz32 \
+	dlls/lz32/tests \
+	dlls/lzexpand.dll16 \
+	dlls/magnification \
+	dlls/mapi32 \
+	dlls/mapi32/tests \
+	dlls/mapistub \
+	dlls/mciavi32 \
+	dlls/mcicda \
+	dlls/mciqtz32 \
+	dlls/mciseq \
+	dlls/mciwave \
+	dlls/mf \
+	dlls/mf/tests \
+	dlls/mf3216 \
+	dlls/mfasfsrcsnk \
+	dlls/mferror \
+	dlls/mfh264enc \
+	dlls/mfmediaengine \
+	dlls/mfmediaengine/tests \
+	dlls/mfmp4srcsnk \
+	dlls/mfplat \
+	dlls/mfplat/tests \
+	dlls/mfplay \
+	dlls/mfplay/tests \
+	dlls/mfreadwrite \
+	dlls/mfreadwrite/tests \
+	dlls/mfsrcsnk \
+	dlls/mfsrcsnk/tests \
+	dlls/mgmtapi \
+	dlls/midimap \
+	dlls/mlang \
+	dlls/mlang/tests \
+	dlls/mmcndmgr \
+	dlls/mmcndmgr/tests \
+	dlls/mmdevapi \
+	dlls/mmdevapi/tests \
+	dlls/mmdevldr.vxd \
+	dlls/mmsystem.dll16 \
+	dlls/monodebg.vxd \
+	dlls/mouhid.sys \
+	dlls/mountmgr.sys \
+	dlls/mouse.drv16 \
+	dlls/mp3dmod \
+	dlls/mp3dmod/tests \
+	dlls/mpr \
+	dlls/mpr/tests \
+	dlls/mprapi \
+	dlls/msacm.dll16 \
+	dlls/msacm32 \
+	dlls/msacm32.drv \
+	dlls/msacm32/tests \
+	dlls/msado15 \
+	dlls/msado15/tests \
+	dlls/msadp32.acm \
+	dlls/msasn1 \
+	dlls/msasn1/tests \
+	dlls/msauddecmft \
+	dlls/mscat32 \
+	dlls/mscms \
+	dlls/mscms/tests \
+	dlls/mscoree \
+	dlls/mscoree/tests \
+	dlls/mscorwks \
+	dlls/msctf \
+	dlls/msctf/tests \
+	dlls/msctfmonitor \
+	dlls/msctfp \
+	dlls/msdaps \
+	dlls/msdasql \
+	dlls/msdasql/tests \
+	dlls/msdelta \
+	dlls/msdmo \
+	dlls/msdmo/tests \
+	dlls/msdrm \
+	dlls/msftedit \
+	dlls/msftedit/tests \
+	dlls/msg711.acm \
+	dlls/msgsm32.acm \
+	dlls/mshtml \
+	dlls/mshtml.tlb \
+	dlls/mshtml/tests \
+	dlls/msi \
+	dlls/msi/tests \
+	dlls/msident \
+	dlls/msimg32 \
+	dlls/msimsg \
+	dlls/msimtf \
+	dlls/msisip \
+	dlls/msisys.ocx \
+	dlls/msls31 \
+	dlls/msmpeg2vdec \
+	dlls/msnet32 \
+	dlls/mspatcha \
+	dlls/mspatcha/tests \
+	dlls/msports \
+	dlls/msrle32 \
+	dlls/msrle32/tests \
+	dlls/msscript.ocx \
+	dlls/msscript.ocx/tests \
+	dlls/mssign32 \
+	dlls/mssip32 \
+	dlls/mstask \
+	dlls/mstask/tests \
+	dlls/msttsengine \
+	dlls/msv1_0 \
+	dlls/msvcirt \
+	dlls/msvcirt/tests \
+	dlls/msvcm80 \
+	dlls/msvcm90 \
+	dlls/msvcp100 \
+	dlls/msvcp100/tests \
+	dlls/msvcp110 \
+	dlls/msvcp110/tests \
+	dlls/msvcp120 \
+	dlls/msvcp120/tests \
+	dlls/msvcp120_app \
+	dlls/msvcp140 \
+	dlls/msvcp140/tests \
+	dlls/msvcp140_1 \
+	dlls/msvcp140_1/tests \
+	dlls/msvcp140_2 \
+	dlls/msvcp140_2/tests \
+	dlls/msvcp140_atomic_wait \
+	dlls/msvcp140_atomic_wait/tests \
+	dlls/msvcp140_codecvt_ids \
+	dlls/msvcp60 \
+	dlls/msvcp60/tests \
+	dlls/msvcp70 \
+	dlls/msvcp71 \
+	dlls/msvcp80 \
+	dlls/msvcp90 \
+	dlls/msvcp90/tests \
+	dlls/msvcp_win \
+	dlls/msvcr100 \
+	dlls/msvcr100/tests \
+	dlls/msvcr110 \
+	dlls/msvcr110/tests \
+	dlls/msvcr120 \
+	dlls/msvcr120/tests \
+	dlls/msvcr120_app \
+	dlls/msvcr70 \
+	dlls/msvcr70/tests \
+	dlls/msvcr71 \
+	dlls/msvcr71/tests \
+	dlls/msvcr80 \
+	dlls/msvcr80/tests \
+	dlls/msvcr90 \
+	dlls/msvcr90/tests \
+	dlls/msvcrt \
+	dlls/msvcrt/tests \
+	dlls/msvcrt20 \
+	dlls/msvcrt40 \
+	dlls/msvcrtd \
+	dlls/msvcrtd/tests \
+	dlls/msvdsp \
+	dlls/msvfw32 \
+	dlls/msvfw32/tests \
+	dlls/msvidc32 \
+	dlls/msvideo.dll16 \
+	dlls/msvproc \
+	dlls/mswsock \
+	dlls/msxml \
+	dlls/msxml2 \
+	dlls/msxml3 \
+	dlls/msxml3/tests \
+	dlls/msxml4 \
+	dlls/msxml4/tests \
+	dlls/msxml6 \
+	dlls/msxml6/tests \
+	dlls/mtxdm \
+	dlls/ncrypt \
+	dlls/ncrypt/tests \
+	dlls/nddeapi \
+	dlls/ndfapi \
+	dlls/ndis.sys \
+	dlls/ndis.sys/tests \
+	dlls/netapi32 \
+	dlls/netapi32/tests \
+	dlls/netcfgx \
+	dlls/netcfgx/tests \
+	dlls/netio.sys \
+	dlls/netprofm \
+	dlls/netprofm/tests \
+	dlls/netutils \
+	dlls/newdev \
+	dlls/ninput \
+	dlls/ninput/tests \
+	dlls/normaliz \
+	dlls/npmshtml \
+	dlls/npptools \
+	dlls/nsi \
+	dlls/nsi/tests \
+	dlls/nsiproxy.sys \
+	dlls/ntdll \
+	dlls/ntdll/tests \
+	dlls/ntdsapi \
+	dlls/ntdsapi/tests \
+	dlls/ntoskrnl.exe \
+	dlls/ntoskrnl.exe/tests \
+	dlls/ntprint \
+	dlls/ntprint/tests \
+	dlls/objsel \
+	dlls/odbc32 \
+	dlls/odbc32/tests \
+	dlls/odbcbcp \
+	dlls/odbccp32 \
+	dlls/odbccp32/tests \
+	dlls/odbccu32 \
+	dlls/ole2.dll16 \
+	dlls/ole2conv.dll16 \
+	dlls/ole2disp.dll16 \
+	dlls/ole2nls.dll16 \
+	dlls/ole2prox.dll16 \
+	dlls/ole2thk.dll16 \
+	dlls/ole32 \
+	dlls/ole32/tests \
+	dlls/oleacc \
+	dlls/oleacc/tests \
+	dlls/oleaut32 \
+	dlls/oleaut32/tests \
+	dlls/olecli.dll16 \
+	dlls/olecli32 \
+	dlls/oledb32 \
+	dlls/oledb32/tests \
+	dlls/oledlg \
+	dlls/oledlg/tests \
+	dlls/olepro32 \
+	dlls/olesvr.dll16 \
+	dlls/olesvr32 \
+	dlls/olethk32 \
+	dlls/opcservices \
+	dlls/opcservices/tests \
+	dlls/opencl \
+	dlls/opengl32 \
+	dlls/opengl32/tests \
+	dlls/packager \
+	dlls/packager/tests \
+	dlls/pdh \
+	dlls/pdh/tests \
+	dlls/photometadatahandler \
+	dlls/pidgen \
+	dlls/powrprof \
+	dlls/printui \
+	dlls/prntvpt \
+	dlls/prntvpt/tests \
+	dlls/profapi \
+	dlls/propsys \
+	dlls/propsys/tests \
+	dlls/psapi \
+	dlls/psapi/tests \
+	dlls/pstorec \
+	dlls/pstorec/tests \
+	dlls/pwrshplugin \
+	dlls/qasf \
+	dlls/qasf/tests \
+	dlls/qcap \
+	dlls/qcap/tests \
+	dlls/qdvd \
+	dlls/qdvd/tests \
+	dlls/qedit \
+	dlls/qedit/tests \
+	dlls/qmgr \
+	dlls/qmgr/tests \
+	dlls/qmgrprxy \
+	dlls/quartz \
+	dlls/quartz/tests \
+	dlls/query \
+	dlls/qwave \
+	dlls/qwave/tests \
+	dlls/rasapi16.dll16 \
+	dlls/rasapi32 \
+	dlls/rasapi32/tests \
+	dlls/rasdlg \
+	dlls/regapi \
+	dlls/resampledmo \
+	dlls/resutils \
+	dlls/riched20 \
+	dlls/riched20/tests \
+	dlls/riched32 \
+	dlls/riched32/tests \
+	dlls/rometadata \
+	dlls/rometadata/tests \
+	dlls/rpcrt4 \
+	dlls/rpcrt4/tests \
+	dlls/rsabase \
+	dlls/rsaenh \
+	dlls/rsaenh/tests \
+	dlls/rstrtmgr \
+	dlls/rtscom \
+	dlls/rtutils \
+	dlls/rtworkq \
+	dlls/rtworkq/tests \
+	dlls/samlib \
+	dlls/sane.ds \
+	dlls/sapi \
+	dlls/sapi/tests \
+	dlls/sas \
+	dlls/scarddlg \
+	dlls/scardsvr \
+	dlls/sccbase \
+	dlls/schannel \
+	dlls/schannel/tests \
+	dlls/schedsvc \
+	dlls/schedsvc/tests \
+	dlls/scrobj \
+	dlls/scrobj/tests \
+	dlls/scrrun \
+	dlls/scrrun/tests \
+	dlls/scsiport.sys \
+	dlls/sechost \
+	dlls/secur32 \
+	dlls/secur32/tests \
+	dlls/security \
+	dlls/sensapi \
+	dlls/serialui \
+	dlls/serialui/tests \
+	dlls/setupapi \
+	dlls/setupapi/tests \
+	dlls/setupx.dll16 \
+	dlls/sfc \
+	dlls/sfc_os \
+	dlls/shcore \
+	dlls/shcore/tests \
+	dlls/shdoclc \
+	dlls/shdocvw \
+	dlls/shdocvw/tests \
+	dlls/shell.dll16 \
+	dlls/shell32 \
+	dlls/shell32/tests \
+	dlls/shfolder \
+	dlls/shlwapi \
+	dlls/shlwapi/tests \
+	dlls/slbcsp \
+	dlls/slc \
+	dlls/slc/tests \
+	dlls/snmpapi \
+	dlls/snmpapi/tests \
+	dlls/softpub \
+	dlls/sound.drv16 \
+	dlls/spoolss \
+	dlls/spoolss/tests \
+	dlls/sppc \
+	dlls/srclient \
+	dlls/srvcli \
+	dlls/srvsvc \
+	dlls/sspicli \
+	dlls/stdole2.tlb \
+	dlls/stdole32.tlb \
+	dlls/sti \
+	dlls/sti/tests \
+	dlls/storage.dll16 \
+	dlls/stress.dll16 \
+	dlls/strmdll \
+	dlls/svrapi \
+	dlls/sxs \
+	dlls/sxs/tests \
+	dlls/system.drv16 \
+	dlls/t2embed \
+	dlls/t2embed/tests \
+	dlls/tapi32 \
+	dlls/tapi32/tests \
+	dlls/taskschd \
+	dlls/taskschd/tests \
+	dlls/tbs \
+	dlls/tdh \
+	dlls/tdh/tests \
+	dlls/tdi.sys \
+	dlls/threadpoolwinrt \
+	dlls/threadpoolwinrt/tests \
+	dlls/thumbcache \
+	dlls/thumbcache/tests \
+	dlls/tiptsf \
+	dlls/toolhelp.dll16 \
+	dlls/traffic \
+	dlls/twain.dll16 \
+	dlls/twain_32 \
+	dlls/twain_32/tests \
+	dlls/twaindsm \
+	dlls/twinapi.appcore \
+	dlls/twinapi.appcore/tests \
+	dlls/typelib.dll16 \
+	dlls/tzres \
+	dlls/ucrtbase \
+	dlls/ucrtbase/tests \
+	dlls/uianimation \
+	dlls/uianimation/tests \
+	dlls/uiautomationcore \
+	dlls/uiautomationcore/tests \
+	dlls/uiribbon \
+	dlls/unicows \
+	dlls/updspapi \
+	dlls/url \
+	dlls/urlmon \
+	dlls/urlmon/tests \
+	dlls/usbd.sys \
+	dlls/user.exe16 \
+	dlls/user32 \
+	dlls/user32/tests \
+	dlls/userenv \
+	dlls/userenv/tests \
+	dlls/usp10 \
+	dlls/usp10/tests \
+	dlls/utildll \
+	dlls/uxtheme \
+	dlls/uxtheme/tests \
+	dlls/vbscript \
+	dlls/vbscript/tests \
+	dlls/vccorlib140 \
+	dlls/vccorlib140/tests \
+	dlls/vcomp \
+	dlls/vcomp/tests \
+	dlls/vcomp100 \
+	dlls/vcomp110 \
+	dlls/vcomp110/tests \
+	dlls/vcomp120 \
+	dlls/vcomp140 \
+	dlls/vcomp90 \
+	dlls/vcruntime140 \
+	dlls/vcruntime140_1 \
+	dlls/vdhcp.vxd \
+	dlls/vdmdbg \
+	dlls/ver.dll16 \
+	dlls/version \
+	dlls/version/tests \
+	dlls/vga \
+	dlls/vidreszr \
+	dlls/virtdisk \
+	dlls/virtdisk/tests \
+	dlls/vmm.vxd \
+	dlls/vnbt.vxd \
+	dlls/vnetbios.vxd \
+	dlls/vssapi \
+	dlls/vtdapi.vxd \
+	dlls/vulkan-1 \
+	dlls/vulkan-1/tests \
+	dlls/vwin32.vxd \
+	dlls/w32skrnl \
+	dlls/w32sys.dll16 \
+	dlls/wbemdisp \
+	dlls/wbemdisp/tests \
+	dlls/wbemprox \
+	dlls/wbemprox/tests \
+	dlls/wdscore \
+	dlls/webservices \
+	dlls/webservices/tests \
+	dlls/websocket \
+	dlls/wer \
+	dlls/wer/tests \
+	dlls/wevtapi \
+	dlls/wevtapi/tests \
+	dlls/wevtsvc \
+	dlls/wiaservc \
+	dlls/wiaservc/tests \
+	dlls/wimgapi \
+	dlls/win32s16.dll16 \
+	dlls/win32u \
+	dlls/win32u/tests \
+	dlls/win87em.dll16 \
+	dlls/winaspi.dll16 \
+	dlls/winbio \
+	dlls/winbrand \
+	dlls/windebug.dll16 \
+	dlls/windows.applicationmodel \
+	dlls/windows.applicationmodel/tests \
+	dlls/windows.devices.bluetooth \
+	dlls/windows.devices.bluetooth/tests \
+	dlls/windows.devices.enumeration \
+	dlls/windows.devices.enumeration/tests \
+	dlls/windows.devices.radios \
+	dlls/windows.devices.radios/tests \
+	dlls/windows.devices.usb \
+	dlls/windows.devices.usb/tests \
+	dlls/windows.gaming.input \
+	dlls/windows.gaming.input/tests \
+	dlls/windows.gaming.ui.gamebar \
+	dlls/windows.gaming.ui.gamebar/tests \
+	dlls/windows.globalization \
+	dlls/windows.globalization/tests \
+	dlls/windows.graphics \
+	dlls/windows.graphics/tests \
+	dlls/windows.media \
+	dlls/windows.media.devices \
+	dlls/windows.media.devices/tests \
+	dlls/windows.media.mediacontrol \
+	dlls/windows.media.mediacontrol/tests \
+	dlls/windows.media.playback.backgroundmediaplayer \
+	dlls/windows.media.playback.backgroundmediaplayer/tests \
+	dlls/windows.media.playback.mediaplayer \
+	dlls/windows.media.playback.mediaplayer/tests \
+	dlls/windows.media.speech \
+	dlls/windows.media.speech/tests \
+	dlls/windows.media/tests \
+	dlls/windows.networking \
+	dlls/windows.networking.connectivity \
+	dlls/windows.networking.connectivity/tests \
+	dlls/windows.networking.hostname \
+	dlls/windows.networking.hostname/tests \
+	dlls/windows.perception.stub \
+	dlls/windows.perception.stub/tests \
+	dlls/windows.security.authentication.onlineid \
+	dlls/windows.security.authentication.onlineid/tests \
+	dlls/windows.security.credentials.ui.userconsentverifier \
+	dlls/windows.security.credentials.ui.userconsentverifier/tests \
+	dlls/windows.storage \
+	dlls/windows.storage.applicationdata \
+	dlls/windows.storage.applicationdata/tests \
+	dlls/windows.storage/tests \
+	dlls/windows.system.profile.systemid \
+	dlls/windows.system.profile.systemid/tests \
+	dlls/windows.system.profile.systemmanufacturers \
+	dlls/windows.system.profile.systemmanufacturers/tests \
+	dlls/windows.ui \
+	dlls/windows.ui.core.textinput \
+	dlls/windows.ui.core.textinput/tests \
+	dlls/windows.ui.xaml \
+	dlls/windows.ui.xaml/tests \
+	dlls/windows.ui/tests \
+	dlls/windows.web \
+	dlls/windows.web/tests \
+	dlls/windowscodecs \
+	dlls/windowscodecs/tests \
+	dlls/windowscodecsext \
+	dlls/windowscodecsext/tests \
+	dlls/winealsa.drv \
+	dlls/wineandroid.drv \
+	dlls/winebth.sys \
+	dlls/winebus.sys \
+	dlls/winecoreaudio.drv \
+	dlls/wined3d \
+	dlls/winedmo \
+	dlls/winegstreamer \
+	dlls/winehid.sys \
+	dlls/winemac.drv \
+	dlls/winemapi \
+	dlls/wineoss.drv \
+	dlls/wineps.drv \
+	dlls/wineps16.drv16 \
+	dlls/winepulse.drv \
+	dlls/wineusb.sys \
+	dlls/winevulkan \
+	dlls/winewayland.drv \
+	dlls/winex11.drv \
+	dlls/winexinput.sys \
+	dlls/wing.dll16 \
+	dlls/wing32 \
+	dlls/wing32/tests \
+	dlls/winhttp \
+	dlls/winhttp/tests \
+	dlls/wininet \
+	dlls/wininet/tests \
+	dlls/winmm \
+	dlls/winmm/tests \
+	dlls/winnls.dll16 \
+	dlls/winnls32 \
+	dlls/winprint \
+	dlls/winscard \
+	dlls/winscard/tests \
+	dlls/winsock.dll16 \
+	dlls/winspool.drv \
+	dlls/winspool.drv/tests \
+	dlls/winsqlite3 \
+	dlls/winsqlite3/tests \
+	dlls/winsta \
+	dlls/wintab.dll16 \
+	dlls/wintab32 \
+	dlls/wintab32/tests \
+	dlls/wintrust \
+	dlls/wintrust/tests \
+	dlls/wintypes \
+	dlls/wintypes/tests \
+	dlls/winusb \
+	dlls/wkscli \
+	dlls/wlanapi \
+	dlls/wlanapi/tests \
+	dlls/wlanui \
+	dlls/wldap32 \
+	dlls/wldap32/tests \
+	dlls/wldp \
+	dlls/wldp/tests \
+	dlls/wmadmod \
+	dlls/wmasf \
+	dlls/wmi \
+	dlls/wmilib.sys \
+	dlls/wminet_utils \
+	dlls/wmiutils \
+	dlls/wmiutils/tests \
+	dlls/wmp \
+	dlls/wmp/tests \
+	dlls/wmphoto \
+	dlls/wmvcore \
+	dlls/wmvcore/tests \
+	dlls/wmvdecod \
+	dlls/wnaspi32 \
+	dlls/wofutil \
+	dlls/wow32 \
+	dlls/wow64 \
+	dlls/wow64cpu \
+	dlls/wow64win \
+	dlls/wpc \
+	dlls/wpc/tests \
+	dlls/wpcap \
+	dlls/wpcap/tests \
+	dlls/ws2_32 \
+	dlls/ws2_32/tests \
+	dlls/wsdapi \
+	dlls/wsdapi/tests \
+	dlls/wshom.ocx \
+	dlls/wshom.ocx/tests \
+	dlls/wsnmp32 \
+	dlls/wsnmp32/tests \
+	dlls/wsock32 \
+	dlls/wtsapi32 \
+	dlls/wtsapi32/tests \
+	dlls/wuapi \
+	dlls/wuaueng \
+	dlls/x3daudio1_0 \
+	dlls/x3daudio1_1 \
+	dlls/x3daudio1_2 \
+	dlls/x3daudio1_3 \
+	dlls/x3daudio1_4 \
+	dlls/x3daudio1_5 \
+	dlls/x3daudio1_6 \
+	dlls/x3daudio1_7 \
+	dlls/xactengine2_0 \
+	dlls/xactengine2_4 \
+	dlls/xactengine2_7 \
+	dlls/xactengine2_9 \
+	dlls/xactengine3_0 \
+	dlls/xactengine3_1 \
+	dlls/xactengine3_2 \
+	dlls/xactengine3_3 \
+	dlls/xactengine3_4 \
+	dlls/xactengine3_5 \
+	dlls/xactengine3_6 \
+	dlls/xactengine3_7 \
+	dlls/xactengine3_7/tests \
+	dlls/xapofx1_1 \
+	dlls/xapofx1_2 \
+	dlls/xapofx1_3 \
+	dlls/xapofx1_4 \
+	dlls/xapofx1_5 \
+	dlls/xaudio2_0 \
+	dlls/xaudio2_1 \
+	dlls/xaudio2_2 \
+	dlls/xaudio2_3 \
+	dlls/xaudio2_4 \
+	dlls/xaudio2_5 \
+	dlls/xaudio2_6 \
+	dlls/xaudio2_7 \
+	dlls/xaudio2_7/tests \
+	dlls/xaudio2_8 \
+	dlls/xaudio2_8/tests \
+	dlls/xaudio2_9 \
+	dlls/xinput1_1 \
+	dlls/xinput1_2 \
+	dlls/xinput1_3 \
+	dlls/xinput1_3/tests \
+	dlls/xinput1_4 \
+	dlls/xinput9_1_0 \
+	dlls/xinputuap \
+	dlls/xmllite \
+	dlls/xmllite/tests \
+	dlls/xolehlp \
+	dlls/xpsprint \
+	dlls/xpssvcs \
+	dlls/xtajit64 \
+	fonts \
+	include \
+	libs/adsiid \
+	libs/c++ \
+	libs/c++abi \
+	libs/capstone \
+	libs/compiler-rt \
+	libs/dmoguids \
+	libs/dxerr8 \
+	libs/dxerr9 \
+	libs/dxguid \
+	libs/faudio \
+	libs/ffmpeg \
+	libs/fluidsynth \
+	libs/gexrt \
+	libs/gsm \
+	libs/icucommon \
+	libs/icui18n \
+	libs/jpeg \
+	libs/jxr \
+	libs/lcms2 \
+	libs/ldap \
+	libs/mfuuid \
+	libs/mpg123 \
+	libs/musl \
+	libs/png \
+	libs/sqlite3 \
+	libs/strmbase \
+	libs/strmiids \
+	libs/strsafe \
+	libs/symcrypt \
+	libs/tiff \
+	libs/unwind \
+	libs/uuid \
+	libs/vkd3d \
+	libs/wbemuuid \
+	libs/winecrt0 \
+	libs/wmcodecdspuuid \
+	libs/xml2 \
+	libs/xslt \
+	libs/zlib \
+	loader \
+	nls \
+	po \
+	programs/arp \
+	programs/aspnet_regiis \
+	programs/attrib \
+	programs/cabarc \
+	programs/cacls \
+	programs/certutil \
+	programs/chcp.com \
+	programs/clock \
+	programs/cmd \
+	programs/cmd/tests \
+	programs/conhost \
+	programs/conhost/tests \
+	programs/control \
+	programs/cscript \
+	programs/dism \
+	programs/dllhost \
+	programs/dplaysvr \
+	programs/dpnsvr \
+	programs/dpvsetup \
+	programs/dxdiag \
+	programs/eject \
+	programs/expand \
+	programs/explorer \
+	programs/explorer/tests \
+	programs/extrac32 \
+	programs/fc \
+	programs/fc/tests \
+	programs/find \
+	programs/find/tests \
+	programs/findstr \
+	programs/findstr/tests \
+	programs/fsutil \
+	programs/fsutil/tests \
+	programs/hh \
+	programs/hostname \
+	programs/icacls \
+	programs/icinfo \
+	programs/iexplore \
+	programs/ipconfig \
+	programs/klist \
+	programs/lodctr \
+	programs/makecab \
+	programs/mofcomp \
+	programs/mshta \
+	programs/msidb \
+	programs/msiexec \
+	programs/msinfo32 \
+	programs/net \
+	programs/net/tests \
+	programs/netsh \
+	programs/netstat \
+	programs/ngen \
+	programs/notepad \
+	programs/odbcad32 \
+	programs/oleview \
+	programs/ping \
+	programs/plugplay \
+	programs/pnputil \
+	programs/powershell \
+	programs/presentationfontcache \
+	programs/progman \
+	programs/reg \
+	programs/reg/tests \
+	programs/regasm \
+	programs/regedit \
+	programs/regedit/tests \
+	programs/regini \
+	programs/regsvcs \
+	programs/regsvr32 \
+	programs/robocopy \
+	programs/rpcss \
+	programs/runas \
+	programs/rundll.exe16 \
+	programs/rundll32 \
+	programs/sc \
+	programs/sc/tests \
+	programs/schtasks \
+	programs/schtasks/tests \
+	programs/sdbinst \
+	programs/secedit \
+	programs/servicemodelreg \
+	programs/services \
+	programs/services/tests \
+	programs/setx \
+	programs/shutdown \
+	programs/sort \
+	programs/spoolsv \
+	programs/start \
+	programs/subst \
+	programs/svchost \
+	programs/systeminfo \
+	programs/taskkill \
+	programs/tasklist \
+	programs/tasklist/tests \
+	programs/taskmgr \
+	programs/termsv \
+	programs/timeout \
+	programs/timeout/tests \
+	programs/uninstaller \
+	programs/unlodctr \
+	programs/view \
+	programs/wevtutil \
+	programs/where \
+	programs/whoami \
+	programs/wineboot \
+	programs/winebrowser \
+	programs/winecfg \
+	programs/wineconsole \
+	programs/winedbg \
+	programs/winedevice \
+	programs/winefile \
+	programs/winemenubuilder \
+	programs/winemine \
+	programs/winemsibuilder \
+	programs/winepath \
+	programs/winetest \
+	programs/winevdm \
+	programs/winhelp.exe16 \
+	programs/winhlp32 \
+	programs/winmgmt \
+	programs/winoldap.mod16 \
+	programs/winver \
+	programs/wmic \
+	programs/wmplayer \
+	programs/wordpad \
+	programs/write \
+	programs/wscript \
+	programs/wscript/tests \
+	programs/wuauserv \
+	programs/wusa \
+	programs/xcopy \
+	programs/xcopy/tests \
+	server \
+	tools/wine'
+ALSA_CFLAGS=''
+ALSA_LIBS=''
+ANDROID_HOME=''
+APPKIT_LIBS=''
+APPLICATIONSERVICES_LIBS=''
+BISON='bison'
+CAPI20_CFLAGS=''
+CAPI20_LIBS=''
+CAPSTONE_PE_CFLAGS='-I$(top_srcdir)/libs/capstone/include'
+CAPSTONE_PE_LIBS='capstone'
+CC='/src/wine/wcc'
+CFLAGS='-g -O2'
+CONFIGURE_TARGETS=' TAGS tags config.log'
+CONVERT=''
+COREAUDIO_LIBS=''
+COREFOUNDATION_LIBS=''
+CORESERVICES_LIBS=''
+CORETEXT_LIBS=''
+CPP='/src/wine/wcc -E'
+CPPBIN='cpp'
+CPPFLAGS=''
+CUPS_CFLAGS=''
+CUPS_LIBS=''
+CXX='/src/wine/wcc++'
+CXXABI_PE_CFLAGS='-I$(top_srcdir)/libs/c++abi/include'
+CXXABI_PE_LIBS='c++abi $(UNWIND_PE_LIBS) c++'
+CXXFLAGS='-g -O2'
+CXX_PE_CFLAGS=''
+CXX_PE_LIBS='c++ $(CXXABI_PE_LIBS) msvcp140 vcruntime140'
+DBUS_CFLAGS=''
+DBUS_LIBS=''
+DEFS='-DHAVE_CONFIG_H'
+DISABLED_SUBDIRS=' dlls/activeds/tests dlls/adsldp/tests dlls/advapi32/tests dlls/advpack/tests dlls/amstream/tests dlls/apphelp/tests dlls/atl/tests dlls/atl100/tests dlls/atl110/tests dlls/atl80/tests dlls/atlthunk/tests dlls/avifil32/tests dlls/avifile.dll16 dlls/bcp47langs/tests dlls/bcrypt/tests dlls/bluetoothapis/tests dlls/browseui/tests dlls/cabinet/tests dlls/capi2032 dlls/cfgmgr32/tests dlls/combase/tests dlls/comcat/tests dlls/comctl32/tests dlls/comdlg32/tests dlls/comm.drv16 dlls/commdlg.dll16 dlls/compobj.dll16 dlls/compstui/tests dlls/comsvcs/tests dlls/concrt140/tests dlls/coremessaging/tests dlls/credui/tests dlls/crypt32/tests dlls/cryptext/tests dlls/cryptnet/tests dlls/cryptowinrt/tests dlls/cryptui/tests dlls/cryptxml/tests dlls/ctl3d.dll16 dlls/ctl3dv2.dll16 dlls/d2d1/tests dlls/d3d10/tests dlls/d3d10_1/tests dlls/d3d10core/tests dlls/d3d11/tests dlls/d3d12/tests dlls/d3d8/tests dlls/d3d9/tests dlls/d3dcompiler_42/tests dlls/d3dcompiler_43/tests dlls/d3dcompiler_46/tests dlls/d3dcompiler_47/tests dlls/d3drm/tests dlls/d3dx10_33/tests dlls/d3dx10_34/tests dlls/d3dx10_35/tests dlls/d3dx10_36/tests dlls/d3dx10_37/tests dlls/d3dx10_38/tests dlls/d3dx10_39/tests dlls/d3dx10_40/tests dlls/d3dx10_41/tests dlls/d3dx10_42/tests dlls/d3dx10_43/tests dlls/d3dx11_42/tests dlls/d3dx11_43/tests dlls/d3dx9_35/tests dlls/d3dx9_36/tests dlls/d3dx9_42/tests dlls/d3dx9_43/tests dlls/d3dxof/tests dlls/dataexchange/tests dlls/dbgeng/tests dlls/dbghelp/tests dlls/ddeml.dll16 dlls/ddraw/tests dlls/ddrawex/tests dlls/devenum/tests dlls/dhcpcsvc/tests dlls/dinput/tests dlls/directmanipulation/tests dlls/dispdib.dll16 dlls/dispex/tests dlls/display.drv16 dlls/dmband/tests dlls/dmcompos/tests dlls/dmime/tests dlls/dmloader/tests dlls/dmscript/tests dlls/dmstyle/tests dlls/dmsynth/tests dlls/dmusic/tests dlls/dnsapi/tests dlls/dplayx/tests dlls/dpnet/tests dlls/dpvoice/tests dlls/dsdmo/tests dlls/dsound/tests dlls/dssenh/tests dlls/dswave/tests dlls/dwmapi/tests dlls/dwrite/tests dlls/dxcore/tests dlls/dxdiagn/tests dlls/dxgi/tests dlls/dxva2/tests dlls/evr/tests dlls/explorerframe/tests dlls/faultrep/tests dlls/fusion/tests dlls/gameux/tests dlls/gdi.exe16 dlls/gdi32/tests dlls/gdiplus/tests dlls/geolocation/tests dlls/glu32/tests dlls/gphoto2.ds dlls/graphicscapture/tests dlls/hid/tests dlls/hlink/tests dlls/hnetcfg/tests dlls/httpapi/tests dlls/hvsimanagementapi/tests dlls/iccvid/tests dlls/icmui/tests dlls/icu/tests dlls/ieframe/tests dlls/iertutil/tests dlls/ifsmgr.vxd dlls/imagehlp/tests dlls/imm.dll16 dlls/imm32/tests dlls/inetcomm/tests dlls/inetmib1/tests dlls/infosoft/tests dlls/iphlpapi/tests dlls/ir50_32/tests dlls/itss/tests dlls/iyuv_32/tests dlls/jscript/tests dlls/jsproxy/tests dlls/kernel32/tests dlls/kernelbase/tests dlls/keyboard.drv16 dlls/krnl386.exe16 dlls/localspl/tests dlls/localui/tests dlls/lz32/tests dlls/lzexpand.dll16 dlls/mapi32/tests dlls/mf/tests dlls/mfmediaengine/tests dlls/mfplat/tests dlls/mfplay/tests dlls/mfreadwrite/tests dlls/mfsrcsnk/tests dlls/mlang/tests dlls/mmcndmgr/tests dlls/mmdevapi/tests dlls/mmdevldr.vxd dlls/mmsystem.dll16 dlls/monodebg.vxd dlls/mouse.drv16 dlls/mp3dmod/tests dlls/mpr/tests dlls/msacm.dll16 dlls/msacm32/tests dlls/msado15/tests dlls/msasn1/tests dlls/mscms/tests dlls/mscoree/tests dlls/msctf/tests dlls/msdasql/tests dlls/msdmo/tests dlls/msftedit/tests dlls/mshtml/tests dlls/msi/tests dlls/mspatcha/tests dlls/msrle32/tests dlls/msscript.ocx/tests dlls/mstask/tests dlls/msvcirt/tests dlls/msvcp100/tests dlls/msvcp110/tests dlls/msvcp120/tests dlls/msvcp140/tests dlls/msvcp140_1/tests dlls/msvcp140_2/tests dlls/msvcp140_atomic_wait/tests dlls/msvcp60/tests dlls/msvcp90/tests dlls/msvcr100/tests dlls/msvcr110/tests dlls/msvcr120/tests dlls/msvcr70/tests dlls/msvcr71/tests dlls/msvcr80/tests dlls/msvcr90/tests dlls/msvcrt/tests dlls/msvcrtd/tests dlls/msvfw32/tests dlls/msvideo.dll16 dlls/msxml3/tests dlls/msxml4/tests dlls/msxml6/tests dlls/ncrypt/tests dlls/ndis.sys/tests dlls/netapi32/tests dlls/netcfgx/tests dlls/netprofm/tests dlls/ninput/tests dlls/nsi/tests dlls/ntdll/tests dlls/ntdsapi/tests dlls/ntoskrnl.exe/tests dlls/ntprint/tests dlls/odbc32/tests dlls/odbccp32/tests dlls/ole2.dll16 dlls/ole2conv.dll16 dlls/ole2disp.dll16 dlls/ole2nls.dll16 dlls/ole2prox.dll16 dlls/ole2thk.dll16 dlls/ole32/tests dlls/oleacc/tests dlls/oleaut32/tests dlls/olecli.dll16 dlls/oledb32/tests dlls/oledlg/tests dlls/olesvr.dll16 dlls/opcservices/tests dlls/opencl dlls/opengl32/tests dlls/packager/tests dlls/pdh/tests dlls/prntvpt/tests dlls/propsys/tests dlls/psapi/tests dlls/pstorec/tests dlls/qasf/tests dlls/qcap/tests dlls/qdvd/tests dlls/qedit/tests dlls/qmgr/tests dlls/quartz/tests dlls/qwave/tests dlls/rasapi16.dll16 dlls/rasapi32/tests dlls/riched20/tests dlls/riched32/tests dlls/rometadata/tests dlls/rpcrt4/tests dlls/rsaenh/tests dlls/rtworkq/tests dlls/sane.ds dlls/sapi/tests dlls/schannel/tests dlls/schedsvc/tests dlls/scrobj/tests dlls/scrrun/tests dlls/secur32/tests dlls/serialui/tests dlls/setupapi/tests dlls/setupx.dll16 dlls/shcore/tests dlls/shdocvw/tests dlls/shell.dll16 dlls/shell32/tests dlls/shlwapi/tests dlls/slc/tests dlls/snmpapi/tests dlls/sound.drv16 dlls/spoolss/tests dlls/sti/tests dlls/storage.dll16 dlls/stress.dll16 dlls/sxs/tests dlls/system.drv16 dlls/t2embed/tests dlls/tapi32/tests dlls/taskschd/tests dlls/tdh/tests dlls/threadpoolwinrt/tests dlls/thumbcache/tests dlls/toolhelp.dll16 dlls/twain.dll16 dlls/twain_32/tests dlls/twinapi.appcore/tests dlls/typelib.dll16 dlls/ucrtbase/tests dlls/uianimation/tests dlls/uiautomationcore/tests dlls/urlmon/tests dlls/user.exe16 dlls/user32/tests dlls/userenv/tests dlls/usp10/tests dlls/uxtheme/tests dlls/vbscript/tests dlls/vccorlib140/tests dlls/vcomp/tests dlls/vcomp110/tests dlls/vcruntime140_1 dlls/vdhcp.vxd dlls/ver.dll16 dlls/version/tests dlls/virtdisk/tests dlls/vmm.vxd dlls/vnbt.vxd dlls/vnetbios.vxd dlls/vtdapi.vxd dlls/vulkan-1/tests dlls/vwin32.vxd dlls/w32skrnl dlls/w32sys.dll16 dlls/wbemdisp/tests dlls/wbemprox/tests dlls/webservices/tests dlls/wer/tests dlls/wevtapi/tests dlls/wiaservc/tests dlls/win32s16.dll16 dlls/win32u/tests dlls/win87em.dll16 dlls/winaspi.dll16 dlls/windebug.dll16 dlls/windows.applicationmodel/tests dlls/windows.devices.bluetooth/tests dlls/windows.devices.enumeration/tests dlls/windows.devices.radios/tests dlls/windows.devices.usb/tests dlls/windows.gaming.input/tests dlls/windows.gaming.ui.gamebar/tests dlls/windows.globalization/tests dlls/windows.graphics/tests dlls/windows.media.devices/tests dlls/windows.media.mediacontrol/tests dlls/windows.media.playback.backgroundmediaplayer/tests dlls/windows.media.playback.mediaplayer/tests dlls/windows.media.speech/tests dlls/windows.media/tests dlls/windows.networking.connectivity/tests dlls/windows.networking.hostname/tests dlls/windows.perception.stub/tests dlls/windows.security.authentication.onlineid/tests dlls/windows.security.credentials.ui.userconsentverifier/tests dlls/windows.storage.applicationdata/tests dlls/windows.storage/tests dlls/windows.system.profile.systemid/tests dlls/windows.system.profile.systemmanufacturers/tests dlls/windows.ui.core.textinput/tests dlls/windows.ui.xaml/tests dlls/windows.ui/tests dlls/windows.web/tests dlls/windowscodecs/tests dlls/windowscodecsext/tests dlls/winealsa.drv dlls/wineandroid.drv dlls/winecoreaudio.drv dlls/winegstreamer dlls/winemac.drv dlls/wineoss.drv dlls/wineps16.drv16 dlls/winepulse.drv dlls/wineusb.sys dlls/winex11.drv dlls/wing.dll16 dlls/wing32/tests dlls/winhttp/tests dlls/wininet/tests dlls/winmm/tests dlls/winnls.dll16 dlls/winscard/tests dlls/winsock.dll16 dlls/winspool.drv/tests dlls/winsqlite3/tests dlls/wintab.dll16 dlls/wintab32/tests dlls/wintrust/tests dlls/wintypes/tests dlls/wlanapi/tests dlls/wldap32/tests dlls/wldp/tests dlls/wmiutils/tests dlls/wmp/tests dlls/wmvcore/tests dlls/wow32 dlls/wow64 dlls/wow64cpu dlls/wow64win dlls/wpc/tests dlls/wpcap dlls/wpcap/tests dlls/ws2_32/tests dlls/wsdapi/tests dlls/wshom.ocx/tests dlls/wsnmp32/tests dlls/wtsapi32/tests dlls/xactengine3_7/tests dlls/xaudio2_7/tests dlls/xaudio2_8/tests dlls/xinput1_3/tests dlls/xmllite/tests dlls/xtajit64 libs/compiler-rt libs/unwind programs/cmd/tests programs/conhost/tests programs/explorer/tests programs/fc/tests programs/find/tests programs/findstr/tests programs/fsutil/tests programs/net/tests programs/reg/tests programs/regedit/tests programs/rundll.exe16 programs/sc/tests programs/schtasks/tests programs/services/tests programs/tasklist/tests programs/timeout/tests programs/winetest programs/winevdm programs/winhelp.exe16 programs/winoldap.mod16 programs/wscript/tests programs/xcopy/tests'
+DISKARBITRATION_LIBS=''
+DLLEXT='.so'
+DLLFLAGS=' -fPIC'
+ECHO_C=''
+ECHO_N='-n'
+ECHO_T=''
+EGL_CFLAGS='-I/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/egl/include '
+EGL_LIBS='/root/.cache/gex/wine32/gl/gexgl-694e1f95271a-3ecb139b5b-57564c7ab7.o '
+EXEEXT=''
+EXTERNAL_SUBDIRS='libs/capstone libs/c++ libs/c++abi libs/faudio libs/ffmpeg libs/fluidsynth libs/gsm libs/icucommon libs/icui18n libs/jpeg libs/jxr libs/lcms2 libs/ldap libs/mpg123 libs/musl libs/png libs/sqlite3 libs/symcrypt libs/tiff libs/unwind libs/vkd3d libs/xml2 libs/xslt libs/zlib libs/compiler-rt'
+EXTRACFLAGS=' -Wall -pipe -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4'
+FAUDIO_PE_CFLAGS='-I$(top_srcdir)/libs/faudio/include'
+FAUDIO_PE_LIBS='faudio mfplat mfreadwrite mfuuid propsys'
+FFMPEG_CFLAGS=''
+FFMPEG_LIBS=''
+FFMPEG_PE_CFLAGS='-I$(top_srcdir)/libs/ffmpeg'
+FFMPEG_PE_LIBS='ffmpeg bcrypt'
+FLEX='flex'
+FLUIDSYNTH_PE_CFLAGS='-I$(top_srcdir)/libs/fluidsynth/include'
+FLUIDSYNTH_PE_LIBS='fluidsynth'
+FONTCONFIG_CFLAGS=''
+FONTCONFIG_LIBS=''
+FONTFORGE=''
+FREETYPE_CFLAGS='-I/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/include/freetype2 '
+FREETYPE_LIBS='-L/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/lib -lfreetype '
+GETTEXTPO_LIBS=''
+GNUTLS_CFLAGS='-I/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/include '
+GNUTLS_LIBS='-L/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/lib -lgnutls '
+GPHOTO2_CFLAGS=''
+GPHOTO2_LIBS=''
+GPHOTO2_PORT_CFLAGS=''
+GPHOTO2_PORT_LIBS=''
+GRADLE=''
+GSM_PE_CFLAGS='-I$(top_srcdir)/libs/gsm/inc'
+GSM_PE_LIBS='gsm'
+GSSAPI_CFLAGS=''
+GSSAPI_LIBS=''
+GSTREAMER_CFLAGS=''
+GSTREAMER_LIBS=''
+HOST_ARCH='wasm32'
+HWLOC_CFLAGS=''
+HWLOC_LIBS=''
+I386_LIBS=''
+ICOTOOL=''
+ICUCOMMON_PE_CFLAGS='-I$(top_srcdir)/libs/icucommon'
+ICUCOMMON_PE_LIBS='icucommon'
+ICUI18N_PE_CFLAGS=''
+ICUI18N_PE_LIBS='icui18n'
+INOTIFY_CFLAGS=''
+INOTIFY_LIBS=''
+IOKIT_LIBS=''
+JPEG_PE_CFLAGS='-I$(top_srcdir)/libs/jpeg'
+JPEG_PE_LIBS='jpeg'
+JXR_PE_CFLAGS='-I$(top_srcdir)/libs/jxr/jxrgluelib -I$(top_srcdir)/libs/jxr/image/sys'
+JXR_PE_LIBS='jxr'
+KRB5_CFLAGS=''
+KRB5_LIBS=''
+LCMS2_PE_CFLAGS='-I$(top_srcdir)/libs/lcms2/include'
+LCMS2_PE_LIBS='lcms2'
+LD='ld'
+LDAP_PE_CFLAGS='-I$(top_srcdir)/libs/ldap/include'
+LDAP_PE_LIBS='ldap'
+LDD='/usr/bin/ldd'
+LDDLLFLAGS='-fPIC'
+LDEXECFLAGS=''
+LDFLAGS=''
+LIBOBJS=''
+LIBS=''
+LN_S='ln -s'
+LTLIBOBJS=''
+MINGW_PKG_CONFIG=''
+MPG123_PE_CFLAGS='-I$(top_srcdir)/libs/mpg123/src/include'
+MPG123_PE_LIBS='mpg123'
+MSGFMT='msgfmt'
+MSVCRTFLAGS='-D_WIN32 -fno-builtin -fshort-wchar -Wno-format'
+MUSL_PE_CFLAGS=''
+MUSL_PE_LIBS='musl'
+NASM=''
+NETAPI_CFLAGS=''
+NETAPI_LIBS=''
+OBJC=''
+OBJCFLAGS=''
+OBJEXT='o'
+OPENCL_CFLAGS=''
+OPENCL_LIBS='-lOpenCL'
+OPENGL_LIBS=''
+OSS4_CFLAGS=''
+OSS4_LIBS=''
+OTOOL='otool'
+PACKAGE_BUGREPORT='wine-devel@winehq.org'
+PACKAGE_NAME='Wine'
+PACKAGE_STRING='Wine 11.15'
+PACKAGE_TARNAME='wine'
+PACKAGE_URL='https://www.winehq.org'
+PACKAGE_VERSION='11.15'
+PATH_SEPARATOR=':'
+PCAP_CFLAGS=''
+PCAP_LIBS=''
+PCSCLITE_CFLAGS=''
+PCSCLITE_LIBS=''
+PE_ARCHS=''
+PKG_CONFIG='pkg-config'
+PNG_PE_CFLAGS='-I$(top_srcdir)/libs/png'
+PNG_PE_LIBS='png $(ZLIB_PE_LIBS)'
+PROCSTAT_LIBS=''
+PTHREAD_LIBS=''
+PULSE_CFLAGS=''
+PULSE_LIBS=''
+READELF='readelf'
+RESOLV_LIBS=''
+RSVG=''
+RT_LIBS=''
+RUNTESTFLAGS='-q -P wine'
+SANE_CFLAGS=''
+SANE_LIBS=''
+SARIF_CONVERTER=''
+SDL2_CFLAGS=''
+SDL2_LIBS=''
+SECURITY_LIBS=''
+SED_CMD='LC_ALL=C sed -e '\''s,@bindir@,${bindir},g'\'' -e '\''s,@PACKAGE_STRING@,Wine 11.15,g'\'' -e '\''s,@PACKAGE_VERSION@,11.15,g'\'''
+SHELL='/bin/sh'
+SQLITE3_PE_CFLAGS=''
+SQLITE3_PE_LIBS='sqlite3'
+STRIP='strip'
+SUBDIRS=' \
+SYMCRYPT_PE_CFLAGS='-I$(top_srcdir)/libs/symcrypt/inc'
+SYMCRYPT_PE_LIBS='symcrypt'
+SYSTEMCONFIGURATION_LIBS=''
+TAGSFLAGS='--langmap='\''c:+.idl.l.rh,make:(Make*.in)'\'''
+TARGETFLAGS='-b wasm32-unknown-linux-musl '
+TIFF_PE_CFLAGS='-I$(top_srcdir)/libs/tiff/libtiff'
+TIFF_PE_LIBS='tiff $(ZLIB_PE_LIBS)'
+TOP_INSTALL_DEV=' include'
+TOP_INSTALL_LIB=' fonts loader/wine.inf nls programs/msidb/msidb programs/msiexec/msiexec programs/notepad/notepad programs/regedit/regedit programs/regsvr32/regsvr32 programs/wineboot/wineboot programs/winecfg/winecfg programs/wineconsole/wineconsole programs/winedbg/winedbg programs/winefile/winefile programs/winemine/winemine programs/winepath/winepath server/wineserver loader/wine.desktop'
+UDEV_CFLAGS=''
+UDEV_LIBS=''
+UNIXDLLFLAGS='-fPIC'
+UNIXLDFLAGS='-shared -Wl,-Bsymbolic -Wl,-soname,$(UNIXLIB) -Wl,-z,defs'
+UNWIND_PE_CFLAGS='-I$(top_srcdir)/libs/unwind/include'
+UNWIND_PE_LIBS='unwind'
+USB_CFLAGS=''
+USB_LIBS=''
+VKD3D_PE_CFLAGS='-I$(top_srcdir)/libs/vkd3d/include'
+VKD3D_PE_LIBS='vkd3d'
+WAYLAND_CLIENT_CFLAGS='-I/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/include '
+WAYLAND_CLIENT_LIBS='/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/lib/libwayland-client.a '
+WAYLAND_EGL_CFLAGS='-I/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/include '
+WAYLAND_EGL_LIBS='/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/lib/libwayland-egl.a '
+WAYLAND_SCANNER='/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/host/wayland-scanner'
+WINELOADER_DEPENDS=''
+WINELOADER_LDFLAGS='-Wl,--export-dynamic -pie'
+WINELOADER_PROGRAMS='wine wine-preloader'
+WINEPRELOADER_LDFLAGS='-nostartfiles -nodefaultlibs -static-pie'
+XKBCOMMON_CFLAGS='-I/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/include '
+XKBCOMMON_LIBS='-L/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/lib -lxkbcommon '
+XKBREGISTRY_CFLAGS='-I/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/include -I/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/include/libxml2 '
+XKBREGISTRY_LIBS='-L/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install/lib -lxkbregistry -lxml2 -lm '
+XMKMF=''
+XML2_PE_CFLAGS='-I$(top_srcdir)/libs/xml2/include -DLIBXML_STATIC'
+XML2_PE_LIBS='xml2'
+XSLT_PE_CFLAGS='-I$(top_srcdir)/libs/xslt/libxslt -I$(top_srcdir)/libs/xslt -DLIBXSLT_STATIC'
+XSLT_PE_LIBS='xslt'
+X_CFLAGS=''
+X_LIBS=''
+ZLIB_PE_CFLAGS='-I$(top_srcdir)/libs/zlib -DFAR= -DZ_SOLO'
+ZLIB_PE_LIBS='z'
+aarch64_CC=''
+aarch64_CFLAGS=''
+aarch64_CXX=''
+aarch64_CXXFLAGS=''
+aarch64_DEBUG=''
+aarch64_DELAYLOADFLAG=''
+aarch64_DISABLED_SUBDIRS=''
+aarch64_EXTRACFLAGS=''
+aarch64_EXTRACXXFLAGS=''
+aarch64_LDFLAGS=''
+aarch64_STRIP=''
+aarch64_TARGET=''
+ac_ct_CC=''
+ac_ct_CXX=''
+ac_ct_OBJC=''
+arm64ec_CC=''
+arm64ec_CFLAGS=''
+arm64ec_CXX=''
+arm64ec_CXXFLAGS=''
+arm64ec_DEBUG=''
+arm64ec_DELAYLOADFLAG=''
+arm64ec_DISABLED_SUBDIRS=''
+arm64ec_EXTRACFLAGS=''
+arm64ec_EXTRACXXFLAGS=''
+arm64ec_LDFLAGS=''
+arm64ec_STRIP=''
+arm64ec_TARGET=''
+arm_CC=''
+arm_CFLAGS=''
+arm_CXX=''
+arm_CXXFLAGS=''
+arm_DEBUG=''
+arm_DELAYLOADFLAG=''
+arm_DISABLED_SUBDIRS=''
+arm_EXTRACFLAGS=''
+arm_EXTRACXXFLAGS=''
+arm_LDFLAGS=''
+arm_STRIP=''
+arm_TARGET=''
+bindir='${exec_prefix}/bin'
+build='x86_64-pc-linux-muslx32'
+build_alias=''
+build_cpu='x86_64'
+build_os='linux-muslx32'
+build_vendor='pc'
+datadir='${datarootdir}'
+datarootdir='${prefix}/share'
+docdir='${datarootdir}/doc/${PACKAGE_TARNAME}'
+dvidir='${docdir}'
+exec_prefix='${prefix}'
+host='wasm32-unknown-linux-musl'
+host_alias='wasm32-unknown-linux-musl'
+host_cpu='wasm32'
+host_os='linux-musl'
+host_vendor='unknown'
+htmldir='${docdir}'
+i386_CC=''
+i386_CFLAGS=''
+i386_CXX=''
+i386_CXXFLAGS=''
+i386_DEBUG=''
+i386_DELAYLOADFLAG=''
+i386_DISABLED_SUBDIRS=''
+i386_EXTRACFLAGS=''
+i386_EXTRACXXFLAGS=''
+i386_LDFLAGS=''
+i386_STRIP=''
+i386_TARGET=''
+includedir='${prefix}/include'
+infodir='${datarootdir}/info'
+libdir='${exec_prefix}/lib'
+libexecdir='${exec_prefix}/libexec'
+localedir='${datarootdir}/locale'
+localstatedir='${prefix}/var'
+mandir='${datarootdir}/man'
+oldincludedir='/usr/include'
+pdfdir='${docdir}'
+prefix='/usr/local'
+program_transform_name='s,x,x,'
+psdir='${docdir}'
+runstatedir='${localstatedir}/run'
+sbindir='${exec_prefix}/sbin'
+sharedstatedir='${prefix}/com'
+srcdir='/root/.cache/gex/src/wine64-da370414704f'
+sysconfdir='${prefix}/etc'
+system_dllpath=''
+target_alias=''
+toolsdir='/root/.cache/gex/wine64/tools-88719486ead0'
+toolsext=''
+wine64dir=''
+x86_64_CC=''
+x86_64_CFLAGS=''
+x86_64_CXX=''
+x86_64_CXXFLAGS=''
+x86_64_DEBUG=''
+x86_64_DELAYLOADFLAG=''
+x86_64_DISABLED_SUBDIRS=''
+x86_64_EXTRACFLAGS=''
+x86_64_EXTRACXXFLAGS=''
+x86_64_LDFLAGS=''
+x86_64_STRIP=''
+x86_64_TARGET=''
+
+## ----------- ##
+## confdefs.h. ##
+## ----------- ##
+
+/* confdefs.h */
+#define PACKAGE_NAME "Wine"
+#define PACKAGE_TARNAME "wine"
+#define PACKAGE_VERSION "11.15"
+#define PACKAGE_STRING "Wine 11.15"
+#define PACKAGE_BUGREPORT "wine-devel@winehq.org"
+#define PACKAGE_URL "https://www.winehq.org"
+#define EXEEXT ""
+#define HAVE_STDIO_H 1
+#define HAVE_STDLIB_H 1
+#define HAVE_STRING_H 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_STDINT_H 1
+#define HAVE_STRINGS_H 1
+#define HAVE_SYS_STAT_H 1
+#define HAVE_SYS_TYPES_H 1
+#define HAVE_UNISTD_H 1
+#define STDC_HEADERS 1
+#define HAVE_ARPA_INET_H 1
+#define HAVE_ARPA_NAMESER_H 1
+#define HAVE_ASM_TERMBITS_H 1
+#define HAVE_ASM_TYPES_H 1
+#define HAVE_ELF_H 1
+#define HAVE_LINK_H 1
+#define HAVE_LINUX_CDROM_H 1
+#define HAVE_LINUX_ERRQUEUE_H 1
+#define HAVE_LINUX_FILTER_H 1
+#define HAVE_LINUX_FS_H 1
+#define HAVE_LINUX_HDREG_H 1
+#define HAVE_LINUX_HIDRAW_H 1
+#define HAVE_LINUX_INPUT_H 1
+#define HAVE_LINUX_IOCTL_H 1
+#define HAVE_LINUX_MAJOR_H 1
+#define HAVE_LINUX_MEMFD_H 1
+#define HAVE_LINUX_PARAM_H 1
+#define HAVE_LINUX_SERIAL_H 1
+#define HAVE_LINUX_TYPES_H 1
+#define HAVE_LINUX_USERFAULTFD_H 1
+#define HAVE_LINUX_WIRELESS_H 1
+#define HAVE_MNTENT_H 1
+#define HAVE_NETDB_H 1
+#define HAVE_NETINET_IN_H 1
+#define HAVE_NETINET_IN_SYSTM_H 1
+#define HAVE_NETINET_TCP_H 1
+#define HAVE_PWD_H 1
+#define HAVE_SCHED_H 1
+#define HAVE_SCSI_SCSI_H 1
+#define HAVE_SCSI_SCSI_IOCTL_H 1
+#define HAVE_SCSI_SG_H 1
+#define HAVE_SYS_AUXV_H 1
+#define HAVE_SYS_EPOLL_H 1
+#define HAVE_SYS_IPC_H 1
+#define HAVE_SYS_MTIO_H 1
+#define HAVE_SYS_PARAM_H 1
+#define HAVE_SYS_PERSONALITY_H 1
+#define HAVE_SYS_PRCTL_H 1
+#define HAVE_SYS_PTRACE_H 1
+#define HAVE_SYS_RANDOM_H 1
+#define HAVE_SYS_RESOURCE_H 1
+#define HAVE_SYS_SHM_H 1
+#define HAVE_SYS_SIGNAL_H 1
+#define HAVE_SYS_STATVFS_H 1
+#define HAVE_SYS_SYSCALL_H 1
+#define HAVE_SYS_SYSINFO_H 1
+#define HAVE_SYS_TIMES_H 1
+#define HAVE_SYS_UIO_H 1
+#define HAVE_SYS_USER_H 1
+#define HAVE_SYS_UTSNAME_H 1
+#define HAVE_SYS_XATTR_H 1
+#define HAVE_SYSCALL_H 1
+#define HAVE_UTIME_H 1
+#define MAJOR_IN_SYSMACROS 1
+#define HAVE_SYS_MOUNT_H 1
+#define HAVE_SYS_STATFS_H 1
+#define HAVE_SYS_USER_H 1
+#define HAVE_SYS_VFS_H 1
+#define HAVE_NETINET_IP_H 1
+#define HAVE_NET_IF_H 1
+#define HAVE_NET_IF_ARP_H 1
+#define HAVE_NET_ROUTE_H 1
+#define HAVE_NETINET_IF_ETHER_H 1
+#define HAVE_NETINET_IP_ICMP_H 1
+#define HAVE_NETINET_UDP_H 1
+#define HAVE_SYS_UN_H 1
+#define HAVE_NETINET_ICMP6_H 1
+#define HAVE_LINUX_RTNETLINK_H 1
+#define HAVE_RESOLV_H 1
+#define HAVE_IFADDRS_H 1
+#define HAVE_SYS_UCONTEXT_H 1
+#define HAVE_LINUX_VIDEODEV2_H 1
+#define _GNU_SOURCE 1
+#define SONAME_LIBEGL "libEGL.so.1"
+#define SONAME_LIBXKBREGISTRY "libxkbregistry.so.0"
+#define HAVE_LIBWAYLAND_EGL 1
+#define HAVE_SYS_INOTIFY_H 1
+#define SONAME_LIBGNUTLS "libgnutls.so.30"
+#define HAVE_RESOLV 1
+#define HAVE_FT2BUILD_H 1
+#define SONAME_LIBFREETYPE "libfreetype.so.6"
+#define SONAME_LIBODBC "libodbc.so"
+#define HAVE_WINE_PRELOADER 1
+#define HAVE_DLINFO 1
+#define HAVE_EPOLL_CREATE 1
+#define HAVE_FSTATFS 1
+#define HAVE_FUTIMENS 1
+#define HAVE_FUTIMES 1
+#define HAVE_FUTIMESAT 1
+#define HAVE_GETADDRINFO 1
+#define HAVE_GETAUXVAL 1
+#define HAVE_GETIFADDRS 1
+#define HAVE_GETRANDOM 1
+#define HAVE_MEMFD_CREATE 1
+#define HAVE_PIPE2 1
+#define HAVE_POSIX_FADVISE 1
+#define HAVE_POSIX_FALLOCATE 1
+#define HAVE_PRCTL 1
+#define HAVE_PROCESS_VM_READV 1
+#define HAVE_PROCESS_VM_WRITEV 1
+#define HAVE_SCHED_GETCPU 1
+#define HAVE_SCHED_YIELD 1
+#define HAVE_SIGPROCMASK 1
+#define HAVE_SYSINFO 1
+#define HAVE_TCDRAIN 1
+#define HAVE_CLOCK_GETTIME 1
+#define HAVE_SCHED_SETAFFINITY 1
+#define HAVE_LINUX_GETHOSTBYNAME_R_6 1
+#define HAVE_SG_IO_HDR_T_INTERFACE_ID 1
+#define HAVE_SIGINFO_T_SI_FD 1
+#define HAVE_STRUCT_MTGET_MT_GSTAT 1
+#define HAVE_STRUCT_MTGET_MT_BLKNO 1
+#define HAVE_STRUCT_STAT_ST_MTIM 1
+#define HAVE_STRUCT_STAT_ST_CTIM 1
+#define HAVE_STRUCT_STAT_ST_ATIM 1
+#define HAVE_STRUCT_SOCKADDR_IN6_SIN6_SCOPE_ID 1
+#define HAVE_STRUCT___RES_STATE__U__EXT_NSCOUNT6 1
+#define HAVE_STRUCT_IN6_PKTINFO_IPI6_ADDR 1
+#define HAVE_STRUCT_IFREQ_IFR_HWADDR 1
+#define HAVE_STRUCT_SYSINFO_TOTALRAM 1
+#define HAVE_STRUCT_SYSINFO_MEM_UNIT 1
+#define HAVE___BUILTIN_POPCOUNT 1
+
+configure: exit 

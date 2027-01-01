@@ -1,0 +1,733 @@
+70414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/modff.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/modff.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/nan.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/nan.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/nanf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/nanf.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/nextafter.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/nextafter.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/nextafterf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/nextafterf.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/nexttoward.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/nexttoward.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/nexttowardf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/nexttowardf.c \
+  -Ilibs/musl -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/pow.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/pow.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/pow_data.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/pow_data.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/powf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/powf.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/powf_data.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/powf_data.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/remainder.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/remainder.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/remainderf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/remainderf.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/remquo.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/remquo.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/remquof.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/remquof.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/rint.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/rint.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/rintf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/rintf.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/round.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/round.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/roundf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/roundf.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/scalbn.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/scalbn.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/scalbnf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/scalbnf.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/signgam.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/signgam.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/sin.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/sin.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/sincos.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/sincos.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/sincosf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/sincosf.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/sinf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/sinf.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/sinh.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/sinh.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/sinhf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/sinhf.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/sqrt.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/sqrt.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/sqrt_data.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/sqrt_data.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/sqrtf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/sqrtf.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/tan.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/tan.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/tanf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/tanf.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/tanh.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/tanh.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/tanhf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/tanhf.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/tgamma.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/tgamma.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/tgammaf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/tgammaf.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/trunc.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/trunc.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/musl/src/math/truncf.o /root/.cache/gex/src/wine64-da370414704f/libs/musl/src/math/truncf.c -Ilibs/musl \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/src/internal \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/musl/arch/generic -D_UCRT -D_ACRTIMP= \
+  -D_NO_CRT_MATH_INLINE -fno-builtin -pipe -fcf-protection=none -fvisibility=hidden \
+  -fno-stack-protector -fno-strict-aliasing -gdwarf-4 -fPIC -D_WIN32 -fno-builtin -fshort-wchar \
+  -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/arm64ec.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/arm64ec.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/crt_dllmain.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/crt_dllmain.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/crt_fltused.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/crt_fltused.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/debug.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/debug.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/delay_load.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/delay_load.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/dll_canunload.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/dll_canunload.c \
+  -Ilibs/winecrt0 -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/dll_main.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/dll_main.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/dll_register.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/dll_register.c \
+  -Ilibs/winecrt0 -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/dll_version.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/dll_version.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/exception.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/exception.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/exe16_entry.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/exe16_entry.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/gcc_ctors.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/gcc_ctors.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/register.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/register.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/setjmp.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/setjmp.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/stub.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/stub.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/tls.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/tls.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/unix_lib.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/unix_lib.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/dll_entry.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/dll_entry.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include -D__WINESRC__ -DWINE_UNIX_LIB -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/dll_soinit.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/dll_soinit.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include -D__WINESRC__ -DWINE_UNIX_LIB -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/exe_entry.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/exe_entry.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include -D__WINESRC__ -DWINE_UNIX_LIB -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/exe_main.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/exe_main.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include -D__WINESRC__ -DWINE_UNIX_LIB -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/exe_wentry.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/exe_wentry.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include -D__WINESRC__ -DWINE_UNIX_LIB -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -g -O2
+/src/wine/wcc64 -c -o libs/winecrt0/exe_wmain.o /root/.cache/gex/src/wine64-da370414704f/libs/winecrt0/exe_wmain.c -Ilibs/winecrt0 \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/winecrt0 -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include -D__WINESRC__ -DWINE_UNIX_LIB -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -g -O2
+/src/wine/wcc64 -c -o libs/gexrt/wasm32.o /root/.cache/gex/src/wine64-da370414704f/libs/gexrt/wasm32.c -Ilibs/gexrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/gexrt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/gexrt/wasm32_sjlj.o /root/.cache/gex/src/wine64-da370414704f/libs/gexrt/wasm32_sjlj.c -Ilibs/gexrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/gexrt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/src/wine/wcc64 -c -o libs/gexrt/wasm64.o /root/.cache/gex/src/wine64-da370414704f/libs/gexrt/wasm64.c -Ilibs/gexrt \
+  -I/root/.cache/gex/src/wine64-da370414704f/libs/gexrt -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include \
+  -I/root/.cache/gex/src/wine64-da370414704f/include/msvcrt -D_MSVCR_VER=0 -D__WINESRC__ -Wall -pipe \
+  -fcf-protection=none -fvisibility=hidden -fno-stack-protector -fno-strict-aliasing \
+  -Wdeclaration-after-statement -Wempty-body -Wignored-qualifiers -Winit-self -Wpointer-arith \
+  -Wstrict-prototypes -Wtype-limits -Wunused-but-set-parameter -Wvla -Wwrite-strings -gdwarf-4 -fPIC \
+  -D_WIN32 -fno-builtin -fshort-wchar -Wno-format -g -O2
+/root/.cache/gex/wine64/tools-88719486ead0/tools/wrc/wrc -u -o dlls/ntdll/version.res --nostdinc -Idlls/ntdll \
+  -I/root/.cache/gex/src/wine64-da370414704f/dlls/ntdll -Iinclude \
+  -I/root/.cache/gex/src/wine64-da370414704f/include -DVER_FILEDESCRIPTION_STR="\"Wine ntdll\"" \
+  -DVER_INTERNALNAME_STR="\"ntdll.dll\"" -DVER_PRODUCTVERSION=6,1,7601,24059 \
+  /root/.cache/gex/src/wine64-da370414704f/include/common.ver
+/root/.cache/gex/wine64/tools-88719486ead0/tools/winebuild/winebuild -w --staticlib -o libs/symcrypt/libsymcrypt.a \
+  --cc-cmd="/src/wine/wcc64" -b wasm64-unknown-linux-musl libs/symcrypt/lib/3des.o \
+  libs/symcrypt/lib/AesTables.o libs/symcrypt/lib/DesTables.o libs/symcrypt/lib/FatalIntercept.o \
+  libs/symcrypt/lib/IEEE802_11SaeCustom.o libs/symcrypt/lib/ScsTable.o \
+  libs/symcrypt/lib/a_dispatch.o libs/symcrypt/lib/aes-asm.o libs/symcrypt/lib/aes-c.o \
+  libs/symcrypt/lib/aes-default-bc.o libs/symcrypt/lib/aes-default.o libs/symcrypt/lib/aes-key.o \
+  libs/symcrypt/lib/aes-neon.o libs/symcrypt/lib/aes-xmm.o libs/symcrypt/lib/aes-ymm.o \
+  libs/symcrypt/lib/aesCtrDrbg.o libs/symcrypt/lib/aescmac.o libs/symcrypt/lib/aeskw.o \
+  libs/symcrypt/lib/blockciphermodes.o libs/symcrypt/lib/ccm.o libs/symcrypt/lib/chacha20.o \
+  libs/symcrypt/lib/chacha20_poly1305.o libs/symcrypt/lib/cpuid.o libs/symcrypt/lib/cpuid_um.o \
+  libs/symcrypt/lib/crt.o libs/symcrypt/lib/desx.o libs/symcrypt/lib/dh.o \
+  libs/symcrypt/lib/dl_internal_groups.o libs/symcrypt/lib/dlgroup.o libs/symcrypt/lib/dlkey.o \
+  libs/symcrypt/lib/dsa.o libs/symcrypt/lib/ec_dh.o libs/symcrypt/lib/ec_dispatch.o \
+  libs/symcrypt/lib/ec_dsa.o libs/symcrypt/lib/ec_internal_curve_params.o \
+  libs/symcrypt/lib/ec_internal_curves.o libs/symcrypt/lib/ec_montgomery.o \
+  libs/symcrypt/lib/ec_mul.o libs/symcrypt/lib/ec_short_weierstrass.o \
+  libs/symcrypt/lib/ec_twisted_edwards.o libs/symcrypt/lib/eckey.o libs/symcrypt/lib/ecpoint.o \
+  libs/symcrypt/lib/ecurve.o libs/symcrypt/lib/env_windowsUserModeWin8_1.o libs/symcrypt/lib/equal.o \
+  libs/symcrypt/lib/fdef369_mod.o libs/symcrypt/lib/fdef_general.o libs/symcrypt/lib/fdef_int.o \
+  libs/symcrypt/lib/fdef_mod.o libs/symcrypt/lib/gcm.o libs/symcrypt/lib/gen_int.o \
+  libs/symcrypt/lib/ghash.o libs/symcrypt/lib/hash.o libs/symcrypt/lib/hkdf.o \
+  libs/symcrypt/lib/hmac.o libs/symcrypt/lib/hmacmd5.o libs/symcrypt/lib/hmacsha1.o \
+  libs/symcrypt/lib/hmacsha224.o libs/symcrypt/lib/hmacsha256.o libs/symcrypt/lib/hmacsha384.o \
+  libs/symcrypt/lib/hmacsha3_224.o libs/symcrypt/lib/hmacsha3_256.o libs/symcrypt/lib/hmacsha3_384.o \
+  libs/symcrypt/lib/hmacsha3_512.o libs/symcrypt/lib/hmacsha512.o libs/symcrypt/lib/hmacsha512_224.o \
+  libs/symcrypt/lib/hmacsha512_256.o libs/symcrypt/lib/kmac.o libs/symcrypt/lib/libmain.o \
+  libs/symcrypt/lib/lms.o libs/symcrypt/lib/marvin32.o libs/symcrypt/lib/md2.o \
+  libs/symcrypt/lib/md4.o libs/symcrypt/lib/md5.o libs/symcrypt/lib/mldsa.o \
+  libs/symcrypt/lib/mldsa_primitives.o libs/symcrypt/lib/mlkem.o \
+  libs/symcrypt/lib/mlkem_primitives.o libs/symcrypt/lib/modexp.o libs/symcrypt/lib/paddingPkcs7.o \
+  libs/symcrypt/lib/pbkdf2.o libs/symcrypt/lib/pbkdf2_hmacsha1.o \
+  libs/symcrypt/lib/pbkdf2_hmacsha256.o libs/symcrypt/lib/poly1305.o libs/symcrypt/lib/primes.o \
+  libs/symcrypt/lib/rc2.o libs/symcrypt/lib/rc4.o libs/symcrypt/lib/rdrand.o \
+  libs/symcrypt/lib/rdseed.o libs/symcrypt/lib/recoding.o libs/symcrypt/lib/rsa_enc.o \
+  libs/symcrypt/lib/rsa_padding.o libs/symcrypt/lib/rsakey.o libs/symcrypt/lib/scsTools.o \
+  libs/symcrypt/lib/selftest.o libs/symcrypt/lib/session.o libs/symcrypt/lib/sha1.o \
+  libs/symcrypt/lib/sha256-xmm.o libs/symcrypt/lib/sha256.o libs/symcrypt/lib/sha3.o \
+  libs/symcrypt/lib/sha3_224.o libs/symcrypt/lib/sha3_256.o libs/symcrypt/lib/sha3_384.o \
+  libs/symcrypt/lib/sha3_512.o libs/symcrypt/lib/sha512.o libs/symcrypt/lib/shake.o \
+  libs/symcrypt/lib/sp800_108.o libs/symcrypt/lib/sp800_108_hmacsha1.o \
+  libs/symcrypt/lib/sp800_108_hmacsha256.o libs/symcrypt/lib/sp800_108_hmacsha512.o \
+  libs/symcrypt/lib/srtp_kdf.o libs/symcrypt/lib/ssh_kdf.o libs/symcrypt/lib/ssh_kdf_sha256.o \
+  libs/symcrypt/lib/ssh_kdf_sha512.o libs/symcrypt/lib/sskdf.o libs/symcrypt/lib/tlsCbcVerify.o \
+  libs/symcrypt/lib/tlsprf.o libs/symcrypt/lib/xmss.o libs/symcrypt/lib/xtsaes.o
+/root/.cache/gex/wine64/tools-88719486ead0/tools/winebuild/winebuild -w --staticlib -o libs/zlib/libz.a \
+  --cc-cmd="/src/wine/wcc64" -b wasm64-unknown-linux-musl libs/zlib/adler32.o libs/zlib/crc32.o \
+  libs/zlib/deflate.o libs/zlib/inffast.o libs/zlib/inflate.o libs/zlib/inftrees.o libs/zlib/trees.o \
+  libs/zlib/zutil.o
+In file included from /root/.cache/gex/src/wine64-da370414704f/libs/gexrt/wasm64.c:26:
+/root/.cache/gex/src/wine64-da370414704f/include/wine/gex/gex_abi.h:280:22: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+  280 |             uint64_t nw = ((gex_lk_apply(op, f, a, b) & field) << sh) | (w & ~(field << sh));
+      |                      ^
+/root/.cache/gex/src/wine64-da370414704f/include/wine/gex/gex_abi.h:291:14: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+  291 |     uint64_t old = bytes == 8 ? *(gex_u64 *)GEX_P(ea) : bytes == 4 ? *(gex_u32 *)GEX_P(ea) : *(gex_u16 *)GEX_P(ea);
+      |              ^
+/root/.cache/gex/src/wine64-da370414704f/include/wine/gex/gex_abi.h:379:18: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+  379 |         uint64_t k = m + up;
+      |                  ^
+/root/.cache/gex/src/wine64-da370414704f/include/wine/gex/gex_abi.h:396:18: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+  396 |         uint64_t v = sign ? 0 - (uint64_t)up : (uint64_t)up;
+      |                  ^
+/root/.cache/gex/src/wine64-da370414704f/include/wine/gex/gex_abi.h:421:14: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+  421 |     uint32_t up = gex_x87_up(cw, sign, rb, st, (uint32_t)kept & 1);
+      |              ^
+/root/.cache/gex/src/wine64-da370414704f/include/wine/gex/gex_abi.h:443:14: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+  443 |     uint64_t un21 = u1 * b + un1 - q1 * v;
+      |              ^
+/root/.cache/gex/src/wine64-da370414704f/include/wine/gex/gex_abi.h:470:14: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+  470 |     uint64_t r, r2;
+      |              ^
+/root/.cache/gex/src/wine64-da370414704f/include/wine/gex/gex_abi.h:534:22: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+  534 |             uint64_t al = asig & 0xffffffffull, ah = asig >> 32, bl = bsig & 0xffffffffull, bh = bsig >> 32;
+      |                      ^
+/root/.cache/gex/src/wine64-da370414704f/include/wine/gex/gex_abi.h:563:30: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+  563 |                     uint64_t n = (hi >> 63) ^ 1;
+      |                              ^
+/root/.cache/gex/src/wine64-da370414704f/include/wine/gex/gex_abi.h:569:30: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+  569 |                     uint64_t c = hi < sx;
+      |                              ^
+/root/.cache/gex/src/wine64-da370414704f/include/wine/gex/gex_abi.h:551:22: warning: mixing declarations and code is incompatible with standards before C99 [-Wdeclaration-after-statement]
+  551 |             uint32_t sub = ((ase ^ bs) >> 15) & 1;
+      |                      ^
+/root/.cache/gex/wine64/tools-88719486ead0/tools/winebuild/winebuild -w --staticlib -o libs/musl/libmusl.a \
+  --cc-cmd="/src/wine/wcc64" -b wasm64-unknown-linux-musl libs/musl/src/complex/__cexp.o \
+  libs/musl/src/complex/carg.o libs/musl/src/complex/cargf.o libs/musl/src/complex/cexp.o \
+  libs/musl/src/math/__cos.o libs/musl/src/math/__cosdf.o libs/musl/src/math/__expo2.o \
+  libs/musl/src/math/__expo2f.o libs/musl/src/math/__fpclassify.o libs/musl/src/math/__fpclassifyf.o \
+  libs/musl/src/math/__math_divzero.o libs/musl/src/math/__math_divzerof.o \
+  libs/musl/src/math/__math_invalid.o libs/musl/src/math/__math_invalidf.o \
+  libs/musl/src/math/__rem_pio2.o libs/musl/src/math/__rem_pio2_large.o \
+  libs/musl/src/math/__rem_pio2f.o libs/musl/src/math/__sin.o libs/musl/src/math/__sindf.o \
+  libs/musl/src/math/__tan.o libs/musl/src/math/__tandf.o libs/musl/src/math/acos.o \
+  libs/musl/src/math/acosf.o libs/musl/src/math/acosh.o libs/musl/src/math/acoshf.o \
+  libs/musl/src/math/asin.o libs/musl/src/math/asinf.o libs/musl/src/math/asinh.o \
+  libs/musl/src/math/asinhf.o libs/musl/src/math/atan.o libs/musl/src/math/atan2.o \
+  libs/musl/src/math/atan2f.o libs/musl/src/math/atanf.o libs/musl/src/math/atanh.o \
+  libs/musl/src/math/atanhf.o libs/musl/src/math/cbrt.o libs/musl/src/math/cbrtf.o \
+  libs/musl/src/math/ceil.o libs/musl/src/math/ceilf.o libs/musl/src/math/copysign.o \
+  libs/musl/src/math/copysignf.o libs/musl/src/math/cos.o libs/musl/src/math/cosf.o \
+  libs/musl/src/math/cosh.o libs/musl/src/math/coshf.o libs/musl/src/math/erf.o \
+  libs/musl/src/math/erff.o libs/musl/src/math/exp.o libs/musl/src/math/exp2.o \
+  libs/musl/src/math/exp2f.o libs/musl/src/math/exp2f_data.o libs/musl/src/math/exp_data.o \
+  libs/musl/src/math/expf.o libs/musl/src/math/expm1.o libs/musl/src/math/expm1f.o \
+  libs/musl/src/math/fabs.o libs/musl/src/math/fabsf.o libs/musl/src/math/fdim.o \
+  libs/musl/src/math/fdimf.o libs/musl/src/math/floor.o libs/musl/src/math/floorf.o \
+  libs/musl/src/math/fma.o libs/musl/src/math/fmaf.o libs/musl/src/math/fmax.o \
+  libs/musl/src/math/fmaxf.o libs/musl/src/math/fmin.o libs/musl/src/math/fminf.o \
+  libs/musl/src/math/fmod.o libs/musl/src/math/fmodf.o libs/musl/src/math/frexp.o \
+  libs/musl/src/math/frexpf.o libs/musl/src/math/hypot.o libs/musl/src/math/hypotf.o \
+  libs/musl/src/math/ilogb.o libs/musl/src/math/ilogbf.o libs/musl/src/math/j0.o \
+  libs/musl/src/math/j1.o libs/musl/src/math/jn.o libs/musl/src/math/ldexp.o \
+  libs/musl/src/math/lgamma.o libs/musl/src/math/lgamma_r.o libs/musl/src/math/lgammaf.o \
+  libs/musl/src/math/lgammaf_r.o libs/musl/src/math/log.o libs/musl/src/math/log10.o \
+  libs/musl/src/math/log10f.o libs/musl/src/math/log1p.o libs/musl/src/math/log1pf.o \
+  libs/musl/src/math/log2.o libs/musl/src/math/log2_data.o libs/musl/src/math/log2f.o \
+  libs/musl/src/math/log2f_data.o libs/musl/src/math/log_data.o libs/musl/src/math/logb.o \
+  libs/musl/src/math/logbf.o libs/musl/src/math/logf.o libs/musl/src/math/logf_data.o \
+  libs/musl/src/math/modf.o libs/musl/src/math/modff.o libs/musl/src/math/nan.o \
+  libs/musl/src/math/nanf.o libs/musl/src/math/nextafter.o libs/musl/src/math/nextafterf.o \
+  libs/musl/src/math/nexttoward.o libs/musl/src/math/nexttowardf.o libs/musl/src/math/pow.o \
+  libs/musl/src/math/pow_data.o libs/musl/src/math/powf.o libs/musl/src/math/powf_data.o \
+  libs/musl/src/math/remainder.o libs/musl/src/math/remainderf.o libs/musl/src/math/remquo.o \
+  libs/musl/src/math/remquof.o libs/musl/src/math/rint.o libs/musl/src/math/rintf.o \
+  libs/musl/src/math/round.o libs/musl/src/math/roundf.o libs/musl/src/math/scalbn.o \
+  libs/musl/src/math/scalbnf.o libs/musl/src/math/signgam.o libs/musl/src/math/sin.o \
+  libs/musl/src/math/sincos.o libs/musl/src/math/sincosf.o libs/musl/src/math/sinf.o \
+  libs/musl/src/math/sinh.o libs/musl/src/math/sinhf.o libs/musl/src/math/sqrt.o \
+  libs/musl/src/math/sqrt_data.o libs/musl/src/math/sqrtf.o libs/musl/src/math/tan.o \
+  libs/musl/src/math/tanf.o libs/musl/src/math/tanh.o libs/musl/src/math/tanhf.o \
+  libs/musl/src/math/tgamma.o libs/musl/src/math/tgammaf.o libs/musl/src/math/trunc.o \
+  libs/musl/src/math/truncf.o
+/root/.cache/gex/src/wine64-da370414704f/include/wine/gex/gex_abi.h:269:43: warning: unused function 'gex_locked_misaligned' [-Wunused-function]
+  269 | static __attribute__((noinline)) uint64_t gex_locked_misaligned(int ctx, int64_t pc, uint32_t ea, uint32_t bytes,
+      |                                           ^~~~~~~~~~~~~~~~~~~~~
+/root/.cache/gex/wine64/tools-88719486ead0/tools/winebuild/winebuild -w --staticlib -o libs/winecrt0/libwinecrt0.a \
+  --cc-cmd="/src/wine/wcc64" -b wasm64-unknown-linux-musl libs/winecrt0/arm64ec.o \
+  libs/winecrt0/crt_dllmain.o libs/winecrt0/crt_fltused.o libs/winecrt0/debug.o \
+  libs/winecrt0/delay_load.o libs/winecrt0/dll_canunload.o libs/winecrt0/dll_main.o \
+  libs/winecrt0/dll_register.o libs/winecrt0/dll_version.o libs/winecrt0/exception.o \
+  libs/winecrt0/exe16_entry.o libs/winecrt0/gcc_ctors.o libs/winecrt0/register.o \
+  libs/winecrt0/setjmp.o libs/winecrt0/stub.o libs/winecrt0/tls.o libs/winecrt0/unix_lib.o \
+  libs/winecrt0/dll_entry.o libs/winecrt0/dll_soinit.o libs/winecrt0/exe_entry.o \
+  libs/winecrt0/exe_main.o libs/winecrt0/exe_wentry.o libs/winecrt0/exe_wmain.o
+12 warnings generated.
+/root/.cache/gex/wine64/tools-88719486ead0/tools/winebuild/winebuild -w --staticlib -o libs/gexrt/libgexrt.a \
+  --cc-cmd="/src/wine/wcc64" -b wasm64-unknown-linux-musl libs/gexrt/wasm32.o \
+  libs/gexrt/wasm32_sjlj.o libs/gexrt/wasm64.o
+/root/.cache/gex/wine64/tools-88719486ead0/tools/winegcc/winegcc -o dlls/ntdll/ntdll.dll.so --wine-objdir . --winebuild \
+  /root/.cache/gex/wine64/tools-88719486ead0/tools/winebuild/winebuild --cc-cmd="/src/wine/wcc64" -b \
+  wasm64-unknown-linux-musl -mno-cygwin -fPIC -shared \
+  /root/.cache/gex/src/wine64-da370414704f/dlls/ntdll/ntdll.spec -nodefaultlibs dlls/ntdll/actctx.o \
+  dlls/ntdll/alpc.o dlls/ntdll/atom.o dlls/ntdll/crypt.o dlls/ntdll/debugbuffer.o dlls/ntdll/env.o \
+  dlls/ntdll/error.o dlls/ntdll/exception.o dlls/ntdll/handletable.o dlls/ntdll/heap.o \
+  dlls/ntdll/large_int.o dlls/ntdll/loader.o dlls/ntdll/locale.o dlls/ntdll/math.o dlls/ntdll/misc.o \
+  dlls/ntdll/path.o dlls/ntdll/printf.o dlls/ntdll/process.o dlls/ntdll/reg.o dlls/ntdll/relay.o \
+  dlls/ntdll/resource.o dlls/ntdll/rtl.o dlls/ntdll/rtlbitmap.o dlls/ntdll/rtlstr.o dlls/ntdll/sec.o \
+  dlls/ntdll/signal_arm.o dlls/ntdll/signal_arm64.o dlls/ntdll/signal_arm64ec.o \
+  dlls/ntdll/signal_i386.o dlls/ntdll/signal_wasm32.o dlls/ntdll/signal_wasm64.o \
+  dlls/ntdll/signal_x86_64.o dlls/ntdll/string.o dlls/ntdll/sync.o dlls/ntdll/syscall_wasm32.o \
+  dlls/ntdll/syscall_wasm64.o dlls/ntdll/thread.o dlls/ntdll/threadpool.o dlls/ntdll/time.o \
+  dlls/ntdll/unwind.o dlls/ntdll/version.o dlls/ntdll/wcstring.o dlls/ntdll/version.res \
+  libs/symcrypt/libsymcrypt.a libs/zlib/libz.a libs/musl/libmusl.a libs/winecrt0/libwinecrt0.a \
+  
+/root/.cache/gex/wine64/tools-88719486ead0/tools/winegcc/winegcc -o dlls/ntdll/wasm64-windows/ntdll.dll --wine-objdir . --winebuild \
+  /root/.cache/gex/wine64/tools-88719486ead0/tools/winebuild/winebuild --cc-cmd="/src/wine/wcc64" -b \
+  wasm64-unknown-linux-musl -mno-cygwin -fPIC -Wb,--fake-module \
+  -Wb,--wasm-module,dlls/ntdll/ntdll.dll.so -shared \
+  /root/.cache/gex/src/wine64-da370414704f/dlls/ntdll/ntdll.spec -nodefaultlibs \
+  dlls/ntdll/version.res
+make[1]: Leaving directory '/root/.cache/gex/wine64/b64-da370414704f-c9c5afd92e'

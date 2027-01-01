@@ -1,9 +1,9 @@
 configure: WARNING: unrecognized options: --disable-guile
-checking build system type... x86_64-pc-linux-muslx32
-checking host system type... wasm32-unknown-linux-musl
+checking build system type... x86_64-pc-linux-musl
+checking host system type... wasm64-unknown-linux-musl
 checking for a BSD-compatible install... /usr/bin/install -c
 checking whether build environment is sane... yes
-checking for wasm32-unknown-linux-musl-strip... no
+checking for wasm64-unknown-linux-musl-strip... no
 checking for strip... strip
 checking for a race-free mkdir -p... /usr/bin/mkdir -p
 checking for gawk... no
@@ -14,23 +14,23 @@ checking whether make supports nested variables... (cached) yes
 ***
 *** Checking for compilation programs...
 
-checking for wasm32-unknown-linux-musl-pkg-config... no
+checking for wasm64-unknown-linux-musl-pkg-config... no
 checking for pkg-config... /usr/bin/pkg-config
 checking pkg-config is at least version 0.9.0... yes
-checking for wasm32-unknown-linux-musl-gcc... /src/wine/wcc
+checking for wasm64-unknown-linux-musl-gcc... /src/wine/wcc64
 checking whether the C compiler works... yes
 checking for C compiler default output file name... a.out
 checking for suffix of executables... 
 checking whether we are cross compiling... yes
 checking for suffix of object files... o
 checking whether the compiler supports GNU C... yes
-checking whether /src/wine/wcc accepts -g... yes
-checking for /src/wine/wcc option to enable C11 features... none needed
-checking whether /src/wine/wcc understands -c and -o together... yes
+checking whether /src/wine/wcc64 accepts -g... yes
+checking for /src/wine/wcc64 option to enable C11 features... none needed
+checking whether /src/wine/wcc64 understands -c and -o together... yes
 checking whether the compiler is clang... yes
 checking for compiler option needed when checking for declarations... -Werror=implicit-function-declaration
 checking whether make supports the include directive... yes (GNU style)
-checking dependency style of /src/wine/wcc... gcc3
+checking dependency style of /src/wine/wcc64... gcc3
 checking for stdio.h... yes
 checking for stdlib.h... yes
 checking for string.h... yes
@@ -73,36 +73,36 @@ checking for sys/ioctl.h... yes
 checking for sys/un.h... yes
 checking whether it is safe to define __EXTENSIONS__... yes
 checking whether _XOPEN_SOURCE should be defined... no
-checking how to run the C preprocessor... /src/wine/wcc -E
+checking how to run the C preprocessor... /src/wine/wcc64 -E
 checking for egrep -e... /usr/bin/grep -E
 checking for Minix Amsterdam compiler... no
-checking for wasm32-unknown-linux-musl-ar... no
-checking for wasm32-unknown-linux-musl-lib... no
-checking for wasm32-unknown-linux-musl-link... no
+checking for wasm64-unknown-linux-musl-ar... no
+checking for wasm64-unknown-linux-musl-lib... no
+checking for wasm64-unknown-linux-musl-link... no
 checking for ar... ar
 configure: WARNING: using cross tools not prefixed with host triplet
 checking the archiver (ar) interface... ar
-checking for wasm32-unknown-linux-musl-ar... ar
-checking for wasm32-unknown-linux-musl-ranlib... no
+checking for wasm64-unknown-linux-musl-ar... ar
+checking for wasm64-unknown-linux-musl-ranlib... no
 checking for ranlib... ranlib
-checking for /src/wine/wcc option to support large files... none needed
-checking dependency style of /src/wine/wcc... gcc3
-checking for wasm32-unknown-linux-musl-ar... (cached) ar
+checking for /src/wine/wcc64 option to support large files... none needed
+checking dependency style of /src/wine/wcc64... gcc3
+checking for wasm64-unknown-linux-musl-ar... (cached) ar
 checking the archiver (ar) interface... (cached) ar
-checking for wasm32-unknown-linux-musl-g++... no
-checking for wasm32-unknown-linux-musl-c++... no
-checking for wasm32-unknown-linux-musl-gpp... no
-checking for wasm32-unknown-linux-musl-aCC... no
-checking for wasm32-unknown-linux-musl-CC... no
-checking for wasm32-unknown-linux-musl-cxx... no
-checking for wasm32-unknown-linux-musl-cc++... no
-checking for wasm32-unknown-linux-musl-cl.exe... no
-checking for wasm32-unknown-linux-musl-FCC... no
-checking for wasm32-unknown-linux-musl-KCC... no
-checking for wasm32-unknown-linux-musl-RCC... no
-checking for wasm32-unknown-linux-musl-xlC_r... no
-checking for wasm32-unknown-linux-musl-xlC... no
-checking for wasm32-unknown-linux-musl-clang++... no
+checking for wasm64-unknown-linux-musl-g++... no
+checking for wasm64-unknown-linux-musl-c++... no
+checking for wasm64-unknown-linux-musl-gpp... no
+checking for wasm64-unknown-linux-musl-aCC... no
+checking for wasm64-unknown-linux-musl-CC... no
+checking for wasm64-unknown-linux-musl-cxx... no
+checking for wasm64-unknown-linux-musl-cc++... no
+checking for wasm64-unknown-linux-musl-cl.exe... no
+checking for wasm64-unknown-linux-musl-FCC... no
+checking for wasm64-unknown-linux-musl-KCC... no
+checking for wasm64-unknown-linux-musl-RCC... no
+checking for wasm64-unknown-linux-musl-xlC_r... no
+checking for wasm64-unknown-linux-musl-xlC... no
+checking for wasm64-unknown-linux-musl-clang++... no
 checking for g++... g++
 checking whether the compiler supports GNU C++... yes
 checking whether g++ accepts -g... yes
@@ -150,9 +150,9 @@ checking whether to add cryptodev support... no
 checking whether to add AF_ALG support... no
 checking whether to add KTLS support... no
 checking whether to disable OCSP support... no
-checking size of void *... 4
+checking size of void *... 8
 checking size of long long... 8
-checking size of long... 4
+checking size of long... 8
 checking size of int... 4
 checking for library containing setsockopt... none needed
 checking whether to build OpenSSL compatibility layer... no
@@ -171,12 +171,12 @@ checking for msgfmt... /usr/bin/msgfmt
 checking for gmsgfmt... /usr/bin/msgfmt
 checking for xgettext... /usr/bin/xgettext
 checking for msgmerge... /usr/bin/msgmerge
-checking for ld used by /src/wine/wcc... /usr/bin/ld
+checking for ld used by /src/wine/wcc64... /usr/bin/ld
 checking if the linker (/usr/bin/ld) is GNU ld... yes
 checking for shared library run path origin... done
-checking 32-bit host C ABI... yes
-checking for ELF binary format... no
-checking for the common suffixes of directories in the library search path... lib,lib,lib
+checking 32-bit host C ABI... no
+checking for ELF binary format... yes
+checking for the common suffixes of directories in the library search path... lib,lib,lib64
 checking for CFPreferencesCopyAppValue... no
 checking for CFLocaleCopyPreferredLanguages... no
 checking whether to use NLS... no
@@ -206,7 +206,7 @@ checking for working alloca.h... yes
 checking for alloca... yes
 checking whether the preprocessor supports include_next... yes
 checking whether source code line length is unlimited... yes
-checking whether malloc is ptrdiff_t safe... no
+checking whether malloc is ptrdiff_t safe... yes
 checking whether malloc, realloc, calloc set errno on failure... yes
 checking whether lstat correctly handles trailing slash... guessing yes
 checking for canonicalize_file_name... no
@@ -245,7 +245,7 @@ checking for shutdown... yes
 checking for usleep... yes
 checking for mquery... no
 checking for pstat_getprocvm... no
-checking for /src/wine/wcc options needed to detect all undeclared functions... none needed
+checking for /src/wine/wcc64 options needed to detect all undeclared functions... none needed
 checking whether // is distinct from /... unknown, assuming no
 checking whether realpath works... guessing nearly
 checking for faccessat... yes
@@ -287,7 +287,7 @@ checking whether the compiler produces multi-arch binaries... no
 checking whether stdint.h conforms to C99... guessing yes
 checking whether stdint.h works without ISO C predefines... yes
 checking whether stdint.h has UINTMAX_WIDTH etc.... no
-checking whether imported symbols can be declared weak... guessing no
+checking whether imported symbols can be declared weak... guessing yes
 checking for pthread.h... (cached) yes
 checking for pthread_kill in -lpthread... yes
 checking whether POSIX threads API is available... yes
@@ -380,7 +380,7 @@ checking for library containing inet_ntop... none required
 checking whether inet_ntop is declared... yes
 checking for library containing inet_pton... none required
 checking whether inet_pton is declared... yes
-checking for wasm32-unknown-linux-musl-objdump... no
+checking for wasm64-unknown-linux-musl-objdump... no
 checking for objdump... objdump
 checking if gcc/ld supports -Wl,--output-def... not needed, shared libraries are disabled
 checking if LD -Wl,--version-script works... no
@@ -458,9 +458,9 @@ checking whether putc_unlocked is declared... yes
 checking whether timespec_get is declared... yes
 checking for timespec_get... yes
 checking whether INT32_MAX < INTMAX_MAX... yes
-checking whether INT64_MAX == LONG_MAX... no
+checking whether INT64_MAX == LONG_MAX... yes
 checking whether UINT32_MAX < UINTMAX_MAX... yes
-checking whether UINT64_MAX == ULONG_MAX... no
+checking whether UINT64_MAX == ULONG_MAX... yes
 checking whether time_t is signed... yes
 checking whether alarm is declared... yes
 checking for working mktime... guessing no
@@ -514,7 +514,7 @@ checking whether initstate is declared... yes
 checking whether setstate is declared... yes
 checking whether setlocale (LC_ALL, NULL) is multithread-safe... no
 checking whether setlocale (category, NULL) is multithread-safe... yes
-checking whether imported symbols can be declared weak... (cached) guessing no
+checking whether imported symbols can be declared weak... (cached) guessing yes
 checking for a french Unicode locale... fr_FR.UTF-8
 checking whether <sys/ioctl.h> declares ioctl... yes
 checking for alignas and alignof... (cached) yes, <stdalign.h> macros
@@ -523,6 +523,7 @@ checking for static_assert... (cached) no
 checking for bool, true, false... (cached) no
 checking for __builtin_expect... (cached) yes
 checking for working bswap_16, bswap_32, bswap_64... (cached) yes
+checking whether calloc (0, n) and calloc (n, 0) return nonnull... guessing yes
 checking for library containing clock_gettime... none required
 checking for clock_getres... yes
 checking for clock_gettime... yes
@@ -695,7 +696,7 @@ checking whether sched_yield is declared... yes
 checking whether setlocale supports the C locale... guessing yes
 checking whether setlocale (LC_ALL, NULL) is multithread-safe... (cached) no
 checking whether setlocale (category, NULL) is multithread-safe... (cached) yes
-checking whether imported symbols can be declared weak... (cached) guessing no
+checking whether imported symbols can be declared weak... (cached) guessing yes
 checking whether the -Werror option is usable... yes
 checking for simple visibility declarations... yes
 checking for signbit macro... guessing yes
@@ -786,45 +787,45 @@ checking whether ln -s works... yes
 checking how to print strings... printf
 checking for a sed that does not truncate output... (cached) /usr/bin/sed
 checking for fgrep... /usr/bin/grep -F
-checking for ld used by /src/wine/wcc... /usr/bin/ld
+checking for ld used by /src/wine/wcc64... /usr/bin/ld
 checking if the linker (/usr/bin/ld) is GNU ld... yes
 checking for BSD- or MS-compatible name lister (nm)... no
-checking for wasm32-unknown-linux-musl-dumpbin... no
-checking for wasm32-unknown-linux-musl-link... no
+checking for wasm64-unknown-linux-musl-dumpbin... no
+checking for wasm64-unknown-linux-musl-link... no
 checking for dumpbin... no
 checking for link... link -dump
 checking the name lister (nm) interface... BSD nm
 checking the maximum length of command line arguments... 3145728
-checking how to convert x86_64-pc-linux-muslx32 file names to wasm32-unknown-linux-musl format... func_convert_file_noop
-checking how to convert x86_64-pc-linux-muslx32 file names to toolchain format... func_convert_file_noop
+checking how to convert x86_64-pc-linux-musl file names to wasm64-unknown-linux-musl format... func_convert_file_noop
+checking how to convert x86_64-pc-linux-musl file names to toolchain format... func_convert_file_noop
 checking for /usr/bin/ld option to reload object files... -r
-checking for wasm32-unknown-linux-musl-file... no
+checking for wasm64-unknown-linux-musl-file... no
 checking for file... file
-checking for wasm32-unknown-linux-musl-objdump... objdump
+checking for wasm64-unknown-linux-musl-objdump... objdump
 checking how to recognize dependent libraries... pass_all
-checking for wasm32-unknown-linux-musl-dlltool... no
+checking for wasm64-unknown-linux-musl-dlltool... no
 checking for dlltool... no
 checking how to associate runtime and link libraries... printf %s\n
-checking for wasm32-unknown-linux-musl-ar... (cached) ar
+checking for wasm64-unknown-linux-musl-ar... (cached) ar
 checking for archiver @FILE support... @
-checking for wasm32-unknown-linux-musl-strip... strip
-checking for wasm32-unknown-linux-musl-ranlib... ranlib
-checking command to parse nm output from /src/wine/wcc object... failed
+checking for wasm64-unknown-linux-musl-strip... strip
+checking for wasm64-unknown-linux-musl-ranlib... ranlib
+checking command to parse nm output from /src/wine/wcc64 object... failed
 checking for sysroot... no
 checking for a working dd... /usr/bin/dd
 checking how to truncate binary pipes... /usr/bin/dd bs=4096 count=1
-checking for wasm32-unknown-linux-musl-mt... no
+checking for wasm64-unknown-linux-musl-mt... no
 checking for mt... mt
 checking if mt is a manifest tool... no
 checking for dlfcn.h... yes
 checking for objdir... .libs
-checking if /src/wine/wcc supports -fno-rtti -fno-exceptions... yes
-checking for /src/wine/wcc option to produce PIC... -fPIC -DPIC
-checking if /src/wine/wcc PIC flag -fPIC -DPIC works... yes
-checking if /src/wine/wcc static flag -static works... yes
-checking if /src/wine/wcc supports -c -o file.o... yes
-checking if /src/wine/wcc supports -c -o file.o... (cached) yes
-checking whether the /src/wine/wcc linker (/usr/bin/ld) supports shared libraries... yes
+checking if /src/wine/wcc64 supports -fno-rtti -fno-exceptions... yes
+checking for /src/wine/wcc64 option to produce PIC... -fPIC -DPIC
+checking if /src/wine/wcc64 PIC flag -fPIC -DPIC works... yes
+checking if /src/wine/wcc64 static flag -static works... yes
+checking if /src/wine/wcc64 supports -c -o file.o... yes
+checking if /src/wine/wcc64 supports -c -o file.o... (cached) yes
+checking whether the /src/wine/wcc64 linker (/usr/bin/ld) supports shared libraries... yes
 checking dynamic linker characteristics... GNU/Linux ld.so
 checking how to hardcode library paths into programs... immediate
 checking whether stripping libraries is possible... yes
@@ -864,7 +865,7 @@ checking hogweed soname...
 checking whether to build libdane... no
 checking m soname... 
 checking whether dlopen works with SONAME... cross-compiling
-checking size of unsigned long int... 4
+checking size of unsigned long int... 8
 checking size of unsigned int... 4
 checking size of time_t... 8
 checking that generated files are newer than configure... done
@@ -924,10 +925,10 @@ configure: WARNING: unrecognized options: --disable-guile
 configure: summary of build options:
 
   version:              3.8.9 shared 70:3:40
-  Host/Target system:   wasm32-unknown-linux-musl
-  Build system:         x86_64-pc-linux-muslx32
-  Install prefix:       /root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install
-  Compiler:             /src/wine/wcc
+  Host/Target system:   wasm64-unknown-linux-musl
+  Build system:         x86_64-pc-linux-musl
+  Install prefix:       /root/.cache/gex/wine64/deps64-cc7f6b3141/install
+  Compiler:             /src/wine/wcc64
   Valgrind:             no 
   CFlags:               -O2
   Library types:        Shared=no, Static=yes

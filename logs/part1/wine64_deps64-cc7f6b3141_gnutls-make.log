@@ -1,8 +1,8 @@
-make[2]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9'
+make[1]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9'
 make  all-recursive
-make[3]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9'
+make[2]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9'
 Making all in gl
-make[4]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/gl'
+make[3]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/gl'
   GEN      alloca.h
   GEN      arpa/inet.h
   GEN      assert.h
@@ -21,23 +21,23 @@ make[4]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   GEN      string.h
   GEN      strings.h
   GEN      sys/socket.h
-  GEN      sys/time.h
   GEN      sys/stat.h
+  GEN      sys/time.h
   GEN      sys/types.h
   GEN      sys/uio.h
   GEN      time.h
   GEN      unistd.h
   GEN      wchar.h
 make  all-recursive
-make[5]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/gl'
-make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/gl'
+make[4]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/gl'
+make[5]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/gl'
   CC       libgnu_la-arpa_inet.lo
   CC       libgnu_la-basename-lgpl.lo
   CC       libgnu_la-bitrotate.lo
   CC       libgnu_la-c-ctype.lo
   CC       libgnu_la-c-strcasecmp.lo
-  CC       libgnu_la-c-strncasecmp.lo
   CC       libgnu_la-canonicalize-lgpl.lo
+  CC       libgnu_la-c-strncasecmp.lo
   CC       libgnu_la-cloexec.lo
   CC       libgnu_la-dirname-lgpl.lo
   CC       libgnu_la-stripslash.lo
@@ -56,7 +56,6 @@ make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   CC       glthread/libgnu_la-once.lo
   CC       libgnu_la-rawmemchr.lo
   CC       libgnu_la-read-file.lo
-  CC       libgnu_la-realloc.lo
   CC       libgnu_la-stat-time.lo
   CC       libgnu_la-stdlib.lo
   CC       libgnu_la-strverscmp.lo
@@ -67,9 +66,7 @@ make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   CC       libgnu_la-vsnzprintf.lo
   CC       libgnu_la-xsize.lo
   CC       asnprintf.lo
-  CC       calloc.lo
   CC       fopen.lo
-  CC       malloc.lo
   CC       printf-args.lo
   CC       printf-parse.lo
   CC       vasnprintf.lo
@@ -78,21 +75,21 @@ make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   CC       malloc/libgnu_la-scratch_buffer_set_array_size.lo
   CC       glthread/libgnu_la-lock.lo
   CCLD     libgnu.la
-make[6]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/gl'
-make[5]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/gl'
-make[4]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/gl'
+make[5]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/gl'
+make[4]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/gl'
+make[3]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/gl'
 Making all in lib
-make[4]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib'
+make[3]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib'
 make  all-recursive
-make[5]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib'
+make[4]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib'
 Making all in includes
-make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/includes'
-make[6]: Nothing to be done for 'all'.
-make[6]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/includes'
+make[5]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/includes'
+make[5]: Nothing to be done for 'all'.
+make[5]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/includes'
 Making all in x509
-make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/x509'
+make[5]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/x509'
 make  all-am
-make[7]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/x509'
+make[6]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/x509'
   CC       common.lo
   CC       key_encode.lo
   CC       key_decode.lo
@@ -107,19 +104,10 @@ make[7]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   CC       mpi.lo
   CC       output.lo
   CC       pkcs12.lo
-output.c:480:40: warning: format specifies type 'unsigned long' but the argument has type 'time_t' (aka 'long long') [-Wformat]
-  480 |                 addf(str, "error: gmtime_r (%lu)\n", timestamp);
-      |                                             ~~~      ^~~~~~~~~
-      |                                             %lld
-output.c:485:40: warning: format specifies type 'unsigned long' but the argument has type 'time_t' (aka 'long long') [-Wformat]
-  485 |                 addf(str, "error: strftime (%lu)\n", timestamp);
-      |                                             ~~~      ^~~~~~~~~
-      |                                             %lld
   CC       pkcs12_bag.lo
   CC       pkcs12_encr.lo
-  CC       pkcs7-attrs.lo
   CC       pkcs7.lo
-2 warnings generated.
+  CC       pkcs7-attrs.lo
   CC       pkcs7-crypt.lo
   CC       privkey.lo
   CC       privkey_pkcs8.lo
@@ -145,128 +133,23 @@ output.c:485:40: warning: format specifies type 'unsigned long' but the argument
   CC       ocsp.lo
   CC       ocsp_output.lo
   CCLD     libgnutls_x509.la
-make[7]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/x509'
-make[6]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/x509'
+make[6]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/x509'
+make[5]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/x509'
 Making all in auth
-make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/auth'
+make[5]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/auth'
   CC       anon.lo
   CC       cert.lo
   CC       dh_common.lo
   CC       dhe.lo
-cert.c:231:3: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned int' [-Wsign-compare]
-  231 |                 DECR_LENGTH_RET(data_size, size, 0);
-      |                 ^               ~~~~~~~~~  ~~~~
-./../gnutls_int.h:258:38: note: expanded from macro 'DECR_LENGTH_RET'
-  258 | #define DECR_LENGTH_RET(len, x, RET) DECR_LENGTH_COM(len, x, return RET)
-      |                                      ^               ~~~  ~
-./../gnutls_int.h:261:11: note: expanded from macro 'DECR_LENGTH_COM'
-  261 |                 if (len < x) {           \
-      |                     ~~~ ^ ~
-cert.c:372:3: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned int' [-Wsign-compare]
-  372 |                 DECR_LENGTH_RET(data_size, size,
-      |                 ^               ~~~~~~~~~  ~~~~
-./../gnutls_int.h:258:38: note: expanded from macro 'DECR_LENGTH_RET'
-  258 | #define DECR_LENGTH_RET(len, x, RET) DECR_LENGTH_COM(len, x, return RET)
-      |                                      ^               ~~~  ~
-./../gnutls_int.h:261:11: note: expanded from macro 'DECR_LENGTH_COM'
-  261 |                 if (len < x) {           \
-      |                     ~~~ ^ ~
 cert.c:390:55: warning: parameter 'data_size' set but not used [-Wunused-but-set-parameter]
   390 |                        int issuers_len, const uint8_t *data, size_t data_size)
       |                                                                     ^
   CC       rsa_psk.lo
   CC       dhe_psk.lo
   CC       psk.lo
-dhe_psk.c:286:2: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned int' [-Wsign-compare]
-  286 |         DECR_LEN(data_size, username.size);
-      |         ^        ~~~~~~~~~  ~~~~~~~~~~~~~
-./../gnutls_int.h:249:2: note: expanded from macro 'DECR_LEN'
-  249 |         DECR_LENGTH_RET(len, x, GNUTLS_E_UNEXPECTED_PACKET_LENGTH)
-      |         ^               ~~~  ~
-./../gnutls_int.h:258:38: note: expanded from macro 'DECR_LENGTH_RET'
-  258 | #define DECR_LENGTH_RET(len, x, RET) DECR_LENGTH_COM(len, x, return RET)
-      |                                      ^               ~~~  ~
-./../gnutls_int.h:261:11: note: expanded from macro 'DECR_LENGTH_COM'
-  261 |                 if (len < x) {           \
-      |                     ~~~ ^ ~
-dhe_psk.c:350:2: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned int' [-Wsign-compare]
-  350 |         DECR_LEN(data_size, username.size);
-      |         ^        ~~~~~~~~~  ~~~~~~~~~~~~~
-./../gnutls_int.h:249:2: note: expanded from macro 'DECR_LEN'
-  249 |         DECR_LENGTH_RET(len, x, GNUTLS_E_UNEXPECTED_PACKET_LENGTH)
-      |         ^               ~~~  ~
-./../gnutls_int.h:258:38: note: expanded from macro 'DECR_LENGTH_RET'
-  258 | #define DECR_LENGTH_RET(len, x, RET) DECR_LENGTH_COM(len, x, return RET)
-      |                                      ^               ~~~  ~
-./../gnutls_int.h:261:11: note: expanded from macro 'DECR_LENGTH_COM'
-  261 |                 if (len < x) {           \
-      |                     ~~~ ^ ~
-dhe_psk.c:409:2: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned int' [-Wsign-compare]
-  409 |         DECR_LEN(data_size, hint.size);
-      |         ^        ~~~~~~~~~  ~~~~~~~~~
-./../gnutls_int.h:249:2: note: expanded from macro 'DECR_LEN'
-  249 |         DECR_LENGTH_RET(len, x, GNUTLS_E_UNEXPECTED_PACKET_LENGTH)
-      |         ^               ~~~  ~
-./../gnutls_int.h:258:38: note: expanded from macro 'DECR_LENGTH_RET'
-  258 | #define DECR_LENGTH_RET(len, x, RET) DECR_LENGTH_COM(len, x, return RET)
-      |                                      ^               ~~~  ~
-./../gnutls_int.h:261:11: note: expanded from macro 'DECR_LENGTH_COM'
-  261 |                 if (len < x) {           \
-      |                     ~~~ ^ ~
-dhe_psk.c:454:2: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned int' [-Wsign-compare]
-  454 |         DECR_LEN(data_size, hint.size);
-      |         ^        ~~~~~~~~~  ~~~~~~~~~
-./../gnutls_int.h:249:2: note: expanded from macro 'DECR_LEN'
-  249 |         DECR_LENGTH_RET(len, x, GNUTLS_E_UNEXPECTED_PACKET_LENGTH)
-      |         ^               ~~~  ~
-./../gnutls_int.h:258:38: note: expanded from macro 'DECR_LENGTH_RET'
-  258 | #define DECR_LENGTH_RET(len, x, RET) DECR_LENGTH_COM(len, x, return RET)
-      |                                      ^               ~~~  ~
-./../gnutls_int.h:261:11: note: expanded from macro 'DECR_LENGTH_COM'
-  261 |                 if (len < x) {           \
-      |                     ~~~ ^ ~
-rsa_psk.c:281:2: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned int' [-Wsign-compare]
-  281 |         DECR_LEN(data_size, username.size);
-      |         ^        ~~~~~~~~~  ~~~~~~~~~~~~~
-./../gnutls_int.h:249:2: note: expanded from macro 'DECR_LEN'
-  249 |         DECR_LENGTH_RET(len, x, GNUTLS_E_UNEXPECTED_PACKET_LENGTH)
-      |         ^               ~~~  ~
-./../gnutls_int.h:258:38: note: expanded from macro 'DECR_LENGTH_RET'
-  258 | #define DECR_LENGTH_RET(len, x, RET) DECR_LENGTH_COM(len, x, return RET)
-      |                                      ^               ~~~  ~
-./../gnutls_int.h:261:11: note: expanded from macro 'DECR_LENGTH_COM'
-  261 |                 if (len < x) {           \
-      |                     ~~~ ^ ~
-psk.c:205:2: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned int' [-Wsign-compare]
-  205 |         DECR_LEN(data_size, username.size);
-      |         ^        ~~~~~~~~~  ~~~~~~~~~~~~~
-./../gnutls_int.h:249:2: note: expanded from macro 'DECR_LEN'
-  249 |         DECR_LENGTH_RET(len, x, GNUTLS_E_UNEXPECTED_PACKET_LENGTH)
-      |         ^               ~~~  ~
-./../gnutls_int.h:258:38: note: expanded from macro 'DECR_LENGTH_RET'
-  258 | #define DECR_LENGTH_RET(len, x, RET) DECR_LENGTH_COM(len, x, return RET)
-      |                                      ^               ~~~  ~
-./../gnutls_int.h:261:11: note: expanded from macro 'DECR_LENGTH_COM'
-  261 |                 if (len < x) {           \
-      |                     ~~~ ^ ~
-psk.c:305:2: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned int' [-Wsign-compare]
-  305 |         DECR_LEN(data_size, hint.size);
-      |         ^        ~~~~~~~~~  ~~~~~~~~~
-./../gnutls_int.h:249:2: note: expanded from macro 'DECR_LEN'
-  249 |         DECR_LENGTH_RET(len, x, GNUTLS_E_UNEXPECTED_PACKET_LENGTH)
-      |         ^               ~~~  ~
-./../gnutls_int.h:258:38: note: expanded from macro 'DECR_LENGTH_RET'
-  258 | #define DECR_LENGTH_RET(len, x, RET) DECR_LENGTH_COM(len, x, return RET)
-      |                                      ^               ~~~  ~
-./../gnutls_int.h:261:11: note: expanded from macro 'DECR_LENGTH_COM'
-  261 |                 if (len < x) {           \
-      |                     ~~~ ^ ~
-1 warning generated.
-4 warnings generated.
   CC       psk_passwd.lo
+1 warning generated.
   CC       rsa.lo
-3 warnings generated.
-2 warnings generated.
   CC       srp_kx.lo
   CC       srp_passwd.lo
   CC       srp_rsa.lo
@@ -274,35 +157,10 @@ psk.c:305:2: warning: comparison of integers of different signs: 'ssize_t' (aka 
   CC       anon_ecdh.lo
   CC       ecdhe.lo
   CC       vko_gost.lo
-ecdhe.c:158:2: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned int' [-Wsign-compare]
-  158 |         DECR_LEN(data_size, point_size);
-      |         ^        ~~~~~~~~~  ~~~~~~~~~~
-./../gnutls_int.h:249:2: note: expanded from macro 'DECR_LEN'
-  249 |         DECR_LENGTH_RET(len, x, GNUTLS_E_UNEXPECTED_PACKET_LENGTH)
-      |         ^               ~~~  ~
-./../gnutls_int.h:258:38: note: expanded from macro 'DECR_LENGTH_RET'
-  258 | #define DECR_LENGTH_RET(len, x, RET) DECR_LENGTH_COM(len, x, return RET)
-      |                                      ^               ~~~  ~
-./../gnutls_int.h:261:11: note: expanded from macro 'DECR_LENGTH_COM'
-  261 |                 if (len < x) {           \
-      |                     ~~~ ^ ~
-ecdhe.c:368:2: warning: comparison of integers of different signs: 'ssize_t' (aka 'long') and 'unsigned int' [-Wsign-compare]
-  368 |         DECR_LEN(data_size, point_size);
-      |         ^        ~~~~~~~~~  ~~~~~~~~~~
-./../gnutls_int.h:249:2: note: expanded from macro 'DECR_LEN'
-  249 |         DECR_LENGTH_RET(len, x, GNUTLS_E_UNEXPECTED_PACKET_LENGTH)
-      |         ^               ~~~  ~
-./../gnutls_int.h:258:38: note: expanded from macro 'DECR_LENGTH_RET'
-  258 | #define DECR_LENGTH_RET(len, x, RET) DECR_LENGTH_COM(len, x, return RET)
-      |                                      ^               ~~~  ~
-./../gnutls_int.h:261:11: note: expanded from macro 'DECR_LENGTH_COM'
-  261 |                 if (len < x) {           \
-      |                     ~~~ ^ ~
-2 warnings generated.
   CCLD     libgnutls_auth.la
-make[6]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/auth'
+make[5]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/auth'
 Making all in ext
-make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/ext'
+make[5]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/ext'
   CC       max_record.lo
   CC       server_name.lo
   CC       signature.lo
@@ -330,9 +188,9 @@ make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   CC       alpn.lo
   CC       srtp.lo
   CCLD     libgnutls_ext.la
-make[6]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/ext'
+make[5]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/ext'
 Making all in algorithms
-make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/algorithms'
+make[5]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/algorithms'
   CC       cert_types.lo
   CC       ciphers.lo
   CC       ciphersuites.lo
@@ -345,25 +203,25 @@ make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   CC       sign.lo
   CC       groups.lo
   CCLD     libgnutls_alg.la
-make[6]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/algorithms'
+make[5]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/algorithms'
 Making all in extras
-make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/extras'
+make[5]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/extras'
   CC       randomart.lo
   CC       hex.lo
   CCLD     libgnutls_extras.la
-make[6]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/extras'
+make[5]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/extras'
 Making all in accelerated
-make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/accelerated'
-make[7]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/accelerated'
+make[5]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/accelerated'
+make[6]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/accelerated'
   CC       accelerated.lo
   CC       cryptodev.lo
   CC       cryptodev-gcm.lo
   CC       afalg.lo
   CCLD     libaccelerated.la
-make[7]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/accelerated'
-make[6]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/accelerated'
+make[6]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/accelerated'
+make[5]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/accelerated'
 Making all in minitasn1
-make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/minitasn1'
+make[5]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/minitasn1'
   CC       decoding.lo
   CC       gstr.lo
   CC       errors.lo
@@ -373,9 +231,9 @@ make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   CC       coding.lo
   CC       version.lo
   CCLD     libminitasn1.la
-make[6]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/minitasn1'
+make[5]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/minitasn1'
 Making all in unistring
-make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/unistring'
+make[5]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/unistring'
   GEN      limits.h
   GEN      stdint.h
   GEN      sys/types.h
@@ -384,8 +242,8 @@ make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   GEN      unistr.h
   GEN      unitypes.h
 make  all-recursive
-make[7]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/unistring'
-make[8]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/unistring'
+make[6]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/unistring'
+make[7]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/unistring'
   CC       unictype/libunistring_la-categ_C.lo
   CC       unictype/libunistring_la-categ_Cc.lo
   CC       unictype/libunistring_la-categ_Cf.lo
@@ -415,8 +273,8 @@ make[8]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   CC       unictype/libunistring_la-categ_Pi.lo
   CC       unictype/libunistring_la-categ_Po.lo
   CC       unictype/libunistring_la-categ_Ps.lo
-  CC       unictype/libunistring_la-categ_S.lo
   CC       unictype/libunistring_la-categ_Sc.lo
+  CC       unictype/libunistring_la-categ_S.lo
   CC       unictype/libunistring_la-categ_Sk.lo
   CC       unictype/libunistring_la-categ_Sm.lo
   CC       unictype/libunistring_la-categ_So.lo
@@ -513,18 +371,15 @@ unistr/u8-to-u32.c:105:33: warning: allocation of insufficient size '1' for type
       |                                 ^
 1 warning generated.
   CCLD     libunistring.la
-make[8]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/unistring'
-make[7]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/unistring'
-make[6]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/unistring'
+make[7]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/unistring'
+make[6]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/unistring'
+make[5]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/unistring'
 Making all in nettle
-make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/nettle'
+make[5]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/nettle'
   CC       pk.lo
   CC       mpi.lo
   CC       mac.lo
   CC       cipher.lo
-cipher.c:133:10: warning: result of comparison of constant 68719476704 with expression of type 'size_t' (aka 'unsigned long') is always false [-Wtautological-constant-out-of-range-compare]
-  133 |             sum > AES_GCM_ENCRYPT_MAX_BYTES) {
-      |             ~~~ ^ ~~~~~~~~~~~~~~~~~~~~~~~~~
   CC       init.lo
 pk.c:2993:27: warning: unused function 'get_supported_nist_curve_order' [-Wunused-function]
  2993 | static inline const char *get_supported_nist_curve_order(int curve)
@@ -535,7 +390,6 @@ pk.c:3027:27: warning: unused function 'get_supported_nist_curve_modulus' [-Wunu
 pk.c:3825:19: warning: unused function 'dh_find_q' [-Wunused-function]
  3825 | static inline int dh_find_q(const gnutls_pk_params_st *pk_params, mpz_t q)
       |                   ^~~~~~~~~
-1 warning generated.
   CC       prf.lo
   CC       rnd.lo
   CC       sysrng-linux.lo
@@ -565,8 +419,8 @@ pk.c:3825:19: warning: unused function 'dh_find_q' [-Wunused-function]
   CC       gost/bignum-le.lo
   CC       gost/gostdsa-mask.lo
   CCLD     libcrypto.la
-make[6]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib/nettle'
-make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib'
+make[5]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib/nettle'
+make[5]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib'
   CC       range.lo
   CC       record.lo
   CC       compress.lo
@@ -600,14 +454,29 @@ record.c:2193:7: warning: comparison of integers of different signs: 'size_t' (a
       |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   295 |                       _GL_INT_MINIMUM (_GL_INT_CONVERT (a, b)), \
       |                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-  296 |                       CC       mbuffers.lo
-  _GL_INT_MAXIMUM (_GL_INT_CONVERT (a, b)))
+  296 |                       _GL_INT_MAXIMUM (_GL_INT_CONVERT (a, b)))
       |                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ./../gl/intprops.h:189:17: note: expanded from macro '_GL_ADD_OVERFLOW'
   189 |     : (a) + (b) < (b))
       |       ~~~~~~~~~ ^  ~
+record.c:2205:15: warning: comparison of integers of different signs: 'off_t' (aka 'long') and 'size_t' (aka 'unsigned long') [-Wsign-compare]
+ 2205 |                 if (likely(!INT_ADD_OVERFLOW(*offset, sent))) {
+      |                     ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+./../gl/intprops.h:275:33: note: expanded from macro 'INT_ADD_OVERFLOW'
+  275 |   _GL_BINARY_OP_OVERFLOW (a, b, _GL_ADD_OVERFLOW)
+      |                           ~     ^
+./../gl/intprops.h:294:3: note: expanded from macro '_GL_BINARY_OP_OVERFLOW'
+  294 |   op_result_overflow (a, b,                                     \
+      |   ^                   ~
+./../gl/intprops.h:188:21: note: expanded from macro '_GL_ADD_OVERFLOW'
+  188 |     : (b) < 0 ? (a) <= (a) + (b)                                         \
+      |                  ~  ^
+./gnutls_int.h:74:37: note: expanded from macro 'likely'
+   74 | #define likely(x) __builtin_expect((x), 1)
+      |                                     ^
+  CC       mbuffers.lo
   CC       buffers.lo
-2 warnings generated.
+3 warnings generated.
   CC       handshake.lo
   CC       errors.lo
   CC       dh.lo
@@ -620,16 +489,12 @@ kx.c:130:32: warning: unknown warning group '-Wanalyzer-file-leak', ignored [-Wu
 1 warning generated.
   CC       hash_int.lo
   CC       cipher_int.lo
-priority.c:3131:24: warning: comparison of integers of different signs: 'ptrdiff_t' (aka 'long') and 'unsigned int' [-Wsign-compare]
- 3131 |                         if (err_pos && diff > hlen) {
-      |                                        ~~~~ ^ ~~~~
   CC       session.lo
   CC       db.lo
   CC       x509_b64.lo
   CC       hello_ext.lo
   CC       auth.lo
   CC       sslv2_compat.lo
-1 warning generated.
   CC       datum.lo
   CC       session_pack.lo
   CC       mpi.lo
@@ -716,25 +581,25 @@ priority.c:3131:24: warning: comparison of integers of different signs: 'ptrdiff
   CC       tls13/certificate_verify.lo
   CCLD     libgnutls.la
 copying selected object files to avoid basename conflicts...
-make[6]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib'
-make[5]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib'
-make[4]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/lib'
+make[5]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib'
+make[4]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib'
+make[3]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/lib'
 Making all in extra
-make[4]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/extra'
+make[3]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/extra'
 Making all in includes
-make[5]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/extra/includes'
-make[5]: Nothing to be done for 'all'.
-make[5]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/extra/includes'
-make[5]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/extra'
-make[5]: Nothing to be done for 'all-am'.
-make[5]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/extra'
-make[4]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/extra'
-Making all in po
-make[4]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/po'
+make[4]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/extra/includes'
 make[4]: Nothing to be done for 'all'.
-make[4]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/po'
+make[4]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/extra/includes'
+make[4]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/extra'
+make[4]: Nothing to be done for 'all-am'.
+make[4]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/extra'
+make[3]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/extra'
+Making all in po
+make[3]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/po'
+make[3]: Nothing to be done for 'all'.
+make[3]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/po'
 Making all in src/gl
-make[4]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/src/gl'
+make[3]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/src/gl'
   GEN      alloca.h
   GEN      arpa/inet.h
   GEN      assert.h
@@ -755,8 +620,8 @@ make[4]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   GEN      string.h
   GEN      strings.h
   GEN      sys/select.h
-  GEN      sys/socket.h
   GEN      sys/stat.h
+  GEN      sys/socket.h
   GEN      sys/time.h
   GEN      sys/types.h
   GEN      time.h
@@ -764,9 +629,9 @@ make[4]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   GEN      unistd.h
   GEN      wchar.h
 make  all-recursive
-make[5]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/src/gl'
+make[4]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/src/gl'
 Making all in .
-make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/src/gl'
+make[5]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/src/gl'
   CC       libgnu_gpl_la-arpa_inet.lo
   CC       libgnu_gpl_la-basename-lgpl.lo
   CC       libgnu_gpl_la-bitrotate.lo
@@ -801,8 +666,6 @@ make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   CC       libgnu_gpl_la-progname.lo
   CC       libgnu_gpl_la-rawmemchr.lo
   CC       libgnu_gpl_la-read-file.lo
-  CC       libgnu_gpl_la-realloc.lo
-  CC       libgnu_gpl_la-reallocarray.lo
   CC       libgnu_gpl_la-sockets.lo
   CC       libgnu_gpl_la-stat-time.lo
   CC       libgnu_gpl_la-stdlib.lo
@@ -818,12 +681,10 @@ make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   CC       libgnu_gpl_la-vsnzprintf.lo
   CC       libgnu_gpl_la-xmalloc.lo
   CC       libgnu_gpl_la-xalloc-die.lo
-  CC       libgnu_gpl_la-xsize.lo
   CC       libgnu_gpl_la-gl_xlist.lo
+  CC       libgnu_gpl_la-xsize.lo
   CC       asnprintf.lo
-  CC       calloc.lo
   CC       fopen.lo
-  CC       malloc.lo
   CC       mktime.lo
   CC       printf-args.lo
   CC       printf-parse.lo
@@ -833,9 +694,9 @@ make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
   CC       malloc/libgnu_gpl_la-scratch_buffer_set_array_size.lo
   CC       glthread/libgnu_gpl_la-lock.lo
   CCLD     libgnu_gpl.la
-make[6]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/src/gl'
+make[5]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/src/gl'
 Making all in tests
-make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/src/gl/tests'
+make[5]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/src/gl/tests'
   GEN      ctype.h
   GEN      langinfo.h
   GEN      locale.h
@@ -846,16 +707,16 @@ make[6]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5
 ## You can ignore compiler warnings in this directory.  ##
 ## ---------------------------------------------------- ##
 make  all-recursive
-make[7]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/src/gl/tests'
+make[6]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/src/gl/tests'
 Making all in .
-make[8]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/src/gl/tests'
-make[8]: Nothing to be done for 'all-am'.
-make[8]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/src/gl/tests'
-make[7]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/src/gl/tests'
-make[6]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/src/gl/tests'
-make[5]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/src/gl'
-make[4]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9/src/gl'
-make[4]: Entering directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9'
-make[4]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9'
-make[3]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9'
-make[2]: Leaving directory '/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/gnutls-3.8.9'
+make[7]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/src/gl/tests'
+make[7]: Nothing to be done for 'all-am'.
+make[7]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/src/gl/tests'
+make[6]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/src/gl/tests'
+make[5]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/src/gl/tests'
+make[4]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/src/gl'
+make[3]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9/src/gl'
+make[3]: Entering directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9'
+make[3]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9'
+make[2]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9'
+make[1]: Leaving directory '/root/.cache/gex/wine64/deps64-cc7f6b3141/src/gnutls-3.8.9'

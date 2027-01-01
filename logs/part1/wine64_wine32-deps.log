@@ -1,8 +1,0 @@
-make[1]: Entering directory '/src/wine'
-JOBS=4 nice -n 19 /src/wine/../toolchain/sysroot/build32.sh /root/.cache/gex/wine32/sysroot-694e1f95271a-3ecb139b5b /root/.cache/gex/wine32/src/musl-694e1f95271a > /root/.cache/gex/wine32/sysroot-694e1f95271a-3ecb139b5b.log 2>&1 || { tail -5 /root/.cache/gex/wine32/sysroot-694e1f95271a-3ecb139b5b.log; exit 1; }
-touch /root/.cache/gex/wine32/sysroot-694e1f95271a-3ecb139b5b/.done
-mkdir -p /root/.cache/gex/wine32/gl/
-nice -n 19 /src/wine/wcc -O2 -c -o /root/.cache/gex/wine32/gl/gexgl-694e1f95271a-3ecb139b5b-57564c7ab7.o.tmp /src/guest/gl/gexgl.c && mv /root/.cache/gex/wine32/gl/gexgl-694e1f95271a-3ecb139b5b-57564c7ab7.o.tmp /root/.cache/gex/wine32/gl/gexgl-694e1f95271a-3ecb139b5b-57564c7ab7.o
-WINE32_GL_O=/root/.cache/gex/wine32/gl/gexgl-694e1f95271a-3ecb139b5b-57564c7ab7.o nice -n 19 /src/wine/deps32.sh /root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87 /root/.cache/gex/wine32/dl > /root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87.log 2>&1 || { tail -5 /root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87.log; exit 1; }
-touch /root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/.done
-make[1]: Leaving directory '/src/wine'

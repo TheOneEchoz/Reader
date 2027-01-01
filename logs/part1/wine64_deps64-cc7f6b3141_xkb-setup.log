@@ -1,20 +1,20 @@
 The Meson build system
 Version: 1.5.2
-Source dir: /root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/libxkbcommon-1.7.0
-Build dir: /root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/xkb-build
+Source dir: /root/.cache/gex/wine64/deps64-cc7f6b3141/src/libxkbcommon-1.7.0
+Build dir: /root/.cache/gex/wine64/deps64-cc7f6b3141/src/xkb-build
 Build type: cross build
 Project name: libxkbcommon
 Project version: 1.7.0
-C compiler for the host machine: /src/wine/wcc (clang 22.1.8 "Debian clang version 22.1.8 (1~deb12u1)")
-C linker for the host machine: /src/wine/wcc ld.lld 22.1.8
+C compiler for the host machine: /src/wine/wcc64 (clang 22.1.8 "Debian clang version 22.1.8 (1~deb12u1)")
+C linker for the host machine: /src/wine/wcc64 ld.lld 22.1.8
 C compiler for the build machine: cc (gcc 12.2.0 "cc (Debian 12.2.0-14+deb12u1) 12.2.0")
 C linker for the build machine: cc ld.bfd 2.40
 Build machine cpu family: x86_64
 Build machine cpu: x86_64
-Host machine cpu family: wasm32
-Host machine cpu: wasm32
-Target machine cpu family: wasm32
-Target machine cpu: wasm32
+Host machine cpu family: wasm64
+Host machine cpu: wasm64
+Target machine cpu family: wasm64
+Target machine cpu: wasm64
 Compiler for C supports arguments -fno-strict-aliasing: YES 
 Compiler for C supports arguments -Wno-unused-parameter: YES 
 Compiler for C supports arguments -Wno-missing-field-initializers: YES 
@@ -42,7 +42,7 @@ Header "stdio.h" has symbol "asprintf" : YES
 Header "stdlib.h" has symbol "secure_getenv" : YES 
 Header "limits.h" has symbol "PATH_MAX" : YES 
 Checking if "-Wl,--version-script" : links: NO 
-Program scripts/map-to-def found: YES (/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/libxkbcommon-1.7.0/scripts/map-to-def)
+Program scripts/map-to-def found: YES (/root/.cache/gex/wine64/deps64-cc7f6b3141/src/libxkbcommon-1.7.0/scripts/map-to-def)
 Program bison found: YES 3.8.2 3.8.2 (/usr/bin/bison)
 Found pkg-config: YES (/usr/bin/pkg-config) 1.8.1
 Run-time dependency libxml-2.0 found: YES 2.12.9
@@ -50,7 +50,7 @@ Configuring xkeyboard-config-test using configuration
 Configuring test-config.h using configuration
 Found CMake: NO
 Run-time dependency icu-uc found: NO (tried pkgconfig and cmake)
-Program test/symbols-leak-test.py found: YES (/root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/src/libxkbcommon-1.7.0/test/symbols-leak-test.py)
+Program test/symbols-leak-test.py found: YES (/root/.cache/gex/wine64/deps64-cc7f6b3141/src/libxkbcommon-1.7.0/test/symbols-leak-test.py)
 Program valgrind found: NO
 Message: valgrind not found, disabling valgrind test setup
 Configuring config.h using configuration
@@ -66,7 +66,7 @@ libxkbcommon 1.7.0
     yacc                  : /usr/bin/bison 3.8.2
 
   Directories
-    prefix                : /root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install
+    prefix                : /root/.cache/gex/wine64/deps64-cc7f6b3141/install
     bindir                : bin
     libdir                : lib
     datadir               : share
@@ -88,10 +88,10 @@ libxkbcommon 1.7.0
     variant               : 
 
   User defined options
-    Cross files           : /root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/wasm32-cross.ini
+    Cross files           : /root/.cache/gex/wine64/deps64-cc7f6b3141/wasm64-cross.ini
     buildtype             : release
     default_library       : static
-    prefix                : /root/.cache/gex/wine32/deps-694e1f95271a-3ecb139b5b-034a7b87/install
+    prefix                : /root/.cache/gex/wine64/deps64-cc7f6b3141/install
     enable-bash-completion: false
     enable-docs           : false
     enable-tools          : false
