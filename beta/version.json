@@ -37,7 +37,7 @@
  ],
  "addons": {
   "games": {
-   "v": 10,
+   "v": 11,
    "app": 190,
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf, or the .exe made from one). The games and their saves are encrypted like the rest of your library.",
    "opens": {
@@ -49,10 +49,10 @@
     ],
     "inside": "(^|[^a-z0-9])(renpy/(bootstrap|common)|game/[^/]+\\.(rpyc?|rpa)(?![a-z])|js/(rpg|rmmz)_core\\.js)"
    },
-   "new": "Ready for the add-on Windows games. Programs are no longer called .NET by mistake.",
+   "new": "Windows games have a part “How it runs” on their page (with Windows games version 3).",
    "file": "addon-games.js",
-   "size": 309615,
-   "sha256": "a238f0095f6f27e28dcfa7e4bb851e6cd74b274637998163d98f890361a8acf7"
+   "size": 309694,
+   "sha256": "a227743a13711487d96df65837751e3ce4634355ae9a2626ce65510b0840a9c2"
   },
   "images": {
    "v": 2,
@@ -133,28 +133,28 @@
    "sha256": "f9e67090ca7d712e462698bfdaeab987a270ea135823faeedca054eb53491309"
   },
   "guide": {
-   "v": 10,
+   "v": 11,
    "app": 190,
    "name": "Guide",
-   "about": "For Flash games where you find your way by trial and error. Choose a scene, or let it pick a new one, and an arrow shows where to click, how long to wait and how much money or other things to collect. It reads the game and works out the way by itself. For now only for the earlier kind of Flash games. Needs the Games add-on.",
-   "adds": "A signpost button in Flash games: a small window with pictures of the scenes you have seen, and an arrow that leads you to the one you choose.",
+   "about": "For Flash games, and some Windows games, where you find your way by trial and error. Choose a scene, or let it pick a new one, and an arrow shows where to click, how long to wait and how much money or other things to collect. It reads a Flash game and works out the way by itself (for now only the earlier kind of Flash). In a Windows game made with Haxe it learns from what you click. Needs the Games add-on.",
+   "adds": "A signpost button in Flash and Windows games: a small window with pictures of the scenes you have seen, and an arrow that leads you to the one you choose.",
    "icon": "finger",
-   "new": "Finds ways sooner, also to scenes that need something done many times. When a search ends without a way, the next one goes on from the start of the game, and says so.",
+   "new": "Works with Windows games that are made with Haxe (with Windows games version 3): it learns from what you click, leads you back to every scene you have seen, and points at things you have not tried yet.",
    "file": "addon-guide.js",
-   "size": 188682,
-   "sha256": "e8c51e5b6219f4c5103e0f40ed63c19d26f50440b547ffd6f0812a70f45e05df"
+   "size": 201190,
+   "sha256": "3595e95a5cd4c16069af7a2e672d8da0428f52b3b02b10208f1fb39f1e8a9569"
   },
   "windows": {
-   "v": 2,
+   "v": 3,
    "app": 190,
    "name": "Windows games",
    "about": "Plays games that are 64-bit Windows programs (.exe), in the Tankōbon app for Windows. They run in a small computer of their own, which cannot reach your files or the internet. Still new: simple games work best, and not every game works. Needs the Games add-on.",
    "adds": "Windows programs under “Add a game”. The player (Wine, about 71 MB) is downloaded once, when you add the first one. It is free software by others: its sources are named in the branch “wine-files” of Tankōbon on GitHub.",
    "icon": "play",
-   "new": "Games made with Haxe no longer stop with an error while they build their menus. Games are drawn at the full size of the window, so they look sharper. When a game stops by itself, what it wrote can be copied.",
+   "new": "Starts faster from the second time on: what the player works out about a game is kept with it, encrypted. A game’s page has a choice, “How it runs”: smoother, but slower to start. The Guide works with games made with Haxe.",
    "file": "addon-windows.js",
-   "size": 46573,
-   "sha256": "5cabe8533e2976256c1c51a2967d962d4802a2bf214ebb0554accce6ee39a2e4"
+   "size": 66012,
+   "sha256": "be68c5b1a318e94619b5e0b570a1bdafba75d386b231cbd32ef2b4d2cf9858bd"
   }
  },
  "notes": [
