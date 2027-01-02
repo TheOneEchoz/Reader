@@ -90,15 +90,15 @@
    "sha": "1e4f225f5fe28f7cb66419e9411f564dc7b64fa447e63d6786fa2a32d103523b"
   },
   "guide": {
-   "v": 11,
+   "v": 12,
    "base": 9,
    "name": "Guide",
    "about": "For Flash games, and some Windows games, where you find your way by trial and error. Choose a scene, or let it pick a new one, and an arrow shows where to click, how long to wait and how much money or other things to collect. It reads a Flash game and works out the way by itself (for now only the earlier kind of Flash). In a Windows game made with Haxe it learns from what you click. Needs the Games add-on.",
    "adds": "A signpost button in Flash and Windows games: a small window with pictures of the scenes you have seen, and an arrow that leads you to the one you choose.",
    "icon": "finger",
-   "new": "Works with Windows games that are made with Haxe (with Windows games version 3): it learns from what you click, leads you back to every scene you have seen, and points at things you have not tried yet.",
+   "new": "In Windows games: a button that does the same everywhere is no longer shown again and again, and it waits while a scene is still going on.",
    "app": 190,
-   "sha": "60d3e4ff1acc22869fd26eb88b31f913c00d8a0d3d8d4ad9bb4cb44d15788b05"
+   "sha": "3e128e4b2843e9d1b384ffd18fe6c306ea5f2867bfdb46dd33ecf98b07528588"
   },
   "windows": {
    "v": 3,
