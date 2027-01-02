@@ -97,28 +97,28 @@
    "sha256": "f9e67090ca7d712e462698bfdaeab987a270ea135823faeedca054eb53491309"
   },
   "guide": {
-   "v": 12,
+   "v": 13,
    "app": 190,
    "name": "Guide",
    "about": "For Flash games, and some Windows games, where you find your way by trial and error. Choose a scene, or let it pick a new one, and an arrow shows where to click, how long to wait and how much money or other things to collect. It reads the game and works out the way by itself, also to scenes you have not seen. For now that is the earlier kind of Flash, and Windows games made with Haxe; where it cannot read one of those, it learns from what you click. Needs the Games add-on.",
    "adds": "A signpost button in Flash and Windows games: a small window with pictures of the scenes you have seen, and an arrow that leads you to the one you choose.",
    "icon": "finger",
-   "new": "In Windows games made with Haxe it can now read the game and lead you to scenes you have not seen. Reading takes about a minute the first time. Needs Windows games 4.",
+   "new": "It now keeps the ways it works out. The next time it can lead you to those scenes at once, and it goes on looking from there. In Windows games it no longer goes on waiting when the game stands still, and the pictures of scenes are no longer black (needs Windows games 5).",
    "file": "addon-guide.js",
-   "size": 297007,
-   "sha256": "caa44f625b3c71ee9051ecda071fd147fec01a40d801c1730aac200c7fba2c89"
+   "size": 305253,
+   "sha256": "dd983b320e719b97d081d963d6c1a863b8b37972f8092ee92d2842ec09c8daf9"
   },
   "windows": {
-   "v": 4,
+   "v": 5,
    "app": 190,
    "name": "Windows games",
    "about": "Plays games that are 64-bit Windows programs (.exe), in the Tankōbon app for Windows. They run in a small computer of their own, which cannot reach your files or the internet. Still new: simple games work best, and not every game works. Needs the Games add-on.",
    "adds": "Windows programs under “Add a game”. The player (Wine, about 71 MB) is downloaded once, when you add the first one. It is free software by others: its sources are named in the branch “wine-files” of Tankōbon on GitHub.",
    "icon": "play",
-   "new": "It can tell the Guide how everything in a game stands, so that the Guide can work out ways by itself.",
+   "new": "Cutscenes with large colour gradients run several times faster in games made with Haxe. The pictures the Guide shows of a game's scenes are no longer black.",
    "file": "addon-windows.js",
-   "size": 73664,
-   "sha256": "cf14e957c91392e593358f4923f3780e2c4929bb8f718f4f5faf84a256a90f7f"
+   "size": 79900,
+   "sha256": "06b66de4fa1735b69634558abb70f8c20f04b0516f18b1d1ebd73945126d8cbb"
   }
  }
 }

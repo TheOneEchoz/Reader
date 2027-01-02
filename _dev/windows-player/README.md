@@ -23,6 +23,10 @@ message, for as long as a thread the game itself started is at work. It changes 
 It also has eyes for the Guide: while the file `/tmp/tkbeye` is there (the page makes it when the Guide asks), it writes about twice a second, at the end of a drawn frame, which
 frame the game's main timeline is at and what can be clicked, with its box. It reads that through the functions Haxe gives to its libraries (`hx_cffi`), and changes nothing. When the file holds names (one a line, asked for by the Guide), it also tells what those values are and how every clip on the stage stands (`t`, `v`, `m`): that is what the Guide's planner goes on from. How the scripts are read out of the program itself is in `_dev/src/395-guide-haxe.js`.
 
+And it paints round colour gradients (`round`, `quick`). OpenFL draws shapes with pixman, which calls two functions for every pixel of a round gradient; each call is dear here, so a scene
+with a big one that moves went at a few drawings a second. The helper does that one loop itself, a line at a time, with the colours asked of pixman once for each gradient. It is only put in
+where the library holds exactly the code it knows; anything else, and any gradient out of the ordinary, is left to the library. `tkb: helper in place` in the log is 1000000 higher when it is in.
+
 The engine keeps what it translated (`xcache`) in the page's own storage. The sealed page has none, so `host.html` and `WIN.worker` stand in for it: that one file goes to the app, which
 keeps it packed and encrypted (`winCode`, `winCodePut`), for the last three games, and gives it back at the next start. The engine writes it when a program ends, so a tiny one
 (`/bin/true`) is run 75 seconds and 5 minutes after the game's window came. "Smoother" on a game's page turns on the engine's stronger translator (`fjit`), whose work is not kept.
