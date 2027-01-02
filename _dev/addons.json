@@ -101,15 +101,15 @@
    "sha": "a67b82cae8d03e481e75991306054438ea13866e2359df8e9d0332d79c769b64"
   },
   "windows": {
-   "v": 1,
+   "v": 2,
    "base": 1,
    "name": "Windows games",
    "about": "Plays games that are 64-bit Windows programs (.exe), in the Tankōbon app for Windows. They run in a small computer of their own, which cannot reach your files or the internet. Still new: simple games work best, and not every game works. Needs the Games add-on.",
    "adds": "Windows programs under “Add a game”. The player (Wine, about 71 MB) is downloaded once, when you add the first one. It is free software by others: its sources are named in the branch “wine-files” of Tankōbon on GitHub.",
    "icon": "play",
-   "new": "New.",
+   "new": "Games made with Haxe no longer stop with an error while they build their menus. Games are drawn at the full size of the window, so they look sharper. When a game stops by itself, what it wrote can be copied.",
    "app": 190,
-   "sha": "f9840e8949f750a80de09a82c799ce5f6df7684ffdd867e0782be0b9ab2926af"
+   "sha": "3f046bf1d04a74bb0edd5eb2ea4c9704d3282cbfe0fa98e3eb5f3297e0af7b9c"
   }
  }
 }

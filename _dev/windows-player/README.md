@@ -14,3 +14,8 @@ or `pefix.js`, and run it again, then `python3 ../build.py addon windows "What i
 by their Git number (`sha1`), then checked by their SHA-256. A new version of them: push them there first, and give `WIN.id` in `addon.js` a new number.
 
 In the Windows app the page is served at `app://wingame`, out of memory (`desktop-app/main.js`): no network, no storage, and nothing of the app can be reached.
+
+`hold.dll` (made from `hold.rs` by `hold.sh`, which needs Rust and the Visual Studio linker) is put beside a game made with Haxe (one that brings `lime.ndll`), as its
+`version.dll`. Such a game may build its screens on a second thread while its main thread draws and answers the mouse. On Windows that overlap lasts milliseconds; here it
+lasts seconds, and the main thread then meets half-built screens and stops ("Null Object Reference"). The helper lets the main thread wait, where it asks for its next
+message, for as long as a thread the game itself started is at work. It changes nothing in the game's files, and is never kept with its saves.
