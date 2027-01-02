@@ -19,3 +19,10 @@ In the Windows app the page is served at `app://wingame`, out of memory (`deskto
 `version.dll`. Such a game may build its screens on a second thread while its main thread draws and answers the mouse. On Windows that overlap lasts milliseconds; here it
 lasts seconds, and the main thread then meets half-built screens and stops ("Null Object Reference"). The helper lets the main thread wait, where it asks for its next
 message, for as long as a thread the game itself started is at work. It changes nothing in the game's files, and is never kept with its saves.
+
+It also has eyes for the Guide: while the file `/tmp/tkbeye` is there (the page makes it when the Guide asks), it writes about twice a second, at the end of a drawn frame, which
+frame the game's main timeline is at and what can be clicked, with its box. It reads that through the functions Haxe gives to its libraries (`hx_cffi`), and changes nothing.
+
+The engine keeps what it translated (`xcache`) in the page's own storage. The sealed page has none, so `host.html` and `WIN.worker` stand in for it: that one file goes to the app, which
+keeps it packed and encrypted (`winCode`, `winCodePut`), for the last three games, and gives it back at the next start. The engine writes it when a program ends, so a tiny one
+(`/bin/true`) is run 75 seconds and 5 minutes after the game's window came. "Smoother" on a game's page turns on the engine's stronger translator (`fjit`), whose work is not kept.

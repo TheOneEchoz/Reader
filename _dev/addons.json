@@ -5,7 +5,7 @@
    "v": 10,
    "base": 10,
    "app": 190,
-   "sha": "c26e0a3936fd472b6ceae8121cf2d25235cad6fc78d24849f7cfe063606fcdbe",
+   "sha": "c19a6ab43235c65f0b834803caf90c013ec6075872c3d3859fcd018d3b835576",
    "about": "Keep and play games made with Ren'Py, RPG Maker MV and MZ, or Flash (.swf, or the .exe made from one). The games and their saves are encrypted like the rest of your library.",
    "opens": {
     "what": "a game",
@@ -98,7 +98,7 @@
    "icon": "finger",
    "new": "Finds ways sooner, also to scenes that need something done many times. When a search ends without a way, the next one goes on from the start of the game, and says so.",
    "app": 190,
-   "sha": "a67b82cae8d03e481e75991306054438ea13866e2359df8e9d0332d79c769b64"
+   "sha": "60d3e4ff1acc22869fd26eb88b31f913c00d8a0d3d8d4ad9bb4cb44d15788b05"
   },
   "windows": {
    "v": 2,
@@ -109,7 +109,7 @@
    "icon": "play",
    "new": "Games made with Haxe no longer stop with an error while they build their menus. Games are drawn at the full size of the window, so they look sharper. When a game stops by itself, what it wrote can be copied.",
    "app": 190,
-   "sha": "3f046bf1d04a74bb0edd5eb2ea4c9704d3282cbfe0fa98e3eb5f3297e0af7b9c"
+   "sha": "c4c66f7805472aa013a5e7aefbfb927b949efb06d56d1dbf0bc0e17f8cc6d8f7"
   }
  }
 }
