@@ -97,28 +97,28 @@
    "sha256": "f9e67090ca7d712e462698bfdaeab987a270ea135823faeedca054eb53491309"
   },
   "guide": {
-   "v": 11,
+   "v": 12,
    "app": 190,
    "name": "Guide",
-   "about": "For Flash games, and some Windows games, where you find your way by trial and error. Choose a scene, or let it pick a new one, and an arrow shows where to click, how long to wait and how much money or other things to collect. It reads a Flash game and works out the way by itself (for now only the earlier kind of Flash). In a Windows game made with Haxe it learns from what you click. Needs the Games add-on.",
+   "about": "For Flash games, and some Windows games, where you find your way by trial and error. Choose a scene, or let it pick a new one, and an arrow shows where to click, how long to wait and how much money or other things to collect. It reads the game and works out the way by itself, also to scenes you have not seen. For now that is the earlier kind of Flash, and Windows games made with Haxe; where it cannot read one of those, it learns from what you click. Needs the Games add-on.",
    "adds": "A signpost button in Flash and Windows games: a small window with pictures of the scenes you have seen, and an arrow that leads you to the one you choose.",
    "icon": "finger",
-   "new": "Works with Windows games that are made with Haxe (with Windows games version 3): it learns from what you click, leads you back to every scene you have seen, and points at things you have not tried yet.",
+   "new": "In Windows games made with Haxe it can now read the game and lead you to scenes you have not seen. Reading takes about a minute the first time. Needs Windows games 4.",
    "file": "addon-guide.js",
-   "size": 201190,
-   "sha256": "3595e95a5cd4c16069af7a2e672d8da0428f52b3b02b10208f1fb39f1e8a9569"
+   "size": 297007,
+   "sha256": "caa44f625b3c71ee9051ecda071fd147fec01a40d801c1730aac200c7fba2c89"
   },
   "windows": {
-   "v": 3,
+   "v": 4,
    "app": 190,
    "name": "Windows games",
    "about": "Plays games that are 64-bit Windows programs (.exe), in the Tankōbon app for Windows. They run in a small computer of their own, which cannot reach your files or the internet. Still new: simple games work best, and not every game works. Needs the Games add-on.",
    "adds": "Windows programs under “Add a game”. The player (Wine, about 71 MB) is downloaded once, when you add the first one. It is free software by others: its sources are named in the branch “wine-files” of Tankōbon on GitHub.",
    "icon": "play",
-   "new": "Starts faster from the second time on: what the player works out about a game is kept with it, encrypted. A game’s page has a choice, “How it runs”: smoother, but slower to start. The Guide works with games made with Haxe.",
+   "new": "It can tell the Guide how everything in a game stands, so that the Guide can work out ways by itself.",
    "file": "addon-windows.js",
-   "size": 66012,
-   "sha256": "be68c5b1a318e94619b5e0b570a1bdafba75d386b231cbd32ef2b4d2cf9858bd"
+   "size": 73664,
+   "sha256": "cf14e957c91392e593358f4923f3780e2c4929bb8f718f4f5faf84a256a90f7f"
   }
  }
 }

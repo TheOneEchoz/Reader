@@ -21,7 +21,7 @@ lasts seconds, and the main thread then meets half-built screens and stops ("Nul
 message, for as long as a thread the game itself started is at work. It changes nothing in the game's files, and is never kept with its saves.
 
 It also has eyes for the Guide: while the file `/tmp/tkbeye` is there (the page makes it when the Guide asks), it writes about twice a second, at the end of a drawn frame, which
-frame the game's main timeline is at and what can be clicked, with its box. It reads that through the functions Haxe gives to its libraries (`hx_cffi`), and changes nothing.
+frame the game's main timeline is at and what can be clicked, with its box. It reads that through the functions Haxe gives to its libraries (`hx_cffi`), and changes nothing. When the file holds names (one a line, asked for by the Guide), it also tells what those values are and how every clip on the stage stands (`t`, `v`, `m`): that is what the Guide's planner goes on from. How the scripts are read out of the program itself is in `_dev/src/395-guide-haxe.js`.
 
 The engine keeps what it translated (`xcache`) in the page's own storage. The sealed page has none, so `host.html` and `WIN.worker` stand in for it: that one file goes to the app, which
 keeps it packed and encrypted (`winCode`, `winCodePut`), for the last three games, and gives it back at the next start. The engine writes it when a program ends, so a tiny one
